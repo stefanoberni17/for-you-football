@@ -2,22 +2,21 @@ import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
 import { FPS } from "./montaggio";
 import { stile } from "./stile";
 
-// Bastone contro frusta: la mano fa lo stesso movimento.
+// Bastone contro frusta: la mano fa lo stesso colpo.
 // - Bastone: tutto ruota insieme; la punta va poco più della mano (esempio: circa 80 km/h).
-// - Frusta: dopo il colpo della mano un'ansa corre lungo la frusta e accelera fino alla
-//   punta, che supera la velocità del suono (343 m/s, circa 1.235 km/h): è lo schiocco.
-//   Fonti: Goriely e McMillen, Phys. Rev. Lett. 2002 (l'ansa accelera, la punta arriva a
-//   più di 30 volte la velocità iniziale); Krehl e colleghi, Ernst-Mach-Institut (punta
-//   misurata fino a 744 m/s).
-// Disegno stilizzato; i tempi sono rallentati, i numeri sono quelli veri (bastone: esempio).
+// - Frusta: ogni pezzo segue quello prima con un ritardo, l'onda corre verso la punta e la
+//   punta scatta oltre: supera la velocità del suono (343 m/s, circa 1.235 km/h), è lo
+//   schiocco. Fonti: Goriely e McMillen, Phys. Rev. Lett. 2002 (la punta arriva a più di 30
+//   volte la velocità iniziale); Krehl e colleghi, Ernst-Mach-Institut (fino a 744 m/s).
+// Disegno stilizzato e rallentato; i numeri finali sono quelli veri (bastone: esempio).
 
 const FONDO = "#08170f";
-const L = 420; // lunghezza (px) di bastone e frusta
-const HX0 = 440; // mano: parte da qui...
-const HX1 = 520; // ...e si ferma qui
-const SWING = [0.3, 0.9] as const; // il colpo della mano (s)
-const ANSA = [0.9, 2.4] as const; // l'ansa corre fino alla punta (s)
-export const SCHIOCCO_S = ANSA[1];
+const N = 24; // pezzi della frusta
+const L = 540; // lunghezza (px)
+const ANG_A = (-40 * Math.PI) / 180; // partenza: in alto
+const ANG_B = (22 * Math.PI) / 180; // arrivo: in basso a destra
+const SWING = [0.3, 1.0] as const; // il colpo della mano (s)
+const TAU = 0.042; // ritardo tra un pezzo e il successivo (s)
 const KMH_BASTONE = 80;
 const KMH_SUONO = 1235;
 
@@ -28,44 +27,59 @@ const liscio = (x: number) => {
 const progr = (u: number, [a, b]: readonly [number, number]) =>
   Math.min(1, Math.max(0, (u - a) / (b - a)));
 
-const manoX = (u: number) => HX0 + (HX1 - HX0) * liscio(progr(u, SWING));
-// Bastone: parte all'indietro (180°), passa sopra e finisce in avanti (0°).
-const angolo = (u: number) => Math.PI * (1 - liscio(progr(u, SWING)));
-// Velocità della mano (0-1) durante il colpo.
+const angolo = (u: number) => ANG_A + (ANG_B - ANG_A) * liscio(progr(u, SWING));
 const velMano = (u: number) => {
   const x = progr(u, SWING);
   return x <= 0 || x >= 1 ? 0 : (6 * x * (1 - x)) / 1.5;
 };
-// Quanta frusta è già distesa in avanti (0-1): poca durante il colpo, poi l'ansa corre
-// e accelera fino alla punta.
-const disteso = (u: number) => {
-  if (u < ANSA[0]) return 0.18 * liscio(progr(u, SWING));
-  const x = progr(u, ANSA);
-  return 0.18 + 0.82 * x * x * x;
+
+// Pezzo i della frusta: segue la mano in ritardo; i pezzi verso la punta, quando l'onda
+// arriva, scattano oltre e tornano (smorzato): è il colpo di frusta.
+const angoloPezzo = (u: number, i: number) => {
+  const t = u - i * TAU;
+  const base = angolo(t);
+  const q = i / N;
+  const t0 = t - SWING[1];
+  const scatto =
+    t0 > 0
+      ? 0.9 * q * q * Math.exp(-t0 / 0.22) * Math.sin((2 * Math.PI * t0) / 0.55)
+      : 0;
+  return base + scatto;
 };
 
 type Punto = [number, number];
 
-// Frusta vista di lato. All'inizio è distesa dietro la mano. Il pezzo attaccato alla mano
-// va in avanti e si ferma; l'ansa (il ricciolo) corre verso la punta e il pezzo con la punta
-// la segue sotto, più veloce. Quando l'ansa arriva in fondo la frusta è distesa in avanti:
-// lo schiocco.
-const frustaPunti = (u: number, PX: number, PY: number): Punto[] => {
-  const hx = PX + manoX(u) - HX0;
-  const s = disteso(u) * L;
-  // il ricciolo nasce col colpo e si stringe mentre corre verso la punta
-  const r = Math.max(4, 46 * (1 - 0.9 * (s / L))) * Math.min(1, s / (0.12 * L));
-  const resto = Math.max(0, L - s - Math.PI * r);
-  const pts: Punto[] = [];
-  for (let k = 0; k <= 16; k++) pts.push([hx + (s * k) / 16, PY]);
-  for (let k = 1; k <= 14; k++) {
-    const t = (Math.PI * k) / 14;
-    pts.push([hx + s + r * Math.sin(t), PY + r - r * Math.cos(t)]);
+const frusta = (u: number, PX: number, PY: number): Punto[] => {
+  const p: Punto[] = [[PX, PY]];
+  for (let i = 0; i < N; i++) {
+    const a = angoloPezzo(u, i);
+    const [x, y] = p[p.length - 1];
+    p.push([x + (L / N) * Math.cos(a), y + (L / N) * Math.sin(a)]);
   }
-  for (let k = 1; k <= 24; k++)
-    pts.push([hx + s - (resto * k) / 24, PY + 2 * r]);
-  return pts;
+  return p;
 };
+
+const puntaVel = (u: number) => {
+  const a = frusta(u, 0, 0);
+  const b = frusta(u - 1 / FPS, 0, 0);
+  const [x1, y1] = a[a.length - 1];
+  const [x0, y0] = b[b.length - 1];
+  return Math.hypot(x1 - x0, y1 - y0);
+};
+
+// Il momento dello schiocco: quando la punta della frusta è più veloce.
+export const SCHIOCCO_S = (() => {
+  let m = 0;
+  let tm = 0;
+  for (let u = SWING[1]; u < SWING[1] + N * TAU + 1; u += 1 / FPS) {
+    const v = puntaVel(u);
+    if (v > m) {
+      m = v;
+      tm = u;
+    }
+  }
+  return tm;
+})();
 
 const numero = (n: number) =>
   String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
@@ -138,40 +152,38 @@ export const Frusta: React.FC<{
   );
   const u = Math.max(0, (frame - avvio) / FPS);
 
-  // Bastone: la punta segue la mano, picco circa 80 km/h, poi si ferma.
+  // Contatori
   const kmhB = KMH_BASTONE * velMano(u);
-  let piccoB = 0;
-  for (let t = 0; t <= u; t += 1 / FPS)
-    piccoB = Math.max(piccoB, KMH_BASTONE * velMano(t));
-  // Frusta: durante il colpo come il bastone; poi l'ansa accelera fino al suono.
-  const xa = progr(u, ANSA);
-  const kmhF = u < ANSA[0] ? kmhB : 60 + (KMH_SUONO - 60) * Math.pow(xa, 2.2);
+  const fineColpo = u > SWING[1];
   const schiocco = u >= SCHIOCCO_S;
-  const lampo =
-    u < SCHIOCCO_S
-      ? 0
-      : interpolate(u, [SCHIOCCO_S, SCHIOCCO_S + 0.35], [1, 0], {
-          extrapolateLeft: "clamp",
-          extrapolateRight: "clamp",
-        });
+  const kmhF = !fineColpo
+    ? kmhB
+    : KMH_BASTONE +
+      (KMH_SUONO - KMH_BASTONE) * Math.pow(progr(u, [SWING[1], SCHIOCCO_S]), 3);
+  const lampo = !schiocco
+    ? 0
+    : interpolate(u, [SCHIOCCO_S, SCHIOCCO_S + 0.4], [1, 0], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+      });
 
-  // Pannello bastone: la mano avanza e il bastone passa sopra, da dietro ad avanti.
-  const PYB = 760;
-  const puntaB = (t: number): Punto => [
-    manoX(t) + L * Math.cos(angolo(t)),
-    PYB - L * Math.sin(angolo(t)),
-  ];
-  const hB: Punto = [manoX(u), PYB];
-  const tipB = puntaB(u);
-  const sciaB = Array.from({ length: 8 }, (_, k) => puntaB(u - (k + 1) / FPS));
+  // Bastone
+  const PXB = 190;
+  const PYB = 720;
+  const aB = angolo(u);
+  const tipB: Punto = [PXB + L * Math.cos(aB), PYB + L * Math.sin(aB)];
+  const sciaB = Array.from({ length: 8 }, (_, k) => {
+    const a = angolo(u - (k + 1) / FPS);
+    return [PXB + L * Math.cos(a), PYB + L * Math.sin(a)] as Punto;
+  });
 
-  // Pannello frusta
-  const PYF = 1380;
-  const fp = frustaPunti(u, HX0, PYF);
+  // Frusta
+  const PXF = 190;
+  const PYF = 1480;
+  const fp = frusta(u, PXF, PYF);
   const tipF = fp[fp.length - 1];
-  const hF = fp[0];
   const sciaF = Array.from({ length: 10 }, (_, k) => {
-    const q = frustaPunti(u - (k + 1) / FPS, HX0, PYF);
+    const q = frusta(u - (k + 1) / FPS, PXF, PYF);
     return q[q.length - 1];
   });
 
@@ -193,23 +205,21 @@ export const Frusta: React.FC<{
         Stessa mano, stesso colpo
       </div>
 
-      {/* Bastone */}
       <div style={{ position: "absolute", left: 60, top: 230 }}>
         <Etichetta testo="BASTONE" colore={stile.bianco} />
       </div>
       <div style={{ position: "absolute", right: 60, top: 240 }}>
         <Contatore
-          kmh={u > SWING[1] ? piccoB : kmhB}
+          kmh={fineColpo ? KMH_BASTONE : kmhB}
           colore={stile.bianco}
-          nota={u > SWING[1] ? "la punta, al massimo" : undefined}
+          nota={fineColpo ? "la punta, al massimo" : undefined}
         />
       </div>
 
-      {/* Frusta */}
-      <div style={{ position: "absolute", left: 60, top: 980 }}>
+      <div style={{ position: "absolute", left: 60, top: 990 }}>
         <Etichetta testo="FRUSTA" colore={stile.verde} />
       </div>
-      <div style={{ position: "absolute", right: 60, top: 990 }}>
+      <div style={{ position: "absolute", right: 60, top: 1000 }}>
         <Contatore
           kmh={schiocco ? KMH_SUONO : kmhF}
           colore={stile.verde}
@@ -223,7 +233,6 @@ export const Frusta: React.FC<{
         height={1920}
         style={{ position: "absolute", top: 0, left: 0 }}
       >
-        {/* scia e bastone */}
         {sciaB.map(([x, y], k) => (
           <circle
             key={k}
@@ -235,24 +244,23 @@ export const Frusta: React.FC<{
           />
         ))}
         <line
-          x1={hB[0]}
-          y1={hB[1]}
+          x1={PXB}
+          y1={PYB}
           x2={tipB[0]}
           y2={tipB[1]}
           stroke="#c9a27a"
-          strokeWidth={22}
+          strokeWidth={20}
           strokeLinecap="round"
         />
         <circle
-          cx={hB[0]}
-          cy={hB[1]}
+          cx={PXB}
+          cy={PYB}
           r={30}
           fill="#d9a87a"
           stroke="#000"
           strokeWidth={6}
         />
 
-        {/* scia della punta e frusta (più sottile verso la punta) */}
         {sciaF.map(([x, y], k) => (
           <circle
             key={k}
@@ -260,12 +268,13 @@ export const Frusta: React.FC<{
             cy={y}
             r={9 - k * 0.7}
             fill={stile.verde}
-            opacity={0.5 - k * 0.045}
+            opacity={0.55 - k * 0.05}
           />
         ))}
+        {/* frusta: più spessa al manico, sottile in punta */}
         {fp.slice(1).map(([x, y], k) => {
           const [x0, y0] = fp[k];
-          const w = 14 - (11 * k) / (fp.length - 2);
+          const w = 18 - (15 * k) / (N - 1);
           return (
             <line
               key={k}
@@ -273,21 +282,20 @@ export const Frusta: React.FC<{
               y1={y0}
               x2={x}
               y2={y}
-              stroke={stile.verde}
+              stroke={k < 2 ? "#c9a27a" : stile.verde}
               strokeWidth={w}
               strokeLinecap="round"
             />
           );
         })}
         <circle
-          cx={hF[0]}
-          cy={hF[1]}
+          cx={PXF}
+          cy={PYF}
           r={30}
           fill="#d9a87a"
           stroke="#000"
           strokeWidth={6}
         />
-        {/* lo schiocco */}
         {lampo > 0
           ? Array.from({ length: 12 }, (_, k) => {
               const a = (k / 12) * Math.PI * 2;
