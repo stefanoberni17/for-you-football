@@ -12,11 +12,11 @@ import { stile } from "./stile";
 // Disegno stilizzato; i tempi sono rallentati, i numeri sono quelli veri (bastone: esempio).
 
 const FONDO = "#08170f";
-const L = 620; // lunghezza (px)
-const ANG_A = (-50 * Math.PI) / 180;
-const ANG_B = (10 * Math.PI) / 180;
-const SWING = [0.3, 1.1] as const; // il colpo della mano (s)
-const ANSA = [1.1, 2.6] as const; // l'ansa corre fino alla punta (s)
+const L = 420; // lunghezza (px) di bastone e frusta
+const HX0 = 440; // mano: parte da qui...
+const HX1 = 520; // ...e si ferma qui
+const SWING = [0.3, 0.9] as const; // il colpo della mano (s)
+const ANSA = [0.9, 2.4] as const; // l'ansa corre fino alla punta (s)
 export const SCHIOCCO_S = ANSA[1];
 const KMH_BASTONE = 80;
 const KMH_SUONO = 1235;
@@ -28,47 +28,43 @@ const liscio = (x: number) => {
 const progr = (u: number, [a, b]: readonly [number, number]) =>
   Math.min(1, Math.max(0, (u - a) / (b - a)));
 
-const angolo = (u: number) => ANG_A + (ANG_B - ANG_A) * liscio(progr(u, SWING));
-// Velocità della mano (0-1) durante il colpo: derivata del liscio.
+const manoX = (u: number) => HX0 + (HX1 - HX0) * liscio(progr(u, SWING));
+// Bastone: parte all'indietro (180°), passa sopra e finisce in avanti (0°).
+const angolo = (u: number) => Math.PI * (1 - liscio(progr(u, SWING)));
+// Velocità della mano (0-1) durante il colpo.
 const velMano = (u: number) => {
   const x = progr(u, SWING);
   return x <= 0 || x >= 1 ? 0 : (6 * x * (1 - x)) / 1.5;
 };
-// Posizione dell'ansa lungo la frusta (0-1): parte lenta e accelera (cubica).
-const ansa = (u: number) => {
+// Quanta frusta è già distesa in avanti (0-1): poca durante il colpo, poi l'ansa corre
+// e accelera fino alla punta.
+const disteso = (u: number) => {
+  if (u < ANSA[0]) return 0.18 * liscio(progr(u, SWING));
   const x = progr(u, ANSA);
-  return 0.12 + 0.88 * x * x * x;
+  return 0.18 + 0.82 * x * x * x;
 };
 
 type Punto = [number, number];
-const ruota = ([x, y]: Punto, a: number): Punto => [
-  x * Math.cos(a) - y * Math.sin(a),
-  x * Math.sin(a) + y * Math.cos(a),
-];
 
-// Frusta ripiegata: la parte già distesa va avanti per s, l'ansa (mezzo giro di raggio r),
-// il resto torna indietro sotto. Quando s arriva in fondo, la frusta è dritta.
-const frustaPath = (u: number, PX: number, PY: number) => {
-  const s = ansa(u) * L;
-  const r = Math.max(6, 70 * (1 - 0.85 * (s / L)));
+// Frusta vista di lato. All'inizio è distesa dietro la mano. Il pezzo attaccato alla mano
+// va in avanti e si ferma; l'ansa (il ricciolo) corre verso la punta e il pezzo con la punta
+// la segue sotto, più veloce. Quando l'ansa arriva in fondo la frusta è distesa in avanti:
+// lo schiocco.
+const frustaPunti = (u: number, PX: number, PY: number): Punto[] => {
+  const hx = PX + manoX(u) - HX0;
+  const s = disteso(u) * L;
+  // il ricciolo nasce col colpo e si stringe mentre corre verso la punta
+  const r = Math.max(4, 46 * (1 - 0.9 * (s / L))) * Math.min(1, s / (0.12 * L));
   const resto = Math.max(0, L - s - Math.PI * r);
-  const a = angolo(u);
   const pts: Punto[] = [];
-  for (let k = 0; k <= 20; k++) pts.push([(s * k) / 20, 0]);
-  for (let k = 1; k <= 16; k++) {
-    const t = (Math.PI * k) / 16;
-    pts.push([s + r * Math.sin(t), r - r * Math.cos(t)]);
+  for (let k = 0; k <= 16; k++) pts.push([hx + (s * k) / 16, PY]);
+  for (let k = 1; k <= 14; k++) {
+    const t = (Math.PI * k) / 14;
+    pts.push([hx + s + r * Math.sin(t), PY + r - r * Math.cos(t)]);
   }
-  for (let k = 1; k <= 20; k++) pts.push([s - (resto * k) / 20, 2 * r]);
-  const abs = pts.map((p) => {
-    const [x, y] = ruota(p, a);
-    return [PX + x, PY + y] as Punto;
-  });
-  const [ax, ay] = ruota([s + r, r], a);
-  return {
-    d: abs.map(([x, y], i) => `${i ? "L" : "M"}${x},${y}`).join(" "),
-    ansaXY: [PX + ax, PY + ay] as Punto,
-  };
+  for (let k = 1; k <= 24; k++)
+    pts.push([hx + s - (resto * k) / 24, PY + 2 * r]);
+  return pts;
 };
 
 const numero = (n: number) =>
@@ -159,26 +155,25 @@ export const Frusta: React.FC<{
           extrapolateRight: "clamp",
         });
 
-  // Pannello bastone
-  const PXB = 160;
-  const PYB = 520;
-  const aB = angolo(u);
-  const tipB: Punto = [PXB + L * Math.cos(aB), PYB + L * Math.sin(aB)];
-  const sciaB = Array.from({ length: 8 }, (_, k) => {
-    const a = angolo(u - (k + 1) / FPS);
-    return [PXB + L * Math.cos(a), PYB + L * Math.sin(a)] as Punto;
-  });
+  // Pannello bastone: la mano avanza e il bastone passa sopra, da dietro ad avanti.
+  const PYB = 760;
+  const puntaB = (t: number): Punto => [
+    manoX(t) + L * Math.cos(angolo(t)),
+    PYB - L * Math.sin(angolo(t)),
+  ];
+  const hB: Punto = [manoX(u), PYB];
+  const tipB = puntaB(u);
+  const sciaB = Array.from({ length: 8 }, (_, k) => puntaB(u - (k + 1) / FPS));
 
   // Pannello frusta
-  const PXF = 160;
-  const PYF = 1260;
-  const fr = frustaPath(u, PXF, PYF);
-  const sciaF = Array.from({ length: 8 }, (_, k) => {
-    const t = u - (k + 1) / FPS;
-    return t >= ANSA[0] && t <= ANSA[1] ? frustaPath(t, PXF, PYF).ansaXY : null;
+  const PYF = 1380;
+  const fp = frustaPunti(u, HX0, PYF);
+  const tipF = fp[fp.length - 1];
+  const hF = fp[0];
+  const sciaF = Array.from({ length: 10 }, (_, k) => {
+    const q = frustaPunti(u - (k + 1) / FPS, HX0, PYF);
+    return q[q.length - 1];
   });
-  const aF = angolo(u);
-  const tipF: Punto = [PXF + L * Math.cos(aF), PYF + L * Math.sin(aF)];
 
   return (
     <AbsoluteFill style={{ background: FONDO, opacity: vis }}>
@@ -240,8 +235,8 @@ export const Frusta: React.FC<{
           />
         ))}
         <line
-          x1={PXB}
-          y1={PYB}
+          x1={hB[0]}
+          y1={hB[1]}
           x2={tipB[0]}
           y2={tipB[1]}
           stroke="#c9a27a"
@@ -249,39 +244,44 @@ export const Frusta: React.FC<{
           strokeLinecap="round"
         />
         <circle
-          cx={PXB}
-          cy={PYB}
+          cx={hB[0]}
+          cy={hB[1]}
           r={30}
           fill="#d9a87a"
           stroke="#000"
           strokeWidth={6}
         />
 
-        {/* scia dell'ansa e frusta */}
-        {sciaF.map((p, k) =>
-          p ? (
-            <circle
+        {/* scia della punta e frusta (più sottile verso la punta) */}
+        {sciaF.map(([x, y], k) => (
+          <circle
+            key={k}
+            cx={x}
+            cy={y}
+            r={9 - k * 0.7}
+            fill={stile.verde}
+            opacity={0.5 - k * 0.045}
+          />
+        ))}
+        {fp.slice(1).map(([x, y], k) => {
+          const [x0, y0] = fp[k];
+          const w = 14 - (11 * k) / (fp.length - 2);
+          return (
+            <line
               key={k}
-              cx={p[0]}
-              cy={p[1]}
-              r={10 - k}
-              fill={stile.verde}
-              opacity={0.55 - k * 0.06}
+              x1={x0}
+              y1={y0}
+              x2={x}
+              y2={y}
+              stroke={stile.verde}
+              strokeWidth={w}
+              strokeLinecap="round"
             />
-          ) : null,
-        )}
-        <path
-          d={fr.d}
-          fill="none"
-          stroke={stile.verde}
-          strokeWidth={10}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          style={{ filter: `drop-shadow(0 0 10px ${stile.verde})` }}
-        />
+          );
+        })}
         <circle
-          cx={PXF}
-          cy={PYF}
+          cx={hF[0]}
+          cy={hF[1]}
           r={30}
           fill="#d9a87a"
           stroke="#000"
