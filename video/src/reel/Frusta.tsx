@@ -2,189 +2,136 @@ import { AbsoluteFill, interpolate, useCurrentFrame } from "remotion";
 import { FPS } from "./montaggio";
 import { stile } from "./stile";
 
-// Bastone contro frusta: la mano fa lo stesso movimento. Nel bastone tutto ruota insieme;
-// nella frusta il movimento passa da un pezzo all'altro fino alla punta, che schiocca.
-// Disegno stilizzato e rallentato, non una simulazione fisica. Il fatto vero: lo schiocco è
-// la punta che supera la velocità del suono, mentre la punta del bastone va decine di volte
-// più piano. Le barre lo mostrano solo come ordine di grandezza (la frusta esce dalla scala).
+// Bastone contro frusta: la mano fa lo stesso movimento.
+// - Bastone: tutto ruota insieme; la punta va poco più della mano (esempio: circa 80 km/h).
+// - Frusta: dopo il colpo della mano un'ansa corre lungo la frusta e accelera fino alla
+//   punta, che supera la velocità del suono (343 m/s, circa 1.235 km/h): è lo schiocco.
+//   Fonti: Goriely e McMillen, Phys. Rev. Lett. 2002 (l'ansa accelera, la punta arriva a
+//   più di 30 volte la velocità iniziale); Krehl e colleghi, Ernst-Mach-Institut (punta
+//   misurata fino a 744 m/s).
+// Disegno stilizzato; i tempi sono rallentati, i numeri sono quelli veri (bastone: esempio).
 
 const FONDO = "#08170f";
-const N = 16; // pezzi della frusta
-const L = 640; // lunghezza (px)
-const ANG_A = (-45 * Math.PI) / 180; // partenza: in alto
-const ANG_B = (20 * Math.PI) / 180; // arrivo: in basso a destra
-const D0 = 1.4; // durata del movimento della mano (s, rallentato)
-const TAU = 0.07; // ritardo tra un pezzo e il successivo (s)
-export const SCHIOCCO_S = D0 * 0.75 + N * TAU; // quando la punta schiocca
+const L = 620; // lunghezza (px)
+const ANG_A = (-50 * Math.PI) / 180;
+const ANG_B = (10 * Math.PI) / 180;
+const SWING = [0.3, 1.1] as const; // il colpo della mano (s)
+const ANSA = [1.1, 2.6] as const; // l'ansa corre fino alla punta (s)
+export const SCHIOCCO_S = ANSA[1];
+const KMH_BASTONE = 80;
+const KMH_SUONO = 1235;
 
 const liscio = (x: number) => {
   const c = Math.min(1, Math.max(0, x));
   return c * c * (3 - 2 * c);
 };
+const progr = (u: number, [a, b]: readonly [number, number]) =>
+  Math.min(1, Math.max(0, (u - a) / (b - a)));
 
-const angoloBastone = (u: number) => ANG_A + (ANG_B - ANG_A) * liscio(u / D0);
-// Ogni pezzo segue la mano con un ritardo: l'onda corre verso la punta.
-const angoloPezzo = (u: number, i: number) => angoloBastone(u - i * TAU);
+const angolo = (u: number) => ANG_A + (ANG_B - ANG_A) * liscio(progr(u, SWING));
+// Velocità della mano (0-1) durante il colpo: derivata del liscio.
+const velMano = (u: number) => {
+  const x = progr(u, SWING);
+  return x <= 0 || x >= 1 ? 0 : (6 * x * (1 - x)) / 1.5;
+};
+// Posizione dell'ansa lungo la frusta (0-1): parte lenta e accelera (cubica).
+const ansa = (u: number) => {
+  const x = progr(u, ANSA);
+  return 0.12 + 0.88 * x * x * x;
+};
 
 type Punto = [number, number];
+const ruota = ([x, y]: Punto, a: number): Punto => [
+  x * Math.cos(a) - y * Math.sin(a),
+  x * Math.sin(a) + y * Math.cos(a),
+];
 
-const bastone = (u: number): Punto[] => {
-  const a = angoloBastone(u);
-  return [
-    [0, 0],
-    [L * Math.cos(a), L * Math.sin(a)],
-  ];
-};
-
-const frusta = (u: number): Punto[] => {
-  const p: Punto[] = [[0, 0]];
-  for (let i = 0; i < N; i++) {
-    const a = angoloPezzo(u, i);
-    const [x, y] = p[p.length - 1];
-    p.push([x + (L / N) * Math.cos(a), y + (L / N) * Math.sin(a)]);
+// Frusta ripiegata: la parte già distesa va avanti per s, l'ansa (mezzo giro di raggio r),
+// il resto torna indietro sotto. Quando s arriva in fondo, la frusta è dritta.
+const frustaPath = (u: number, PX: number, PY: number) => {
+  const s = ansa(u) * L;
+  const r = Math.max(6, 70 * (1 - 0.85 * (s / L)));
+  const resto = Math.max(0, L - s - Math.PI * r);
+  const a = angolo(u);
+  const pts: Punto[] = [];
+  for (let k = 0; k <= 20; k++) pts.push([(s * k) / 20, 0]);
+  for (let k = 1; k <= 16; k++) {
+    const t = (Math.PI * k) / 16;
+    pts.push([s + r * Math.sin(t), r - r * Math.cos(t)]);
   }
-  return p;
+  for (let k = 1; k <= 20; k++) pts.push([s - (resto * k) / 20, 2 * r]);
+  const abs = pts.map((p) => {
+    const [x, y] = ruota(p, a);
+    return [PX + x, PY + y] as Punto;
+  });
+  const [ax, ay] = ruota([s + r, r], a);
+  return {
+    d: abs.map(([x, y], i) => `${i ? "L" : "M"}${x},${y}`).join(" "),
+    ansaXY: [PX + ax, PY + ay] as Punto,
+  };
 };
 
-const punta = (pts: Punto[]) => pts[pts.length - 1];
-const vel = (f: (u: number) => Punto[], u: number) => {
-  const [x1, y1] = punta(f(u));
-  const [x0, y0] = punta(f(u - 1 / FPS));
-  return Math.hypot(x1 - x0, y1 - y0);
-};
+const numero = (n: number) =>
+  String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 
-// Massima del bastone: la sua barra arriva al 10 % della scala.
-const MAX_BASTONE = (() => {
-  let m = 0;
-  for (let u = 0; u < D0 + 1; u += 1 / FPS) m = Math.max(m, vel(bastone, u));
-  return m;
-})();
-
-const Pannello: React.FC<{
-  titolo: string;
-  forma: (u: number) => Punto[];
-  u: number;
-  top: number;
-  verde: boolean;
-  barra: number; // 0-1 della scala; oltre 1 esce dal riquadro
-  etichetta?: string; // scritta accanto alla barra
-}> = ({ titolo, forma, u, top, verde, barra, etichetta }) => {
-  const pts = forma(u);
-  const PX = 170;
-  const PY = 330;
-  const scia = Array.from({ length: 10 }, (_, k) =>
-    punta(forma(u - (k + 1) / FPS)),
-  );
-  const colore = verde ? stile.verde : stile.bianco;
-  const d = pts
-    .map(([x, y], i) => `${i ? "L" : "M"}${PX + x},${PY + y}`)
-    .join(" ");
-  return (
+const Contatore: React.FC<{
+  kmh: number;
+  colore: string;
+  nota?: string;
+  acceso?: boolean;
+}> = ({ kmh, colore, nota, acceso }) => (
+  <div style={{ textAlign: "right" }}>
     <div
-      style={{ position: "absolute", top, left: 0, width: 1080, height: 760 }}
+      style={{
+        fontFamily: stile.font,
+        fontWeight: 800,
+        fontSize: acceso ? 120 : 96,
+        lineHeight: 1,
+        color: colore,
+        textShadow: acceso ? `0 0 30px ${stile.verde}` : "none",
+      }}
     >
+      {numero(kmh)}
+      <span style={{ fontSize: 44, marginLeft: 10 }}>km/h</span>
+    </div>
+    {nota ? (
       <div
         style={{
-          position: "absolute",
-          left: 60,
-          top: 0,
-          fontFamily: stile.font,
-          fontWeight: 800,
-          fontSize: 64,
-          color: colore,
-          letterSpacing: 2,
+          fontFamily: stile.fontAccento,
+          fontStyle: "italic",
+          fontWeight: 600,
+          fontSize: 40,
+          color: stile.verdeChiaro,
+          marginTop: 6,
         }}
       >
-        {titolo}
+        {nota}
       </div>
-      <svg width={1080} height={760} style={{ position: "absolute", top: 0 }}>
-        {scia.map(([x, y], k) => (
-          <circle
-            key={k}
-            cx={PX + x}
-            cy={PY + y}
-            r={10 - k * 0.8}
-            fill={colore}
-            opacity={0.5 - k * 0.045}
-          />
-        ))}
-        <path
-          d={d}
-          fill="none"
-          stroke={colore}
-          strokeWidth={verde ? 14 : 22}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          style={
-            verde
-              ? { filter: `drop-shadow(0 0 12px ${stile.verde})` }
-              : undefined
-          }
-        />
-        <circle
-          cx={PX}
-          cy={PY}
-          r={30}
-          fill="#d9a87a"
-          stroke="#000"
-          strokeWidth={6}
-        />
-      </svg>
-      {/* Velocità della punta: barra relativa, stessa scala per i due */}
-      <div style={{ position: "absolute", left: 60, top: 640, width: 960 }}>
-        <div
-          style={{
-            fontFamily: stile.font,
-            fontWeight: 700,
-            fontSize: 38,
-            color: "rgba(255,255,255,0.8)",
-          }}
-        >
-          Velocità della punta
-        </div>
-        <div
-          style={{
-            marginTop: 12,
-            height: 34,
-            borderRadius: 17,
-            background: "rgba(255,255,255,0.12)",
-            position: "relative",
-          }}
-        >
-          <div
-            style={{
-              width: `${100 * Math.min(barra, 1.06)}%`,
-              height: "100%",
-              background: colore,
-              borderRadius: 17,
-              boxShadow: barra > 1 ? `0 0 30px ${stile.verde}` : "none",
-            }}
-          />
-        </div>
-        {etichetta ? (
-          <div
-            style={{
-              marginTop: 10,
-              fontFamily: stile.font,
-              fontWeight: 800,
-              fontSize: 40,
-              color: colore,
-              textAlign: barra > 0.5 ? "right" : "left",
-            }}
-          >
-            {etichetta}
-          </div>
-        ) : null}
-      </div>
-    </div>
-  );
-};
+    ) : null}
+  </div>
+);
+
+const Etichetta: React.FC<{ testo: string; colore: string }> = ({
+  testo,
+  colore,
+}) => (
+  <div
+    style={{
+      fontFamily: stile.font,
+      fontWeight: 800,
+      fontSize: 64,
+      color: colore,
+      letterSpacing: 2,
+    }}
+  >
+    {testo}
+  </div>
+);
 
 export const Frusta: React.FC<{
   durata: number;
   avvio: number; // frame in cui parte il movimento
-  schiocco?: number; // frame della scritta finale
-}> = ({ durata, avvio, schiocco }) => {
+}> = ({ durata, avvio }) => {
   const frame = useCurrentFrame();
   const vis = Math.min(
     interpolate(frame, [0, 8], [0, 1], { extrapolateRight: "clamp" }),
@@ -194,30 +141,51 @@ export const Frusta: React.FC<{
     }),
   );
   const u = Math.max(0, (frame - avvio) / FPS);
-  // Barra del bastone: la velocità vera della sua punta, al 10 % della scala (tiene il picco).
+
+  // Bastone: la punta segue la mano, picco circa 80 km/h, poi si ferma.
+  const kmhB = KMH_BASTONE * velMano(u);
   let piccoB = 0;
   for (let t = 0; t <= u; t += 1 / FPS)
-    piccoB = Math.max(piccoB, vel(bastone, t));
-  const barraB = (0.1 * piccoB) / MAX_BASTONE;
-  // Barra della frusta: segue la mano, poi allo schiocco esce dalla scala.
-  const scatto = interpolate(u, [SCHIOCCO_S - 0.15, SCHIOCCO_S + 0.1], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
-  const barraF = barraB * (1 - scatto) + 1.12 * scatto;
-  const s =
-    schiocco !== undefined
-      ? interpolate(frame, [schiocco, schiocco + 8], [0, 1], {
+    piccoB = Math.max(piccoB, KMH_BASTONE * velMano(t));
+  // Frusta: durante il colpo come il bastone; poi l'ansa accelera fino al suono.
+  const xa = progr(u, ANSA);
+  const kmhF = u < ANSA[0] ? kmhB : 60 + (KMH_SUONO - 60) * Math.pow(xa, 2.2);
+  const schiocco = u >= SCHIOCCO_S;
+  const lampo =
+    u < SCHIOCCO_S
+      ? 0
+      : interpolate(u, [SCHIOCCO_S, SCHIOCCO_S + 0.35], [1, 0], {
           extrapolateLeft: "clamp",
           extrapolateRight: "clamp",
-        })
-      : 0;
+        });
+
+  // Pannello bastone
+  const PXB = 160;
+  const PYB = 520;
+  const aB = angolo(u);
+  const tipB: Punto = [PXB + L * Math.cos(aB), PYB + L * Math.sin(aB)];
+  const sciaB = Array.from({ length: 8 }, (_, k) => {
+    const a = angolo(u - (k + 1) / FPS);
+    return [PXB + L * Math.cos(a), PYB + L * Math.sin(a)] as Punto;
+  });
+
+  // Pannello frusta
+  const PXF = 160;
+  const PYF = 1260;
+  const fr = frustaPath(u, PXF, PYF);
+  const sciaF = Array.from({ length: 8 }, (_, k) => {
+    const t = u - (k + 1) / FPS;
+    return t >= ANSA[0] && t <= ANSA[1] ? frustaPath(t, PXF, PYF).ansaXY : null;
+  });
+  const aF = angolo(u);
+  const tipF: Punto = [PXF + L * Math.cos(aF), PYF + L * Math.sin(aF)];
+
   return (
     <AbsoluteFill style={{ background: FONDO, opacity: vis }}>
       <div
         style={{
           position: "absolute",
-          top: 120,
+          top: 110,
           width: "100%",
           textAlign: "center",
           fontFamily: stile.font,
@@ -227,47 +195,133 @@ export const Frusta: React.FC<{
           textTransform: "uppercase",
         }}
       >
-        Stessa mano, stesso movimento
+        Stessa mano, stesso colpo
       </div>
-      <Pannello
-        titolo="BASTONE"
-        forma={bastone}
-        u={u}
-        top={240}
-        verde={false}
-        barra={barraB}
-      />
-      <Pannello
-        titolo="FRUSTA"
-        forma={frusta}
-        u={u}
-        top={1010}
-        verde
-        barra={barraF}
-        etichetta={scatto >= 1 ? "oltre la velocità del suono" : undefined}
-      />
-      {s > 0 ? (
-        <div
-          style={{
-            position: "absolute",
-            top: 1790 - 20,
-            width: "100%",
-            textAlign: "center",
-            fontFamily: stile.fontAccento,
-            fontStyle: "italic",
-            fontWeight: 600,
-            fontSize: 50,
-            color: stile.verdeChiaro,
-            opacity: s,
-          }}
-        >
-          la velocità passa da un pezzo all'altro
-        </div>
-      ) : null}
+
+      {/* Bastone */}
+      <div style={{ position: "absolute", left: 60, top: 230 }}>
+        <Etichetta testo="BASTONE" colore={stile.bianco} />
+      </div>
+      <div style={{ position: "absolute", right: 60, top: 240 }}>
+        <Contatore
+          kmh={u > SWING[1] ? piccoB : kmhB}
+          colore={stile.bianco}
+          nota={u > SWING[1] ? "la punta, al massimo" : undefined}
+        />
+      </div>
+
+      {/* Frusta */}
+      <div style={{ position: "absolute", left: 60, top: 980 }}>
+        <Etichetta testo="FRUSTA" colore={stile.verde} />
+      </div>
+      <div style={{ position: "absolute", right: 60, top: 990 }}>
+        <Contatore
+          kmh={schiocco ? KMH_SUONO : kmhF}
+          colore={stile.verde}
+          acceso={schiocco}
+          nota={schiocco ? "la velocità del suono: lo schiocco" : undefined}
+        />
+      </div>
+
+      <svg
+        width={1080}
+        height={1920}
+        style={{ position: "absolute", top: 0, left: 0 }}
+      >
+        {/* scia e bastone */}
+        {sciaB.map(([x, y], k) => (
+          <circle
+            key={k}
+            cx={x}
+            cy={y}
+            r={9 - k}
+            fill={stile.bianco}
+            opacity={0.45 - k * 0.05}
+          />
+        ))}
+        <line
+          x1={PXB}
+          y1={PYB}
+          x2={tipB[0]}
+          y2={tipB[1]}
+          stroke="#c9a27a"
+          strokeWidth={22}
+          strokeLinecap="round"
+        />
+        <circle
+          cx={PXB}
+          cy={PYB}
+          r={30}
+          fill="#d9a87a"
+          stroke="#000"
+          strokeWidth={6}
+        />
+
+        {/* scia dell'ansa e frusta */}
+        {sciaF.map((p, k) =>
+          p ? (
+            <circle
+              key={k}
+              cx={p[0]}
+              cy={p[1]}
+              r={10 - k}
+              fill={stile.verde}
+              opacity={0.55 - k * 0.06}
+            />
+          ) : null,
+        )}
+        <path
+          d={fr.d}
+          fill="none"
+          stroke={stile.verde}
+          strokeWidth={10}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          style={{ filter: `drop-shadow(0 0 10px ${stile.verde})` }}
+        />
+        <circle
+          cx={PXF}
+          cy={PYF}
+          r={30}
+          fill="#d9a87a"
+          stroke="#000"
+          strokeWidth={6}
+        />
+        {/* lo schiocco */}
+        {lampo > 0
+          ? Array.from({ length: 12 }, (_, k) => {
+              const a = (k / 12) * Math.PI * 2;
+              const r0 = 20 + 60 * (1 - lampo);
+              const r1 = r0 + 70 * lampo;
+              return (
+                <line
+                  key={k}
+                  x1={tipF[0] + r0 * Math.cos(a)}
+                  y1={tipF[1] + r0 * Math.sin(a)}
+                  x2={tipF[0] + r1 * Math.cos(a)}
+                  y2={tipF[1] + r1 * Math.sin(a)}
+                  stroke={stile.bianco}
+                  strokeWidth={8}
+                  strokeLinecap="round"
+                  opacity={lampo}
+                />
+              );
+            })
+          : null}
+        {lampo > 0 ? (
+          <circle
+            cx={tipF[0]}
+            cy={tipF[1]}
+            r={40 + 160 * (1 - lampo)}
+            fill="none"
+            stroke={stile.verde}
+            strokeWidth={6}
+            opacity={lampo}
+          />
+        ) : null}
+      </svg>
     </AbsoluteFill>
   );
 };
 
-export const FrustaProva: React.FC = () => (
-  <Frusta durata={240} avvio={20} schiocco={9999} />
-);
+export const FrustaProva: React.FC = () => <Frusta durata={150} avvio={15} />;
