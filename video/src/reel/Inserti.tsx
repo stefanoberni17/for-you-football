@@ -20,7 +20,10 @@ import {
   Numeri,
   Ponte,
 } from "./Grafiche";
+import { Frusta } from "./Frusta";
+import { Pezzi } from "./Pezzi";
 import { stile } from "./stile";
+import { Tiro } from "./Tiro";
 import type { Inserto } from "./tipi";
 
 const USCITA_FRAME = 8;
@@ -370,6 +373,27 @@ export const Inserti: React.FC<{
                     sinistra={rel(ins.sinistra)}
                     destra={rel(ins.destra)}
                     centro={rel(ins.centro)}
+                  />
+                ) : ins.tipo === "frusta" ? (
+                  <Frusta
+                    durata={durata}
+                    avvio={rel(ins.colpo)}
+                    fineColpo={rel(ins.fineColpo)}
+                    schiocco={rel(ins.schiocco)}
+                  />
+                ) : ins.tipo === "tiro" ? (
+                  <Tiro
+                    durata={durata}
+                    pezzi={ins.pezzi.map(rel)}
+                    pallone={rel(ins.pallone)}
+                  />
+                ) : ins.tipo === "pezzi" ? (
+                  <Pezzi
+                    durata={durata}
+                    titoli={ins.titoli.map((t) => ({
+                      frame: rel(t.quando),
+                      testo: t.testo,
+                    }))}
                   />
                 ) : (
                   <Finale durata={durata} righe={ins.righe} />

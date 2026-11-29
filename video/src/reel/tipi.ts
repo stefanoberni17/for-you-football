@@ -106,6 +106,27 @@ export type Inserto =
       centro: number;
     }
   | {
+      tipo: "frusta"; // scena a tutto schermo: bastone contro frusta, km/h
+      da: number;
+      a: number;
+      colpo: number; // parte il colpo della mano
+      fineColpo: number; // la mano si ferma
+      schiocco: number; // la punta schiocca
+    }
+  | {
+      tipo: "tiro"; // scena a tutto schermo: anca, coscia, gamba, piede, pallone
+      da: number;
+      a: number;
+      pezzi: [number, number, number, number];
+      pallone: number;
+    }
+  | {
+      tipo: "pezzi"; // scena a tutto schermo: sagoma che si muove un pezzo alla volta
+      da: number;
+      a: number;
+      titoli: { quando: number; testo: string }[];
+    }
+  | {
       tipo: "finale"; // frase di chiusura grande al centro
       da: number;
       a: number;

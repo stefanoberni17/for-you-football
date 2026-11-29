@@ -1013,7 +1013,8 @@ export const GancioForte: React.FC<{
   riga2: string;
   quando2: number; // frame della seconda riga
   durata: number;
-}> = ({ riga1, riga2, quando2, durata }) => {
+  frecce?: boolean; // freccia su e giù accanto alle righe
+}> = ({ riga1, riga2, quando2, durata, frecce = false }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const a = spring({ frame, fps, config: { damping: 11, stiffness: 180 } });
@@ -1030,9 +1031,9 @@ export const GancioForte: React.FC<{
   const k = frame - quando2;
   const scossa = k >= 0 && k < 10 ? Math.sin(k * 2.6) * (10 - k) * 2.2 : 0;
   const riga: React.CSSProperties = {
-    fontFamily: stile.font,
-    fontWeight: 800,
-    fontSize: 104,
+    fontFamily: stile.fontGancio,
+    fontWeight: 400,
+    fontSize: 118,
     lineHeight: 1,
     textTransform: "uppercase",
     textAlign: "center",
@@ -1078,8 +1079,8 @@ export const GancioForte: React.FC<{
           opacity: Math.min(1, a * 1.5),
         }}
       >
-        {freccia(true, stile.verde, a)}
-        <div style={{ ...riga, color: stile.bianco, maxWidth: 800 }}>
+        {frecce ? freccia(true, stile.verde, a) : null}
+        <div style={{ ...riga, color: stile.bianco, maxWidth: 940 }}>
           {riga1}
         </div>
       </div>
@@ -1093,8 +1094,8 @@ export const GancioForte: React.FC<{
           transform: `scale(${frame >= quando2 ? 2.2 - 1.2 * b : 0}) translateX(${scossa}px) rotate(${-2 * b}deg)`,
         }}
       >
-        {freccia(false, ROSSO, b)}
-        <div style={{ ...riga, color: ROSSO, maxWidth: 800 }}>{riga2}</div>
+        {frecce ? freccia(false, ROSSO, b) : null}
+        <div style={{ ...riga, color: ROSSO, maxWidth: 940 }}>{riga2}</div>
       </div>
     </AbsoluteFill>
   );

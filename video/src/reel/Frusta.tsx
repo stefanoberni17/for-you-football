@@ -12,7 +12,7 @@ import { stile } from "./stile";
 
 const FONDO = "#08170f";
 const N = 24; // pezzi della frusta
-const L = 540; // lunghezza (px)
+const L = 440; // lunghezza (px)
 const ANG_A = (-40 * Math.PI) / 180; // partenza: in alto
 const ANG_B = (22 * Math.PI) / 180; // arrivo: in basso a destra
 const SWING = [0.3, 1.0] as const; // il colpo della mano (s)
@@ -141,7 +141,11 @@ const Etichetta: React.FC<{ testo: string; colore: string }> = ({
 export const Frusta: React.FC<{
   durata: number;
   avvio: number; // frame in cui parte il movimento
-}> = ({ durata, avvio }) => {
+  // Facoltativo: frame in cui finisce il colpo e in cui schiocca, per allineare il
+  // rallentatore alla voce (il tempo dell'animazione si stira tra questi punti).
+  fineColpo?: number;
+  schiocco?: number;
+}> = ({ durata, avvio, fineColpo: fineColpoF, schiocco: schioccoF }) => {
   const frame = useCurrentFrame();
   const vis = Math.min(
     interpolate(frame, [0, 8], [0, 1], { extrapolateRight: "clamp" }),
@@ -150,7 +154,16 @@ export const Frusta: React.FC<{
       extrapolateRight: "clamp",
     }),
   );
-  const u = Math.max(0, (frame - avvio) / FPS);
+  const fc = fineColpoF ?? avvio + (SWING[1] - SWING[0]) * FPS;
+  const sc = schioccoF ?? fc + (SCHIOCCO_S - SWING[1]) * FPS;
+  const u =
+    frame < avvio
+      ? 0
+      : frame < fc
+        ? interpolate(frame, [avvio, fc], [SWING[0], SWING[1]])
+        : frame < sc
+          ? interpolate(frame, [fc, sc], [SWING[1], SCHIOCCO_S])
+          : SCHIOCCO_S + (frame - sc) / FPS;
 
   // Contatori
   const kmhB = KMH_BASTONE * velMano(u);
@@ -169,7 +182,7 @@ export const Frusta: React.FC<{
 
   // Bastone
   const PXB = 190;
-  const PYB = 720;
+  const PYB = 560;
   const aB = angolo(u);
   const tipB: Punto = [PXB + L * Math.cos(aB), PYB + L * Math.sin(aB)];
   const sciaB = Array.from({ length: 8 }, (_, k) => {
@@ -179,7 +192,7 @@ export const Frusta: React.FC<{
 
   // Frusta
   const PXF = 190;
-  const PYF = 1480;
+  const PYF = 1080;
   const fp = frusta(u, PXF, PYF);
   const tipF = fp[fp.length - 1];
   const sciaF = Array.from({ length: 10 }, (_, k) => {
@@ -216,10 +229,10 @@ export const Frusta: React.FC<{
         />
       </div>
 
-      <div style={{ position: "absolute", left: 60, top: 990 }}>
+      <div style={{ position: "absolute", left: 60, top: 760 }}>
         <Etichetta testo="FRUSTA" colore={stile.verde} />
       </div>
-      <div style={{ position: "absolute", right: 60, top: 1000 }}>
+      <div style={{ position: "absolute", right: 60, top: 770 }}>
         <Contatore
           kmh={schiocco ? KMH_SUONO : kmhF}
           colore={stile.verde}
@@ -332,4 +345,4 @@ export const Frusta: React.FC<{
   );
 };
 
-export const FrustaProva: React.FC = () => <Frusta durata={150} avvio={15} />;
+export const FrustaProva: React.FC = () => <Frusta durata={150} avvio={24} />;
