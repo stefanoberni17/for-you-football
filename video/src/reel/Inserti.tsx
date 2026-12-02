@@ -21,6 +21,7 @@ import {
   Ponte,
 } from "./Grafiche";
 import { Frusta } from "./Frusta";
+import { Frasi, Lista, Panca } from "./Panca";
 import { Pezzi } from "./Pezzi";
 import { stile } from "./stile";
 import { Tiro } from "./Tiro";
@@ -386,6 +387,26 @@ export const Inserti: React.FC<{
                     durata={durata}
                     pezzi={ins.pezzi.map(rel)}
                     pallone={rel(ins.pallone)}
+                  />
+                ) : ins.tipo === "lista" ? (
+                  <Lista
+                    durata={durata}
+                    titolo={ins.titolo}
+                    voci={ins.voci.map((v) => ({ ...v, frame: rel(v.quando) }))}
+                  />
+                ) : ins.tipo === "panca" ? (
+                  <Panca
+                    durata={durata}
+                    voci={ins.voci.map((v) => ({ ...v, frame: rel(v.quando) }))}
+                  />
+                ) : ins.tipo === "frasi" ? (
+                  <Frasi
+                    durata={durata}
+                    velo={ins.velo}
+                    righe={ins.righe.map((r) => ({
+                      ...r,
+                      frame: rel(r.quando),
+                    }))}
                   />
                 ) : ins.tipo === "pezzi" ? (
                   <Pezzi

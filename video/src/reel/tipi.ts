@@ -127,6 +127,31 @@ export type Inserto =
       titoli: { quando: number; testo: string }[];
     }
   | {
+      tipo: "lista"; // scena a tutto schermo: titolo grande e voci che si accendono
+      da: number;
+      a: number;
+      titolo: string;
+      voci: { quando: number; testo: string }[];
+    }
+  | {
+      tipo: "panca"; // scena a tutto schermo: panca piana, si muovono solo le braccia
+      da: number;
+      a: number;
+      voci: { quando: number; testo: string }[];
+    }
+  | {
+      tipo: "frasi"; // frasi grandi per pagine (velo: girato visibile sotto)
+      da: number;
+      a: number;
+      velo?: boolean;
+      righe: {
+        quando: number;
+        testo: string;
+        colore?: "verde" | "rosso";
+        pagina?: boolean;
+      }[];
+    }
+  | {
       tipo: "finale"; // frase di chiusura grande al centro
       da: number;
       a: number;
