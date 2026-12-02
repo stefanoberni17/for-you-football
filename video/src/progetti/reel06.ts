@@ -4,9 +4,11 @@ import type { ReelProps } from "../reel/tipi";
 // Struttura da Reel: gancio contro corrente, prova da fare adesso, la panca su una linea
 // sola, il dubbio (forte in palestra, rigido in campo), la variante FYF, domanda finale.
 // Voce "Stef" (Eleven v4, 59,4" accelerata ×1,15, da 0,3") mixata in reel06.mp4, parole da
-// Scribe divise per 1,15 + 0,3". reel06.mp4 = classici 13,7-16,3" a 0,45x (0-5,8") · fermo
-// sotto "prova" e panca · classici 16,3-19,3" a 0,725x (19,26-23,4") · fermo sotto le frasi ·
-// FYF 22,5-40,7" a 0,93x (32,8-52,3").
+// Scribe divise per 1,15 + 0,3". Settima versione (2/12, Ste: meno fondo nero): le scritte
+// stanno sopra il girato con un velo. reel06.mp4 = classici 13,7-16,3" a 0,45x (0-5,8") ·
+// Ste che si prepara 2-11" (sotto "Prova adesso") · fermo con zoom lento sui classici a 15,2"
+// (sotto la panca) · classici 16,3-19,3" a 0,725x (19,26-23,4") · fermo con zoom a 18,6"
+// (sotto le frasi) · FYF 22,5-42" a velocità vera (32,8-52,3").
 const parole: ReelProps["parole"] = [
   ["Smetti", 0.37, 0.72],
   ["di", 0.79, 0.86],

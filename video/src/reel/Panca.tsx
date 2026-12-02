@@ -10,9 +10,12 @@ import { stile } from "./stile";
 // Scene a tutto schermo per il Reel della panca.
 // - Lista: un titolo e voci che si accendono una alla volta (es. "Prova adesso").
 // - Panca: sagoma distesa sulla panca, si muovono solo le braccia, il bilanciere sale e
-//   scende sempre sulla stessa linea; tre etichette si accendono sulle parole.
+//   scende sempre sulla stessa linea; tre etichette si accendono sulle parole. Il gomito
+//   scende sotto il busto e l'avambraccio resta quasi verticale, come nella panca vera.
 
-const FONDO = "#08170f";
+// Velo scuro sopra il girato (che sotto si muove o resta fermo con uno zoom lento).
+const VELO = "rgba(6, 18, 12, 0.55)";
+const CARTA = "rgba(8, 23, 15, 0.86)";
 const SPENTO = "rgba(255,255,255,0.3)";
 
 const useVis = (durata: number) => {
@@ -72,7 +75,7 @@ export const Lista: React.FC<{
   return (
     <AbsoluteFill
       style={{
-        background: FONDO,
+        background: VELO,
         opacity: vis,
         alignItems: "center",
         paddingTop: 260,
@@ -85,6 +88,8 @@ export const Lista: React.FC<{
           lineHeight: 1,
           color: stile.verde,
           textTransform: "uppercase",
+          WebkitTextStroke: "14px #000000",
+          paintOrder: "stroke fill",
           transform: `scale(${1.6 - 0.6 * t})`,
           opacity: Math.min(1, t * 1.4),
         }}
@@ -120,24 +125,21 @@ export const Panca: React.FC<{
   const ciclo = (frame % 48) / 48;
   const giu = ciclo < 0.6 ? ciclo / 0.6 : 1 - (ciclo - 0.6) / 0.4;
   const lisc = giu * giu * (3 - 2 * giu);
-  const S: Punto = [470, 930]; // spalla
-  const ALTO = 560;
-  const BASSO = 840;
-  const barY = ALTO + (BASSO - ALTO) * lisc;
-  const LB = 175; // braccio e avambraccio
-  const d = S[1] - barY;
-  const half = Math.min(LB, d / 2);
-  const gomito: Punto = [
-    S[0] + Math.sqrt(Math.max(0, LB * LB - half * half)),
-    S[1] - d / 2,
-  ];
-  const mano: Punto = [S[0], barY];
+  const PANCA_Y = 1000; // piano della panca
+  const S: Punto = [430, 930]; // spalla
+  const LF = 170; // avambraccio
+  // La mano: in alto sopra la spalla, in basso sul petto (un po' verso i piedi).
+  const mano: Punto = [430 + 52 * lisc, 650 + (858 - 650) * lisc];
+  // L'avambraccio resta verticale sotto il bilanciere: in alto il braccio è dritto sopra
+  // la spalla, in basso il gomito scende sotto il busto, accanto alla panca.
+  const gomito: Punto = [mano[0], mano[1] + LF];
+  const ARTO = { strokeLinecap: "round" as const, stroke: stile.verde };
   return (
-    <AbsoluteFill style={{ background: FONDO, opacity: vis }}>
+    <AbsoluteFill style={{ background: VELO, opacity: vis }}>
       <div
         style={{
           position: "absolute",
-          top: 140,
+          top: 120,
           width: "100%",
           display: "flex",
           flexDirection: "column",
@@ -152,113 +154,108 @@ export const Panca: React.FC<{
       <svg
         width={1080}
         height={1920}
-        style={{ position: "absolute", top: 70, left: 0 }}
+        style={{ position: "absolute", top: 0, left: 0 }}
       >
+        <rect x={110} y={500} width={860} height={720} rx={44} fill={CARTA} />
+        {/* pavimento e panca */}
+        <line
+          x1={160}
+          y1={1170}
+          x2={920}
+          y2={1170}
+          stroke="rgba(255,255,255,0.15)"
+          strokeWidth={6}
+        />
+        <rect
+          x={210}
+          y={PANCA_Y}
+          width={530}
+          height={30}
+          rx={10}
+          fill="rgba(255,255,255,0.22)"
+        />
+        <rect
+          x={260}
+          y={PANCA_Y + 30}
+          width={24}
+          height={140}
+          fill="rgba(255,255,255,0.22)"
+        />
+        <rect
+          x={670}
+          y={PANCA_Y + 30}
+          width={24}
+          height={140}
+          fill="rgba(255,255,255,0.22)"
+        />
+        {/* corpo disteso, fermo: testa, busto (petto più alto), gambe a terra */}
+        <circle cx={275} cy={940} r={52} fill="#3a4a41" />
+        <path
+          d={`M 335 ${PANCA_Y} L 335 905 Q 345 872 410 866 Q 520 856 580 900 Q 640 930 700 938 L 700 ${PANCA_Y} Z`}
+          fill="#3a4a41"
+        />
+        <line
+          x1={690}
+          y1={965}
+          x2={830}
+          y2={905}
+          stroke="#3a4a41"
+          strokeWidth={60}
+          strokeLinecap="round"
+        />
+        <line
+          x1={830}
+          y1={905}
+          x2={860}
+          y2={1150}
+          stroke="#3a4a41"
+          strokeWidth={46}
+          strokeLinecap="round"
+        />
         {/* linea della spinta: sempre la stessa */}
         <line
-          x1={S[0] + 150}
-          y1={ALTO - 30}
-          x2={S[0] + 150}
-          y2={BASSO + 20}
+          x1={600}
+          y1={620}
+          x2={600}
+          y2={850}
           stroke={stile.verde}
           strokeWidth={8}
           strokeDasharray="18 16"
           opacity={0.8}
         />
-        <polygon
-          points={`${S[0] + 150},${ALTO - 60} ${S[0] + 130},${ALTO - 25} ${S[0] + 170},${ALTO - 25}`}
-          fill={stile.verde}
-        />
-        {/* panca */}
-        <rect
-          x={200}
-          y={975}
-          width={560}
-          height={34}
-          rx={10}
-          fill="rgba(255,255,255,0.18)"
-        />
-        <rect
-          x={260}
-          y={1009}
-          width={26}
-          height={150}
-          fill="rgba(255,255,255,0.18)"
-        />
-        <rect
-          x={680}
-          y={1009}
-          width={26}
-          height={150}
-          fill="rgba(255,255,255,0.18)"
-        />
-        {/* corpo disteso, fermo */}
-        <circle
-          cx={300}
-          cy={925}
-          r={52}
-          fill="none"
-          stroke={SPENTO}
-          strokeWidth={12}
-        />
-        <line
-          x1={360}
-          y1={945}
-          x2={720}
-          y2={945}
-          stroke={SPENTO}
-          strokeWidth={56}
-          strokeLinecap="round"
-        />
-        <line
-          x1={720}
-          y1={945}
-          x2={860}
-          y2={860}
-          stroke={SPENTO}
-          strokeWidth={42}
-          strokeLinecap="round"
-        />
-        <line
-          x1={860}
-          y1={860}
-          x2={900}
-          y2={1160}
-          stroke={SPENTO}
-          strokeWidth={36}
-          strokeLinecap="round"
-        />
-        {/* braccia: l'unica cosa che si muove */}
-        <line
-          x1={S[0]}
-          y1={S[1]}
-          x2={gomito[0]}
-          y2={gomito[1]}
-          stroke={stile.verde}
-          strokeWidth={34}
-          strokeLinecap="round"
-          style={{ filter: `drop-shadow(0 0 14px ${stile.verde})` }}
-        />
-        <line
-          x1={gomito[0]}
-          y1={gomito[1]}
-          x2={mano[0]}
-          y2={mano[1]}
-          stroke={stile.verde}
-          strokeWidth={30}
-          strokeLinecap="round"
-          style={{ filter: `drop-shadow(0 0 14px ${stile.verde})` }}
-        />
-        {/* bilanciere visto di lato: disco */}
+        <polygon points="600,585 580,622 620,622" fill={stile.verde} />
+        {/* disco del bilanciere, dietro alle braccia */}
         <circle
           cx={mano[0]}
-          cy={barY}
-          r={78}
-          fill="#1d2b23"
-          stroke={stile.bianco}
+          cy={mano[1]}
+          r={92}
+          fill="rgba(255,255,255,0.06)"
+          stroke="rgba(255,255,255,0.55)"
           strokeWidth={10}
         />
-        <circle cx={mano[0]} cy={barY} r={16} fill={stile.bianco} />
+        {/* braccia: l'unica cosa che si muove */}
+        <g style={{ filter: `drop-shadow(0 0 12px ${stile.verde})` }}>
+          <line
+            x1={S[0]}
+            y1={S[1]}
+            x2={gomito[0]}
+            y2={gomito[1]}
+            strokeWidth={38}
+            {...ARTO}
+          />
+          <line
+            x1={gomito[0]}
+            y1={gomito[1]}
+            x2={mano[0]}
+            y2={mano[1]}
+            strokeWidth={30}
+            {...ARTO}
+          />
+        </g>
+        <circle cx={S[0]} cy={S[1]} r={22} fill={stile.verde} />
+        <circle cx={gomito[0]} cy={gomito[1]} r={20} fill={stile.verde} />
+        {/* bilanciere: il punto della sbarra in mano */}
+        <circle cx={mano[0]} cy={mano[1]} r={18} fill={stile.bianco} />
       </svg>
     </AbsoluteFill>
   );
@@ -287,7 +284,7 @@ export const Frasi: React.FC<{
   return (
     <AbsoluteFill
       style={{
-        background: velo ? "rgba(6, 18, 12, 0.72)" : FONDO,
+        background: velo ? "rgba(6, 18, 12, 0.6)" : VELO,
         opacity: vis,
         alignItems: "center",
         paddingTop: 300,
