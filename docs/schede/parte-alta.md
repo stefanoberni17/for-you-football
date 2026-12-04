@@ -555,7 +555,7 @@ Per correggere: scrivi qui sotto nella PR o in chat il nome dell'esercizio e la 
 **Sicurezza:** Fastidio alla spalla o alla schiena: riduci il carico o l'escursione.
 
 ### Kettlebell Bent-Over Row with Rotation
-`fpa-kettlebell-bent-over-row-with-rotation` · per lato · reps · kettlebell · [video](https://youtu.be/52rtCEWNbPc)
+`fpa-kettlebell-bent-over-row-with-rotation` · per lato · reps · kettlebell · [video](https://youtube.com/shorts/31nX6RPOAA4)
 
 **Esecuzione**
 1. In piedi, kettlebell in una mano, ginocchia piegate e busto inclinato in avanti con la schiena neutra, mano libera appoggiata sulla coscia o libera.

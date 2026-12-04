@@ -1,179 +1,394 @@
-# Video da registrare — FYF Training (7 set 2026)
+# Video da registrare — FYF Training (aggiornata al 4/12/2026)
 
-Esercizi **attivi e usati nei blocchi completi** senza video, ordinati per numero di blocchi in cui compaiono (= quante volte un atleta li vedrà). Include i 15 esercizi della libreria standard Everfit il cui video (S3 privato) non si apre dall'app: tolti dal catalogo, da registrare. Gli esercizi con ✍️ hanno già una descrizione scritta nell'app (da rivedere).
+Esercizi **attivi** senza un video del canale For You (`@foryoufunctionalyogafootba9246`): o non hanno video («manca») o ne hanno uno di un altro canale.
+Autore di ogni video controllato uno per uno con oEmbed di YouTube il 4/12; canale riscansionato lo stesso giorno (143 video).
+«Volte nei piani» = quante volte l'esercizio è comparso nei piani generati in produzione (tutti gli atleti), «blocchi» = in quanti blocchi completi della libreria.
+Quando lo stesso esercizio sta sia in una scala sia nel catalogo, la riga è una sola: un video vale per tutti e due.
 
-Totale: 80 esercizi. Rigenerare la lista: vedi sezione in fondo.
+Totale: 197 esercizi — 79 già usciti nei piani, 57 nei blocchi, 53 solo nelle scale alte o mai usati, 8 dove forse basta il testo.
 
-## Tecnica (palleggi, muro, tiro, conduzione) (26)
+**Collegati il 4/12 senza registrare niente:** Kettlebell Bent-Over Row with Rotation → il tuo «Rematore con kettlebell»; Hamstring bridge a una gamba sul rialzo (scala, gradino 5) e la sua versione eccentrica (gradino 6) → i tuoi due short sull'hamstring bridge.
 
-| Esercizio | Livello | Blocchi | Esempio | Descrizione |
-|---|---|---|---|---|
-| Palleggi al muro liberi freestyle | B | 18 | Fascia e tecnica Funzionale A2 | ✍️ |
-| Box dribbling + passaggio | B | 12 | Drbbling A2 | ✍️ |
-| Box dribbling bassa intensità | - | 10 | Drbbling A2 | ✍️ |
-| Calcio in alto e tiro in porta | B | 7 | Tecnica Applicata A1 | ✍️ |
-| palleggi al muro 2 tocchi - controllo interno, passaggio collo | B | 7 | Tecnica A3 Muro 2 tocchi | ✍️ |
-| Palleggi al muro 2 tocchi | B | 6 | Tecnica A3 Muro 2 tocchi | ✍️ |
-| Palleggi al muro 2 tocchi - controllo esterno, passaggio collo | A | 6 | Tecnica A3 Muro 2 tocchi | ✍️ |
-| Palleggi solo collo 3 tocchi alternati - TECNICA | B | 6 | Tecnica Palleggi A1 | ✍️ |
-| Passaggi al muro 5-10mt alto-basso | B | 6 | Tecnica A2 Muro | ✍️ |
-| Palleggi solo Collo | B | 5 | Tecnica Palleggi A1 | ✍️ |
-| Passaggi al muro 2 tocchi - stop di esterno, passaggio collo - Tecnica | B | 5 | Tecnica A1 Muro | ✍️ |
-| Passaggi liberi al muro - Tecnica | B | 5 | Passaggi al Muro - Tecnica di base | ✍️ |
-| Palleggi solo testa | - | 4 | Tecnica Palleggi B1 | ✍️ |
-| Palleggi solo un piede - Tecnica | B | 4 | Tecnica Palleggi B1 | ✍️ |
-| Passaggi al muro in difficoltà | B | 4 | Tecnica A2 Muro | ✍️ |
-| Passaggi al muro 1 tocco collo - Tecnica | B | 3 | Passaggi al Muro - Tecnica di base | ✍️ |
-| Passaggi al muro 1 tocco interno - Tecnica | B | 3 | Passaggi al Muro - Tecnica di base | ✍️ |
-| Palleggi al muro 1 tocco libero | B | 2 | Tecnica palleggi A2 | ✍️ |
-| Palleggi al muro 1 tocco solo interno | B | 2 | Tecnica palleggi A2 | ✍️ |
-| Palleggi liberi + calcio alto - Tecnica | B | 2 | Tecnica Palleggi B2 - tecnica di base | ✍️ |
-| Passaggi al muro - Controllo suola, sposto palla | B | 2 | Tecnica A1 Muro | ✍️ |
-| Tiri - rigore alla traversa | B | 2 | tiri in porta - Tecnica di tiro A1 | ✍️ |
-| tiri - rigore al palo | B | 2 | tiri in porta - Tecnica di tiro A1 | ✍️ |
-| Palleggi coscia e collo | B | 1 | Tecnica al Muro, passaggi e controllo A1 | ✍️ |
-| Palleggi solo interno - Tecnica | B | 1 | Tecnica Palleggi B3 - Tecnica di Base | ✍️ |
-| Passaggi a 10mt alternati, primo tocco suola - Tecnica | B | 1 | Passaggi al Muro - Tecnica di base | ✍️ |
+**Da decidere con Ste:** «Kettlebell clean per calciatori» (`dNhClQ0c3LA`) è il Dead Clean o il Rotational Clean? «Piegamenti FYF su kettlebell» (`Y3escO8keAg`) non ha un esercizio nel catalogo: va aggiunto?
 
-### Tecnica composta (26/10)
+## 1. Già usciti nei piani veri (da registrare per primi) (79)
 
-| Esercizio | Livello | Dove | Descrizione |
-|---|---|---|---|
-| Shooting Warm-Up: 10 + 10 at the Crossbar (`ttir-riscaldamento-traversa`) | B | in testa a ogni `te-tiro` (il riscaldamento al tiro di Ste) | scritta |
+### Riscaldamento e rolling
 
-## Riscaldamento e fascia (10)
+| Esercizio | Livello | Video | Dove | Nota | id |
+|---|---|---|---|---|---|
+| Tennis Ball Under the Foot | B | manca | 67 volte nei piani, in 20 blocchi |  | `risc-fascia-adhesion-tennis-ball` |
+| Calf Foam Roll | B | manca | 60 volte nei piani, in 1 blocco |  | `risc-calves-foam-roll` |
+| Hamstring Foam Roll | B | manca | 60 volte nei piani, in 1 blocco |  | `risc-hamstring-foam-roll` |
+| Quadriceps Foam Roll | B | manca | 60 volte nei piani, in 1 blocco |  | `risc-quadriceps-foam-roll` |
+| Warm-Up Stride | B | manca | 24 volte nei piani, in 37 blocchi |  | `risc-allungo-riscaldamento` |
+| Peroneals Foam Roll | B | manca | 22 volte nei piani, in 1 blocco |  | `risc-peroneals-foam-roll` |
+| Piriformis Foam Roll | B | manca | 22 volte nei piani, in 1 blocco |  | `risc-piriformis-foam-roll` |
+| Rhomboids Foam Roll | B | manca | 22 volte nei piani, in 1 blocco |  | `risc-rhomboids-foam-roll` |
+| Plantar Fascia Foam Roll | B | di un altro canale (Central Athlete) | 13 volte nei piani, in 3 blocchi |  | `risc-foam-roll-plantar-fascia` |
+| Fascia Standing Meditation | B | manca | 10 volte nei piani, in 7 blocchi |  | `risc-fascia-standing-meditation` |
+| Hip External Rotation Skip | B | di un altro canale (Central Athlete) | 1 volta nei piani, in 1 blocco |  | `risc-hip-external-rotation-skip` |
 
-| Esercizio | Livello | Blocchi | Esempio | Descrizione |
-|---|---|---|---|---|
-| Palleggi Freestyle - Tecnica | B | 20 | Fascia e tecnica Funzionale A2 | ✍️ |
-| Fascia adhesion tennis ball | B | 17 | Fascia Foundation 2 | ✍️ |
-| Allungo riscaldamento | B | 7 | Metabolico A1 | ✍️ |
-| Mobilità libera (riscaldamento velocità, 25/9: caviglie, anche, bacino, spalle) | B | 1 | Riscaldamento velocità | ✍️ |
-| Corsa lenta (riscaldamento velocità) | B | 1 | Riscaldamento velocità | ✍️ |
-| Fascia Standing Meditation | B | 7 | Fascia Foundation 2 | ✍️ |
-| Calves Foam Roll | B | 1 | Fascia Training - Rolling and fascia adhesion | ✍️ |
-| Hamstring Foam Roll | B | 1 | Fascia Training - Rolling and fascia adhesion | ✍️ |
-| Peroneals Foam Roll | B | 1 | Fascia Training - Rolling and fascia adhesion | ✍️ |
-| Piriformis Foam Roll | B | 1 | Fascia Training - Rolling and fascia adhesion | ✍️ |
-| Quadriceps Foam Roll | B | 1 | Fascia Training - Rolling and fascia adhesion | ✍️ |
-| Rhomboids Foam Roll | B | 1 | Fascia Training - Rolling and fascia adhesion | ✍️ |
+### Parte alta
 
-## Velocità, resistenza, pliometria (7)
+| Esercizio | Livello | Video | Dove | Nota | id |
+|---|---|---|---|---|---|
+| One-Arm Decline Push-Up | A | manca | 44 volte nei piani, in 1 blocco | vale anche per «Piegamenti 1 braccio declinati (scala, gradino 8)» | `fpa-one-arm-push-up-decline` |
+| Typewriter / full moon | - | manca | 31 volte nei piani |  | `pull-8` |
+| Gorilla Row | B | manca | 26 volte nei piani |  | `fpa-gorilla-row` |
+| Kettlebell Windmill (Advanced) | A | di un altro canale (Ambitious Athletics) | 23 volte nei piani, in 1 blocco |  | `fpa-kettlebell-advanced-windmill` |
+| Handstand Push-Up | PRO | manca | 22 volte nei piani |  | `fpa-handstand-push-up` |
+| Archer Pull-Up | A | manca | 21 volte nei piani | vale anche per «Archer pull-up (scala, gradino 7)» | `fpa-archer-pullup` |
+| Australian Pull-Up | B | manca | 20 volte nei piani | vale anche per «Australian pull-up gambe tese (scala, gradino 2)» | `fpa-trazioni-australiane` |
+| Piegamenti sulle ginocchia | - | manca | 13 volte nei piani |  | `push-1` |
+| Pull-up assistito (elastico/appoggio) | - | manca | 13 volte nei piani |  | `pull-4` |
+| One-Arm Push-Up | PRO | manca | 10 volte nei piani | vale anche per «Piegamenti 1 braccio orizzontali (scala, gradino 7)» | `fpa-one-arm-push-up` |
+| Archer Push-Up | A | manca | 6 volte nei piani, in 4 blocchi | vale anche per «Piegamenti arciere (scala, gradino 4)» | `fpa-archer-pushup` |
+| Inverted Row (Table or Low Bar) | B | manca | 7 volte nei piani |  | `fpa-rematore-sotto-al-tavolo` |
+| Chin-Up | B | manca | 3 volte nei piani, in 4 blocchi |  | `fpa-chin-up` |
+| Around the World Pull-Up | A | di un altro canale (Bodybuilding.com) | 3 volte nei piani, in 2 blocchi |  | `fpa-pull-up-around-the-world` |
+| Eccentric Handstand Push-Up | PRO | di un altro canale (Central Athlete) | 3 volte nei piani, in 2 blocchi |  | `fpa-eccentric-handstand-push-up` |
+| One-Arm Incline Push-Up | PRO | manca | 1 volta nei piani, in 5 blocchi | vale anche per «Piegamenti 1 braccio inclinati (scala, gradino 6)» | `fpa-one-arm-push-up-incline` |
+| Piegamenti arciere inclinati | - | manca | 1 volta nei piani |  | `push-4` |
 
-| Esercizio | Livello | Blocchi | Esempio | Descrizione |
-|---|---|---|---|---|
-| Sprint | B | 8 | Pliometria Rapidità Velocità A1 | ✍️ |
-| Salto triplo e sprint | A | 6 | Forza Funzionale e Pliometria PRO1 | ✍️ |
-| Fartlek | B | 5 | Fartlek A1 | ✍️ |
-| Salite Sprint | B | 2 | Salite Metabolico A1 | ✍️ |
-| Ripetute | B | 1 | Ripetute A1 | ✍️ |
-| Salite allungo | B | 1 | Salite Metabolico A1 | ✍️ |
-| Squat Jump | A | 1 | Forza Parte Bassa B1 | ✍️ |
+### Core
 
-## Forza e core (28)
+| Esercizio | Livello | Video | Dove | Nota | id |
+|---|---|---|---|---|---|
+| Side Plank with Twist | B | di un altro canale (Central Athlete) | 31 volte nei piani, in 7 blocchi |  | `core2-plank-with-twist` |
+| Reverse Crunch | B | manca | 24 volte nei piani, in 3 blocchi |  | `core2-reverse-crunch` |
+| Isometric Bear Hold | B | manca | 20 volte nei piani, in 10 blocchi |  | `core2-isometric-bear-crawl` |
+| Kettlebell Figure 8 | B | di un altro canale (Central Athlete) | 23 volte nei piani, in 1 blocco |  | `core2-kettlebell-figure-8` |
+| Straight-Leg Bicycle Crunch | B | manca | 14 volte nei piani, in 5 blocchi |  | `core2-bicycle-crunch-straight-leg` |
+| Lower Back Curl | B | manca | 13 volte nei piani, in 1 blocco |  | `core2-lower-back-curl` |
+| Medicine Ball Russian Twist | B | manca | 13 volte nei piani, in 1 blocco | vale anche per «Russian twist / rotazioni controllate (scala, gradino 6)» | `core2-medicine-ball-russian-twist` |
+| Leg Circles (Full Moon Abs) | B | manca | 11 volte nei piani, in 4 blocchi |  | `core2-full-moon-abs` |
+| Bear Crawl (Lateral) | B | manca | 7 volte nei piani, in 14 blocchi |  | `core2-bear-crawl-lateral` |
+| Bear Crawl (Forward) | B | manca | 7 volte nei piani, in 11 blocchi |  | `core2-bear-crawl-linear` |
+| Sit-Up | B | di un altro canale (Central Athlete) | 7 volte nei piani, in 3 blocchi |  | `core2-sit-up` |
+| Arch rocks | - | manca | 5 volte nei piani |  | `lomb-5` |
+| Hollow rocks | - | manca | 5 volte nei piani |  | `core-7` |
+| Arch hold | - | manca | 2 volte nei piani |  | `lomb-4` |
 
-| Esercizio | Livello | Blocchi | Esempio | Descrizione |
-|---|---|---|---|---|
-| Bear Crawl Lateral | B | 6 | Forza Mix P1 | — |
-| Bear Crawl Linear | B | 6 | Forza Mix P1 | — |
-| Bicycle Crunch Straight Leg | B | 5 | Circuito addominali B1 | — |
-| Isometric Bear Crawl | B | 5 | F1 - Forza parte Alta completa | — |
-| Archer Pushup | A | 4 | Forza Parte Alta EMOM B2 | ✍️ |
-| Chin-Up | B | 4 | Forza Mix P1 | — |
-| One Arm Push Up Incline | PRO | 4 | Forza Parte Alta PRO1 | ✍️ |
-| Cable Reverse Crunch | B | 3 | Forza parte alta Pro A2 | ✍️ |
-| Full Moon Abs | B | 3 | Circuito addominali B1 | ✍️ |
-| Reverse Crunch | B | 3 | Circuito addominali B1 | — |
-| Cross Body Mountain Climbers | B | 2 | Forza Parte alta Push corpo libero B3 | — |
-| FY Squat | B | 2 | Forza Prevenzione A1 | ✍️ |
-| Panca Piana Con Bilanciere | B | 2 | Forza Mix P1 | — |
-| Piegamenti sulle ginocchia | - | 2 | F1 - Forza parte Alta completa | ✍️ |
-| Plank con braccio e gamba opposti sollevati | - | 2 | Forza Parte alta Push corpo libero B3 | ✍️ |
-| Pull-up assistito (elastico/appoggio) | - | 2 | F1 - Forza parte Alta completa | ✍️ |
-| Squat | B | 2 | Forza Parte Bassa - forza max | ✍️ |
-| Arm Climb (High to Forearm Plank) | B | 1 | Forza full body HIIT corpo libero - B3 | — |
-| Australian pull-up gambe tese | - | 1 | F1 - Forza parte Alta completa | ✍️ |
-| Bodyweight Squat | B | 1 | HIIT BASE 1 corpo libero | — |
-| Diamond Push Up | B | 1 | Forza full body HIIT corpo libero - B1 | — |
-| Dumbbell Lateral Raise | B | 1 | Forza Parte alta PullP1 | — |
-| Flutter Kick Abs Low | B | 1 | Forza Parte Alta EMOM B4 | — |
-| Hanging Knee Raises | B | 1 | Forza Parte alta PullP1 | ✍️ |
-| Incline Mountain Climbers | B | 1 | HIIT BASE 1 corpo libero | — |
-| Lower Back Curl | B | 1 | F1 - Forza parte Alta completa | ✍️ |
-| Medicine Ball Russian Twist | B | 1 | F1 - Forza parte Alta completa | — |
-| Stacco da terra con bilanciere | A | 1 | Forza max parte bassa PRO1 | — |
+### Forza esplosiva e kettlebell
 
-## Test (fanno parte dei blocchi TEST di Everfit) (9)
+| Esercizio | Livello | Video | Dove | Nota | id |
+|---|---|---|---|---|---|
+| Kettlebell Cross Chop | B | di un altro canale (Central Athlete) | 23 volte nei piani, in 1 blocco |  | `fesp-kettlebell-cross-chop` |
+| Kettlebell Rotational Clean | A | di un altro canale (Dr. Mitch Israel) | 23 volte nei piani, in 1 blocco |  | `fesp-kettlebell-rotational-clean` |
+| Kettlebell Rotational Swing | A | di un altro canale (SHRP Training) | 23 volte nei piani, in 1 blocco |  | `fesp-kettlebell-rotational-swing` |
+| Standing Broad Jump | B | manca | 19 volte nei piani, in 10 blocchi |  | `fesp-salto-in-lungo-da-fermo` |
+| Standing Vertical Jump | B | manca | 19 volte nei piani |  | `fesp-salto-in-alto-da-fermo` |
 
-| Esercizio | Livello | Blocchi | Esempio | Descrizione |
-|---|---|---|---|---|
-| TEST NAVETTA 10mt - 30'' | B | 2 | Resistenza alla Velocità A1 | — |
-| palleggi piedi coscia testa | B | 2 | Tecnica al Muro, passaggi e controllo A1 | — |
-| TEST EQUILIBRIO 1 GAMBA | B | 1 | TEST FORZA PARTE BASSA | — |
-| TEST RESISTENZA 1km | B | 1 | TEST RESISTENZA | — |
-| TEST RESISTENZA 3KM | B | 1 | TEST RESISTENZA | — |
-| TEST VELOCITA' 100M | B | 1 | TEST VELOCITÀ | — |
-| TEST VELOCITA' 50M | B | 1 | TEST VELOCITÀ | — |
-| Test Max Pull up | B | 1 | TEST PARTE ALTA | — |
-| Test Max push up | B | 1 | TEST PARTE ALTA | — |
+### Tecnica: palleggi
 
-## Attivi in catalogo ma non ancora in nessun blocco (19)
+| Esercizio | Livello | Video | Dove | Nota | id |
+|---|---|---|---|---|---|
+| Laces-Only Juggling: 3 Touches Each Foot | B | manca | 19 volte nei piani, in 9 blocchi | vale anche per «Palleggi collo alternato (scala, gradino 1)» | `tpal-palleggi-solo-collo-3-tocchi-alternati-tecnica` |
+| Wall Volleys: Freestyle | B | manca | 6 volte nei piani, in 25 blocchi |  | `tpal-palleggi-al-muro-liberi-freestyle` |
+| Laces-Only Juggling | B | manca | 11 volte nei piani, in 6 blocchi |  | `tpal-palleggi-solo-collo` |
+| Palleggi con occhio chiuso (sx/dx) | - | manca | 10 volte nei piani |  | `pall-8` |
+| Wall Volleys: Inside Control, Laces Pass | B | manca | 5 volte nei piani, in 12 blocchi |  | `tpal-palleggi-al-muro-2-tocchi-controllo-interno-pass` |
+| One-Foot Juggling | B | manca | 6 volte nei piani, in 4 blocchi | vale anche per «Palleggi solo un piede / gamba sospesa (scala, gradino 6)» | `tpal-palleggi-solo-un-piede-tecnica` |
+| Thigh and Laces Juggling | B | manca | 6 volte nei piani, in 1 blocco |  | `tpal-palleggi-coscia-e-collo` |
+| Inside-Only Juggling | B | manca | 5 volte nei piani, in 1 blocco | vale anche per «Palleggi interno (+ solo sx/dx) (scala, gradino 3)» | `tpal-palleggi-solo-interno-tecnica` |
+| Wall Volleys: Two Touches | B | manca | 2 volte nei piani, in 9 blocchi | vale anche per «Palleggi al muro due tocchi (sx/dx/liberi) (scala, gradino 1)» | `tpal-palleggi-al-muro-2-tocchi` |
+| Palleggi palla + pallina da tennis | - | manca | 1 volta nei piani |  | `pall-9` |
 
-Priorità bassa: il planner v2 lavora a blocchi, questi arrivano solo dal planner v1 di riserva o dalla chat.
+### Tecnica: passaggi e muro
 
-- Dragon Flag Tuck (core, A)
-- Dragon Flag Tuck + Ecc (core, A)
-- Plank Su Palla (core, B)
-- Archer Pullup (forza-parte-alta, A)
-- Knee Raises (Con Barra Dip) (forza-parte-alta, B)
-- One Arm Push Up (forza-parte-alta, PRO)
-- One Arm Push Up Deep PRO (forza-parte-alta, PRO)
-- One Arm Pushup (forza-parte-alta, A)
-- Overhead Press Con Manubri In Piedi (forza-parte-alta, B)
-- Panca Inclinata Con Bilanciere (forza-parte-alta, B)
-- Trazioni Australiane (forza-parte-alta, B)
-- Knee Extension (forza-parte-bassa, B)
-- Leg Press (forza-parte-bassa, B)
-- Max Squat 90gradi (forza-parte-bassa, B)
-- Jump 2 Up 1 Down (pliometria-intensiva, A)
-- Allungo (resistenza-metabolico, B)
-- Palleggi solo interno 3 tocchi alternati - TECNICA (tecnica-palleggi, B)
-- Tiri in porta dall'angolo - CROSS (tecnica-tiro, B)
-- tiri - tecnica di tiro (tecnica-tiro, B)
+| Esercizio | Livello | Video | Dove | Nota | id |
+|---|---|---|---|---|---|
+| 10 m Passes with Sole First Touch | B | manca | 10 volte nei piani, in 1 blocco |  | `tpas-passaggi-a-10mt-alternati-primo-tocco-suola-tecn` |
+| Free Wall Passes | B | manca | 7 volte nei piani, in 5 blocchi |  | `tpas-passaggi-liberi-al-muro-tecnica` |
+| Wall Passes 5-10 m: High and Low | B | manca | 6 volte nei piani, in 8 blocchi | vale anche per «Passaggi alti/bassi, distanze 5-10 mt (scala, gradino 7)» | `tpas-passaggi-al-muro-5-10mt-alto-basso` |
+| Wall Passes: One Touch, Inside | B | manca | 6 volte nei piani, in 3 blocchi |  | `tpas-passaggi-al-muro-1-tocco-interno-tecnica` |
+| Occhio chiuso · visione di gioco | - | manca | 2 volte nei piani |  | `muro-8` |
+| Passaggi di prima (conteggio in 2 minuti) | - | manca | 1 volta nei piani |  | `muro-5` |
 
-## Scala gambe a corpo libero (30/9, dalla specifica `docs/training-parte-bassa.md`) (14)
+### Velocità
 
-Esercizi nuovi nel catalogo v1 (`lib/trainingCatalog.ts`), senza video: sono i gradini delle quattro catene squat / affondi / RDL / bridge e gli skip di chiusura. Ordine = dal gradino basso (lo vedono tutti) a quello alto. Hanno tutti la descrizione scritta nell'app (✍️, da rivedere).
+| Esercizio | Livello | Video | Dove | Nota | id |
+|---|---|---|---|---|---|
+| Sprint | B | manca | 8 volte nei piani, in 43 blocchi |  | `vel-sprint` |
+| Triple Jump to Sprint | A | manca | 3 volte nei piani, in 23 blocchi |  | `vel-salto-triplo-e-sprint` |
+| 10 m Sprint | B | manca | 1 volta nei piani |  | `vel-sprint-10-m` |
 
-| Esercizio | Catena · gradino | Id | Descrizione |
-|---|---|---|---|
-| Squat con pausa 3" in basso | squat · 2 | `squat-2` | ✍️ |
-| Squat su una gamba alla panca (box pistol) | squat · 3 | `squat-3` | ✍️ |
-| Pistol assistito | squat · 4 | `squat-4` | ✍️ |
-| Pistol su rialzo o con zavorra | squat · 6 | `squat-6` | ✍️ |
-| Affondo inverso controllato (2") | affondi · 3 | `aff-3` | ✍️ |
-| Shrimp squat | affondi · 7 | `aff-7` | ✍️ |
-| RDL a due gambe a corpo libero | rdl · 1 | `rdl-1` | ✍️ |
-| RDL kickstand | rdl · 2 | `rdl-2` | ✍️ |
-| Single leg RDL ginocchio piegato | rdl · 5 | `rdl-5` | ✍️ (il video v2 è quello con i salti) |
-| Single leg RDL in deficit | rdl · 6 | `rdl-6` | ✍️ |
-| Glute bridge a due gambe | bridge · 1 | `bridge-1` | ✍️ |
-| Glute bridge con pausa 3" in alto | bridge · 2 | `bridge-2` | ✍️ |
-| Hip thrust a una gamba, spalle sul rialzo | bridge · 4 | `bridge-4` | ✍️ |
-| Hamstring bridge a una gamba, tallone sul rialzo | bridge · 5 | `bridge-5` | ✍️ (il v2 `fpb-elevated-hamstring-bridge-single-leg` non ha video) |
-| Hamstring bridge a una gamba, eccentrico | bridge · 6 | `bridge-6` | ✍️ (idem, v2 senza video) |
-| B-skip | chiusura | `skip-b` | ✍️ |
-| B-skip in avanzamento con corsa | chiusura (gradini alti) | `skip-b-corsa` | ✍️ |
+### Fascia
 
-Squat a corpo libero (`squat-1`) ha solo la nota v2 senza video: se se ne registra uno, vale per il test base.
+| Esercizio | Livello | Video | Dove | Nota | id |
+|---|---|---|---|---|---|
+| Freestyle Juggling | B | manca | 12 volte nei piani, in 27 blocchi |  | `fasc-palleggi-freestyle-tecnica` |
+| B-skip | - | manca | 1 volta nei piani |  | `skip-b` |
 
-## Video tolti perché mostravano un altro esercizio (10/11, Ste)
+### Tecnica: tiro
 
-| Esercizio | Dove | Video che c'era |
-|---|---|---|
-| Piegamenti 1 braccio declinati (`push-8`, ultimo gradino della scala di spinta) | scala skill, test, sedute di parte alta | quello dei piegamenti declinati a due braccia |
-| Plank (`core-2`, anche il test del plank frontale) | scala core, test | quello del plank laterale |
+| Esercizio | Livello | Video | Dove | Nota | id |
+|---|---|---|---|---|---|
+| High Kick and Shot | B | manca | 13 volte nei piani, in 8 blocchi |  | `ttir-calcio-in-alto-e-tiro-in-porta` |
+| Shooting Technique | B | manca | 4 volte nei piani |  | `ttir-tiri-tecnica-di-tiro` |
 
-## Come rigenerare
+### Parte bassa
 
-Script inline: legge `lib/trainingBlocks.generated.ts` e i cataloghi, tiene gli esercizi senza `videoUrl` usati nei blocchi `completo: true`. Quando un video viene caricato: incollare l'URL nel campo `video` di `docs/training-catalogo-v2.json` e rigenerare con `python3 scripts/build-catalog-v2.py && python3 scripts/build-blocks.py`.
+| Esercizio | Livello | Video | Dove | Nota | id |
+|---|---|---|---|---|---|
+| Bodyweight Squat | B | manca | 3 volte nei piani, in 3 blocchi | vale anche per «Squat a corpo libero (scala, gradino 1)» | `fpb-bodyweight-squat` |
+| Pistol Squat | A | di un altro canale (Central Athlete) | 3 volte nei piani, in 2 blocchi | vale anche per «Pistol (scala, gradino 5)» | `fpb-body-weight-pistol-squat` |
+| Sissy Squat | PRO | di un altro canale (Power Athlete) | 1 volta nei piani, in 5 blocchi |  | `fpb-sissy-squat` |
+| Glute bridge a due gambe | - | manca | 2 volte nei piani |  | `bridge-1` |
+| RDL a due gambe a corpo libero | - | manca | 1 volta nei piani |  | `rdl-1` |
+
+### Tecnica: conduzione
+
+| Esercizio | Livello | Video | Dove | Nota | id |
+|---|---|---|---|---|---|
+| Box dribbling bassa intensità | - | manca | 5 volte nei piani |  | `cond-6` |
+| Conduzione 10m + cambio direzione (suola/esterno/Cruyff) | - | manca | 2 volte nei piani |  | `cond-5` |
+| Slalom solo interno | - | manca | 2 volte nei piani |  | `cond-1` |
+| Box dribbling intensità alternata | - | manca | 1 volta nei piani |  | `cond-7` |
+
+## 2. Nei blocchi o nelle sedute composte, non ancora usciti (57)
+
+### Resistenza
+
+| Esercizio | Livello | Video | Dove | Nota | id |
+|---|---|---|---|---|---|
+| Fartlek | B | manca | in 70 blocchi |  | `aer-fartlek` |
+| Hill Stride-Outs | B | manca | in 3 blocchi |  | `met-salite-allungo` |
+| Stride-Out (Build-Up Run) | B | manca | - |  | `met-allungo` |
+
+### Core
+
+| Esercizio | Livello | Video | Dove | Nota | id |
+|---|---|---|---|---|---|
+| Side Jackknife | B | di un altro canale (Central Athlete) | in 16 blocchi |  | `core2-side-jackknife` |
+| Cross-Body Mountain Climber | B | manca | in 10 blocchi |  | `core2-cross-body-mountain-climbers` |
+| High Plank to Forearm Plank | B | manca | in 8 blocchi |  | `core2-arm-climb-high-to-forearm-plank` |
+| Cable Reverse Crunch | B | manca | in 6 blocchi |  | `core2-cable-reverse-crunch` |
+| Hanging Oblique Knee Raise | A | di un altro canale (Central Athlete) | in 4 blocchi |  | `core2-hanging-oblique-knee-raise` |
+| Toes to Bar | B | di un altro canale (Testosterone Nation) | in 4 blocchi |  | `core2-toes-to-bar` |
+| Incline Mountain Climber | B | manca | in 3 blocchi |  | `core2-incline-mountain-climbers` |
+| Flutter Kicks | B | manca | in 2 blocchi |  | `core2-flutter-kick-abs-low` |
+| Hanging Knee Raise | B | manca | in 1 blocco |  | `core2-hanging-knee-raises` |
+
+### Tecnica: passaggi e muro
+
+| Esercizio | Livello | Video | Dove | Nota | id |
+|---|---|---|---|---|---|
+| Box Dribbling and Pass | B | manca | in 27 blocchi |  | `tpas-box-dribbling-passaggio` |
+| Wall Passes: Outside Stop, Laces Pass | B | manca | in 9 blocchi |  | `tpas-passaggi-al-muro-2-tocchi-stop-di-esterno-passag` |
+| Wall Passes Under Pressure | B | manca | in 6 blocchi | vale anche per «Passaggi in difficoltà (scala, gradino 9)» | `tpas-passaggi-al-muro-in-difficolta` |
+| Wall Passes: Sole Control and Shift | B | manca | in 2 blocchi |  | `tpas-passaggi-al-muro-controllo-suola-sposto-palla` |
+
+### Parte alta
+
+| Esercizio | Livello | Video | Dove | Nota | id |
+|---|---|---|---|---|---|
+| Barbell Bench Press | B | manca | in 12 blocchi |  | `fpa-panca-piana-con-bilanciere` |
+| Muscle-Up | PRO | di un altro canale (Central Athlete) | in 11 blocchi |  | `fpa-muscle-up` |
+| Weighted Dips | A | di un altro canale (Central Athlete) | in 9 blocchi |  | `fpa-weighted-dips-from-bars` |
+| Diamond Push-Up | B | manca | in 5 blocchi |  | `fpa-diamond-push-up` |
+| 90° Chin-Up Isometric Hold | B | di un altro canale (Fred Silcock Coaching) | in 1 blocco |  | `fpa-90-chin-up-iso-hold` |
+| Dumbbell Lateral Raise | B | manca | in 1 blocco |  | `fpa-dumbbell-lateral-raise` |
+| Kettlebell Clean and Press | A | di un altro canale (Nicholas Rubini - Preparatore Atletico) | in 1 blocco |  | `fpa-kettlebell-clean-to-push` |
+| Typewriter Push-Up | A | di un altro canale (Central Athlete) | in 1 blocco |  | `fpa-type-writer-push-up` |
+| Feet-Elevated Pike Push-Up | A | manca | - |  | `fpa-pike-push-up-piedi-rialzati` |
+| Kettlebell Swing High Pull | B | di un altro canale (Nicholas Rubini - Preparatore Atletico) | - |  | `fpa-kettlebell-swing-high-pull` |
+| Pike Push-Up | B | manca | - |  | `fpa-pike-push-up` |
+| Standing Dumbbell Overhead Press | B | manca | - |  | `fpa-overhead-press-con-manubri-in-piedi` |
+
+### Parte bassa
+
+| Esercizio | Livello | Video | Dove | Nota | id |
+|---|---|---|---|---|---|
+| Barbell Back Squat | B | manca | in 11 blocchi |  | `fpb-squat` |
+| Barbell Deadlift | A | manca | in 8 blocchi |  | `fpb-stacco-da-terra-con-bilanciere` |
+| Paused Tempo Squat (FY) | B | manca | in 6 blocchi |  | `fpb-fy-squat` |
+| Bodyweight Bulgarian Split Squat | B | di un altro canale (Central Athlete) | in 3 blocchi | vale anche per «Bulgaro a corpo libero (scala, gradino 4)» | `fpb-body-weight-bulgarian-split-squat` |
+| Leg Press | B | manca | in 1 blocco |  | `fpb-leg-press` |
+| Goblet Squat | B | manca | - |  | `fpb-goblet-squat` |
+
+### Velocità
+
+| Esercizio | Livello | Video | Dove | Nota | id |
+|---|---|---|---|---|---|
+| Hill Sprints | B | manca | in 21 blocchi |  | `vel-salite-sprint` |
+
+### Tecnica: palleggi
+
+| Esercizio | Livello | Video | Dove | Nota | id |
+|---|---|---|---|---|---|
+| Wall Volleys: Outside Control, Laces Pass | A | manca | in 10 blocchi |  | `tpal-palleggi-al-muro-2-tocchi-controllo-esterno-pass` |
+| Free Juggling with High Kick | B | manca | in 3 blocchi |  | `tpal-palleggi-liberi-calcio-alto-tecnica` |
+| Wall Volleys: One Touch, Any Surface | B | manca | in 2 blocchi |  | `tpal-palleggi-al-muro-1-tocco-libero` |
+| Wall Volleys: One Touch, Inside Only | B | manca | in 2 blocchi |  | `tpal-palleggi-al-muro-1-tocco-solo-interno` |
+| Inside-Only Juggling: 3 Touches Each Foot | B | manca | - |  | `tpal-palleggi-solo-interno-3-tocchi-alternati-tecnica` |
+
+### Forza esplosiva e kettlebell
+
+| Esercizio | Livello | Video | Dove | Nota | id |
+|---|---|---|---|---|---|
+| Medicine Ball Lateral Throw | B | di un altro canale (NorthStar Performance Training) | in 4 blocchi |  | `fesp-medicine-ball-lateral-throw` |
+| Reverse Burpee | B | di un altro canale (CrossFit Winter Park) | in 4 blocchi |  | `fesp-reverse-burpee` |
+| Kneeling Jump to Broad Jump | A | di un altro canale (Central Athlete) | in 2 blocchi |  | `fesp-kneeling-jump-to-broad-jump` |
+| Kettlebell Dead Clean | B | di un altro canale (Nicholas Rubini - Preparatore Atletico) | in 1 blocco |  | `fesp-kettlebell-dead-clean` |
+| Kettlebell Kneeling Snatch | B | di un altro canale (Nicholas Rubini - Preparatore Atletico) | in 1 blocco |  | `fesp-kettlebell-kneeling-snatch` |
+| Kettlebell Snatch | B | di un altro canale (Nicholas Rubini - Preparatore Atletico) | in 1 blocco |  | `fesp-kettlebell-snatch` |
+| One-Arm Kettlebell Swing | B | manca | - |  | `fesp-kettlebell-swing-una-mano` |
+
+### Test
+
+| Esercizio | Livello | Video | Dove | Nota | id |
+|---|---|---|---|---|---|
+| 10 m Shuttle Test (30 s) | B | manca | in 4 blocchi |  | `test2-test-navetta-10mt-30` |
+| Juggling Test: Feet, Thigh, Head | B | manca | in 3 blocchi |  | `test2-palleggi-piedi-coscia-testa` |
+| Max Pull-Up Test | B | manca | in 1 blocco |  | `test2-test-max-pull-up` |
+| Max Push-Up Test | B | manca | in 1 blocco |  | `test2-test-max-push-up` |
+| Single-Leg Balance Test | B | manca | in 1 blocco |  | `test2-test-equilibrio-1-gamba` |
+
+### Tecnica: tiro
+
+| Esercizio | Livello | Video | Dove | Nota | id |
+|---|---|---|---|---|---|
+| Penalty at the Crossbar | B | manca | in 4 blocchi |  | `ttir-tiri-rigore-alla-traversa` |
+| Penalty at the Post | B | manca | in 2 blocchi |  | `ttir-tiri-rigore-al-palo` |
+| Shooting Warm-Up: 10 + 10 at the Crossbar | B | manca | - |  | `ttir-riscaldamento-traversa` |
+| Shots from the Corner: Cross | B | manca | - |  | `ttir-tiri-in-porta-dall-angolo-cross` |
+
+### Pliometria
+
+| Esercizio | Livello | Video | Dove | Nota | id |
+|---|---|---|---|---|---|
+| Squat Jump | A | manca | in 1 blocco |  | `plioi-squat-jump` |
+
+## 3. Solo nei gradini alti delle scale o mai usati (53)
+
+### Parte bassa
+
+| Esercizio | Livello | Video | Dove | Nota | id |
+|---|---|---|---|---|---|
+| Affondo inverso controllato (2") | - | manca | scala, gradino 3 |  | `aff-3` |
+| Glute bridge con pausa 3" in alto | - | manca | scala, gradino 2 |  | `bridge-2` |
+| Hip thrust a una gamba, spalle sul rialzo | - | manca | scala, gradino 4 |  | `bridge-4` |
+| Knee Extension | B | manca | - |  | `fpb-knee-extension` |
+| Loaded Squat to 90° | B | manca | - |  | `fpb-max-squat-90gradi` |
+| Pistol assistito | - | manca | scala, gradino 4 |  | `squat-4` |
+| Pistol su rialzo o con zavorra | - | manca | scala, gradino 6 |  | `squat-6` |
+| RDL kickstand | - | manca | scala, gradino 2 |  | `rdl-2` |
+| Shrimp squat | - | manca | scala, gradino 7 |  | `aff-7` |
+| Single leg RDL ginocchio piegato | - | manca | scala, gradino 5 |  | `rdl-5` |
+| Single leg RDL in deficit | - | manca | scala, gradino 6 |  | `rdl-6` |
+| Squat con pausa 3" in basso | - | manca | scala, gradino 2 |  | `squat-2` |
+| Squat su una gamba alla panca (box pistol) | - | manca | scala, gradino 3 |  | `squat-3` |
+
+### Parte alta
+
+| Esercizio | Livello | Video | Dove | Nota | id |
+|---|---|---|---|---|---|
+| Australian pull-up ginocchia piegate | - | manca | scala, gradino 1 |  | `pull-1` |
+| Incline Barbell Bench Press | B | manca | - |  | `fpa-panca-inclinata-con-bilanciere` |
+| Knee Raises on Dip Bars | B | manca | - |  | `fpa-knee-raises-con-barra-dip` |
+| Negativa lenta alla sbarra (5") | - | manca | scala, gradino 3 |  | `pull-3` |
+| One-Arm Deep Push-Up (PRO) | PRO | manca | - |  | `fpa-one-arm-push-up-deep-pro` |
+| One-Arm Push-Up (Basic) | A | manca | - |  | `fpa-one-arm-pushup` |
+| One-arm pull-up | - | manca | scala, gradino 10 |  | `pull-10` |
+| One-arm pull-up assistito | - | manca | scala, gradino 9 |  | `pull-9` |
+| Piegamenti 1 braccio — negative | - | manca | scala, gradino 5 |  | `push-5` |
+| Pull-up presa larga | - | manca | scala, gradino 6 |  | `pull-6` |
+
+### Core
+
+| Esercizio | Livello | Video | Dove | Nota | id |
+|---|---|---|---|---|---|
+| Copenhagen plank gamba tesa | - | manca | scala, gradino 5 |  | `lat-5` |
+| Hollow hold ginocchia piegate | - | manca | scala, gradino 5 |  | `core-5` |
+| Plank | - | manca | scala, gradino 2 |  | `core-2` |
+| Plank a braccia tese, mani avanti (leva lunga) | - | manca | scala, gradino 3 |  | `core-3` |
+| Plank con braccio e gamba opposti sollevati | - | manca | scala, gradino 4 |  | `core-4` |
+| Plank laterale con abduzione gamba | - | manca | scala, gradino 3 |  | `lat-3` |
+| Plank laterale sulle ginocchia | - | manca | scala, gradino 1 |  | `lat-1` |
+| Plank on Ball | B | manca | - |  | `core2-plank-su-palla` |
+| Plank sulle ginocchia | - | manca | scala, gradino 1 |  | `core-1` |
+| Superman alternato | - | manca | scala, gradino 2 |  | `lomb-2` |
+| Superman hold | - | manca | scala, gradino 1 |  | `lomb-1` |
+| Swimmer | - | manca | scala, gradino 3 |  | `lomb-3` |
+| Tuck Dragon Flag | A | manca | - |  | `core2-dragon-flag-tuck` |
+| Tuck Dragon Flag (Slow Eccentric) | A | manca | - | vale anche per «Dragon flag — negativa (scala, gradino 8)» | `core2-dragon-flag-tuck-ecc` |
+
+### Fascia
+
+| Esercizio | Livello | Video | Dove | Nota | id |
+|---|---|---|---|---|---|
+| B-skip in avanzamento con corsa | - | manca | scala, gradino 3 |  | `skip-b-corsa` |
+| Two-Leg Jump, One-Leg Landing | A | manca | - |  | `plioi-jump-2-up-1-down` |
+
+### Riscaldamento e rolling
+
+| Esercizio | Livello | Video | Dove | Nota | id |
+|---|---|---|---|---|---|
+| Calf Foam Roll (Both Legs) | B | di un altro canale (Ambitious Athletics) | - |  | `risc-calf-foam-roll` |
+
+### Tecnica: palleggi
+
+| Esercizio | Livello | Video | Dove | Nota | id |
+|---|---|---|---|---|---|
+| Palleggi avanzati (cinesino) / freestyle 3 conetti | - | manca | scala, gradino 10 |  | `pall-10` |
+| Palleggi collo solo sx / solo dx | - | manca | scala, gradino 2 |  | `pall-2` |
+| Palleggi piramide / combo | - | manca | scala, gradino 4 |  | `pall-4` |
+| Palleggi solo testa | - | manca | scala, gradino 7 |  | `pall-7` |
+| Palleggi sotto il ginocchio / sopra il bacino | - | manca | scala, gradino 5 |  | `pall-5` |
+
+### Tecnica: passaggi e muro
+
+| Esercizio | Livello | Video | Dove | Nota | id |
+|---|---|---|---|---|---|
+| Al volo (due tocchi / un tocco) | - | manca | scala, gradino 6 |  | `muro-6` |
+| Due tocchi, primo tocco di collo | - | manca | scala, gradino 3 |  | `muro-3` |
+| Palleggi al muro un tocco (interno, libero) | - | manca | scala, gradino 2 |  | `muro-2` |
+| Stop (ad aprire / di suola) + passaggio | - | manca | scala, gradino 4 |  | `muro-4` |
+
+### Tecnica: conduzione
+
+| Esercizio | Livello | Video | Dove | Nota | id |
+|---|---|---|---|---|---|
+| Box dribbling + visione (colori) | - | manca | scala, gradino 8 |  | `cond-8` |
+| Slalom interno + suola | - | manca | scala, gradino 4 |  | `cond-4` |
+| Slalom solo dx / solo sx | - | manca | scala, gradino 3 |  | `cond-3` |
+| Slalom solo esterno | - | manca | scala, gradino 2 |  | `cond-2` |
+
+## 4. Probabilmente basta il testo (decidi tu) (8)
+
+### Riscaldamento e rolling
+
+| Esercizio | Livello | Video | Dove | Nota | id |
+|---|---|---|---|---|---|
+| Easy Jog | B | manca | 2 volte nei piani |  | `risc-corsa-lenta` |
+| Free Mobility | B | manca | 2 volte nei piani |  | `risc-mobilita-libera` |
+
+### Resistenza
+
+| Esercizio | Livello | Video | Dove | Nota | id |
+|---|---|---|---|---|---|
+| Running Intervals | B | manca | in 4 blocchi |  | `aer-ripetute` |
+
+### Test
+
+| Esercizio | Livello | Video | Dove | Nota | id |
+|---|---|---|---|---|---|
+| 1 km Run Test | B | manca | in 1 blocco |  | `test2-test-resistenza-1km` |
+| 3 km Run Test | B | manca | in 1 blocco |  | `test2-test-resistenza-3km` |
+| 100 m Sprint Test | B | manca | - |  | `test2-test-velocita-100m` |
+| 50 m Sprint Test | B | manca | - |  | `test2-test-velocita-50m` |
+
+### Recupero
+
+| Esercizio | Livello | Video | Dove | Nota | id |
+|---|---|---|---|---|---|
+| Rest Between Sets | B | manca | - |  | `rec-pausa-tra-serie` |
+
+## Rigenerare questa lista
+
+1. `python3 scripts/youtube-channel-scan.py` (canale aggiornato).
+2. Autore di ogni video del catalogo con `https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=<id>&format=json` (`author_name`).
+3. Uso nei piani: query su `training_plans` (items delle sedute per `esercizio_id`).
+4. Uso nei blocchi: `lib/trainingBlocks.generated.ts` (solo blocchi completi).
