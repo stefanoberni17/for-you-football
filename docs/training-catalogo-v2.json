@@ -1417,8 +1417,80 @@
     "Dondolare con le gambe."
    ],
    "piu_facile": "Dip su una panca con i piedi a terra, o con l'elastico sotto le ginocchia.",
-   "piu_difficile": "Dip zavorrati, o discesa in 3 secondi.",
+   "piu_difficile": "Dips con il busto in avanti e il bacino alto, poi con la torsione; o zavorrati.",
    "sicurezza": "Dolore alla spalla in basso: riduci la profondità o fermati."
+  }
+ },
+ {
+  "qualita": "forza-parte-alta",
+  "attrezzatura": "corpo libero",
+  "unita": "reps",
+  "per_lato": false,
+  "video": null,
+  "fonte": "Ste",
+  "tags": [],
+  "azione": "nuovo (Ste, 5/12/2026)",
+  "note": "Variante dei Dips di Ste: busto in avanti, ginocchia al petto, bacino alto. Viene prima dei Dips con torsione.",
+  "in_coppia": false,
+  "attivo": true,
+  "qualita_secondaria": "core",
+  "sottogruppo": null,
+  "nome": "Dips with Hips High",
+  "nome_everfit": "Dips with Hips High",
+  "difficolta": 3,
+  "livello_min": "B",
+  "id": "fpa-dips-bacino-alto",
+  "scheda": {
+   "esecuzione": [
+    "Alle parallele, braccia tese, spalle basse.",
+    "Porta il busto in avanti e le ginocchia verso il petto: il sedere va il più in alto possibile, così lavora soprattutto il pettorale.",
+    "Scendi piegando i gomiti tenendo busto avanti e bacino alto, poi spingi fino alle braccia distese.",
+    "Core, bacino e lombari sempre attivi per tenere su il sedere. Fai le ripetizioni indicate."
+   ],
+   "errori": [
+    "Bacino che scende e busto che torna dritto: diventa un dip classico.",
+    "Spalle che salgono verso le orecchie.",
+    "Scendere di colpo."
+   ],
+   "piu_facile": "Dips classici, con il busto poco inclinato.",
+   "piu_difficile": "Dips con torsione: a ogni ripetizione le ginocchia da un lato.",
+   "sicurezza": "Dolore alla spalla in basso: riduci la profondità o fermati."
+  }
+ },
+ {
+  "qualita": "forza-parte-alta",
+  "attrezzatura": "corpo libero",
+  "unita": "reps",
+  "per_lato": false,
+  "video": null,
+  "fonte": "Ste",
+  "tags": [],
+  "azione": "nuovo (Ste, 5/12/2026)",
+  "note": "Variante dei Dips di Ste: come i Dips con il bacino alto, con una torsione a ogni ripetizione. Video da IMG_1540.",
+  "in_coppia": false,
+  "attivo": true,
+  "qualita_secondaria": "core",
+  "sottogruppo": null,
+  "nome": "Twisting Dips",
+  "nome_everfit": "Twisting Dips",
+  "difficolta": 4,
+  "livello_min": "A",
+  "id": "fpa-dips-torsione",
+  "scheda": {
+   "esecuzione": [
+    "Alle parallele, busto in avanti e ginocchia verso il petto, sedere il più in alto possibile.",
+    "Quando scendi porta le ginocchia da un lato e scendi di più con la spalla del lato opposto.",
+    "Risali fino alle braccia distese e alla ripetizione dopo cambia lato.",
+    "Busto avanti e bacino alto dall'inizio alla fine, core sempre attivo: lavora tutto il corpo, in equilibrio e in torsione. Fai le ripetizioni indicate contando il totale."
+   ],
+   "errori": [
+    "Bacino che scende durante la torsione.",
+    "Girare solo le gambe senza scendere di più con la spalla opposta.",
+    "Spalle che salgono verso le orecchie."
+   ],
+   "piu_facile": "Dips con il busto in avanti e il bacino alto, senza torsione.",
+   "piu_difficile": "Discesa in 3 secondi, o una pausa in basso.",
+   "sicurezza": "Solo quando i Dips con il bacino alto vengono puliti. Dolore alla spalla in basso: riduci la profondità o fermati."
   }
  },
  {
