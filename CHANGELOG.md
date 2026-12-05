@@ -2,6 +2,15 @@
 
 Storico datato delle modifiche, spostato qui da `CLAUDE.md` il 25/9/2026 (review esterna: "changelog e architettura mescolati"). `CLAUDE.md` descrive com'è fatta l'app; qui c'è come ci si è arrivati. Le voci nuove vanno in cima, con la data e il numero di PR.
 
+## 2026-12-05 — Due varianti dei Dips nel catalogo
+
+Ste, 5/12 (dal video IMG_1540): dopo i Dips classici vengono i **Dips con il busto in avanti e il bacino alto**
+(`fpa-dips-bacino-alto`, B, difficoltà 3: ginocchia al petto, sedere il più in alto possibile, lavora soprattutto il
+pettorale, core e lombari attivi) e poi i **Dips con torsione** (`fpa-dips-torsione`, A, difficoltà 4: a ogni discesa le
+ginocchia da un lato e la spalla opposta scende di più, un lato e poi l'altro). Scheda completa per tutti e due, «più
+difficile» dei Dips classici che rimanda a loro. Nessun blocco li usa ancora: entrano nelle sedute quando un workout o la
+scala della parte alta li prende. Livello e difficoltà scelti da Claude, da confermare.
+
 ## 2026-11-25 — Corpo: le sedute fatte restano, un test per catena
 
 Ste, 25/11: «lunedì avevo fatto l'allenamento, martedì ho rigenerato la settimana e mi ha cancellato l'allenamento
