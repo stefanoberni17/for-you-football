@@ -4,9 +4,9 @@ Storico datato delle modifiche, spostato qui da `CLAUDE.md` il 25/9/2026 (review
 
 ## 2026-12-05 — Due varianti dei Dips nel catalogo
 
-Ste, 5/12 (dal video IMG_1540): dopo i Dips classici vengono i **Dips con il busto in avanti e il bacino alto**
-(`fpa-dips-bacino-alto`, B, difficoltà 3: ginocchia al petto, sedere il più in alto possibile, lavora soprattutto il
-pettorale, core e lombari attivi) e poi i **Dips con torsione** (`fpa-dips-torsione`, A, difficoltà 4: a ogni discesa le
+Ste, 5/12 (dal video IMG_1540): dopo i Dips classici vengono i **Tuck Planche Dips**, busto in avanti e bacino alto
+(`fpa-dips-bacino-alto`, B, difficoltà 3: ginocchia al petto, bacino quasi in parallelo al pavimento ma sempre un po' più basso
+delle spalle, lavora soprattutto il pettorale, core e lombari attivi) e poi i **Twisting Tuck Planche Dips**, con torsione (`fpa-dips-torsione`, A, difficoltà 4: a ogni discesa le
 ginocchia da un lato e la spalla opposta scende di più, un lato e poi l'altro). Scheda completa per tutti e due, «più
 difficile» dei Dips classici che rimanda a loro. Nessun blocco li usa ancora: entrano nelle sedute quando un workout o la
 scala della parte alta li prende. Livello e difficoltà scelti da Claude, da confermare.
