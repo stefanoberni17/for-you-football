@@ -18,4 +18,4 @@ open(out+".srt","w").write("\n".join(srt))
 ms=int(off*1000)
 subprocess.run(["ffmpeg","-v","error","-y","-i",video,"-i",voce,"-filter_complex",
  f"[0:v]ass={out}.ass[v];[0:a]volume=0.08[a0];[1:a]adelay={ms}|{ms}[a1];[a0][a1]amix=inputs=2:duration=first:normalize=0[a]",
- "-map","[v]","-map","[a]","-c:v","libx264","-preset","medium","-crf","20","-pix_fmt","yuv420p","-c:a","aac","-b:a","192k","-movflags","+faststart",out+".mp4"],check=True)
+ "-map","[v]","-map","[a]","-c:v","libx264","-preset","medium","-crf","20","-pix_fmt","yuv420p","-color_primaries","bt709","-color_trc","bt709","-colorspace","bt709","-c:a","aac","-b:a","192k","-movflags","+faststart",out+".mp4"],check=True)
