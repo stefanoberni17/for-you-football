@@ -65,11 +65,24 @@ Una seduta apposita di 15-20 minuti, tutta con il video, per vedere caviglia, gi
 differenza è normale, 10-15 % lieve, oltre il 15 % marcata. Il planner sa già usarle (fascia, esercizi su una gamba,
 serie in più sul lato debole). Da aggiungere: un esercizio di lavoro per ogni cosa trovata.
 
-**Ste:** quale esercizio per quale risultato. Proposta da correggere:
-- caviglia rigida → mobilità della caviglia e percorso fascia;
-- ginocchio verso l'interno → affondi e squat su una gamba lenti, gluteo medio;
-- bacino che cade → ponte su una gamba, plank laterale;
-- differenza di salto tra i lati → esercizi pliometrici su una gamba, prima sul lato debole.
+**La filosofia di Ste (13/12): si parte dal piede.** Un ginocchio che rientra o un'anca che cede spesso non viene dal
+gluteo ma dalla fascia, e la fascia si lavora partendo dal piede. Quindi le correzioni partono dal piede: rieducarlo a
+lavorare bene. Il gluteo resta un'ipotesi da controllare, non la prima risposta.
+
+**Test per capire se viene dal piede** (proposte da provare):
+- **Lo stesso test con e senza «piede attivo».** Squat su una gamba e atterraggio due volte: normale, poi con il piede
+  attivo (alluce a terra, arco su). Se l'angolo del ginocchio migliora quando il piede lavora, la causa è lì. Si misura
+  con l'analisi video già provata.
+- **Caduta dell'arco (navicular drop).** Un puntino di penna sull'osso dell'arco, telefono a terra di lato: altezza del
+  puntino seduto e in piedi, una moneta come riferimento per i millimetri. È il test classico dei fisioterapisti.
+- **Controllo delle dita:** alluce su con le altre dita giù e viceversa, già nei test fascia (`test-fascia-*`).
+
+**Le correzioni partono dal piede**, con gli esercizi che sono già nel catalogo (pallina sotto il piede, towel curls,
+toes up/down, equilibrio con la pallina, percorso fascia). **Ste:** l'elenco esatto per ogni risultato.
+
+**Correzioni durante l'allenamento.** Per chi ha uno squilibrio, sugli esercizi in cui si vede (squat, affondi,
+atterraggi) il player mostra la correzione di Ste nella riga sotto il nome, per esempio «piede attivo, alluce a terra».
+**Ste:** le frasi.
 
 **Quando si fa.** All'inizio del Corpo, poi ogni 8 settimane insieme al ri-test. Facoltativa al rientro da un dolore
 (sempre dopo il via libera del ragazzo, come oggi).
@@ -140,6 +153,14 @@ Il controllo dell'esecuzione sta in tutti perché serve a fare bene il piano, no
 4. **Sessione di controllo del corpo** (5-8 giorni, più gli esercizi di lavoro decisi da Ste).
 5. **Controllo dell'esecuzione** (circa 2 giorni per esercizio, più le soglie).
 6. **Fluidità della corsa**, dopo la taratura con i video etichettati.
+
+## Decisioni di Ste del 13/12
+
+- Si parte dagli **esercizi**: controllo dell'esecuzione e sessione di controllo del corpo, senza esagerare.
+- Gli squilibri si leggono con la **filosofia del piede** (sezione 2).
+- Tra gli altri strumenti il primo è **battito e variabilità del battito col dito sulla fotocamera, al mattino con il
+  check-in**, da provare il prima possibile. Primo passo: una pagina di prova nascosta, aperta sul telefono di Ste dal
+  Preview, senza scritture nel database, confrontata con un orologio o una fascia cardio.
 
 ## 7. Altri strumenti del telefono (ricerca del 13/12)
 
