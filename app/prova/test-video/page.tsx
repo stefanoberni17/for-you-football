@@ -93,7 +93,7 @@ export default function ProvaTestVideoPage() {
         if (!vivo) return;
         // Rallentatore con i tempi veri (l'originale dell'iPhone) ma letto a meno fotogrammi di quelli girati: Safari
         // riproducendo ne consegna 30-60 su 120. Si rilegge a passi, un fotogramma alla volta (13/12, IMG_1822)
-        if (rallentatore && fattoreRallentatore(rallentatore, tr.fps) === 1 && tr.fps < rallentatore * 0.7) {
+        if (rallentatore && fattoreRallentatore(rallentatore, tr.fps) === 1 && tr.fotogrammi.length / Math.max(0.1, tr.durata) < rallentatore * 0.7) {
           setAPassi(true); setProgresso(0);
           tr = await mod.tracciaVideo(v, (f) => vivo && setProgresso(f), annullaRef.current, tocco, { passo: rallentatore });
           if (!vivo) return;
