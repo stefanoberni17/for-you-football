@@ -105,9 +105,15 @@ export async function tracciaVideo(
   const tela = document.createElement('canvas');
   tela.width = Math.max(1, Math.round(W * scala)); tela.height = Math.max(1, Math.round(H * scala));
   const ctx = tela.getContext('2d', { willReadFrequently: false });
+  // MediaPipe vuole tempi crescenti e li usa per ammorbidire la posa tra un fotogramma e l'altro: i tempi gli arrivano
+  // con le distanze vere, e quando il tempo torna indietro (un'altra analisi, la rilettura attorno ai salti) si
+  // riparte un secondo dopo l'ultimo. Con tempi a un millesimo l'uno dall'altro ripeteva la posa di prima (13/12)
+  let spostamento = 0, tLetto: number | null = null;
   const leggi = (t: number) => {
-    let ts = Math.round(t * 1000);
-    if (ts <= ultimoTs) ts = ultimoTs + 1; // MediaPipe vuole tempi crescenti
+    if (tLetto == null || t <= tLetto) spostamento = Math.max(0, ultimoTs + 1000 - t * 1000);
+    tLetto = t;
+    let ts = Math.round(t * 1000 + spostamento);
+    if (ts <= ultimoTs) ts = ultimoTs + 1;
     ultimoTs = ts;
     if (ctx) ctx.drawImage(video, 0, 0, tela.width, tela.height);
     const r = lm.detectForVideo(ctx ? tela : video, ts);
@@ -131,8 +137,10 @@ export async function tracciaVideo(
     for (let k = 0; k < indici.length; k++) {
       if (annulla.fermo) throw new Error('annullato');
       const i = indici[k];
-      await vaiA(video, (i + 0.5) * passo);
-      leggi(i * passo);
+      // il tempo del fotogramma mostrato, come lo dà il browser: così coincide con i tempi della lettura veloce
+      // (un file con l'inizio spostato di un fotogramma li sfasava di 8 ms, 13/12)
+      const mostrato = await vaiA(video, (i + 0.5) * passo);
+      leggi(mostrato ?? i * passo);
       progresso((k + 1) / indici.length);
     }
   } else if (v.requestVideoFrameCallback) {
@@ -231,16 +239,18 @@ export function frequenza(tempi: number[]): { fps: number; picco: number; variab
 
 /** Il video fermo sul tempo `t`, con il fotogramma pronto da copiare (seeked, poi il fotogramma mostrato o due giri
  *  di disegno se il browser non lo dice) */
-async function vaiA(video: HTMLVideoElement, t: number): Promise<void> {
+async function vaiA(video: HTMLVideoElement, t: number): Promise<number | null> {
   const v = video as ConCallback;
+  let tempo: number | null = null;
   const cercato = new Promise<void>((ok) => { video.onseeked = () => ok(); setTimeout(ok, 2000); });
   const mostrato = v.requestVideoFrameCallback
-    ? new Promise<void>((ok) => { v.requestVideoFrameCallback!(() => ok()); setTimeout(ok, 300); })
+    ? new Promise<void>((ok) => { v.requestVideoFrameCallback!((_n, m) => { tempo = m.mediaTime; ok(); }); setTimeout(ok, 300); })
     : null;
   video.currentTime = t;
   await cercato;
   if (mostrato) await mostrato;
   else await new Promise<void>((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok())));
+  return tempo;
 }
 
 /** Le linee dello scheletro da disegnare (gambe e bacino, spalle, braccia) */
