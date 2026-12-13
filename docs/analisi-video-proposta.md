@@ -136,10 +136,13 @@ del 2024 (rallentatore, rimesso al tempo vero): contatto 0,31 s, salto circa 53 
 | Drop jump su una gamba (1818 dx, 1819 sx) | contatto 0,29 s · 32 cm · indice 1,11 | contatto 0,29 s · 32 cm · indice 1,11 | 0 % |
 | Atterraggio su una gamba (1815 dx, 1814 sx) | bacino che oscilla 3,9 % della gamba, fermo dopo 0,29 s | 0,2 %, fermo dopo 0,13 s | destra meno stabile |
 
-Drop jump a due piedi: 1816 contatto 0,20 s, 35 cm, indice 1,79; 1817 contatto 0,19 s, 44 cm, indice 2,35 (controllato a
+Box dei drop jump: 35 cm. Drop jump a due piedi: 1816 contatto 0,20 s, 35 cm, indice 1,79; 1817 contatto 0,19 s, 44 cm, indice 2,35 (controllato a
 occhio fotogramma per fotogramma: contatto circa 0,2 s). Salto da fermo a due piedi di fronte (1806): 48 cm.
 Con un tentativo per lato un fotogramma (0,033 s) sposta il salto di 3-4 cm: per dire «un lato è più debole» servono 3
 salti per lato. L'atterraggio della prova del 12/12 (1793) dava il contrario (sinistra meno stabile): stesso motivo.
+Ste (13/12): torna con quello che sente: la destra è più instabile (caviglia, fascia laterale, gluteo) ma è la gamba
+con cui salta di solito, quindi da fermo salta di più, forse per coordinazione. Il video dice quanto e da che parte, il
+perché lo dice il ragazzo: nella sessione degli squilibri le due cose vanno lette insieme.
 I saltelli bassi (pogo, 1808-1809) con il telefono a terra di fronte non si leggono ancora.
 
 **Sicurezza.** La scheda del drop jump dice box da 30 a 50 cm: l'app chiede l'altezza e la tiene dentro un limite per
