@@ -2,6 +2,26 @@
 
 Storico datato delle modifiche, spostato qui da `CLAUDE.md` il 25/9/2026 (review esterna: "changelog e architettura mescolati"). `CLAUDE.md` descrive com'è fatta l'app; qui c'è come ci si è arrivati. Le voci nuove vanno in cima, con la data e il numero di PR.
 
+## 2026-12-13 (notte) — I test di salto dal video, pagina di prova; Kettlebell Clean e piegamenti FYF
+
+Ste: «dobbiamo fare in modo di usarli anche a 30 fps e dal basso a terra. Prova a fare un'interfaccia di prova con i
+test e il tracciamento».
+- `/prova/test-video` (non linkata, `noindex`): si sceglie il test (drop jump, salto da fermo, pogo, salto su una gamba
+  e atterraggio su una gamba con destra e sinistra), si registra o si sceglie il video, il telefono legge la posa e
+  mostra lo scheletro sul video, il grafico del piede sopra il pavimento con voli e contatti, i salti trovati (si
+  escludono con la spunta, un tocco porta al punto del video), i numeri del test, la differenza tra i lati e «Copia i
+  numeri». Il video resta sul telefono.
+- `lib/tracciamentoVideo.ts`: MediaPipe Pose Landmarker nel browser (`@mediapipe/tasks-vision` 1.2.3, motore da
+  jsDelivr, modello da Google); il video si ferma su ogni fotogramma finché la posa non è letta, così anche un telefono
+  lento non ne perde (all'inizio, a riproduzione lenta, ne perdeva metà). L'analisi dura almeno 4 volte il video.
+- `lib/analisiSalti.ts` (puro, 14 test con salti finti dai tempi noti a 30 e 60 fps): il piede più basso senza destra
+  e sinistra, il pavimento di prima (telefono a terra), stacco e atterraggio dentro i fotogrammi, filtri per chi cammina
+  verso il telefono, avvisi per pochi fotogrammi, persona che manca, uscita dall'inquadratura. Sul drop jump al
+  rallentatore di Ste (riferimento a 120 fps: contatto 0,31 s, 52 cm) sfoltito a 30 fps: contatto 0,30-0,32 s, 52-55
+  cm; nella pagina, con lo stesso video a 30 fps, 0,31 s e 52 cm.
+- Catalogo (decisioni di Ste): il Kettlebell Clean al posto del Dead Clean (stesso id, video e scheda nuovi); nuovo
+  «FYF Kettlebell Push-Up», livello A, variante avanzata dei piegamenti.
+
 ## 2026-12-13 (sera) — Il battito nel check-in del mattino
 
 Provato sull'iPhone 17 Pro di Ste: il browser accende la torcia, 57 fotogrammi al secondo, tre misure tra 46 e 51 al

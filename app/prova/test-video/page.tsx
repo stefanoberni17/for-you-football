@@ -1,0 +1,367 @@
+'use client';
+
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Copy, RotateCcw, Upload } from 'lucide-react';
+import { analizzaTest, differenzaLati, segnali, type RisultatoTest, type TestSalto } from '@/lib/analisiSalti';
+import type { VideoTracciato } from '@/lib/tracciamentoVideo';
+import { Banner, Button, Card, Chip, Testata } from '@/components/ui';
+
+/**
+ * Pagina di PROVA dei test dal video (13/12, Ste: «prova a fare un'interfaccia di prova con i test e il tracciamento»;
+ * «dobbiamo fare in modo di usarli anche a 30 fps e dal basso a terra»).
+ * Si sceglie il test, si registra o si sceglie un video, il telefono legge la posa (MediaPipe, `lib/tracciamentoVideo.ts`)
+ * e `lib/analisiSalti.ts` trova stacchi, atterraggi e tempi. Il video resta sul telefono; niente viene salvato.
+ * Non è linkata: si apre a mano su /prova/test-video.
+ */
+
+const TEST: { id: TestSalto; nome: string; come: string }[] = [
+  { id: 'drop_jump', nome: 'Drop jump', come: 'Sali sul box, scendi senza saltare giù e appena tocchi terra rimbalza in alto, il più veloce possibile. Box e piedi sempre nell\'inquadratura.' },
+  { id: 'salto_fermo', nome: 'Salto da fermo', come: 'In piedi, piega e salta in alto sul posto, non in avanti. 3 salti con una pausa tra uno e l\'altro. Braccia sempre allo stesso modo (libere o sui fianchi).' },
+  { id: 'pogo', nome: 'Pogo', come: 'Saltelli sulle punte a ginocchia quasi tese, il più rapidi possibile, 10-15 di fila.' },
+  { id: 'salto_una_gamba', nome: 'Salto su una gamba', come: 'Su una gamba sola, salta in alto sul posto 3 volte. Poi l\'altra gamba in un altro video.' },
+  { id: 'atterraggio_una_gamba', nome: 'Atterraggio su una gamba', come: 'Scendi dal box e atterra su una gamba, tieni la posizione 3 secondi. Poi l\'altra gamba in un altro video.' },
+];
+const UNA_GAMBA: TestSalto[] = ['salto_una_gamba', 'atterraggio_una_gamba'];
+
+type Fase = 'scelta' | 'analisi' | 'risultato' | 'errore';
+type Lato = 'dx' | 'sx';
+
+const cm = (m: number) => `${Math.round(m * 100)} cm`;
+const s3 = (x: number | null) => (x == null ? '–' : `${x.toFixed(2)} s`);
+
+export default function ProvaTestVideoPage() {
+  const [test, setTest] = useState<TestSalto>('drop_jump');
+  const [lato, setLato] = useState<Lato>('dx');
+  const [fase, setFase] = useState<Fase>('scelta');
+  const [errore, setErrore] = useState('');
+  const [progresso, setProgresso] = useState(0);
+  const [url, setUrl] = useState<string | null>(null);
+  const [tracciato, setTracciato] = useState<VideoTracciato | null>(null);
+  const [risultato, setRisultato] = useState<RisultatoTest | null>(null);
+  const [inclusi, setInclusi] = useState<boolean[]>([]);
+  const [ora, setOra] = useState(0);
+  const [copiato, setCopiato] = useState(false);
+  // il valore di ogni lato per i test su una gamba (altezza migliore o oscillazione), per la differenza
+  const [lati, setLati] = useState<Partial<Record<TestSalto, Partial<Record<Lato, number>>>>>({});
+
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const annullaRef = useRef({ fermo: false });
+  const ossaRef = useRef<[number, number][]>([]);
+
+  useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
+
+  const scegliFile = async (f: File | null | undefined) => {
+    if (!f) return;
+    if (url) URL.revokeObjectURL(url);
+    const u = URL.createObjectURL(f);
+    setUrl(u);
+    setTracciato(null);
+    setRisultato(null);
+    setErrore('');
+    setCopiato(false);
+    setProgresso(0);
+    setFase('analisi');
+  };
+
+  // l'analisi parte quando il video è nel DOM
+  useEffect(() => {
+    if (fase !== 'analisi' || !url) return;
+    const v = videoRef.current;
+    if (!v) return;
+    annullaRef.current = { fermo: false };
+    let vivo = true;
+    (async () => {
+      try {
+        const mod = await import('@/lib/tracciamentoVideo');
+        ossaRef.current = mod.OSSA;
+        const tr = await mod.tracciaVideo(v, (f) => vivo && setProgresso(f), annullaRef.current);
+        if (!vivo) return;
+        const r = analizzaTest(test, tr.fotogrammi, { altezzaImmagine: tr.altezza });
+        setTracciato(tr);
+        setRisultato(r);
+        setInclusi(r.salti.map((x) => !x.dubbio));
+        setFase('risultato');
+      } catch (e) {
+        if (!vivo || (e as Error)?.message === 'annullato') return;
+        setErrore('Non sono riuscito ad analizzare il video. Riprova; se succede ancora, prova un video più corto.');
+        setFase('errore');
+      }
+    })();
+    return () => { vivo = false; annullaRef.current.fermo = true; };
+  }, [fase, url, test]);
+
+  // lo scheletro sopra il video mentre si riguarda
+  const disegna = useCallback((t: number) => {
+    const c = canvasRef.current, tr = tracciato;
+    if (!c || !tr) return;
+    const ctx = c.getContext('2d');
+    if (!ctx) return;
+    ctx.clearRect(0, 0, c.width, c.height);
+    const F = tr.fotogrammi;
+    let lo = 0, hi = F.length - 1;
+    while (lo < hi) { const m = (lo + hi) >> 1; if (F[m].t < t) lo = m + 1; else hi = m; }
+    const f = F[lo];
+    if (!f?.punti || Math.abs(f.t - t) > 0.1) return;
+    const p = f.punti;
+    ctx.lineWidth = Math.max(3, tr.larghezza / 180);
+    for (const [a, b] of ossaRef.current) {
+      ctx.strokeStyle = (a % 2 === 1 && b % 2 === 1) ? '#2dd17a' : '#6fa3d6'; // sinistra verde, destra blu
+      ctx.beginPath(); ctx.moveTo(p[a].x, p[a].y); ctx.lineTo(p[b].x, p[b].y); ctx.stroke();
+    }
+    const r = risultato;
+    if (r) {
+      const inVolo = r.salti.some((x) => t >= x.stacco && t <= x.atterraggio);
+      const aTerra = r.salti.some((x) => x.arrivo != null && t >= x.arrivo && t < x.stacco);
+      if (inVolo || aTerra) {
+        ctx.font = `bold ${Math.round(tr.larghezza / 14)}px sans-serif`;
+        ctx.fillStyle = inVolo ? '#2dd17a' : '#f5b041';
+        ctx.fillText(inVolo ? 'IN VOLO' : 'CONTATTO', tr.larghezza * 0.04, tr.altezza * 0.08);
+      }
+    }
+  }, [tracciato, risultato]);
+
+  useEffect(() => {
+    if (fase !== 'risultato') return;
+    const v = videoRef.current as (HTMLVideoElement & { requestVideoFrameCallback?: (cb: (n: number, m: { mediaTime: number }) => void) => number }) | null;
+    if (!v) return;
+    let vivo = true;
+    const giro = (_n: number, m: { mediaTime: number }) => { if (!vivo) return; disegna(m.mediaTime); setOra(m.mediaTime); v.requestVideoFrameCallback?.(giro); };
+    v.requestVideoFrameCallback?.(giro);
+    const suSeek = () => { disegna(v.currentTime); setOra(v.currentTime); };
+    v.addEventListener('seeked', suSeek);
+    suSeek();
+    return () => { vivo = false; v.removeEventListener('seeked', suSeek); };
+  }, [fase, disegna]);
+
+  const vai = (t: number) => { const v = videoRef.current; if (!v) return; v.pause(); v.currentTime = Math.max(0, t); };
+
+  const scelti = useMemo(() => (risultato ? risultato.salti.filter((_, i) => inclusi[i]) : []), [risultato, inclusi]);
+  const media = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
+
+  // il valore del lato, per la differenza tra destra e sinistra
+  useEffect(() => {
+    if (!risultato || !UNA_GAMBA.includes(risultato.test)) return;
+    const val = risultato.test === 'salto_una_gamba'
+      ? Math.max(0, ...scelti.map((x) => x.altezza))
+      : (media(risultato.stabilita.map((x) => x.oscillazione)) ?? 0);
+    if (!val) return;
+    setLati((p) => ({ ...p, [risultato.test]: { ...(p[risultato.test] ?? {}), [lato]: val } }));
+  }, [risultato, scelti, lato]);
+
+  const curva = useMemo(() => (tracciato ? segnali(tracciato.fotogrammi) : null), [tracciato]);
+
+  const testoCopia = () => {
+    if (!risultato || !tracciato || !curva) return '';
+    const r = risultato;
+    return [
+      `Prova test dal video For You Football, ${new Date().toLocaleString('it-IT')}`,
+      `Test: ${TEST.find((x) => x.id === r.test)?.nome}${UNA_GAMBA.includes(r.test) ? ` (${lato === 'dx' ? 'destra' : 'sinistra'})` : ''}`,
+      `Video: ${tracciato.larghezza}×${tracciato.altezza}, ${tracciato.durata.toFixed(1)} s, ${tracciato.fps} fps, fotogrammi letti ${tracciato.fotogrammi.length}, persi ${tracciato.persi}`,
+      ...r.salti.map((x, i) => `Salto ${i + 1}${inclusi[i] ? '' : ' (escluso)'}: stacco ${x.stacco.toFixed(3)} s · contatto ${x.contatto?.toFixed(3) ?? '-'} · volo ${x.volo.toFixed(3)} · altezza ${cm(x.altezza)} · RSI ${x.rsi?.toFixed(2) ?? '-'}${x.dubbio ? ` · dubbio: ${x.dubbio}` : ''}`),
+      ...r.stabilita.map((x, i) => `Atterraggio ${i + 1} a ${x.atterraggio.toFixed(2)} s: oscillazione ${x.oscillazione.toFixed(1)} % · stabile dopo ${x.tempoStabile?.toFixed(2) ?? '-'} s`),
+      `Avvisi: ${r.avvisi.join(' ') || '-'}`,
+      `Telefono: ${navigator.userAgent}`,
+      `Piede più basso sopra il pavimento (in gambe), tempo:valore: ${curva.t.map((t, i) => `${t.toFixed(3)}:${curva.h[i]?.toFixed(2) ?? '-'}`).join(' ')}`,
+    ].join('\n');
+  };
+  const copia = async () => { try { await navigator.clipboard.writeText(testoCopia()); setCopiato(true); } catch { setCopiato(false); } };
+
+  const infoTest = TEST.find((x) => x.id === test)!;
+  const confronto = UNA_GAMBA.includes(test) ? lati[test] : undefined;
+
+  return (
+    <main className="mx-auto max-w-md space-y-5 px-4 pb-tabbar-lg pt-6">
+      <Testata titolo="Test dal video" sopra="Pagina di prova" sotto="Il video resta sul telefono e niente viene salvato." />
+
+      {(fase === 'scelta' || fase === 'errore') && (
+        <>
+          <div className="space-y-2">
+            <p className="text-body-sm text-muted">Il test</p>
+            <div className="flex flex-wrap gap-2">
+              {TEST.map((x) => <Chip key={x.id} selected={test === x.id} onClick={() => setTest(x.id)}>{x.nome}</Chip>)}
+            </div>
+          </div>
+          {UNA_GAMBA.includes(test) && (
+            <div className="space-y-2">
+              <p className="text-body-sm text-muted">Su che gamba</p>
+              <div className="flex gap-2">
+                <Chip selected={lato === 'dx'} onClick={() => setLato('dx')}>Destra</Chip>
+                <Chip selected={lato === 'sx'} onClick={() => setLato('sx')}>Sinistra</Chip>
+              </div>
+            </div>
+          )}
+          <Card>
+            <p className="text-body text-app">{infoTest.come}</p>
+            <p className="mt-3 text-body-sm text-muted">
+              Telefono fermo e appoggiato, anche a terra. Tutto il corpo e i piedi dentro l&apos;inquadratura anche durante il salto.
+              Va bene a 30 fotogrammi al secondo; a 60 i tempi sono più precisi.
+            </p>
+          </Card>
+          {fase === 'errore' && <Banner tone="danger" title="Analisi non riuscita">{errore}</Banner>}
+          <label className="block">
+            <input type="file" accept="video/*" className="sr-only" onChange={(e) => { scegliFile(e.target.files?.[0]); e.target.value = ''; }} />
+            <span className="flex min-h-[56px] w-full cursor-pointer items-center justify-center gap-2 rounded-btn bg-gradient-to-b from-forest-500 to-forest-600 px-5 text-body-lg font-semibold text-white shadow-e1">
+              <Upload size={20} /> Registra o scegli il video
+            </span>
+          </label>
+        </>
+      )}
+
+      {(fase === 'analisi' || fase === 'risultato') && url && (
+        <div className="relative overflow-hidden rounded-card bg-black" style={tracciato ? { aspectRatio: `${tracciato.larghezza} / ${tracciato.altezza}` } : undefined}>
+          <video ref={videoRef} src={url} playsInline muted controls={fase === 'risultato'} preload="auto"
+            className={fase === 'risultato' ? 'h-full w-full' : 'h-56 w-full object-contain opacity-60'} />
+          {fase === 'risultato' && tracciato && (
+            <canvas ref={canvasRef} width={tracciato.larghezza} height={tracciato.altezza} className="pointer-events-none absolute inset-0 h-full w-full" />
+          )}
+        </div>
+      )}
+
+      {fase === 'analisi' && (
+        <Card>
+          <p className="text-body text-app">{progresso === 0 ? 'Preparo il tracciamento…' : `Leggo i movimenti… ${Math.round(progresso * 100)} %`}</p>
+          <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-surface-2">
+            <div className="h-full bg-forest-500 transition-[width]" style={{ width: `${Math.round(progresso * 100)}%` }} />
+          </div>
+          <p className="mt-2 text-caption text-muted">Il video si riproduce lento mentre il telefono legge la posa.</p>
+          <Button variant="ghost" fullWidth onClick={() => { annullaRef.current.fermo = true; setFase('scelta'); }}>Annulla</Button>
+        </Card>
+      )}
+
+      {fase === 'risultato' && risultato && tracciato && (
+        <>
+          {risultato.avvisi.map((a) => <Banner key={a} tone="warn" title="Attenzione">{a}</Banner>)}
+
+          <Card variant="accent">
+            <p className="text-body-sm text-muted">{infoTest.nome}{UNA_GAMBA.includes(test) ? ` · ${lato === 'dx' ? 'destra' : 'sinistra'}` : ''}</p>
+            <Sintesi test={risultato.test} scelti={scelti} risultato={risultato} />
+            <p className="mt-2 text-caption text-muted">{tracciato.fps} fotogrammi al secondo{tracciato.persi ? ` · ${tracciato.persi} persi nell'analisi` : ''}</p>
+          </Card>
+
+          {confronto?.dx != null && confronto?.sx != null && (
+            <Card>
+              <p className="text-body text-app">
+                Destra {test === 'salto_una_gamba' ? cm(confronto.dx) : `${confronto.dx.toFixed(1)} %`} · Sinistra {test === 'salto_una_gamba' ? cm(confronto.sx) : `${confronto.sx.toFixed(1)} %`}
+              </p>
+              <p className="text-body-sm text-muted">Differenza {differenzaLati(confronto.dx, confronto.sx)} % (sotto il 10 % è normale, oltre il 15 % è marcata)</p>
+            </Card>
+          )}
+
+          {curva && <Grafico curva={curva} risultato={risultato} inclusi={inclusi} ora={ora} onTocca={vai} />}
+
+          {risultato.salti.length > 0 && (
+            <Card>
+              <p className="text-body-sm text-muted">Salti trovati: tocca per vederlo nel video, togli la spunta per escluderlo</p>
+              <ul className="mt-2 divide-y divide-divider">
+                {risultato.salti.map((x, i) => (
+                  <li key={i} className="flex min-h-[48px] items-center gap-3 py-2">
+                    <input type="checkbox" className="h-6 w-6 shrink-0 accent-forest-500" checked={!!inclusi[i]}
+                      onChange={(e) => setInclusi((p) => p.map((v, k) => (k === i ? e.target.checked : v)))} aria-label={`Conta il salto ${i + 1}`} />
+                    <button type="button" className="flex-1 text-left" onClick={() => vai((x.arrivo ?? x.stacco) - 0.4)}>
+                      <span className="text-body text-app">{cm(x.altezza)} · volo {s3(x.volo)}{x.contatto != null ? ` · contatto ${s3(x.contatto)}` : ''}{x.rsi != null ? ` · RSI ${x.rsi.toFixed(2)}` : ''}</span>
+                      <span className="block text-caption text-muted">a {x.stacco.toFixed(1)} s{x.dubbio ? ` · da controllare: ${x.dubbio}` : ''}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
+
+          {risultato.stabilita.length > 0 && (
+            <Card>
+              <p className="text-body-sm text-muted">Atterraggi: tocca per vederlo</p>
+              <ul className="mt-2 divide-y divide-divider">
+                {risultato.stabilita.map((x, i) => (
+                  <li key={i}>
+                    <button type="button" className="min-h-[48px] w-full py-2 text-left" onClick={() => vai(x.atterraggio - 0.4)}>
+                      <span className="text-body text-app">Oscillazione {x.oscillazione.toFixed(1)} % della gamba · stabile dopo {x.tempoStabile != null ? `${x.tempoStabile.toFixed(2)} s` : 'più di 2 s'}</span>
+                      <span className="block text-caption text-muted">a {x.atterraggio.toFixed(1)} s</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </Card>
+          )}
+
+          <div className="flex gap-2">
+            <Button variant="primary" fullWidth icon={<RotateCcw size={18} />} onClick={() => setFase('scelta')}>Un altro video</Button>
+            <Button variant="secondary" fullWidth icon={<Copy size={18} />} onClick={copia}>{copiato ? 'Copiato' : 'Copia i numeri'}</Button>
+          </div>
+        </>
+      )}
+    </main>
+  );
+}
+
+function Num({ v, l }: { v: string; l: string }) {
+  return <div><p className="font-display text-title-1 font-bold tabular-nums text-app">{v}</p><p className="text-caption text-muted">{l}</p></div>;
+}
+
+function Sintesi({ test, scelti, risultato }: { test: TestSalto; scelti: RisultatoTest['salti']; risultato: RisultatoTest }) {
+  const media = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
+  if (test === 'atterraggio_una_gamba') {
+    const o = media(risultato.stabilita.map((x) => x.oscillazione));
+    const ts = risultato.stabilita.map((x) => x.tempoStabile).filter((x): x is number => x != null);
+    return (
+      <div className="mt-1 grid grid-cols-2 gap-3">
+        <Num v={o == null ? '–' : `${o.toFixed(1)} %`} l="oscillazione del bacino" />
+        <Num v={ts.length ? `${(media(ts) as number).toFixed(2)} s` : '–'} l="per stabilizzarti" />
+      </div>
+    );
+  }
+  if (!scelti.length) return <p className="mt-1 text-body text-app">Nessun salto contato.</p>;
+  const alt = scelti.map((x) => x.altezza);
+  const con = scelti.map((x) => x.contatto).filter((x): x is number => x != null);
+  const rsi = scelti.map((x) => x.rsi).filter((x): x is number => x != null);
+  if (test === 'drop_jump' || test === 'pogo') {
+    const mc = media(con);
+    const cv = mc && con.length > 2 ? Math.sqrt(media(con.map((c) => (c - mc) ** 2)) as number) / mc * 100 : null;
+    return (
+      <div className="mt-1 grid grid-cols-3 gap-3">
+        <Num v={rsi.length ? Math.max(...rsi).toFixed(2) : '–'} l={test === 'pogo' ? 'RSI migliore' : 'indice di forza reattiva'} />
+        <Num v={mc != null ? `${mc.toFixed(2)} s` : '–'} l={test === 'pogo' ? `contatto medio${cv != null ? ` (±${Math.round(cv)} %)` : ''}` : 'contatto'} />
+        <Num v={`${Math.round(Math.max(...alt) * 100)} cm`} l="salto migliore" />
+      </div>
+    );
+  }
+  return (
+    <div className="mt-1 grid grid-cols-3 gap-3">
+      <Num v={`${Math.round(Math.max(...alt) * 100)} cm`} l="salto migliore" />
+      <Num v={`${Math.round((media(alt) as number) * 100)} cm`} l={`media di ${alt.length}`} />
+      <Num v={rsi.length ? Math.max(...rsi).toFixed(2) : '–'} l="RSI (se rimbalzi)" />
+    </div>
+  );
+}
+
+/** Il piede più basso sopra il pavimento nel tempo: i voli in verde, i contatti in arancio, la riga dove sei nel video */
+function Grafico({ curva, risultato, inclusi, ora, onTocca }: {
+  curva: ReturnType<typeof segnali>; risultato: RisultatoTest; inclusi: boolean[]; ora: number; onTocca: (t: number) => void;
+}) {
+  const w = 600, h = 160, pad = 6;
+  const t0 = curva.t[0] ?? 0, t1 = curva.t[curva.t.length - 1] ?? 1;
+  const hs = curva.h.map((x) => (x == null ? null : Math.max(-0.2, Math.min(1.6, x))));
+  const max = Math.max(0.5, ...hs.filter((x): x is number => x != null));
+  const X = (t: number) => pad + ((t - t0) / Math.max(0.1, t1 - t0)) * (w - 2 * pad);
+  const Y = (v: number) => h - pad - ((v + 0.2) / (max + 0.2)) * (h - 2 * pad);
+  let d = '';
+  hs.forEach((v, i) => { if (v == null) return; d += `${d && hs[i - 1] != null ? 'L' : 'M'}${X(curva.t[i]).toFixed(1)},${Y(v).toFixed(1)} `; });
+  return (
+    <Card>
+      <p className="text-body-sm text-muted">Il piede più basso sopra il pavimento (tocca per andare a quel punto)</p>
+      <svg viewBox={`0 0 ${w} ${h}`} className="mt-2 h-32 w-full cursor-pointer rounded-btn bg-surface-2" role="img" aria-label="Altezza dei piedi nel tempo"
+        onClick={(e) => { const r = (e.currentTarget as SVGSVGElement).getBoundingClientRect(); onTocca(t0 + ((e.clientX - r.left) / r.width) * (t1 - t0)); }}>
+        {risultato.salti.map((x, i) => (
+          <g key={i} opacity={inclusi[i] ? 1 : 0.35}>
+            {x.arrivo != null && <rect x={X(x.arrivo)} y={0} width={Math.max(1, X(x.stacco) - X(x.arrivo))} height={h} fill="#f5b041" opacity={0.25} />}
+            <rect x={X(x.stacco)} y={0} width={Math.max(1, X(x.atterraggio) - X(x.stacco))} height={h} fill="#2dd17a" opacity={0.25} />
+          </g>
+        ))}
+        <line x1={pad} x2={w - pad} y1={Y(0)} y2={Y(0)} stroke="currentColor" className="text-divider" strokeWidth={1} />
+        <path d={d} fill="none" stroke="#6fa3d6" strokeWidth={2.5} />
+        <line x1={X(ora)} x2={X(ora)} y1={0} y2={h} stroke="#ffffff" strokeWidth={1.5} />
+      </svg>
+      <p className="mt-1 text-caption text-muted">Verde = in volo · arancio = contatto a terra</p>
+    </Card>
+  );
+}

@@ -1,0 +1,126 @@
+import { describe, expect, it } from 'vitest';
+import { analizzaTest, differenzaLati, type Fotogramma, type Punto } from '@/lib/analisiSalti';
+
+/**
+ * Salti finti con i tempi noti: una persona vista di fronte, la gamba (anca-caviglia) di 400 pixel ≈ 0,9 m.
+ * `piede(t)` = quanto il piede più basso sta sopra il pavimento in metri, `anca(t)` = quanto il bacino scende in più
+ * (piegamento) in metri. Si campiona a 30 o 60 fotogrammi al secondo con una fase qualsiasi, come un telefono vero.
+ */
+const PX_M = 400 / 0.9;
+const PAVIMENTO = 1000;
+const G = 9.81;
+
+function persona(piedeM: number, piegaM = 0): Punto[] {
+  const yPiede = PAVIMENTO - piedeM * PX_M;
+  const yCav = yPiede - 20;
+  const yAnca = yCav - 400 + piegaM * PX_M;
+  const p: Punto[] = Array.from({ length: 33 }, () => ({ x: 500, y: yAnca - 300, v: 1 }));
+  const metti = (i: number, x: number, y: number) => { p[i] = { x, y, v: 1 }; };
+  metti(11, 450, yAnca - 300); metti(12, 550, yAnca - 300);
+  metti(23, 470, yAnca); metti(24, 530, yAnca);
+  metti(25, 470, (yAnca + yCav) / 2); metti(26, 530, (yAnca + yCav) / 2);
+  metti(27, 470, yCav); metti(28, 530, yCav);
+  metti(29, 465, yPiede); metti(30, 535, yPiede);
+  metti(31, 480, yPiede); metti(32, 520, yPiede);
+  return p;
+}
+
+function campiona(durata: number, fps: number, fase: number, piede: (t: number) => number, piega: (t: number) => number = () => 0): Fotogramma[] {
+  const out: Fotogramma[] = [];
+  for (let t = fase; t < durata; t += 1 / fps) out.push({ t, punti: persona(piede(t), piega(t)) });
+  return out;
+}
+
+/** un volo che parte da terra a `da` e dura `T` secondi: altezza del piede nel tempo */
+const volo = (t: number, da: number, T: number) => {
+  const x = t - da;
+  if (x <= 0 || x >= T) return 0;
+  const v0 = (G * T) / 2;
+  return v0 * x - 0.5 * G * x * x;
+};
+
+describe('analisi dei salti dal video', () => {
+  // drop jump: box da 40 cm, discesa in caduta libera, 0,25 s a terra, 0,5 s in volo
+  const BOX = 0.4, CADUTA = Math.sqrt((2 * BOX) / G), INIZIO = 1.2;
+  const ARRIVO = INIZIO + CADUTA, STACCO = ARRIVO + 0.25, T = 0.5;
+  const dj = (t: number) => {
+    if (t < INIZIO) return BOX;
+    if (t < ARRIVO) return BOX - 0.5 * G * (t - INIZIO) ** 2;
+    return volo(t, STACCO, T);
+  };
+  const piegaDj = (t: number) => (t > ARRIVO && t < STACCO ? 0.15 * Math.sin((Math.PI * (t - ARRIVO)) / 0.25) : 0);
+
+  for (const [fps, tolleranza] of [[30, 0.04], [60, 0.025]] as const) {
+    for (const fase of [0, 0.011, 0.023]) {
+      it(`drop jump a ${fps} fps (fase ${fase}): contatto, volo e altezza vicini al vero`, () => {
+        const r = analizzaTest('drop_jump', campiona(3.5, fps, fase, dj, piegaDj));
+        expect(r.salti).toHaveLength(1);
+        const s = r.salti[0];
+        expect(Math.abs((s.contatto ?? 0) - 0.25)).toBeLessThan(tolleranza);
+        expect(Math.abs(s.volo - T)).toBeLessThan(tolleranza);
+        expect(Math.abs(s.altezza - (G * T * T) / 8)).toBeLessThan(0.05);
+        expect(s.rsi).not.toBeNull();
+        expect(s.dubbio).toBeNull();
+      });
+    }
+  }
+
+  it('salto da fermo: tre salti, niente contatto', () => {
+    const piede = (t: number) => volo(t, 1, 0.45) + volo(t, 2.5, 0.5) + volo(t, 4, 0.48);
+    const r = analizzaTest('salto_fermo', campiona(5.2, 30, 0.007, piede));
+    expect(r.salti.map((s) => Math.round(s.volo * 100) / 100)).toHaveLength(3);
+    r.salti.forEach((s, i) => expect(Math.abs(s.volo - [0.45, 0.5, 0.48][i])).toBeLessThan(0.04));
+    expect(r.salti.every((s) => s.contatto == null)).toBe(true);
+  });
+
+  it('pogo: il contatto tra un salto e l\'altro', () => {
+    // 6 saltelli da 0,3 s in volo con 0,2 s a terra
+    const piede = (t: number) => { let h = 0; for (let k = 0; k < 6; k++) h += volo(t, 1 + k * 0.5, 0.3); return h; };
+    const r = analizzaTest('pogo', campiona(5, 60, 0.004, piede));
+    expect(r.salti.length).toBeGreaterThanOrEqual(5);
+    const contatti = r.salti.map((s) => s.contatto).filter((c): c is number => c != null);
+    expect(contatti.length).toBeGreaterThanOrEqual(4);
+    contatti.forEach((c) => expect(Math.abs(c - 0.2)).toBeLessThan(0.03));
+  });
+
+  it('chi cammina verso il telefono a terra non salta', () => {
+    // i piedi «scendono» nell'immagine e la gamba si allunga: nessun volo
+    const f: Fotogramma[] = [];
+    for (let t = 0; t < 4; t += 1 / 30) {
+      const p = persona(0);
+      const s = 1 + 0.15 * Math.max(0, t - 1);
+      f.push({ t, punti: p.map((q) => ({ x: 500 + (q.x - 500) * s, y: PAVIMENTO + (q.y - PAVIMENTO) * s + 60 * Math.max(0, t - 1), v: 1 })) });
+    }
+    expect(analizzaTest('salto_fermo', f).salti).toHaveLength(0);
+  });
+
+  it('un fotogramma sbagliato non fa un salto', () => {
+    const f = campiona(3, 30, 0, () => 0);
+    f[40] = { t: f[40].t, punti: persona(0.3) };
+    expect(analizzaTest('salto_fermo', f).salti).toHaveLength(0);
+  });
+
+  it('pochi fotogrammi al secondo e persona che manca: lo dice', () => {
+    const f = campiona(3, 15, 0, () => 0).map((x, i) => (i % 2 ? { ...x, punti: null } : x));
+    const r = analizzaTest('salto_fermo', f);
+    expect(r.avvisi.some((a) => a.includes('fotogrammi al secondo'))).toBe(true);
+  });
+
+  it('esce dall\'inquadratura: lo dice', () => {
+    const piede = (t: number) => volo(t, 1, 0.5) * 6; // il bacino sale oltre il bordo alto
+    const r = analizzaTest('salto_fermo', campiona(2.5, 30, 0, piede), { altezzaImmagine: 1080 });
+    expect(r.avvisi.some((a) => a.includes('inquadratura'))).toBe(true);
+  });
+
+  it('atterraggio su una gamba: una stabilità per atterraggio', () => {
+    const r = analizzaTest('atterraggio_una_gamba', campiona(4, 30, 0, (t) => (t < INIZIO ? BOX : t < ARRIVO ? BOX - 0.5 * G * (t - INIZIO) ** 2 : 0)));
+    expect(r.stabilita).toHaveLength(1);
+    expect(Math.abs(r.stabilita[0].atterraggio - ARRIVO)).toBeLessThan(0.04);
+    expect(r.stabilita[0].oscillazione).toBeLessThan(1);
+  });
+
+  it('differenza tra i lati in % sul migliore', () => {
+    expect(differenzaLati(30, 27)).toBe(10);
+    expect(differenzaLati(0, 0)).toBe(0);
+  });
+});
