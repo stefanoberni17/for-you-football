@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Copy, RotateCcw, Upload } from 'lucide-react';
-import { analizzaTest, differenzaLati, segnali, type RisultatoTest, type TestSalto } from '@/lib/analisiSalti';
+import { analizzaTest, letturaLati, segnali, type RisultatoTest, type TestSalto } from '@/lib/analisiSalti';
 import type { VideoTracciato } from '@/lib/tracciamentoVideo';
 import { Banner, Button, Card, Chip, Testata } from '@/components/ui';
 
@@ -168,7 +168,6 @@ export default function ProvaTestVideoPage() {
   const copia = async () => { try { await navigator.clipboard.writeText(testoCopia()); setCopiato(true); } catch { setCopiato(false); } };
 
   const infoTest = TEST.find((x) => x.id === test)!;
-  const confronto = UNA_GAMBA.includes(test) ? lati[test] : undefined;
 
   return (
     <main className="mx-auto max-w-md space-y-5 px-4 pb-tabbar-lg pt-6">
@@ -198,6 +197,7 @@ export default function ProvaTestVideoPage() {
               Va bene a 30 fotogrammi al secondo; a 60 i tempi sono più precisi.
             </p>
           </Card>
+          <DestraSinistra lati={lati} />
           {fase === 'errore' && <Banner tone="danger" title="Analisi non riuscita">{errore}</Banner>}
           <label className="block">
             <input type="file" accept="video/*" className="sr-only" onChange={(e) => { scegliFile(e.target.files?.[0]); e.target.value = ''; }} />
@@ -239,14 +239,7 @@ export default function ProvaTestVideoPage() {
             <p className="mt-2 text-caption text-muted">{tracciato.fps} fotogrammi al secondo{tracciato.persi ? ` · ${tracciato.persi} persi nell'analisi` : ''}</p>
           </Card>
 
-          {confronto?.dx != null && confronto?.sx != null && (
-            <Card>
-              <p className="text-body text-app">
-                Destra {test === 'salto_una_gamba' ? cm(confronto.dx) : `${confronto.dx.toFixed(1)} %`} · Sinistra {test === 'salto_una_gamba' ? cm(confronto.sx) : `${confronto.sx.toFixed(1)} %`}
-              </p>
-              <p className="text-body-sm text-muted">Differenza {differenzaLati(confronto.dx, confronto.sx)} % (sotto il 10 % è normale, oltre il 15 % è marcata)</p>
-            </Card>
-          )}
+          <DestraSinistra lati={lati} />
 
           {curva && <Grafico curva={curva} risultato={risultato} inclusi={inclusi} ora={ora} onTocca={vai} />}
 
@@ -291,6 +284,33 @@ export default function ProvaTestVideoPage() {
         </>
       )}
     </main>
+  );
+}
+
+/** Spinta e controllo per lato, uno accanto all'altro (Ste, 13/12: «va visto tutto insieme, non solo singolo»).
+ *  Si riempie facendo i due test su una gamba, destra e sinistra, nella stessa visita della pagina. */
+function DestraSinistra({ lati }: { lati: Partial<Record<TestSalto, Partial<Record<'dx' | 'sx', number>>>> }) {
+  const spinta = lati.salto_una_gamba ?? {}, controllo = lati.atterraggio_una_gamba ?? {};
+  if ([spinta.dx, spinta.sx, controllo.dx, controllo.sx].every((x) => x == null)) return null;
+  const l = letturaLati(spinta, controllo);
+  const cella = (v: number | undefined, f: (x: number) => string) => (v == null ? '–' : f(v));
+  const riga = (nome: string, k: 'dx' | 'sx') => (
+    <tr className="border-t border-divider">
+      <td className="py-2 pr-2 text-body font-semibold text-app">{nome}</td>
+      <td className="py-2 pr-2 text-body text-app tabular-nums">{cella(spinta[k], (x) => `${Math.round(x * 100)} cm`)}</td>
+      <td className="py-2 text-body text-app tabular-nums">{cella(controllo[k], (x) => `oscilla ${x.toFixed(1)} %`)}</td>
+    </tr>
+  );
+  return (
+    <Card>
+      <p className="text-body-sm text-muted">Destra e sinistra, insieme</p>
+      <table className="mt-1 w-full text-left">
+        <thead><tr><th /><th className="pb-1 text-caption font-normal text-muted">Spinta (salto)</th><th className="pb-1 text-caption font-normal text-muted">Controllo (atterraggio)</th></tr></thead>
+        <tbody>{riga('Destra', 'dx')}{riga('Sinistra', 'sx')}</tbody>
+      </table>
+      {l.frase && <p className="mt-2 text-body text-app">{l.frase}</p>}
+      <p className="mt-1 text-caption text-muted">Con un tentativo per lato è un indizio, non una misura: meglio 3 per lato. Soglie da definire.</p>
+    </Card>
   );
 }
 

@@ -413,3 +413,52 @@ export function differenzaLati(dx: number, sx: number): number {
   const top = Math.max(dx, sx);
   return top > 0 ? Math.round((Math.abs(dx - sx) / top) * 100) : 0;
 }
+
+/**
+ * Spinta e controllo insieme, per lato (13/12, Ste: «va visto tutto insieme, non solo singolo»).
+ * Spinta = il salto su una gamba (cm, più è meglio); controllo = l'oscillazione del bacino dopo l'atterraggio su una
+ * gamba (% della gamba, meno è meglio). Le soglie sono una prima prova, da definire con Ste.
+ */
+export const SPINTA_DIFF_MIN = 10;      // % sul lato migliore: sotto è normale (come le coppie per lato del Campo)
+export const CONTROLLO_DIFF_MIN = 1;    // punti di oscillazione
+export const CONTROLLO_RAPPORTO_MIN = 1.5;
+
+export type CasoLato = 'ok' | 'spinta' | 'controllo' | 'tutti_e_due';
+export interface LetturaLati {
+  /** per lato: cosa gli manca rispetto all'altro (null = non si sa, manca un test) */
+  dx: CasoLato | null;
+  sx: CasoLato | null;
+  frase: string;
+}
+
+export function letturaLati(spinta: { dx?: number; sx?: number }, controllo: { dx?: number; sx?: number }): LetturaLati {
+  const haSpinta = spinta.dx != null && spinta.sx != null;
+  const haControllo = controllo.dx != null && controllo.sx != null;
+  const spintaBassa = (l: 'dx' | 'sx') => {
+    if (!haSpinta) return false;
+    const a = spinta[l] as number, b = spinta[l === 'dx' ? 'sx' : 'dx'] as number;
+    return a < b && differenzaLati(a, b) >= SPINTA_DIFF_MIN;
+  };
+  const controlloPeggiore = (l: 'dx' | 'sx') => {
+    if (!haControllo) return false;
+    const a = controllo[l] as number, b = controllo[l === 'dx' ? 'sx' : 'dx'] as number;
+    return a - b >= CONTROLLO_DIFF_MIN && a >= b * CONTROLLO_RAPPORTO_MIN;
+  };
+  const caso = (l: 'dx' | 'sx'): CasoLato | null => {
+    if (!haSpinta && !haControllo) return null;
+    const s = spintaBassa(l), c = controlloPeggiore(l);
+    return s && c ? 'tutti_e_due' : s ? 'spinta' : c ? 'controllo' : 'ok';
+  };
+  const dx = caso('dx'), sx = caso('sx');
+  const nome = { dx: 'destra', sx: 'sinistra' } as const;
+  const parti: string[] = [];
+  for (const l of ['dx', 'sx'] as const) {
+    const c = l === 'dx' ? dx : sx;
+    if (c === 'spinta') parti.push(`La ${nome[l]} spinge meno: forza e salti su quella gamba.`);
+    if (c === 'controllo') parti.push(`La ${nome[l]} spinge ma tiene peggio: stabilità di caviglia e anca, atterraggi.`);
+    if (c === 'tutti_e_due') parti.push(`La ${nome[l]} spinge meno e tiene peggio: prima la stabilità, poi la forza.`);
+  }
+  const manca = !haSpinta ? ' Manca il salto su una gamba per tutti e due i lati.' : !haControllo ? ' Manca l\'atterraggio su una gamba per tutti e due i lati.' : '';
+  const frase = (parti.length ? parti.join(' ') : (haSpinta || haControllo) ? 'Nessuna differenza netta tra destra e sinistra.' : '') + manca;
+  return { dx, sx, frase: frase.trim() };
+}

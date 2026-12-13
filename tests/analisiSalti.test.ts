@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { analizzaTest, differenzaLati, type Fotogramma, type Punto } from '@/lib/analisiSalti';
+import { analizzaTest, differenzaLati, letturaLati, type Fotogramma, type Punto } from '@/lib/analisiSalti';
 
 /**
  * Salti finti con i tempi noti: una persona vista di fronte, la gamba (anca-caviglia) di 400 pixel ≈ 0,9 m.
@@ -134,5 +134,26 @@ describe('analisi dei salti dal video', () => {
   it('differenza tra i lati in % sul migliore', () => {
     expect(differenzaLati(30, 27)).toBe(10);
     expect(differenzaLati(0, 0)).toBe(0);
+  });
+});
+
+describe('spinta e controllo insieme', () => {
+  it('il caso di Ste: la destra spinge di più ma tiene peggio', () => {
+    const r = letturaLati({ dx: 33, sx: 28 }, { dx: 3.9, sx: 0.2 });
+    expect(r.dx).toBe('controllo');
+    expect(r.sx).toBe('spinta');
+  });
+  it('tutti e due i problemi sullo stesso lato', () => {
+    const r = letturaLati({ dx: 25, sx: 32 }, { dx: 4, sx: 1 });
+    expect(r.dx).toBe('tutti_e_due');
+    expect(r.sx).toBe('ok');
+  });
+  it('differenze piccole: niente', () => {
+    const r = letturaLati({ dx: 30, sx: 29 }, { dx: 1.2, sx: 1.0 });
+    expect([r.dx, r.sx]).toEqual(['ok', 'ok']);
+    expect(r.frase).toContain('Nessuna differenza');
+  });
+  it('con un test solo lo dice', () => {
+    expect(letturaLati({ dx: 30, sx: 25 }, {}).frase).toContain('Manca l\'atterraggio');
   });
 });

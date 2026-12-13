@@ -143,6 +143,9 @@ salti per lato. L'atterraggio della prova del 12/12 (1793) dava il contrario (si
 Ste (13/12): torna con quello che sente: la destra è più instabile (caviglia, fascia laterale, gluteo) ma è la gamba
 con cui salta di solito, quindi da fermo salta di più, forse per coordinazione. Il video dice quanto e da che parte, il
 perché lo dice il ragazzo: nella sessione degli squilibri le due cose vanno lette insieme.
+Decisione di Ste (13/12): spinta e controllo **si guardano insieme, mai un test da solo**; i controlli si definiscono
+bene dopo. Prima versione nella pagina di prova (`letturaLati`): spinge meno → forza e salti su quella gamba; spinge
+ma tiene peggio → stabilità di caviglia e anca, atterraggi; tutti e due → prima la stabilità, poi la forza.
 I saltelli bassi (pogo, 1808-1809) con il telefono a terra di fronte non si leggono ancora.
 
 **Sicurezza.** La scheda del drop jump dice box da 30 a 50 cm: l'app chiede l'altezza e la tiene dentro un limite per
