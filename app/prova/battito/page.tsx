@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Copy, HeartPulse, RotateCcw } from 'lucide-react';
-import { ampiezzaSegnale, CANALI, ditoSullaCamera, migliorCanale, type Campione, type Canale } from '@/lib/battito';
+import { ampiezzaSegnale, CANALI, ditoSullaCamera, migliorCanale, ricampiona, type Campione, type Canale } from '@/lib/battito';
 import { Banner, Button, Card, Chip, Testata } from '@/components/ui';
 
 /**
@@ -17,7 +17,9 @@ type Fase = 'pronto' | 'avvio' | 'posiziona' | 'misura' | 'fine' | 'errore';
 type Fotocamera = { id: string; nome: string };
 /** Un fotogramma: l'ora del telefono, l'ora del fotogramma secondo la fotocamera, i tre colori medi. */
 type Fotogramma = { tMuro: number; tCam: number | null; r: number; g: number; b: number };
-type Analisi = ReturnType<typeof migliorCanale> & { orologio: 'fotocamera' | 'telefono' };
+type Analisi = ReturnType<typeof migliorCanale> & { orologio: 'fotocamera' | 'telefono'; grezzo: string };
+/** Il segnale grezzo nei numeri copiati: 20 valori al secondo, scarto dalla media con un decimale. */
+const GREZZO_HZ = 20;
 const NOMI_CANALE: Record<Canale, string> = { rosso: 'R', verde: 'G', blu: 'B' };
 const DURATE = [30, 60, 90];
 const ASSESTAMENTO_S = 5; // i primi secondi non contano: il dito si assesta e la fotocamera regola la luce
@@ -116,7 +118,11 @@ export default function ProvaBattitoPage() {
     ferma();
     const fotogrammi = campioniRef.current.filter((x) => x.tMuro >= ASSESTAMENTO_S);
     const { canali, orologio } = canaliDa(fotogrammi);
-    setAnalisi({ ...migliorCanale(canali), orologio });
+    const scelta = migliorCanale(canali);
+    const { y } = ricampiona(canali[scelta.canale], GREZZO_HZ);
+    const media = y.length ? y.reduce((a, b) => a + b, 0) / y.length : 0;
+    const grezzo = y.map((v) => (v - media).toFixed(1)).join(' ');
+    setAnalisi({ ...scelta, orologio, grezzo });
     setDiagnosi(descriviSegnale(fotogrammi));
     setFase('fine');
   }, [ferma]);
@@ -263,6 +269,7 @@ export default function ProvaBattitoPage() {
     `Segnale: ${diagnosi || '-'}`,
     `Telefono: ${typeof navigator !== 'undefined' ? navigator.userAgent : ''}`,
     `Intervalli (ms): ${r.rr.join(' ')}`,
+    `Segnale ${a.canale}, ${GREZZO_HZ} al secondo: ${a.grezzo}`,
   ].join('\n'); };
 
   const copia = async () => {
