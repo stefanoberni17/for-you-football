@@ -141,7 +141,7 @@ export async function tracciaVideo(video: HTMLVideoElement, progresso: (f: numbe
   return { fotogrammi, larghezza: W, altezza: H, durata, fps, fpsPicco: f.variabile ? f.picco : null, persi };
 }
 
-const allaStandard = (passo: number) => FPS_STANDARD.find((x) => Math.abs(x * passo - 1) < 0.06) ?? Math.round(1 / passo);
+const allaStandard = (passo: number, tolleranza = 0.06) => FPS_STANDARD.find((x) => Math.abs(x * passo - 1) < tolleranza) ?? Math.round(1 / passo);
 
 /**
  * I fotogrammi al secondo dai tempi dei fotogrammi letti: la mediana dei passi, portata alla frequenza standard più
@@ -154,7 +154,7 @@ export function frequenza(tempi: number[]): { fps: number; picco: number; variab
   const med = d[Math.floor(d.length / 2)];
   const corti = d.filter((x) => x < med * 0.7);
   const variabile = corti.length >= d.length * 0.1;
-  return { fps: allaStandard(med), picco: variabile ? allaStandard(corti[Math.floor(corti.length / 2)]) : allaStandard(med), variabile };
+  return { fps: allaStandard(med), picco: variabile ? allaStandard(corti[Math.floor(corti.length / 2)], 0.15) : allaStandard(med), variabile };
 }
 
 /** Le linee dello scheletro da disegnare (gambe e bacino, spalle, braccia) */
