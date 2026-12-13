@@ -16,6 +16,18 @@ e cosa resta da decidere. I punti marcati **Ste** sono decisioni sue.
   30 con tratti a 60, e nel contatto è sempre 30). Contatto 0,23-0,24 s in tutti e quattro, altezza 32-41 cm. Quindi:
   in app per altezza e atterraggi; per i tempi a terra il Rallentatore scelto dalla galleria; un'app nativa solo se i
   test dal video diventano una parte importante (lì il Rallentatore a 240 si registra dall'app).
+  L'anteprima della fotocamera è a 60 regolari (Ste): i fotogrammi li perde la registrazione del browser.
+- **Il video normale a 120 dell'iPhone (IMG_1822, 13/12 notte) è la ripresa migliore per i tempi a terra**: niente
+  rallentamenti da tagliare, i tempi sono quelli veri. Analizzato qui per intero: contatto 0,228 s, volo 0,576 s,
+  41 cm, indice 1,79. Nel browser però Safari, riproducendolo, consegna 30-60 fotogrammi (30 con il Risparmio
+  energetico, che in più non fa partire i video da soli), e leggere tutti i 120 a passi costa all'iPhone circa 2
+  secondi a fotogramma (un quarto d'ora). Stato:
+  - lettura veloce a 60 sull'iPhone: contatto 0,247 s, volo 0,571, 40 cm (contatto con 2 centesimi in più);
+  - rilettura solo attorno ai salti (14-20 fotogrammi): la prima prova sull'iPhone ha dato 0,207 / 0,616 / 47 cm,
+    peggio, per due fotogrammi riletti con la posa sbagliata (Safari mostrava ancora il fotogramma vecchio). Ora ogni
+    fotogramma riletto è controllato sul tempo mostrato; nel browser simulato 0,225 / 0,575 / 41 cm. **Da provare
+    sull'iPhone**: se Safari sbaglia ancora, si tiene la lettura veloce a 60.
+  - Da non dimenticare: niente Risparmio energetico, pagina aperta durante l'analisi.
 - **L'analisi gira sul telefono del ragazzo**: niente costi di AI, niente server. I video **non si conservano**:
   si salvano i numeri e 2-3 fotogrammi segnati.
 - **Niente diagnosi.** Si dice «differenza tra destra e sinistra», «ginocchio che va verso l'interno»; mai
