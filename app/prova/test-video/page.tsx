@@ -40,6 +40,8 @@ export default function ProvaTestVideoPage() {
   const [fase, setFase] = useState<Fase>('scelta');
   const [errore, setErrore] = useState('');
   const [progresso, setProgresso] = useState(0);
+  // il browser non fa partire il video da solo (Risparmio energetico): serve un tocco
+  const [serveTocco, setServeTocco] = useState(false);
   const [url, setUrl] = useState<string | null>(null);
   const [tracciato, setTracciato] = useState<VideoTracciato | null>(null);
   const [risultato, setRisultato] = useState<RisultatoTest | null>(null);
@@ -68,6 +70,7 @@ export default function ProvaTestVideoPage() {
     setErrore('');
     setCopiato(false);
     setProgresso(0);
+    setServeTocco(false);
     setFase('analisi');
   };
 
@@ -82,7 +85,7 @@ export default function ProvaTestVideoPage() {
       try {
         const mod = await import('@/lib/tracciamentoVideo');
         ossaRef.current = mod.OSSA;
-        const tr = await mod.tracciaVideo(v, (f) => vivo && setProgresso(f), annullaRef.current);
+        const tr = await mod.tracciaVideo(v, (f) => vivo && setProgresso(f), annullaRef.current, (x) => vivo && setServeTocco(x));
         if (!vivo) return;
         const k = fattoreRallentatore(rallentatore, tr.fps);
         const stima = stimaRallentamento(tr.fotogrammi);
@@ -260,6 +263,12 @@ export default function ProvaTestVideoPage() {
             Il video si riproduce lento mentre il telefono legge la posa. Tieni aperta questa pagina: se passi a un&apos;altra app
             l&apos;analisi si ferma e riprende quando torni.
           </p>
+          {serveTocco && (
+            <div className="mt-3 space-y-2">
+              <p className="text-body-sm text-app">Il telefono non fa partire il video da solo (succede con il Risparmio energetico).</p>
+              <Button variant="primary" fullWidth onClick={() => { videoRef.current?.play().catch(() => {}); }}>Tocca per continuare l&apos;analisi</Button>
+            </div>
+          )}
           <Button variant="ghost" fullWidth onClick={() => { annullaRef.current.fermo = true; setFase('scelta'); }}>Annulla</Button>
         </Card>
       )}

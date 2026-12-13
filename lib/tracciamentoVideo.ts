@@ -74,7 +74,11 @@ type ConCallback = HTMLVideoElement & {
  * Analizza il video già caricato nell'elemento `video` (muto, playsInline). Chiama `progresso` con la frazione fatta.
  * Il video torna all'inizio, in pausa, alla fine.
  */
-export async function tracciaVideo(video: HTMLVideoElement, progresso: (f: number) => void, annulla: { fermo: boolean }): Promise<VideoTracciato> {
+export async function tracciaVideo(
+  video: HTMLVideoElement, progresso: (f: number) => void, annulla: { fermo: boolean },
+  /** il browser non fa partire il video da solo (Risparmio energetico dell'iPhone): la pagina chiede un tocco */
+  serveTocco: (serve: boolean) => void = () => {},
+): Promise<VideoTracciato> {
   const lm = await caricaLandmarker();
   if (video.readyState < 1) await new Promise<void>((ok, ko) => { video.onloadedmetadata = () => ok(); video.onerror = () => ko(new Error('video')); });
   const W = video.videoWidth, H = video.videoHeight, durata = video.duration;
@@ -123,13 +127,18 @@ export async function tracciaVideo(video: HTMLVideoElement, progresso: (f: numbe
           document.addEventListener('visibilitychange', torna);
           return;
         }
-        video.play().then(() => { rifiuti = 0; }, (e: unknown) => {
-          // rifiutato con la pagina visibile: si riprova qualche volta (il telefono che torna in primo piano), poi è un errore
-          if (document.hidden || ((e as { name?: string })?.name === 'NotAllowedError' && ++rifiuti < 20)) setTimeout(riparti, 300);
-          else sbaglio(e);
+        video.play().then(() => { rifiuti = 0; serveTocco(false); }, (e: unknown) => {
+          if (document.hidden) { setTimeout(riparti, 300); return; }
+          if ((e as { name?: string })?.name !== 'NotAllowedError') { sbaglio(e); return; }
+          // Rifiutato con la pagina visibile: qualche tentativo (il telefono che torna in primo piano), poi si chiede
+          // un tocco (13/12: con il Risparmio energetico l'iPhone non fa partire i video da soli, nemmeno muti).
+          // Il tocco fa partire il video dalla pagina; da lì l'analisi va avanti da sola.
+          if (++rifiuti < 5) { setTimeout(riparti, 300); return; }
+          serveTocco(true);
+          video.addEventListener('playing', () => { rifiuti = 0; serveTocco(false); }, { once: true });
         });
       };
-      const sorveglia = () => { if (guardia) clearTimeout(guardia); guardia = setTimeout(() => { if (document.hidden) { sorveglia(); return; } if (video.ended || video.currentTime >= durata - 0.1) fine(); else riparti(); }, 1500); };
+      const sorveglia = () => { if (guardia) clearTimeout(guardia); guardia = setTimeout(() => { if (document.hidden || rifiuti >= 5) { sorveglia(); return; } if (video.ended || video.currentTime >= durata - 0.1) fine(); else riparti(); }, 1500); };
       const avanti = (_now: number, meta: { mediaTime: number }) => {
         if (finito) return;
         video.pause();
