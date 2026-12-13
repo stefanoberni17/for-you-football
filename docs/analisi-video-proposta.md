@@ -1,0 +1,149 @@
+# Analisi video nell'app: dove la usiamo (proposta da decidere, 13/12/2026)
+
+Prove fatte dall'11 al 13/12 sui video di Ste: swing, clean, rematore con rotazione, piegamenti, burpee e sprint,
+esercizi di rapidità, sprint con cambi di direzione, drop jump (anche da 60 cm e i rallentatori del 2024), corsa di Powell.
+Il modello che segue il corpo (MediaPipe Pose) gira sul telefono, gratis. Questo documento dice dove applicarlo
+e cosa resta da decidere. I punti marcati **Ste** sono decisioni sue.
+
+## Le regole già decise
+
+- **Solo video a velocità normale** (Ste, 11/12). Si consigliano i 60 fotogrammi al secondo quando servono i tempi
+  (drop jump). Un video al rallentatore si riconosce dalla fisica del volo e si chiede di rifarlo.
+- **L'analisi gira sul telefono del ragazzo**: niente costi di AI, niente server. I video **non si conservano**:
+  si salvano i numeri e 2-3 fotogrammi segnati.
+- **Niente diagnosi.** Si dice «differenza tra destra e sinistra», «ginocchio che va verso l'interno»; mai
+  «rischio di infortunio». Con una differenza marcata si consiglia un fisioterapista.
+- **I controlli sono gli errori delle schede di Ste.** Ogni esercizio controllato usa le righe «Occhio a» della sua
+  scheda, tradotte in una misura. Le soglie le fissa Ste.
+- **Ripresa fissa, una persona sola, corpo intero.** Video montati, con sottotitoli o ripresi dalla TV non si analizzano.
+
+## 1. Controllo dell'esecuzione, quando non sei sicuro
+
+**Come funziona.** Su alcuni esercizi il player offre «Controlla con il video». Lo propone da solo quando:
+- il ragazzo risponde «Faccio fatica» o «Non riesco» al «Com'è venuto?»;
+- l'esercizio è nuovo per lui, o è il primo giorno su un gradino nuovo della scala.
+
+Il risultato entra nel «Com'è venuto?»: un controllo pulito vale «Tutto ok», un errore trovato vale «Faccio fatica».
+Quindi la dose, il passo indietro e la seduta dedicata funzionano come oggi, senza regole nuove.
+
+**Esercizi candidati** (gli errori sono quelli delle schede):
+
+| Esercizio | Ripresa | Cosa si controlla | Provato sui video |
+|---|---|---|---|
+| Kettlebell Swing | Di lato | Squat invece della cerniera d'anca (ginocchio e tibia), corpo disteso in cima | Sì (11/12) |
+| Kettlebell Clean | Di lato | Prima le anche poi il braccio, gomito al fianco in rack | Sì (11/12) |
+| Rematore con rotazione | Di lato o tre quarti | Rotazione dal busto e non dal bacino, slancio con il busto | Sì (11/12) |
+| Squat a corpo libero | Di fronte | Ginocchio verso l'interno, talloni che si alzano | Da provare |
+| Pistol e box pistol | Di fronte | Ginocchio verso l'interno, tallone che si alza, discesa controllata | Da provare |
+| Bulgaro e affondi | Di fronte | Ginocchio verso l'interno, bacino | Da provare |
+| Stacco rumeno su una gamba | Di fronte | Bacino che si apre di lato | Da provare |
+| Piegamenti e arciere | Di lato, piedi dentro | Profondità, linea del corpo, braccio d'appoggio dritto | In parte (piedi fuori) |
+| Trazioni | Di fronte | Braccia distese in basso, mento sopra, spalle che salgono | Da provare |
+| Plank e plank laterale | Di lato o di fronte | Bacino che cade | Da provare |
+
+Fuori: tecnica con il pallone, rolling e fascia, la schiena curva (il modello non vede la colonna).
+
+**Ste:** quali esercizi tenere, e le soglie di ciascuno.
+
+## 2. Sessione di controllo del corpo (squilibri)
+
+Una seduta apposita di 15-20 minuti, tutta con il video, per vedere caviglia, ginocchio, anca e bacino, lato per lato.
+
+**La batteria proposta:**
+
+| Test | Ripresa | Cosa misura | Si aggancia a |
+|---|---|---|---|
+| Squat a due gambe | Di fronte e di lato | Ginocchia, bacino che si sposta, talloni, profondità | — |
+| Squat su una gamba, destro e sinistro | Di fronte | Angolo del ginocchio visto di fronte, bacino che cade, busto che si inclina | Nuova coppia per lato |
+| Atterraggio del drop jump | Di fronte | Angolo del ginocchio destro e sinistro nel punto più basso | Nuova coppia per lato |
+| Salto su una gamba, destro e sinistro | Di fronte | Altezza dal tempo di volo, differenza in % | Nuova coppia per lato |
+| Atterraggio su una gamba (salta e fermati) | Di fronte | Ginocchio verso l'interno, quanto ci mette a stabilizzarsi | Nuova coppia per lato |
+| Caviglia al muro (knee to wall) | Di lato | Inclinazione della tibia per lato | Nuova coppia per lato |
+| Equilibrio su una gamba a occhi chiusi | Di fronte | Oscillazione misurata, non solo i secondi | `test-fascia-eq-dx/sx` |
+
+**Cosa succede dopo.** Ogni test per lato entra in `COPPIE_LATO` (`lib/trainingSquilibri.ts`): sotto il 10 % di
+differenza è normale, 10-15 % lieve, oltre il 15 % marcata. Il planner sa già usarle (fascia, esercizi su una gamba,
+serie in più sul lato debole). Da aggiungere: un esercizio di lavoro per ogni cosa trovata.
+
+**Ste:** quale esercizio per quale risultato. Proposta da correggere:
+- caviglia rigida → mobilità della caviglia e percorso fascia;
+- ginocchio verso l'interno → affondi e squat su una gamba lenti, gluteo medio;
+- bacino che cade → ponte su una gamba, plank laterale;
+- differenza di salto tra i lati → esercizi pliometrici su una gamba, prima sul lato debole.
+
+**Quando si fa.** All'inizio del Corpo, poi ogni 8 settimane insieme al ri-test. Facoltativa al rientro da un dolore
+(sempre dopo il via libera del ragazzo, come oggi).
+
+**Quanto è affidabile.** L'angolo del ginocchio negli atterraggi da davanti è la misura usata negli studi (angolo di
+proiezione sul piano frontale). Sui video di Ste ha dato lo stesso risultato in tre video diversi: le ginocchia vanno in
+fuori e la sinistra si apre di 10-17° più della destra. Il confronto vale tra destra e sinistra dello stesso ragazzo e
+nel tempo, più che contro una tabella.
+
+## 3. Corsa: tempi, e poi fluidità
+
+**Tempi (subito).** I test di corsa oggi si cronometrano a mano (errore 0,2-0,3 s). Con il telefono fermo:
+- navetta 10 m (`t2-navetta-30`): passaggi contati da soli e tempo di ogni tratto;
+- T-sprint (`t2-t-sprint`): tempo totale e parziali tra i cambi di direzione;
+- sprint 10 m e 50 m (`vel-sprint-10-m`, `t2-50m`): partenza dal primo movimento, arrivo quando il bacino passa la linea.
+  Il ragazzo tocca sul primo fotogramma la linea di partenza e quella di arrivo.
+
+Precisione: circa 0,03 s a 30 fotogrammi, circa 0,017 s a 60. Provato sullo sprint con cambi di direzione (12/12):
+i parziali si trovano da soli, servono partenza e arrivo dentro l'inquadratura.
+
+**Fluidità (dopo).** Le regole di Ste:
+1. la testa oscilla sopra il piede d'appoggio (misurata su Powell: la testa segue il piede, legame 0,57);
+2. il corpo si muove a spirale (spalle e bacino in versi opposti: si misura di lato, non di fronte);
+3. meno rigidità e robotica possibile (picchi di velocità per passo, spalle alzate, braccia bloccate, busto fermo);
+4. dalle schede: avampiede, ginocchio all'altezza dell'anca, piede flesso sotto il ginocchio, piede a terra sotto il
+   corpo, busto inclinato nei primi passi e poi dritto, braccia che spingono.
+
+Prima di metterla nell'app si tara sull'occhio di Ste: 8-10 video di corsa etichettati «fluido» o «rigido», e si tengono
+solo le misure che li separano.
+
+## 4. Salto e pliometria
+
+| Test | Misure | Note |
+|---|---|---|
+| Salto in alto da fermo | Altezza dal tempo di volo, potenza stimata dal peso (formula di Sayers) | Il peso c'è già nel setup |
+| Drop jump | Contatto a terra, volo, altezza, **indice di forza reattiva** (altezza / contatto) | Altezza del box scritta dal ragazzo; l'indice solo a 60 fps |
+| Salto su una gamba | Altezza per lato e differenza in % | Va anche nella sessione degli squilibri |
+| Pogo jump (`t2-ankle-jump`) | Rimbalzi contati da soli, contatto medio, regolarità | La rapidità di caviglia diventa misurata |
+
+L'indice di forza reattiva (RSI in inglese: «Reactive Strength Index») non è la forza relativa (il massimale diviso il
+peso, che l'app calcola già nei test di palestra).
+
+Valori misurati su Ste: drop jump da 60 cm, contatto 0,30 s, salto circa 44 cm, indice circa 1,5 (12/12). Il drop jump
+del 2024 (rallentatore, rimesso al tempo vero): contatto 0,31 s, salto circa 53 cm, indice circa 1,7.
+
+**Sicurezza.** La scheda del drop jump dice box da 30 a 50 cm: l'app chiede l'altezza e la tiene dentro un limite per
+livello (**Ste**: quale).
+
+## 5. Pacchetti (proposta da decidere)
+
+| | Base | Medio | Pro | Completo |
+|---|---|---|---|---|
+| Salto, drop jump, pogo, tempi dei test di corsa | Sì | Sì | Sì | Sì |
+| Controllo dell'esecuzione quando non sei sicuro | Sì | Sì | Sì | Sì |
+| Sessione di controllo del corpo (squilibri) | — | Sì | Sì | Sì |
+| Fluidità della corsa | — | — | Sì | Sì |
+| Correzione di Ste sui video | — | — | 1 al mese? | 2 al mese? |
+
+Il controllo dell'esecuzione sta in tutti perché serve a fare bene il piano, non è un extra. **Ste** decide.
+
+## 6. Ordine di costruzione e lavoro stimato
+
+1. **Il motore comune** (5-7 giorni): bottone «Registra o carica», schermata con il disegno di dove mettere il
+   telefono, controllo dell'inquadratura dopo il video, modello sul telefono, frequenza letta dal file, rallentatore
+   riconosciuto. Prima un prototipo di 2-3 ore da aprire sull'iPhone di Ste.
+2. **Salto, drop jump, salto su una gamba, pogo** (3-4 giorni).
+3. **Tempi dei test di corsa** (5-8 giorni).
+4. **Sessione di controllo del corpo** (5-8 giorni, più gli esercizi di lavoro decisi da Ste).
+5. **Controllo dell'esecuzione** (circa 2 giorni per esercizio, più le soglie).
+6. **Fluidità della corsa**, dopo la taratura con i video etichettati.
+
+## Cosa serve da Ste
+
+- I video di prova a velocità normale (meglio 60 fps), una persona sola: corsa di fronte (15 m verso il telefono),
+  corsa di lato (8-10 m davanti al telefono), squat su una gamba destro e sinistro, salto su una gamba, caviglia al muro.
+- 8-10 corse etichettate «fluida» o «rigida» per tarare la fluidità.
+- Le scelte marcate **Ste** sopra.
