@@ -36,6 +36,8 @@ export interface VideoTracciato {
   fpsPicco: number | null;
   /** la velocità di riproduzione usata nell'analisi (più bassa per i video con tanti fotogrammi al secondo) */
   velocita: number;
+  /** a passi: fotogrammi da rileggere che il browser ha mostrato sbagliati (ripetuti, poi scartati) o senza tempo */
+  controlli: { ripetuti: number; scartati: number; senzaTempo: number };
 }
 
 type Landmarker = {
@@ -129,6 +131,7 @@ export async function tracciaVideo(
   video.playbackRate = VELOCITA_ANALISI;
 
   let ultimoT = -1, passoMin = Infinity;
+  const controlli = { ripetuti: 0, scartati: 0, senzaTempo: 0 };
   if (opzioni.passo) {
     // A passi: il tempo al centro di ogni fotogramma, il video fermo lì, la posa letta quando il fotogramma è pronto
     const passo = 1 / opzioni.passo;
@@ -137,10 +140,15 @@ export async function tracciaVideo(
     for (let k = 0; k < indici.length; k++) {
       if (annulla.fermo) throw new Error('annullato');
       const i = indici[k];
-      // il tempo del fotogramma mostrato, come lo dà il browser: così coincide con i tempi della lettura veloce
-      // (un file con l'inizio spostato di un fotogramma li sfasava di 8 ms, 13/12)
-      const mostrato = await vaiA(video, (i + 0.5) * passo);
-      leggi(mostrato ?? i * passo);
+      // Il fotogramma mostrato dev'essere quello chiesto: Safari a volte, dopo il salto, mostra ancora il vecchio
+      // (13/12, due fotogrammi riletti con la posa sbagliata spostavano il pavimento e anticipavano lo stacco).
+      // Se il tempo non torna si riprova una volta, poi il fotogramma si scarta; senza tempo dal browser si tiene
+      let mostrato = await vaiA(video, (i + 0.5) * passo);
+      const giusto = (m: number | null) => m == null || Math.abs(m - i * passo) < passo * 0.5 || Math.abs(m - (i + 0.5) * passo) < passo * 0.5;
+      if (!giusto(mostrato)) { controlli.ripetuti++; mostrato = await vaiA(video, (i + 0.5) * passo); }
+      if (!giusto(mostrato)) { controlli.scartati++; progresso((k + 1) / indici.length); continue; }
+      if (mostrato == null) controlli.senzaTempo++;
+      leggi(i * passo);
       progresso((k + 1) / indici.length);
     }
   } else if (v.requestVideoFrameCallback) {
@@ -218,7 +226,7 @@ export async function tracciaVideo(
   const passi = fotogrammi.slice(1).map((x, i) => x.t - fotogrammi[i].t).filter((d) => d > 0);
   const persi = passi.reduce((n, d) => n + Math.max(0, Math.round(d / base) - 1), 0);
   progresso(1);
-  return { fotogrammi, larghezza: W, altezza: H, durata, fps, fpsPicco: f.variabile ? f.picco : null, persi, velocita };
+  return { fotogrammi, larghezza: W, altezza: H, durata, fps, fpsPicco: f.variabile ? f.picco : null, persi, velocita, controlli };
 }
 
 const allaStandard = (passo: number, tolleranza = 0.06) => FPS_STANDARD.find((x) => Math.abs(x * passo - 1) < tolleranza) ?? Math.round(1 / passo);
