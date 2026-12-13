@@ -11,6 +11,11 @@ e cosa resta da decidere. I punti marcati **Ste** sono decisioni sue.
   ad alto frame rate?»): dal browser la fotocamera dà 30-60 fotogrammi, i 120-240 solo dal Rallentatore scelto dalla
   galleria. Il ragazzo dice come l'ha girato, i tempi si rimettono al vero e la fisica del volo controlla la scelta.
   Per drop jump, pogo e salti su una gamba; per il salto da fermo e gli atterraggi bastano 60. Da provare sull'iPhone.
+- **Registrare dentro l'app (dal browser) dà 30 al secondo nei momenti che contano** (13/12 sera, 4 drop jump di Ste
+  sull'iPhone: fotocamera «al massimo 60», tanta luce, risoluzione alta e bassa; il video esce a frequenza variabile,
+  30 con tratti a 60, e nel contatto è sempre 30). Contatto 0,23-0,24 s in tutti e quattro, altezza 32-41 cm. Quindi:
+  in app per altezza e atterraggi; per i tempi a terra il Rallentatore scelto dalla galleria; un'app nativa solo se i
+  test dal video diventano una parte importante (lì il Rallentatore a 240 si registra dall'app).
 - **L'analisi gira sul telefono del ragazzo**: niente costi di AI, niente server. I video **non si conservano**:
   si salvano i numeri e 2-3 fotogrammi segnati.
 - **Niente diagnosi.** Si dice «differenza tra destra e sinistra», «ginocchio che va verso l'interno»; mai
