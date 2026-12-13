@@ -94,6 +94,18 @@ describe('analisi dei salti dal video', () => {
     expect(analizzaTest('salto_fermo', f).salti).toHaveLength(0);
   });
 
+  it('un «volo» con il bacino fermo non è un salto (piedi sbagliati dal tracciamento)', () => {
+    // i piedi «salgono» per 0,6 s ma il bacino resta dov'è: 44 cm dal tempo di volo, bacino fermo
+    const piede = (t: number) => volo(t, 1, 0.6);
+    const r = analizzaTest('salto_fermo', campiona(2.5, 30, 0, piede, piede));
+    expect(r.salti).toHaveLength(0);
+  });
+
+  it('un passetto non è un salto, fuori dal pogo', () => {
+    const r = analizzaTest('salto_fermo', campiona(3, 30, 0, (t) => volo(t, 1.2, 0.18)));
+    expect(r.salti).toHaveLength(0);
+  });
+
   it('un fotogramma sbagliato non fa un salto', () => {
     const f = campiona(3, 30, 0, () => 0);
     f[40] = { t: f[40].t, punti: persona(0.3) };

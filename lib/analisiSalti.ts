@@ -30,6 +30,8 @@ export const SOGLIA_ARIA = 0.06;
 /** Un volo vero: tra 0,12 e 1 secondo, con il piede che sale almeno di così */
 export const VOLO_MIN_S = 0.12;
 export const VOLO_MAX_S = 1.0;
+/** Il volo più corto per i test che non sono il pogo (secondi; 0,25" = 8 cm) */
+export const VOLO_MIN_SALTO_S = 0.25;
 export const VOLO_ALTEZZA_MIN = 0.08;
 /** Il pavimento: il piede più basso nell'ultimo secondo (i voli durano meno) */
 export const FINESTRA_PAVIMENTO_S = 1.0;
@@ -39,6 +41,11 @@ export const FERMO_L_S = 0.8;
 export const BACINO_MIN = 0.1;
 /** Una discesa dal box: il pavimento dopo è più basso di quello prima di almeno così */
 export const DISCESA_MIN = 0.2;
+/** Scendendo dal box ci si avvicina un po' al telefono a terra (nei drop jump di Ste la gamba cresce fino al 27 %):
+ *  oltre così è camminare verso il telefono */
+export const DISCESA_SCALA_MAX = 1.4;
+/** Dopo un atterraggio vero il bacino resta lì: se oscilla più del 20 % della gamba si sta camminando */
+export const TENUTA_OSCILLAZIONE_MAX = 20;
 /** Dopo l'atterraggio dal box, il rimbalzo deve partire entro così */
 export const RIMBALZO_MAX_S = 0.8;
 
@@ -226,8 +233,8 @@ export function tratti(s: Segnali): Tratto[] {
 }
 
 /** Le discese dal box: il piede scende di più di DISCESA_MIN in poco tempo dopo essere stato fermo, e si ferma. */
-export function discese(s: Segnali): { atterraggio: number; dislivello: number; indice: number }[] {
-  const out: { atterraggio: number; dislivello: number; indice: number }[] = [];
+export function discese(s: Segnali): { atterraggio: number; dislivello: number; indice: number; scala: number }[] {
+  const out: { atterraggio: number; dislivello: number; indice: number; scala: number }[] = [];
   const n = s.basso.length;
   const fermoPrima = Math.max(1, Math.round(0.3 / s.dt));
   for (let i = 1; i < n; i++) {
@@ -245,7 +252,8 @@ export function discese(s: Segnali): { atterraggio: number; dislivello: number; 
     const prima = s.basso.slice(Math.max(0, a - fermoPrima), a + 1).filter((x): x is number => x != null);
     const fermo = !prima.length || (Math.max(...prima) - Math.min(...prima)) / s.L < 0.15;
     if (dis >= DISCESA_MIN && b - a <= Math.round(0.8 / s.dt) && fermo) {
-      out.push({ atterraggio: istante(s, b, b - 1, Math.max(a, b - 1 - passo33(s))), dislivello: dis, indice: b });
+      // chi cammina verso il telefono «scende» nell'immagine ma si allunga: `scala` lo dice
+      out.push({ atterraggio: istante(s, b, b - 1, Math.max(a, b - 1 - passo33(s))), dislivello: dis, indice: b, scala: (s.gamba[b] ?? s.L) / (s.gamba[a] ?? s.L) });
     }
     i = b;
   }
@@ -261,13 +269,25 @@ export const PICCO_MAX = 1.5;
 export const MARGINE_S = 0.7;
 /** Un volo atterra vicino a dove è partito: oltre così (in gambe) è camminare verso il telefono */
 export const DISLIVELLO_MAX = 0.6;
+/** La gamba (anca-caviglia) di un ragazzo, in metri: serve solo a dire se un volo è possibile, non a misurare */
+export const GAMBA_M = 0.8;
+/** Il bacino sale circa quanto dice il tempo di volo: fuori da questo rapporto il «volo» non è un salto
+ *  (nei saltelli di Ste del 13/12 un fotogramma sbagliato dava 0,86" di volo, 90 cm, con il bacino salito di 12 cm) */
+export const COERENZA_MIN = 0.4;
+export const COERENZA_MAX = 2.5;
+export const coerente = (x: Tratto) => {
+  const h = altezzaDaVolo(x.durata);
+  if (h < 0.05) return true; // saltelli piccoli: il rumore del bacino conta troppo
+  const r = (x.bacino * GAMBA_M) / h;
+  return r >= COERENZA_MIN && r <= COERENZA_MAX;
+};
 export const voloValido = (x: Tratto) => Number.isFinite(x.durata) && x.durata >= VOLO_MIN_S && x.durata <= VOLO_MAX_S
   && x.picco >= VOLO_ALTEZZA_MIN && x.picco <= PICCO_MAX && x.bacino >= BACINO_MIN && x.bacino <= PICCO_MAX
-  && Math.abs(x.dislivello) <= DISLIVELLO_MAX;
+  && Math.abs(x.dislivello) <= DISLIVELLO_MAX && coerente(x);
 /** Perché un salto valido è comunque da controllare a occhio (null = niente) */
 export const dubbio = (x: Tratto): string | null => (x.scala > SCALA_MAX ? 'ti sei avvicinato al telefono: salta sul posto' : null);
 /** Altezza del salto dal tempo di volo (metri) */
-export const altezzaDaVolo = (volo: number) => (G * volo * volo) / 8;
+export function altezzaDaVolo(volo: number) { return (G * volo * volo) / 8; }
 
 export interface Salto {
   /** atterraggio prima del salto (drop jump, pogo): da qui parte il contatto */
@@ -325,29 +345,34 @@ export function analizzaTest(test: TestSalto, fotogrammi: Fotogramma[], opzioni:
   if (fps < 25) avvisi.push(`Il video ha ${Math.round(fps)} fotogrammi al secondo: i tempi sono poco precisi.`);
   const conPersona = fotogrammi.filter((f) => f.punti).length / Math.max(1, fotogrammi.length);
   if (conPersona < 0.6) avvisi.push('Per buona parte del video non trovo la persona intera: corpo tutto dentro l\'inquadratura.');
-  // il bacino che esce in alto o i piedi che escono in basso per più di 3 fotogrammi di fila
+  const t0 = s.t[0] ?? 0, t1 = s.t[s.t.length - 1] ?? 0;
+  const margine = Math.min(MARGINE_S, 0.08 * (t1 - t0));
+  const dentro = (t: number) => t >= t0 + margine && t <= t1 - margine;
+  // una discesa dal box: dentro il video, non più alta di una gamba e mezza, senza avvicinarsi al telefono
+  const discesaVera = (d: { atterraggio: number; dislivello: number; scala: number }) => dentro(d.atterraggio) && d.dislivello <= PICCO_MAX && d.scala <= DISCESA_SCALA_MAX;
+  // fuori dal pogo un salto vero vola almeno un quarto di secondo (8 cm): sotto è un passo verso il telefono
+  const voloMin = test === 'pogo' ? VOLO_MIN_S : VOLO_MIN_SALTO_S;
+  const voli = tr.filter((x) => voloValido(x) && x.durata >= voloMin && dentro(x.stacco) && dentro(x.atterraggio));
+  // il bacino che esce in alto o i piedi che escono in basso per più di 3 fotogrammi di fila, intorno ai salti
+  // (o in tutto il video se non ne trovo): andare e tornare dal telefono non conta
   const H = opzioni.altezzaImmagine;
   if (H) {
+    const vicino = (t: number) => (voli.length ? voli.some((v) => t >= v.stacco - 0.6 && t <= v.atterraggio + 0.6) : dentro(t));
     let fila = 0, fuori = false;
     for (const f of fotogrammi) {
       const p = f.punti;
-      const esce = !!p && ((p[ANCA_SX].y + p[ANCA_DX].y) / 2 < 0 || Math.max(p[TALL_SX].y, p[TALL_DX].y, p[PUNTA_SX].y, p[PUNTA_DX].y) > H * 1.02);
+      const esce = !!p && vicino(f.t) && ((p[ANCA_SX].y + p[ANCA_DX].y) / 2 < 0 || Math.max(p[TALL_SX].y, p[TALL_DX].y, p[PUNTA_SX].y, p[PUNTA_DX].y) > H * 1.02);
       fila = esce ? fila + 1 : 0;
       if (fila > 3) fuori = true;
     }
     if (fuori) avvisi.push('A un certo punto esci dall\'inquadratura (testa e bacino in alto o piedi in basso): allontana il telefono.');
   }
-
-  const t0 = s.t[0] ?? 0, t1 = s.t[s.t.length - 1] ?? 0;
-  const margine = Math.min(MARGINE_S, 0.08 * (t1 - t0));
-  const dentro = (t: number) => t >= t0 + margine && t <= t1 - margine;
-  const voli = tr.filter((x) => voloValido(x) && dentro(x.stacco) && dentro(x.atterraggio));
   let salti: Salto[] = [];
   const stabilita: Stabilita[] = [];
 
   if (test === 'drop_jump') {
     // la discesa dal box (dislivello) e il rimbalzo subito dopo
-    const ds = discese(s);
+    const ds = discese(s).filter(discesaVera);
     // per ogni rimbalzo, l'ultima discesa che finisce prima (a 120 fps una discesa può spezzarsi in più pezzi)
     voli.forEach((v) => {
       const d = ds.filter((x) => x.atterraggio < v.stacco && v.stacco - x.atterraggio <= RIMBALZO_MAX_S).pop();
@@ -367,8 +392,10 @@ export function analizzaTest(test: TestSalto, fotogrammi: Fotogramma[], opzioni:
     salti = voli.map((v) => salto(v, null));
   } else {
     // atterraggio su una gamba: la discesa (dal box o da un salto) e poi la tenuta
-    [...discese(s).map((d) => d.atterraggio), ...voli.map((v) => v.atterraggio)].sort((x, y) => x - y)
-      .forEach((t) => stabilita.push(stabilitaDopo(s, t)));
+    // le discese vere (dentro il video, non il telefono preso in mano) e gli atterraggi dei salti
+    [...discese(s).filter(discesaVera).map((d) => d.atterraggio), ...voli.map((v) => v.atterraggio)].sort((x, y) => x - y)
+      .map((t) => stabilitaDopo(s, t)).filter((x) => x.oscillazione <= TENUTA_OSCILLAZIONE_MAX)
+      .forEach((x) => stabilita.push(x));
     if (!stabilita.length) avvisi.push('Non trovo l\'atterraggio.');
   }
   if (test !== 'atterraggio_una_gamba' && !salti.length && !avvisi.length) avvisi.push('Non trovo salti: piedi e pavimento devono vedersi bene.');

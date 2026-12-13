@@ -2,6 +2,19 @@
 
 Storico datato delle modifiche, spostato qui da `CLAUDE.md` il 25/9/2026 (review esterna: "changelog e architettura mescolati"). `CLAUDE.md` descrive com'è fatta l'app; qui c'è come ci si è arrivati. Le voci nuove vanno in cima, con la data e il numero di PR.
 
+## 2026-12-13 (notte) — I test di salto sui video nuovi di Ste
+
+13 video nuovi a 30 fps con il telefono a terra (salti da fermo di fronte e di lato, salti su una gamba, drop jump a
+due e a una gamba, atterraggi su una gamba, saltelli). Correzioni a `lib/analisiSalti.ts`:
+- un volo deve essere coerente con quanto sale il bacino (`coerente`): nei saltelli un errore del tracciamento dava
+  0,86" di volo, 90 cm, con il bacino salito di 12 cm;
+- fuori dal pogo un salto vola almeno 0,25" (`VOLO_MIN_SALTO_S`): i passi verso il telefono non contano;
+- le discese dal box e gli atterraggi si cercano dentro il video (non mentre si prende il telefono), la tenuta su una
+  gamba vale solo se il bacino oscilla meno del 20 % della gamba;
+- l'avviso «esci dall'inquadratura» guarda solo intorno ai salti.
+Controllato a occhio fotogramma per fotogramma un drop jump: contatto 0,2", come calcolato. I saltelli bassi
+(pogo, saltelli su una gamba) con il telefono a terra di fronte non si leggono ancora: il piede sale 2-3 cm.
+
 ## 2026-12-13 (notte) — Il recupero del battito dalla fine dello sforzo
 
 Dalla prima prova di Ste dopo uno sforzo (iPhone, 90", 149 → 106 al minuto, rosso e verde d'accordo, 118 e 119): il
