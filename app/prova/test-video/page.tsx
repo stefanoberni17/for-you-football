@@ -46,6 +46,8 @@ export default function ProvaTestVideoPage() {
   const [inclusi, setInclusi] = useState<boolean[]>([]);
   const [ora, setOra] = useState(0);
   const [copiato, setCopiato] = useState(false);
+  // per i video registrati in app: quanti fotogrammi dava la fotocamera durante la registrazione
+  const [notaCamera, setNotaCamera] = useState<string | null>(null);
   // il valore di ogni lato per i test su una gamba (altezza migliore o oscillazione), per la differenza
   const [lati, setLati] = useState<Partial<Record<TestSalto, Partial<Record<Lato, number>>>>>({});
 
@@ -169,6 +171,7 @@ export default function ProvaTestVideoPage() {
       `Prova test dal video For You Football, ${new Date().toLocaleString('it-IT')}`,
       `Test: ${TEST.find((x) => x.id === r.test)?.nome}${UNA_GAMBA.includes(r.test) ? ` (${lato === 'dx' ? 'destra' : 'sinistra'})` : ''}`,
       `Video: ${tracciato.larghezza}×${tracciato.altezza}, ${tracciato.durata.toFixed(1)} s, ${tracciato.fps} fps, fotogrammi letti ${tracciato.fotogrammi.length}, persi ${tracciato.persi}${tracciato.fpsPicco ? `, frequenza variabile (a tratti ${tracciato.fpsPicco})` : ''}`,
+      ...(notaCamera ? [`Registrato in app: ${notaCamera}`] : []),
       `Girato: ${rallentatore ? `rallentatore ${rallentatore}` : 'velocità normale'} · fattore usato ${fattore.toFixed(2)} · dal volo sembra ×${stimaK?.toFixed(2) ?? '-'}`,
       ...r.salti.map((x, i) => `Salto ${i + 1}${inclusi[i] ? '' : ' (escluso)'}: stacco ${x.stacco.toFixed(3)} s · contatto ${x.contatto?.toFixed(3) ?? '-'} · volo ${x.volo.toFixed(3)} · altezza ${cm(x.altezza)} · RSI ${x.rsi?.toFixed(2) ?? '-'}${x.dubbio ? ` · dubbio: ${x.dubbio}` : ''}`),
       ...r.stabilita.map((x, i) => `Atterraggio ${i + 1} a ${x.atterraggio.toFixed(2)} s: oscillazione ${x.oscillazione.toFixed(1)} % · stabile dopo ${x.tempoStabile?.toFixed(2) ?? '-'} s`),
@@ -226,12 +229,12 @@ export default function ProvaTestVideoPage() {
           <DestraSinistra lati={lati} />
           {fase === 'errore' && <Banner tone="danger" title="Analisi non riuscita">{errore}</Banner>}
           <label className="block">
-            <input type="file" accept="video/*" className="sr-only" onChange={(e) => { scegliFile(e.target.files?.[0]); e.target.value = ''; }} />
+            <input type="file" accept="video/*" className="sr-only" onChange={(e) => { setNotaCamera(null); scegliFile(e.target.files?.[0]); e.target.value = ''; }} />
             <span className="flex min-h-[56px] w-full cursor-pointer items-center justify-center gap-2 rounded-btn bg-gradient-to-b from-forest-500 to-forest-600 px-5 text-body-lg font-semibold text-white shadow-e1">
               <Upload size={20} /> Registra o scegli il video
             </span>
           </label>
-          <RegistraQui onVideo={(f) => { setRallentatore(null); scegliFile(f); }} />
+          <RegistraQui onVideo={(f, nota) => { setRallentatore(null); setNotaCamera(nota); scegliFile(f); }} />
         </>
       )}
 
@@ -424,7 +427,7 @@ function Grafico({ curva, risultato, inclusi, ora, onTocca }: {
 const CONTO_SECONDI = 5;
 const REGISTRAZIONE_SECONDI = 10;
 
-function RegistraQui({ onVideo }: { onVideo: (f: File) => void }) {
+function RegistraQui({ onVideo }: { onVideo: (f: File, nota: string) => void }) {
   const [stato, setStato] = useState<'chiusa' | 'apro' | 'pronta' | 'conto' | 'registro' | 'errore'>('chiusa');
   const [conto, setConto] = useState(0);
   const [torcia, setTorcia] = useState(false);
@@ -529,18 +532,45 @@ function RegistraQui({ onVideo }: { onVideo: (f: File) => void }) {
     timer.current.push(setTimeout(() => { lampo(700); bip(500, 1320); registra(); }, CONTO_SECONDI * 1000));
   };
 
+  /** Conta i fotogrammi dell'anteprima da adesso: la funzione che torna dice quanti al secondo e quanti in ritardo */
+  const contaFotogrammi = () => {
+    const v = videoRef.current as (HTMLVideoElement & { requestVideoFrameCallback?: (cb: (n: number, m: { presentedFrames: number }) => void) => number }) | null;
+    const tempi: number[] = [];
+    let primo: number | null = null, ultimo = 0, attivo = true;
+    const giro = (now: number, m: { presentedFrames: number }) => {
+      if (!attivo) return;
+      if (primo == null) primo = m.presentedFrames;
+      ultimo = m.presentedFrames; tempi.push(now);
+      v?.requestVideoFrameCallback?.(giro);
+    };
+    v?.requestVideoFrameCallback?.(giro);
+    return () => {
+      attivo = false;
+      if (tempi.length < 10 || primo == null) return null;
+      const durata = tempi[tempi.length - 1] - tempi[0];
+      const d = tempi.slice(1).map((t, i) => t - tempi[i]).sort((a, b) => a - b);
+      const med = d[Math.floor(d.length / 2)];
+      return { fps: Math.round(((ultimo - primo) / durata) * 1000), ritardi: Math.round((d.filter((x) => x > med * 1.6).length / d.length) * 100) };
+    };
+  };
+
   const registra = () => {
     const stream = streamRef.current;
     if (!stream) return;
     const tipo = ['video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find((t) => MediaRecorder.isTypeSupported?.(t));
-    const rec = new MediaRecorder(stream, tipo ? { mimeType: tipo, videoBitsPerSecond: 8_000_000 } : undefined);
+    // qualità più bassa: meno lavoro per il telefono (13/12: l'anteprima era a 60 regolari, il video registrato no)
+    const rec = new MediaRecorder(stream, tipo ? { mimeType: tipo, videoBitsPerSecond: 2_500_000 } : undefined);
+    // i fotogrammi che la fotocamera dà mentre si registra, contati sull'anteprima
+    const conti = contaFotogrammi();
     pezzi.current = [];
     rec.ondataavailable = (e) => { if (e.data.size) pezzi.current.push(e.data); };
     rec.onstop = () => {
       const mime = rec.mimeType || tipo || 'video/mp4';
       const blob = new Blob(pezzi.current, { type: mime });
       chiudi();
-      onVideo(new File([blob], `registrato.${mime.includes('mp4') ? 'mp4' : 'webm'}`, { type: mime }));
+      const c = conti();
+      const nota = c ? `durante la registrazione la fotocamera dava ${c.fps} al secondo, ${c.ritardi <= 5 ? 'regolari' : `irregolari (${c.ritardi} % in ritardo)`}; ${mime}, ${(blob.size / 1e6).toFixed(1)} MB` : `${mime}, ${(blob.size / 1e6).toFixed(1)} MB`;
+      onVideo(new File([blob], `registrato.${mime.includes('mp4') ? 'mp4' : 'webm'}`, { type: mime }), nota);
     };
     recRef.current = rec;
     rec.start();
