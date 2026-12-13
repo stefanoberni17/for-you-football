@@ -429,6 +429,10 @@ function RegistraQui({ onVideo }: { onVideo: (f: File) => void }) {
   const [conto, setConto] = useState(0);
   const [torcia, setTorcia] = useState(false);
   const [restano, setRestano] = useState(0);
+  // risoluzione bassa: meno lavoro per il telefono, può tenere 60 regolari (13/12, Ste: «non ci sono soluzioni migliori?»)
+  const [bassa, setBassa] = useState(false);
+  // i fotogrammi dell'anteprima contati per 2 secondi: dicono se la fotocamera è regolare prima di registrare
+  const [anteprima, setAnteprima] = useState<{ fps: number; ritardi: number } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>[]>([]);
   const [info, setInfo] = useState<{ fps: number | null; max: number | null; w: number | null; h: number | null } | null>(null);
   const [messaggio, setMessaggio] = useState('');
@@ -445,12 +449,13 @@ function RegistraQui({ onVideo }: { onVideo: (f: File) => void }) {
   }, []);
   useEffect(() => () => { timer.current.forEach(clearTimeout); streamRef.current?.getTracks().forEach((t) => t.stop()); }, []);
 
-  const apri = async () => {
-    setStato('apro'); setMessaggio('');
+  const apri = async (bassaRis = bassa) => {
+    setStato('apro'); setMessaggio(''); setAnteprima(null);
+    streamRef.current?.getTracks().forEach((t) => t.stop());
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         audio: false,
-        video: { facingMode: { ideal: 'environment' }, frameRate: { ideal: 240 }, width: { ideal: 1280 }, height: { ideal: 720 } },
+        video: { facingMode: { ideal: 'environment' }, frameRate: { ideal: 240 }, width: { ideal: bassaRis ? 640 : 1280 }, height: { ideal: bassaRis ? 480 : 720 } },
       });
       streamRef.current = stream;
       const track = stream.getVideoTracks()[0];
@@ -468,10 +473,31 @@ function RegistraQui({ onVideo }: { onVideo: (f: File) => void }) {
       setInfo({ fps: st.frameRate ?? null, max, w: st.width ?? null, h: st.height ?? null });
       if (videoRef.current) { videoRef.current.srcObject = stream; await videoRef.current.play().catch(() => {}); }
       setStato('pronta');
+      misuraAnteprima();
     } catch {
       setMessaggio('Non riesco ad aprire la fotocamera: controlla il permesso nelle impostazioni del browser.');
       setStato('errore');
     }
+  };
+
+  const misuraAnteprima = () => {
+    const v = videoRef.current as (HTMLVideoElement & { requestVideoFrameCallback?: (cb: (n: number, m: { presentedFrames: number }) => void) => number }) | null;
+    if (!v?.requestVideoFrameCallback) return;
+    const tempi: number[] = [];
+    let primo: { t: number; f: number } | null = null;
+    const giro = (now: number, m: { presentedFrames: number }) => {
+      if (!streamRef.current) return;
+      if (!primo) primo = { t: now, f: m.presentedFrames };
+      tempi.push(now);
+      if (now - primo.t < 2000) { v.requestVideoFrameCallback!(giro); return; }
+      const fps = ((m.presentedFrames - primo.f) / (now - primo.t)) * 1000;
+      const d = tempi.slice(1).map((t, i) => t - tempi[i]).sort((a, b) => a - b);
+      const med = d[Math.floor(d.length / 2)] ?? 0;
+      const ritardi = d.length ? Math.round((d.filter((x) => x > med * 1.6).length / d.length) * 100) : 0;
+      setAnteprima({ fps: Math.round(fps), ritardi });
+    };
+    // mezzo secondo per assestarsi, poi 2 secondi di conto
+    timer.current.push(setTimeout(() => v.requestVideoFrameCallback!(giro), 500));
   };
 
   // il flash e il bip del conto alla rovescia (13/12, Ste: «il timer che parte dopo 5 secondi, con il flash che dà
@@ -529,7 +555,7 @@ function RegistraQui({ onVideo }: { onVideo: (f: File) => void }) {
   if (stato === 'chiusa' || stato === 'errore') {
     return (
       <>
-        <Button variant="secondary" fullWidth icon={<Camera size={18} />} onClick={apri}>Registra qui, con la fotocamera dell&apos;app</Button>
+        <Button variant="secondary" fullWidth icon={<Camera size={18} />} onClick={() => apri()}>Registra qui, con la fotocamera dell&apos;app</Button>
         {stato === 'errore' && <Banner tone="danger" title="Fotocamera">{messaggio}</Banner>}
       </>
     );
@@ -541,6 +567,17 @@ function RegistraQui({ onVideo }: { onVideo: (f: File) => void }) {
         {stato === 'apro' || !info ? 'Apro la fotocamera…'
           : `La fotocamera dell'app dà ${info.fps ? Math.round(info.fps) : '?'} fotogrammi al secondo${info.max ? ` (al massimo ${Math.round(info.max)})` : ''}${info.w && info.h ? ` · ${info.w}×${info.h}` : ''}.`}
       </p>
+      {stato !== 'apro' && (
+        <p className="text-body-sm text-muted">
+          {anteprima ? `Contati nell'anteprima: ${anteprima.fps} al secondo, ${anteprima.ritardi <= 5 ? 'regolari' : `irregolari (${anteprima.ritardi} % in ritardo)`}.` : 'Conto i fotogrammi dell\'anteprima…'}
+        </p>
+      )}
+      {(stato === 'pronta' || stato === 'apro') && (
+        <div className="mt-2 flex flex-wrap gap-2">
+          <Chip selected={!bassa} onClick={() => { if (!bassa) return; setBassa(false); apri(false); }}>Risoluzione alta</Chip>
+          <Chip selected={bassa} onClick={() => { if (bassa) return; setBassa(true); apri(true); }}>Bassa (640×480)</Chip>
+        </div>
+      )}
       {stato === 'conto' && <p className="mt-2 text-center font-display text-display font-bold tabular-nums text-app">{conto}</p>}
       <p className="mt-1 text-caption text-muted">
         Telefono fermo, tutto il corpo e i piedi dentro, tanta luce (con poca luce il telefono rallenta). Premi Avvia e
