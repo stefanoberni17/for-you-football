@@ -128,6 +128,20 @@ peso, che l'app calcola già nei test di palestra).
 Valori misurati su Ste: drop jump da 60 cm, contatto 0,30 s, salto circa 44 cm, indice circa 1,5 (12/12). Il drop jump
 del 2024 (rallentatore, rimesso al tempo vero): contatto 0,31 s, salto circa 53 cm, indice circa 1,7.
 
+**Prove del 13/12 sera** (Ste, telefono a terra, 30 fps, `lib/analisiSalti.ts`, un tentativo per video):
+
+| Test | Destra | Sinistra | Differenza |
+|---|---|---|---|
+| Salto su una gamba (di lato: 1811 dx, 1813 sx; di fronte 1812 sx 27 cm) | 33 cm | 28 cm | 15 % |
+| Drop jump su una gamba (1818 dx, 1819 sx) | contatto 0,29 s · 32 cm · indice 1,11 | contatto 0,29 s · 32 cm · indice 1,11 | 0 % |
+| Atterraggio su una gamba (1815 dx, 1814 sx) | bacino che oscilla 3,9 % della gamba, fermo dopo 0,29 s | 0,2 %, fermo dopo 0,13 s | destra meno stabile |
+
+Drop jump a due piedi: 1816 contatto 0,20 s, 35 cm, indice 1,79; 1817 contatto 0,19 s, 44 cm, indice 2,35 (controllato a
+occhio fotogramma per fotogramma: contatto circa 0,2 s). Salto da fermo a due piedi di fronte (1806): 48 cm.
+Con un tentativo per lato un fotogramma (0,033 s) sposta il salto di 3-4 cm: per dire «un lato è più debole» servono 3
+salti per lato. L'atterraggio della prova del 12/12 (1793) dava il contrario (sinistra meno stabile): stesso motivo.
+I saltelli bassi (pogo, 1808-1809) con il telefono a terra di fronte non si leggono ancora.
+
 **Sicurezza.** La scheda del drop jump dice box da 30 a 50 cm: l'app chiede l'altezza e la tiene dentro un limite per
 livello (**Ste**: quale).
 
