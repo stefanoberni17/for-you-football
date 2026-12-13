@@ -577,8 +577,30 @@ export function fotogrammiDaRileggere(r: RisultatoTest, fps: number, gia: number
   return [...out].sort((a, b) => a - b);
 }
 
-/** I fotogrammi letti veloci e quelli riletti, in ordine, senza doppioni (vince il riletto). */
+/** Buco massimo tra due fotogrammi veri entro cui si stima la posizione in mezzo */
+export const BUCO_INTERPOLABILE_S = 0.1;
+
+/**
+ * I fotogrammi letti veloci e quelli riletti su una griglia regolare a `fps` (l'analisi conta i passi in fotogrammi e
+ * vuole la distanza regolare: mescolati e basta, i tempi attorno al salto si sfasavano di 20 ms). Dove c'è un
+ * fotogramma vero si usa quello (vince il riletto), altrimenti la posa in mezzo ai due vicini, se sono a meno di
+ * `BUCO_INTERPOLABILE_S`.
+ */
 export function unisciFotogrammi(veloci: Fotogramma[], precisi: Fotogramma[], fps: number): Fotogramma[] {
   const precisiIdx = new Set(precisi.map((f) => Math.round(f.t * fps)));
-  return [...veloci.filter((f) => !precisiIdx.has(Math.round(f.t * fps))), ...precisi].sort((a, b) => a.t - b.t);
+  const veri = [...veloci.filter((f) => !precisiIdx.has(Math.round(f.t * fps))), ...precisi].sort((a, b) => a.t - b.t);
+  if (veri.length < 2) return veri;
+  const out: Fotogramma[] = [];
+  const primo = Math.round(veri[0].t * fps), ultimo = Math.round(veri[veri.length - 1].t * fps);
+  let j = 0;
+  for (let i = primo; i <= ultimo; i++) {
+    const t = i / fps;
+    while (j + 1 < veri.length && veri[j + 1].t <= t + 0.3 / fps) j++;
+    const a = veri[j], b = veri[j + 1];
+    if (Math.abs(a.t - t) <= 0.3 / fps) { out.push({ t, punti: a.punti }); continue; }
+    if (!b || !a.punti || !b.punti || b.t - a.t > BUCO_INTERPOLABILE_S || t < a.t) { out.push({ t, punti: null }); continue; }
+    const w = (t - a.t) / (b.t - a.t);
+    out.push({ t, punti: a.punti.map((p, k) => ({ x: p.x + w * ((b.punti as Punto[])[k].x - p.x), y: p.y + w * ((b.punti as Punto[])[k].y - p.y), v: Math.min(p.v, (b.punti as Punto[])[k].v) })) });
+  }
+  return out;
 }

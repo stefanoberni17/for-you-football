@@ -74,6 +74,10 @@ type ConCallback = HTMLVideoElement & {
  * Analizza il video già caricato nell'elemento `video` (muto, playsInline). Chiama `progresso` con la frazione fatta.
  * Il video torna all'inizio, in pausa, alla fine.
  */
+/** L'ultimo tempo dato a MediaPipe: il landmarker è uno solo per la pagina e vuole tempi sempre crescenti, anche tra
+ *  un'analisi e l'altra (13/12: la rilettura attorno ai salti e «Un altro video» ricominciavano da zero e fallivano) */
+let ultimoTs = -1;
+
 export async function tracciaVideo(
   video: HTMLVideoElement, progresso: (f: number) => void, annulla: { fermo: boolean },
   /** il browser non fa partire il video da solo (Risparmio energetico dell'iPhone): la pagina chiede un tocco */
@@ -93,7 +97,6 @@ export async function tracciaVideo(
   const W = video.videoWidth, H = video.videoHeight, durata = video.duration;
   const v = video as ConCallback;
   const fotogrammi: Fotogramma[] = [];
-  let ultimoTs = -1;
 
   // Ogni fotogramma si copia in un'immagine normale e più piccola prima di MediaPipe (13/12, IMG_1822: il
   // Rallentatore dell'iPhone è HEVC a 10 bit in HDR, e il browser non è riuscito ad analizzarlo). La posa esce in
