@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Camera, Circle, Copy, RotateCcw, Square, Upload } from 'lucide-react';
-import { alTempoVero, analizzaTest, avvisoRallentatore, fattoreRallentatore, letturaLati, segnali, stimaRallentamento, type RisultatoTest, type TestSalto } from '@/lib/analisiSalti';
+import { alTempoVero, analizzaTest, fotogrammiDaRileggere, unisciFotogrammi, avvisoRallentatore, fattoreRallentatore, letturaLati, segnali, stimaRallentamento, type RisultatoTest, type TestSalto } from '@/lib/analisiSalti';
 import type { VideoTracciato } from '@/lib/tracciamentoVideo';
 import { fpsDalFile } from '@/lib/fpsDalFile';
 import { Banner, Button, Card, Chip, Testata } from '@/components/ui';
@@ -45,6 +45,7 @@ export default function ProvaTestVideoPage() {
   const [serveTocco, setServeTocco] = useState(false);
   // seconda lettura, un fotogramma alla volta (Rallentatore)
   const [aPassi, setAPassi] = useState(false);
+  const [riletti, setRiletti] = useState(0);
   const [url, setUrl] = useState<string | null>(null);
   const [tracciato, setTracciato] = useState<VideoTracciato | null>(null);
   const [risultato, setRisultato] = useState<RisultatoTest | null>(null);
@@ -79,6 +80,7 @@ export default function ProvaTestVideoPage() {
     setProgresso(0);
     setServeTocco(false);
     setAPassi(false);
+    setRiletti(0);
     setFase('analisi');
   };
 
@@ -95,21 +97,26 @@ export default function ProvaTestVideoPage() {
         ossaRef.current = mod.OSSA;
         const tocco = (x: boolean) => vivo && setServeTocco(x);
         const fpsFile = fpsFileRef.current;
-        // Un video a più di 60 fotogrammi al secondo (l'iPhone a 120, 13/12): Safari riproducendo ne consegna 30-60,
-        // quindi si legge subito un fotogramma alla volta, al ritmo scritto nel file
-        const aPassiSubito = fpsFile != null && fpsFile > 65;
-        if (aPassiSubito) setAPassi(true);
-        let tr = aPassiSubito
-          ? await mod.tracciaVideo(v, (f) => vivo && setProgresso(f), annullaRef.current, tocco, { passo: Math.min(240, fpsFile as number) })
-          : await mod.tracciaVideo(v, (f) => vivo && setProgresso(f), annullaRef.current, tocco, { rallenta: rallentatore == null });
+        // Un video con più fotogrammi al secondo di quelli che Safari consegna riproducendo (l'iPhone a 120: 30-60;
+        // 13/12). Leggerli tutti uno alla volta costa all'iPhone circa 2 secondi a fotogramma: dopo la lettura veloce
+        // si rileggono al ritmo del file solo i fotogrammi attorno all'arrivo a terra, allo stacco e all'atterraggio.
+        // Il ritmo: quello scritto nel file, o il Rallentatore scelto se il file ha i tempi veri
+        let tr = await mod.tracciaVideo(v, (f) => vivo && setProgresso(f), annullaRef.current, tocco, { rallenta: false });
         if (!vivo) return;
-        // Rallentatore con i tempi veri (l'originale dell'iPhone) ma letto a meno fotogrammi di quelli girati: Safari
-        // riproducendo ne consegna 30-60 su 120. Si rilegge a passi, un fotogramma alla volta (13/12, IMG_1822)
-        // (con fotogrammi persi la mediana dei passi sbaglia: conta il passo più corto, `fpsPicco`)
-        if (!aPassiSubito && rallentatore && fattoreRallentatore(rallentatore, fpsFile ?? tr.fpsPicco ?? tr.fps) === 1 && tr.fotogrammi.length / Math.max(0.1, tr.durata) < rallentatore * 0.7) {
-          setAPassi(true); setProgresso(0);
-          tr = await mod.tracciaVideo(v, (f) => vivo && setProgresso(f), annullaRef.current, tocco, { passo: rallentatore });
-          if (!vivo) return;
+        const lettiAlSecondo = tr.fotogrammi.length / Math.max(0.1, tr.durata);
+        const ritmo = fpsFile != null && fpsFile > 65 ? fpsFile
+          : rallentatore && fattoreRallentatore(rallentatore, tr.fpsPicco ?? tr.fps) === 1 ? rallentatore : null;
+        if (ritmo && lettiAlSecondo < ritmo * 0.7) {
+          const fps = Math.min(240, ritmo);
+          const prima = analizzaTest(test, tr.fotogrammi, { altezzaImmagine: tr.altezza });
+          const solo = fotogrammiDaRileggere(prima, fps, tr.fotogrammi.map((f) => f.t));
+          if (solo.length) {
+            setAPassi(true); setProgresso(0);
+            const precisi = await mod.tracciaVideo(v, (f) => vivo && setProgresso(f), annullaRef.current, tocco, { passo: fps, solo });
+            if (!vivo) return;
+            setRiletti(precisi.fotogrammi.length);
+            tr = { ...tr, fotogrammi: unisciFotogrammi(tr.fotogrammi, precisi.fotogrammi, fps) };
+          }
         }
         const k = fattoreRallentatore(rallentatore, fpsFile ?? tr.fpsPicco ?? tr.fps);
         const stima = stimaRallentamento(tr.fotogrammi);
@@ -200,7 +207,7 @@ export default function ProvaTestVideoPage() {
       `Prova test dal video For You Football, ${new Date().toLocaleString('it-IT')}`,
       `Test: ${TEST.find((x) => x.id === r.test)?.nome}${UNA_GAMBA.includes(r.test) ? ` (${lato === 'dx' ? 'destra' : 'sinistra'})` : ''}`,
       `Video: ${tracciato.larghezza}×${tracciato.altezza}, ${tracciato.durata.toFixed(1)} s, ${tracciato.fps} fps, fotogrammi letti ${tracciato.fotogrammi.length}, persi ${tracciato.persi}${tracciato.fpsPicco ? `, frequenza variabile (a tratti ${tracciato.fpsPicco})` : ''}, velocità di analisi ${tracciato.velocita.toFixed(2)}`,
-      `Fotogrammi al secondo scritti nel file: ${fpsFileRef.current ?? 'non letti'}`,
+      `Fotogrammi al secondo scritti nel file: ${fpsFileRef.current ?? 'non letti'}${riletti ? ` · riletti uno alla volta attorno ai salti: ${riletti}` : ''}`,
       ...(notaCamera ? [`Registrato in app: ${notaCamera}`] : []),
       `Girato: ${rallentatore ? `rallentatore ${rallentatore}` : 'velocità normale'} · fattore usato ${fattore.toFixed(2)} · dal volo sembra ×${stimaK?.toFixed(2) ?? '-'}`,
       ...r.salti.map((x, i) => `Salto ${i + 1}${inclusi[i] ? '' : ' (escluso)'}: stacco ${x.stacco.toFixed(3)} s · contatto ${x.contatto?.toFixed(3) ?? '-'} · volo ${x.volo.toFixed(3)} · altezza ${cm(x.altezza)} · RSI ${x.rsi?.toFixed(2) ?? '-'}${x.dubbio ? ` · dubbio: ${x.dubbio}` : ''}`),
@@ -281,7 +288,7 @@ export default function ProvaTestVideoPage() {
       {fase === 'analisi' && (
         <Card>
           <p className="text-body text-app">
-            {aPassi ? `Video a tanti fotogrammi al secondo: li leggo uno alla volta… ${Math.round(progresso * 100)} %`
+            {aPassi ? `Rileggo i momenti dei salti, un fotogramma alla volta… ${Math.round(progresso * 100)} %`
               : progresso === 0 ? 'Preparo il tracciamento…' : `Leggo i movimenti… ${Math.round(progresso * 100)} %`}
           </p>
           <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-surface-2">

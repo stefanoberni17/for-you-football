@@ -557,3 +557,28 @@ export function avvisoRallentatore(fattoreScelto: number, stima: { fattore: numb
   if (k < 1.5) return 'Il video sembra a velocità normale: scegli «Velocità normale» e rifai l\'analisi.';
   return `Dal volo il video sembra rallentato circa ${Math.round(k)} volte, non ${Math.round(fattoreScelto)}: controlla 120 o 240.`;
 }
+
+// ─── La lettura precisa solo dove serve (13/12, Ste: «è troppo lento») ─────────────────────────────────────────────
+// Un video a 120 dell'iPhone si riproduce a 30-60 fotogrammi; quelli in più si leggono solo saltando a uno alla volta,
+// e ogni salto costa all'iPhone circa 2 secondi. Si rileggono solo i fotogrammi attorno ai momenti che decidono i
+// tempi: l'arrivo a terra (dal box), lo stacco e l'atterraggio di ogni salto.
+
+/** Mezza finestra attorno a ogni momento: un fotogramma a 30 al secondo, più un margine */
+export const FINESTRA_PRECISA_S = 0.035;
+
+/** Gli indici dei fotogrammi (a `fps`) da rileggere attorno ai momenti dei salti, senza quelli già letti. */
+export function fotogrammiDaRileggere(r: RisultatoTest, fps: number, gia: number[], mezza = FINESTRA_PRECISA_S): number[] {
+  const momenti = r.salti.flatMap((s) => [s.arrivo, s.stacco, s.atterraggio]).filter((x): x is number => x != null && Number.isFinite(x));
+  const letti = new Set(gia.map((t) => Math.round(t * fps)));
+  const out = new Set<number>();
+  for (const m of momenti) {
+    for (let i = Math.floor((m - mezza) * fps); i <= Math.ceil((m + mezza) * fps); i++) if (i >= 0 && !letti.has(i)) out.add(i);
+  }
+  return [...out].sort((a, b) => a - b);
+}
+
+/** I fotogrammi letti veloci e quelli riletti, in ordine, senza doppioni (vince il riletto). */
+export function unisciFotogrammi(veloci: Fotogramma[], precisi: Fotogramma[], fps: number): Fotogramma[] {
+  const precisiIdx = new Set(precisi.map((f) => Math.round(f.t * fps)));
+  return [...veloci.filter((f) => !precisiIdx.has(Math.round(f.t * fps))), ...precisi].sort((a, b) => a.t - b.t);
+}

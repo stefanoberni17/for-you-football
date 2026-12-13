@@ -82,6 +82,8 @@ export async function tracciaVideo(
     /** a passi: niente riproduzione, si salta a ogni fotogramma (1/passo di secondo). Per i Rallentatori dell'iPhone,
      *  di cui Safari riproducendo consegna 30-60 fotogrammi al secondo su 120 (13/12, IMG_1822) */
     passo?: number;
+    /** con `passo`: solo questi fotogrammi (indici), non tutto il video */
+    solo?: number[];
     /** false: alla velocità di analisi fissa, senza rallentare per i video con tanti fotogrammi */
     rallenta?: boolean;
   } = {},
@@ -122,12 +124,13 @@ export async function tracciaVideo(
     // A passi: il tempo al centro di ogni fotogramma, il video fermo lì, la posa letta quando il fotogramma è pronto
     const passo = 1 / opzioni.passo;
     const n = Math.floor(durata / passo);
-    for (let i = 0; i < n; i++) {
+    const indici = opzioni.solo ? opzioni.solo.filter((i) => i >= 0 && i < n) : Array.from({ length: n }, (_, i) => i);
+    for (let k = 0; k < indici.length; k++) {
       if (annulla.fermo) throw new Error('annullato');
-      const t = (i + 0.5) * passo;
-      await vaiA(video, t);
+      const i = indici[k];
+      await vaiA(video, (i + 0.5) * passo);
       leggi(i * passo);
-      progresso((i + 1) / n);
+      progresso((k + 1) / indici.length);
     }
   } else if (v.requestVideoFrameCallback) {
     // Il video si ferma su ogni fotogramma finché la posa non è letta, poi riparte: anche un telefono lento non ne salta.

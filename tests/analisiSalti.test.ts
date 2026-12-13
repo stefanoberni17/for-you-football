@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { alTempoVero, analizzaTest, avvisoRallentatore, differenzaLati, fattoreRallentatore, letturaLati, stimaRallentamento, type Fotogramma, type Punto } from '@/lib/analisiSalti';
+import { alTempoVero, analizzaTest, fotogrammiDaRileggere, unisciFotogrammi, avvisoRallentatore, differenzaLati, fattoreRallentatore, letturaLati, stimaRallentamento, type Fotogramma, type Punto } from '@/lib/analisiSalti';
 
 /**
  * Salti finti con i tempi noti: una persona vista di fronte, la gamba (anca-caviglia) di 400 pixel ≈ 0,9 m.
@@ -191,5 +191,24 @@ describe('rallentatore', () => {
     expect(avvisoRallentatore(8, { fattore: 1 })).toMatch(/velocità normale/i);
     expect(avvisoRallentatore(4, { fattore: 8 })).toMatch(/8 volte, non 4/);
     expect(avvisoRallentatore(8, null)).toBeNull();
+  });
+});
+
+describe('rileggere solo attorno ai salti', () => {
+  // drop jump a 120 al secondo «letto» a 30 (come Safari), poi riletto a 120 solo attorno ai tre momenti
+  const BOX = 0.4, CADUTA = Math.sqrt((2 * BOX) / G), INIZIO = 1.2, ARRIVO = INIZIO + CADUTA, STACCO = ARRIVO + 0.23, T = 0.55;
+  const piede = (t: number) => (t < INIZIO ? BOX : t < ARRIVO ? BOX - 0.5 * G * (t - INIZIO) ** 2 : volo(t, STACCO, T));
+  const pieno = campiona(3.5, 120, 0, piede);
+  const veloci = pieno.filter((_, i) => i % 4 === 1);
+
+  it('pochi fotogrammi da rileggere, e i tempi tornano quelli a 120', () => {
+    const prima = analizzaTest('drop_jump', veloci);
+    const solo = fotogrammiDaRileggere(prima, 120, veloci.map((f) => f.t));
+    expect(solo.length).toBeGreaterThan(10);
+    expect(solo.length).toBeLessThan(40);
+    const precisi = solo.map((i) => pieno[i]);
+    const r = analizzaTest('drop_jump', unisciFotogrammi(veloci, precisi, 120));
+    expect(Math.abs((r.salti[0].contatto ?? 0) - 0.23)).toBeLessThan(0.012);
+    expect(Math.abs(r.salti[0].volo - T)).toBeLessThan(0.012);
   });
 });
