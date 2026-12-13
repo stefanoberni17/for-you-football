@@ -287,16 +287,30 @@ export function battitoNelTempo(campioni: Campione[], passo = 5, mezzaFinestra =
   return punti;
 }
 
+/** Oltre così (secondi) tra due punti non si interpola: manca un pezzo di misura */
+export const INTERPOLA_MAX_S = 12;
+
+/**
+ * Il battito al secondo `t`: il punto se c'è (entro 1 s), altrimenti la linea tra i due vicini se non sono troppo
+ * lontani. Un punto può mancare quando in quei secondi ci sono pochi intervalli puliti (la mano che trema).
+ */
+export function battitoA(punti: PuntoBattito[], t: number): number | null {
+  const esatto = punti.find((p) => Math.abs(p.t - t) <= 1);
+  if (esatto) return esatto.bpm;
+  const prima = [...punti].reverse().find((p) => p.t < t), dopo = punti.find((p) => p.t > t);
+  if (!prima || !dopo || dopo.t - prima.t > INTERPOLA_MAX_S) return null;
+  return Math.round(prima.bpm + ((t - prima.t) / (dopo.t - prima.t)) * (dopo.bpm - prima.bpm));
+}
+
 export interface Recupero { primo: PuntoBattito; a30: number | null; a60: number | null; calo30: number | null; calo60: number | null }
 
-/** Quanto scende il battito: dal primo valore misurato a 30 e 60 secondi dopo (il punto più vicino, entro 3 s). */
+/** Quanto scende il battito: dal primo valore misurato a 30 e 60 secondi dopo (con `battitoA`). */
 export function recuperoBattito(punti: PuntoBattito[]): Recupero | null {
   if (!punti.length) return null;
   const primo = punti[0];
-  const a = (dopo: number) => {
-    const p = punti.find((x) => Math.abs(x.t - (primo.t + dopo)) <= 3);
-    return p ? p.bpm : null;
-  };
-  const a30 = a(30), a60 = a(60);
+  const a30 = battitoA(punti, primo.t + 30), a60 = battitoA(punti, primo.t + 60);
   return { primo, a30, a60, calo30: a30 == null ? null : primo.bpm - a30, calo60: a60 == null ? null : primo.bpm - a60 };
 }
+
+/** I punti con il tempo contato da un altro momento (es. dalla fine dello sforzo, `spostamento` secondi prima) */
+export const spostaPunti = (punti: PuntoBattito[], spostamento: number): PuntoBattito[] => punti.map((p) => ({ ...p, t: p.t + spostamento }));

@@ -2,6 +2,13 @@
 
 Storico datato delle modifiche, spostato qui da `CLAUDE.md` il 25/9/2026 (review esterna: "changelog e architettura mescolati"). `CLAUDE.md` descrive com'è fatta l'app; qui c'è come ci si è arrivati. Le voci nuove vanno in cima, con la data e il numero di PR.
 
+## 2026-12-13 (notte) — Il recupero del battito dalla fine dello sforzo
+
+Dalla prima prova di Ste dopo uno sforzo (iPhone, 90", 149 → 106 al minuto, rosso e verde d'accordo, 118 e 119): il
+valore a 60" restava vuoto perché mancava un punto, e i secondi contavano dall'inizio della misura, non dalla fine dello
+sforzo. Ora `/prova/battito` conta dal tocco su «Apri la fotocamera» e mostra il primo valore, quello a 1' e a 1'30";
+`battitoA` interpola tra due punti vicini (al massimo 12" di buco), `spostaPunti`.
+
 ## 2026-12-13 (notte) — I test di salto dal video, pagina di prova; Kettlebell Clean e piegamenti FYF
 
 Ste: «dobbiamo fare in modo di usarli anche a 30 fps e dal basso a terra. Prova a fare un'interfaccia di prova con i

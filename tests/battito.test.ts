@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { analizzaBattito, andamentoVariabilita, battitoNelTempo, ditoSullaCamera, intervalliBuoni, migliorCanale, misuraDaSalvare, recuperoBattito, type Campione } from '@/lib/battito';
+import { analizzaBattito, andamentoVariabilita, battitoA, battitoNelTempo, ditoSullaCamera, intervalliBuoni, migliorCanale, misuraDaSalvare, recuperoBattito, type Campione } from '@/lib/battito';
 
 /**
  * Un segnale finto come quello della fotocamera: a ogni battito il rosso cala con un'onda breve,
@@ -121,5 +121,19 @@ describe('battito nel recupero', () => {
     const r = recuperoBattito(punti)!;
     expect(r.calo30).toBeGreaterThan(10);
     expect(r.calo60).toBeGreaterThan(r.calo30!);
+  });
+});
+
+describe('battito a un secondo preciso', () => {
+  // la prova di Ste del 13/12: il punto a 68" mancava e il valore a 60" dal primo restava vuoto
+  const punti = [[8, 149], [38, 121], [63, 111], [73, 111], [88, 106]].map(([t, bpm]) => ({ t, bpm }));
+  it('usa il punto se c\'è, altrimenti la linea tra i vicini', () => {
+    expect(battitoA(punti, 38)).toBe(121);
+    expect(battitoA(punti, 68)).toBe(111);
+    expect(recuperoBattito(punti)!.a60).toBe(111);
+  });
+  it('non inventa dove manca troppo', () => {
+    expect(battitoA(punti, 20)).toBeNull(); // tra 8 e 38: 30 secondi di buco
+    expect(battitoA(punti, 120)).toBeNull();
   });
 });
