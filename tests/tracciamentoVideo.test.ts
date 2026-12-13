@@ -1,16 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { passoBase } from '@/lib/tracciamentoVideo';
+import { frequenza } from '@/lib/tracciamentoVideo';
 
-describe('il passo tra i fotogrammi', () => {
-  it('a 60 al secondo con tanti fotogrammi persi resta 1/60, non 1/30', () => {
-    // come il primo drop jump registrato in app sull'iPhone (13/12): buchi da 1, 2 e 3 fotogrammi
-    const salti = [1, 2, 1, 1, 3, 2, 1, 2, 2, 1, 3, 1, 2, 2, 1, 2, 3, 1, 1, 2];
-    const tempi = [0];
-    for (const s of salti) tempi.push(tempi[tempi.length - 1] + s / 60 + (Math.random() - 0.5) * 0.002);
-    expect(Math.abs(1 / passoBase(tempi) - 60)).toBeLessThan(4);
+describe('i fotogrammi al secondo', () => {
+  it('30 regolari', () => {
+    const f = frequenza(Array.from({ length: 60 }, (_, i) => i / 30));
+    expect(f).toEqual({ fps: 30, picco: 30, variabile: false });
   });
-  it('a 30 al secondo senza persi resta 1/30', () => {
-    const tempi = Array.from({ length: 60 }, (_, i) => i / 30);
-    expect(Math.abs(1 / passoBase(tempi) - 30)).toBeLessThan(0.5);
+  it("come l'iPhone che registra dal browser: 30 con tratti a 60 → 30, variabile, picco 60", () => {
+    const tempi = [0];
+    for (let i = 0; i < 200; i++) tempi.push(tempi[tempi.length - 1] + (i % 50 < 12 ? 1 / 60 : 1 / 30));
+    expect(frequenza(tempi)).toEqual({ fps: 30, picco: 60, variabile: true });
+  });
+  it('60 regolari', () => {
+    expect(frequenza(Array.from({ length: 120 }, (_, i) => i / 60)).fps).toBe(60);
   });
 });

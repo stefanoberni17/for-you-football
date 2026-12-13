@@ -5,8 +5,8 @@
  * (WebAssembly, da jsDelivr) e il modello (da Google), uguali per tutti. Il video si riproduce e a ogni fotogramma
  * decodificato (`requestVideoFrameCallback`) si ferma, si legge la posa con il suo tempo vero (`mediaTime`) e riparte:
  * i tempi sono quelli del video. Sull'iPhone a 60 al secondo se ne perdono lo stesso (13/12, il primo drop jump
- * registrato in app: letti 35 al secondo su 60, buchi di 50 ms nel salto): quando ne manca uno il video rallenta.
- * Ripresi cercando il tempo a video fermo non sono affidabili (il fotogramma mostrato non è sempre quello cercato).
+ * registrato in app sembrava: passi di 17, 33 e 50 ms). Era il video: registrato dal browser l'iPhone va a 30 con
+ * tratti a 60 (con poca luce allunga l'esposizione); rallentando l'analisi fino a 0,07 i passi restavano di 33 ms.
  *
  * Solo client: si importa dinamicamente dalla pagina.
  */
@@ -17,8 +17,6 @@ export const WASM_URL = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${
 export const MODELLO_URL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task';
 /** Velocità di riproduzione durante l'analisi (il video si ferma comunque su ogni fotogramma finché la posa non è letta) */
 export const VELOCITA_ANALISI = 0.25;
-/** La velocità più bassa a cui si scende se il telefono perde fotogrammi */
-export const VELOCITA_MIN = 0.07; // sotto 1/16 i browser rifiutano la velocità
 const FPS_STANDARD = [24, 25, 30, 48, 50, 60, 90, 120, 240];
 
 export interface VideoTracciato {
@@ -30,12 +28,8 @@ export interface VideoTracciato {
   fps: number;
   /** fotogrammi persi durante l'analisi (il telefono non ha fatto in tempo) */
   persi: number;
-  /** fotogrammi decodificati dal browser e scartati dal browser (getVideoPlaybackQuality): dicono se i fotogrammi
-   *  mancano nel file o si perdono nell'analisi */
-  decodificati: number | null;
-  scartatiDalBrowser: number | null;
-  /** la velocità di riproduzione alla fine (scende se il telefono perde fotogrammi) */
-  velocitaFinale: number;
+  /** se il video ha la frequenza variabile: i fotogrammi al secondo dei tratti veloci (null se è regolare) */
+  fpsPicco: number | null;
 }
 
 type Landmarker = {
@@ -98,7 +92,6 @@ export async function tracciaVideo(video: HTMLVideoElement, progresso: (f: numbe
   video.muted = true;
   video.playbackRate = VELOCITA_ANALISI;
 
-  let ultimoT = -1, passoMin = Infinity, rallentato = false;
   if (v.requestVideoFrameCallback) {
     // Il video si ferma su ogni fotogramma finché la posa non è letta, poi riparte: anche un telefono lento non ne salta.
     await new Promise<void>((ok, ko) => {
@@ -111,15 +104,6 @@ export async function tracciaVideo(video: HTMLVideoElement, progresso: (f: numbe
         if (finito) return;
         video.pause();
         if (annulla.fermo) { sbaglio(new Error('annullato')); return; }
-        // se tra questo fotogramma e il precedente ne mancano, il telefono non fa in tempo: si rallenta il video
-        if (ultimoT >= 0) {
-          const d = meta.mediaTime - ultimoT;
-          if (d > 0.002) passoMin = Math.min(passoMin, d);
-          if (d > passoMin * 1.6 && video.playbackRate > VELOCITA_MIN) {
-            try { video.playbackRate = Math.max(VELOCITA_MIN, video.playbackRate * 0.7); rallentato = true; } catch { /* resta com'è */ }
-          }
-        }
-        ultimoT = meta.mediaTime;
         try { leggi(meta.mediaTime); } catch (e) { sbaglio(e); return; }
         progresso(Math.min(1, meta.mediaTime / Math.max(0.1, durata)));
         if (video.ended || meta.mediaTime >= durata - 0.001) { fine(); return; }
@@ -143,37 +127,34 @@ export async function tracciaVideo(video: HTMLVideoElement, progresso: (f: numbe
     }
   }
   video.pause();
-  const velocitaUsata = video.playbackRate;
-  const qualita = (video as HTMLVideoElement & { getVideoPlaybackQuality?: () => { totalVideoFrames: number; droppedVideoFrames: number } }).getVideoPlaybackQuality?.();
   video.playbackRate = 1;
   video.currentTime = 0;
 
-  // fotogrammi al secondo veri: il passo più corto ricorrente tra due fotogrammi (non la mediana: con tanti
-  // fotogrammi persi la mediana raddoppia), portato alla frequenza standard più vicina se è a meno del 6 %
-  const passo = passoBase(fotogrammi.map((f) => f.t));
-  const standard = FPS_STANDARD.find((f) => Math.abs(f * passo - 1) < 0.06);
-  const fps = standard ?? Math.round(1 / passo);
+  // fotogrammi al secondo veri: la mediana dei passi (non il più corto: i video registrati dall'iPhone hanno la
+  // frequenza variabile, 30 con tratti a 60, 13/12), più la frequenza dei tratti veloci se il video è variabile
+  const f = frequenza(fotogrammi.map((x) => x.t));
+  const fps = f.fps;
   const base = 1 / fps;
-  const passi = fotogrammi.slice(1).map((f, i) => f.t - fotogrammi[i].t).filter((d) => d > 0);
+  const passi = fotogrammi.slice(1).map((x, i) => x.t - fotogrammi[i].t).filter((d) => d > 0);
   const persi = passi.reduce((n, d) => n + Math.max(0, Math.round(d / base) - 1), 0);
   progresso(1);
-  return {
-    fotogrammi, larghezza: W, altezza: H, durata, fps, persi,
-    decodificati: qualita?.totalVideoFrames ?? null, scartatiDalBrowser: qualita?.droppedVideoFrames ?? null,
-    velocitaFinale: rallentato ? velocitaUsata : VELOCITA_ANALISI,
-  };
+  return { fotogrammi, larghezza: W, altezza: H, durata, fps, fpsPicco: f.variabile ? f.picco : null, persi };
 }
 
+const allaStandard = (passo: number) => FPS_STANDARD.find((x) => Math.abs(x * passo - 1) < 0.06) ?? Math.round(1 / passo);
+
 /**
- * Il passo tra due fotogrammi del video: il più corto ricorrente. Si prende il 15° percentile dei salti di tempo e
- * la mediana dei salti fino a 1,4 volte quello: i fotogrammi persi (salti doppi o tripli) non contano.
+ * I fotogrammi al secondo dai tempi dei fotogrammi letti: la mediana dei passi, portata alla frequenza standard più
+ * vicina. Il video è «variabile» se almeno un passo su dieci è più corto di 0,7 volte la mediana (l'iPhone che
+ * registra dal browser va a 30 con tratti a 60, soprattutto con poca luce): `picco` è la frequenza di quei tratti.
  */
-export function passoBase(tempi: number[]): number {
+export function frequenza(tempi: number[]): { fps: number; picco: number; variabile: boolean } {
   const d = tempi.slice(1).map((t, i) => t - tempi[i]).filter((x) => x > 0.002).sort((a, b) => a - b);
-  if (!d.length) return 1 / 30;
-  const p = d[Math.floor(d.length * 0.15)];
-  const corti = d.filter((x) => x <= p * 1.4);
-  return corti[Math.floor(corti.length / 2)];
+  if (!d.length) return { fps: 30, picco: 30, variabile: false };
+  const med = d[Math.floor(d.length / 2)];
+  const corti = d.filter((x) => x < med * 0.7);
+  const variabile = corti.length >= d.length * 0.1;
+  return { fps: allaStandard(med), picco: variabile ? allaStandard(corti[Math.floor(corti.length / 2)]) : allaStandard(med), variabile };
 }
 
 /** Le linee dello scheletro da disegnare (gambe e bacino, spalle, braccia) */

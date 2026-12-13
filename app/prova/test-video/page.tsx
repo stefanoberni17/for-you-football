@@ -168,7 +168,7 @@ export default function ProvaTestVideoPage() {
     return [
       `Prova test dal video For You Football, ${new Date().toLocaleString('it-IT')}`,
       `Test: ${TEST.find((x) => x.id === r.test)?.nome}${UNA_GAMBA.includes(r.test) ? ` (${lato === 'dx' ? 'destra' : 'sinistra'})` : ''}`,
-      `Video: ${tracciato.larghezza}×${tracciato.altezza}, ${tracciato.durata.toFixed(1)} s, ${tracciato.fps} fps, fotogrammi letti ${tracciato.fotogrammi.length}, persi ${tracciato.persi}, decodificati ${tracciato.decodificati ?? '-'}, scartati dal browser ${tracciato.scartatiDalBrowser ?? '-'}, velocità finale ${tracciato.velocitaFinale.toFixed(2)}`,
+      `Video: ${tracciato.larghezza}×${tracciato.altezza}, ${tracciato.durata.toFixed(1)} s, ${tracciato.fps} fps, fotogrammi letti ${tracciato.fotogrammi.length}, persi ${tracciato.persi}${tracciato.fpsPicco ? `, frequenza variabile (a tratti ${tracciato.fpsPicco})` : ''}`,
       `Girato: ${rallentatore ? `rallentatore ${rallentatore}` : 'velocità normale'} · fattore usato ${fattore.toFixed(2)} · dal volo sembra ×${stimaK?.toFixed(2) ?? '-'}`,
       ...r.salti.map((x, i) => `Salto ${i + 1}${inclusi[i] ? '' : ' (escluso)'}: stacco ${x.stacco.toFixed(3)} s · contatto ${x.contatto?.toFixed(3) ?? '-'} · volo ${x.volo.toFixed(3)} · altezza ${cm(x.altezza)} · RSI ${x.rsi?.toFixed(2) ?? '-'}${x.dubbio ? ` · dubbio: ${x.dubbio}` : ''}`),
       ...r.stabilita.map((x, i) => `Atterraggio ${i + 1} a ${x.atterraggio.toFixed(2)} s: oscillazione ${x.oscillazione.toFixed(1)} % · stabile dopo ${x.tempoStabile?.toFixed(2) ?? '-'} s`),
@@ -264,7 +264,7 @@ export default function ProvaTestVideoPage() {
             <p className="text-body-sm text-muted">{infoTest.nome}{UNA_GAMBA.includes(test) ? ` · ${lato === 'dx' ? 'destra' : 'sinistra'}` : ''}</p>
             <Sintesi test={risultato.test} scelti={scelti} risultato={risultato} />
             <p className="mt-2 text-caption text-muted">
-              {fattore > 1 ? `Rallentatore: ${Math.round(tracciato.fps * fattore)} fotogrammi al secondo (il video è ${Math.round(fattore)} volte più lento del vero)` : `${tracciato.fps} fotogrammi al secondo`}
+              {fattore > 1 ? `Rallentatore: ${Math.round(tracciato.fps * fattore)} fotogrammi al secondo (il video è ${Math.round(fattore)} volte più lento del vero)` : `${tracciato.fps} fotogrammi al secondo${tracciato.fpsPicco ? ` (a tratti ${tracciato.fpsPicco}: frequenza variabile, con più luce sale)` : ''}`}
               {tracciato.persi ? ` · ${tracciato.persi} persi nell'analisi` : ''}
             </p>
           </Card>
@@ -449,8 +449,10 @@ function RegistraQui({ onVideo }: { onVideo: (f: File) => void }) {
       const caps = (track.getCapabilities?.() ?? {}) as { frameRate?: { max?: number } };
       const max = caps.frameRate?.max ?? null;
       // se la fotocamera dice di poter andare più veloce, si chiede il massimo
+      // almeno 60 se la fotocamera li ha: con poca luce l'iPhone scende da solo a 30 (13/12, il drop jump in casa la sera)
       if (max && (track.getSettings().frameRate ?? 0) < max) {
-        try { await track.applyConstraints({ frameRate: { ideal: max } }); } catch { /* resta quello che c'è */ }
+        try { await track.applyConstraints({ frameRate: { min: Math.min(60, max), ideal: max } }); }
+        catch { try { await track.applyConstraints({ frameRate: { ideal: max } }); } catch { /* resta quello che c'è */ } }
       }
       const st = track.getSettings();
       setInfo({ fps: st.frameRate ?? null, max, w: st.width ?? null, h: st.height ?? null });
@@ -495,7 +497,7 @@ function RegistraQui({ onVideo }: { onVideo: (f: File) => void }) {
         {stato === 'apro' || !info ? 'Apro la fotocamera…'
           : `La fotocamera dell'app dà ${info.fps ? Math.round(info.fps) : '?'} fotogrammi al secondo${info.max ? ` (al massimo ${Math.round(info.max)})` : ''}${info.w && info.h ? ` · ${info.w}×${info.h}` : ''}.`}
       </p>
-      <p className="mt-1 text-caption text-muted">Telefono fermo, tutto il corpo e i piedi dentro. Avvia, fai il test, poi ferma: il video va all&apos;analisi.</p>
+      <p className="mt-1 text-caption text-muted">Telefono fermo, tutto il corpo e i piedi dentro, tanta luce (con poca luce il telefono rallenta). Avvia, fai il test, poi ferma: il video va all&apos;analisi.</p>
       <div className="mt-3 flex gap-2">
         {stato === 'registro'
           ? <Button variant="primary" fullWidth icon={<Square size={18} />} onClick={() => recRef.current?.stop()}>Ferma e analizza</Button>
