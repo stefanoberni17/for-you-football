@@ -97,7 +97,9 @@ export default function ProvaTestVideoPage() {
         setFase('risultato');
       } catch (e) {
         if (!vivo || (e as Error)?.message === 'annullato') return;
-        setErrore('Non sono riuscito ad analizzare il video. Riprova; se succede ancora, prova un video più corto.');
+        console.error('analisi video', e);
+        const motivo = e instanceof Error ? e.message : String(e);
+        setErrore(`Non sono riuscito ad analizzare il video. Riprova; se succede ancora, prova un video più corto. (${motivo || 'errore senza messaggio'})`);
         setFase('errore');
       }
     })();

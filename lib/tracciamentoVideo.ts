@@ -17,6 +17,8 @@ export const WASM_URL = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${
 export const MODELLO_URL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task';
 /** Velocità di riproduzione durante l'analisi (il video si ferma comunque su ogni fotogramma finché la posa non è letta) */
 export const VELOCITA_ANALISI = 0.25;
+/** Il lato più lungo dell'immagine data a MediaPipe (il modello lavora comunque a 256 pixel) */
+export const LATO_MAX = 960;
 const FPS_STANDARD = [24, 25, 30, 48, 50, 60, 90, 120, 240];
 
 export interface VideoTracciato {
@@ -33,7 +35,7 @@ export interface VideoTracciato {
 }
 
 type Landmarker = {
-  detectForVideo: (v: HTMLVideoElement, ts: number) => { landmarks: { x: number; y: number; visibility?: number }[][] };
+  detectForVideo: (v: HTMLVideoElement | HTMLCanvasElement, ts: number) => { landmarks: { x: number; y: number; visibility?: number }[][] };
   close: () => void;
 };
 
@@ -76,11 +78,19 @@ export async function tracciaVideo(video: HTMLVideoElement, progresso: (f: numbe
   const fotogrammi: Fotogramma[] = [];
   let ultimoTs = -1;
 
+  // Ogni fotogramma si copia in un'immagine normale e più piccola prima di MediaPipe (13/12, IMG_1822: il
+  // Rallentatore dell'iPhone è HEVC a 10 bit in HDR, e il browser non è riuscito ad analizzarlo). La posa esce in
+  // coordinate da 0 a 1, quindi si riporta alla misura vera del video.
+  const scala = Math.min(1, LATO_MAX / Math.max(W, H));
+  const tela = document.createElement('canvas');
+  tela.width = Math.max(1, Math.round(W * scala)); tela.height = Math.max(1, Math.round(H * scala));
+  const ctx = tela.getContext('2d', { willReadFrequently: false });
   const leggi = (t: number) => {
     let ts = Math.round(t * 1000);
     if (ts <= ultimoTs) ts = ultimoTs + 1; // MediaPipe vuole tempi crescenti
     ultimoTs = ts;
-    const r = lm.detectForVideo(video, ts);
+    if (ctx) ctx.drawImage(video, 0, 0, tela.width, tela.height);
+    const r = lm.detectForVideo(ctx ? tela : video, ts);
     const p = r.landmarks?.[0];
     const punti: Punto[] | null = p ? p.map((q) => ({ x: q.x * W, y: q.y * H, v: q.visibility ?? 1 })) : null;
     fotogrammi.push({ t, punti });
