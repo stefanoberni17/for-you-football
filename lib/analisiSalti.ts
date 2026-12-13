@@ -208,11 +208,17 @@ export function tratti(s: Segnali): Tratto[] {
     // l'apice: il punto più alto del piede
     let k = i;
     for (let q = i; q <= j; q++) if ((s.basso[q] ?? Infinity) < (s.basso[k] ?? Infinity)) k = q;
-    // stacco: dal primo fotogramma sopra la soglia, indietro finché il piede sale veloce; poi il fotogramma fermo
-    let a = i;
+    // Si parte da metà salita, non dalla soglia: un piede appoggiato che il tracciamento mette qualche pixel sopra il
+    // pavimento (il piede dietro che si stacca in un affondo, 1813 di Ste) supera la soglia ma resta fermo
+    const hK = s.h[k] ?? 0, meta = Math.max(SOGLIA_ARIA, hK / 2);
+    let i2 = i, j2 = j;
+    while (i2 < k && (s.h[i2] ?? 0) <= meta) i2++;
+    while (j2 > k && (s.h[j2] ?? 0) <= meta) j2--;
+    // stacco: da metà salita, indietro finché il piede sale veloce; poi il fotogramma fermo
+    let a = i2;
     while (a - 1 >= 0 && (velP(s, a, -1) ?? 0) < -FERMO_L_S) a--;
     // atterraggio: dall'ultimo sopra la soglia, avanti finché il piede scende veloce (anche oltre: atterra più avanti)
-    let b = j;
+    let b = j2;
     while (b + 1 < n && (velP(s, b, 1) ?? 0) > FERMO_L_S) b++;
     if (a > 0 && b < n - 1 && a < k && b > k) {
       const p = passo33(s);

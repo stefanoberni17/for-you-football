@@ -12,6 +12,9 @@ due e a una gamba, atterraggi su una gamba, saltelli). Correzioni a `lib/analisi
 - le discese dal box e gli atterraggi si cercano dentro il video (non mentre si prende il telefono), la tenuta su una
   gamba vale solo se il bacino oscilla meno del 20 % della gamba;
 - l'avviso «esci dall'inquadratura» guarda solo intorno ai salti.
+- lo stacco e l'atterraggio si cercano partendo da metà salita: nei salti su una gamba di lato (1811, 1813) il piede
+  dietro che si stacca dall'affondo faceva partire il volo 0,23" prima (59 cm invece di 28). Ora 1812 e 1813, la
+  stessa gamba sinistra di fronte e di lato, danno 27 e 28 cm.
 Controllato a occhio fotogramma per fotogramma un drop jump: contatto 0,2", come calcolato. I saltelli bassi
 (pogo, saltelli su una gamba) con il telefono a terra di fronte non si leggono ancora: il piede sale 2-3 cm.
 
