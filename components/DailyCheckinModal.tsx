@@ -4,6 +4,11 @@ import { useEffect, useState } from 'react';
 import { authFetch } from '@/lib/authFetch';
 import SaveErrorBanner from './SaveErrorBanner';
 import { Button, Card, Sheet } from '@/components/ui';
+import MisuraBattito from './MisuraBattito';
+import { andamentoVariabilita, fraseAndamento, misuraDaSalvare } from '@/lib/battito';
+import { todayItaly } from '@/lib/dateItaly';
+
+type BattitoOggi = { bpm: number; rmssd: number | null; qualita: 'buona' | 'media' | 'scarsa' };
 
 interface DailyCheckinModalProps {
   userId: string;
@@ -51,6 +56,15 @@ export default function DailyCheckinModal({ userId, onComplete, onSkip }: DailyC
   const [presenceYesterday, setPresenceYesterday] = useState<number>(5);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState(false);
+  // Il battito dal dito (13/12, facoltativo): un minuto con il polpastrello sulla fotocamera dietro
+  const [misuraAperta, setMisuraAperta] = useState(false);
+  const [battito, setBattito] = useState<BattitoOggi | null>(null);
+  const [battitoDebole, setBattitoDebole] = useState(false);
+  const [andamento, setAndamento] = useState<string | null>(null);
+  const [fotocameraOk, setFotocameraOk] = useState(false);
+  useEffect(() => {
+    setFotocameraOk(typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia);
+  }, []);
   // Consenso esplicito ai dati sulla salute (migration 021): chi si è registrato prima lo dà qui, una volta
   const [needsHealthConsent, setNeedsHealthConsent] = useState(false);
   const [healthConsent, setHealthConsent] = useState(false);
@@ -85,6 +99,7 @@ export default function DailyCheckinModal({ userId, onComplete, onSkip }: DailyC
           recoveryQuality,
           mentalState,
           presenceYesterday,
+          ...(battito ? { battito } : {}),
         }),
       });
       if (!res.ok) throw new Error('checkin failed');
@@ -95,6 +110,20 @@ export default function DailyCheckinModal({ userId, onComplete, onSkip }: DailyC
     } finally {
       setSaving(false);
     }
+  };
+
+  // La variabilità di oggi contro il SUO solito: le misure dei mattini prima di oggi (ultimi 30 giorni)
+  const calcolaAndamento = async (rmssd: number) => {
+    try {
+      const r = await authFetch('/api/checkin/history?days=30');
+      if (!r.ok) return;
+      const { checkins } = await r.json() as { checkins: { date: string; battito_rmssd?: number | null }[] };
+      const oggi = todayItaly();
+      const precedenti = (checkins ?? [])
+        .filter((c) => c.date < oggi && typeof c.battito_rmssd === 'number')
+        .map((c) => c.battito_rmssd as number);
+      setAndamento(fraseAndamento(andamentoVariabilita(rmssd, precedenti)));
+    } catch { /* senza storico niente frase */ }
   };
 
   // Ogni cursore in una card bassa (Ste, 12/10: i cinque box devono stare in una schermata senza scrollare):
@@ -134,9 +163,9 @@ export default function DailyCheckinModal({ userId, onComplete, onSkip }: DailyC
   return (
     <Sheet
       open
-      title="Come stai oggi?"
-      subtitle="20 secondi. Poi si va in campo."
-      footer={
+      title={misuraAperta ? 'Il battito' : 'Come stai oggi?'}
+      subtitle={misuraAperta ? 'Un minuto, seduto, respiro normale.' : '20 secondi. Poi si va in campo.'}
+      footer={misuraAperta ? undefined :
         <>
           {saveError && (
             <SaveErrorBanner
@@ -160,6 +189,18 @@ export default function DailyCheckinModal({ userId, onComplete, onSkip }: DailyC
         </>
       }
     >
+      {misuraAperta ? (
+        <MisuraBattito durata={60} compatto
+          onAnnulla={() => setMisuraAperta(false)}
+          onFine={(esito) => {
+            setMisuraAperta(false);
+            const m = misuraDaSalvare(esito.analisi.risultato);
+            setBattito(m);
+            setBattitoDebole(!m);
+            setAndamento(null);
+            if (m?.rmssd != null) calcolaAndamento(m.rmssd);
+          }} />
+      ) : (
       <div className="space-y-2">
         {sliderCard(
           'checkin-fisico', 'Fisico',
@@ -206,14 +247,35 @@ export default function DailyCheckinModal({ userId, onComplete, onSkip }: DailyC
           slider('checkin-presenza', presenceYesterday, setPresenceYesterday),
         )}
 
+        {fotocameraOk && (
+          <Card variant="raised" padding="none" className="px-4 py-3">
+            <div className="flex items-center gap-3">
+              <div className="flex-1 min-w-0">
+                <p className="text-label font-semibold text-muted uppercase tracking-wide">Battito <span className="normal-case font-normal">· facoltativo</span></p>
+                {battito ? (
+                  <p className="text-body text-app">
+                    <span className="font-display font-bold tabular-nums">{battito.bpm}</span> al minuto
+                    {battito.rmssd != null && <> · variabilità <span className="font-display font-bold tabular-nums">{battito.rmssd}</span></>}
+                  </p>
+                ) : (
+                  <p className="text-body-sm text-app">{battitoDebole ? 'Segnale troppo debole: riprova tenendo il dito più fermo.' : '1 minuto con il dito sulla fotocamera dietro.'}</p>
+                )}
+              </div>
+              <Button variant="secondary" size="sm" onClick={() => setMisuraAperta(true)}>{battito || battitoDebole ? 'Rifai' : 'Misura'}</Button>
+            </div>
+            {battito && andamento && <p className="mt-1 text-body-sm text-muted">{andamento}</p>}
+          </Card>
+        )}
+
         {needsHealthConsent && (
           <label className="flex items-start gap-3 min-h-[44px] py-2 text-body-sm text-app leading-relaxed cursor-pointer">
             <input type="checkbox" checked={healthConsent} onChange={(e) => setHealthConsent(e.target.checked)}
               className="mt-0.5 w-6 h-6 accent-forest-500 shrink-0" />
-            <span>Acconsento a salvare questi dati sulla salute (come sto, sonno, recupero). Servono solo a regolare il percorso. Lo chiediamo una volta sola.</span>
+            <span>Acconsento a salvare questi dati sulla salute (come sto, sonno, recupero, battito se lo misuro). Servono solo a regolare il percorso. Lo chiediamo una volta sola.</span>
           </label>
         )}
       </div>
+      )}
     </Sheet>
   );
 }

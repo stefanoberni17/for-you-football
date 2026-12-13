@@ -2,6 +2,20 @@
 
 Storico datato delle modifiche, spostato qui da `CLAUDE.md` il 25/9/2026 (review esterna: "changelog e architettura mescolati"). `CLAUDE.md` descrive com'è fatta l'app; qui c'è come ci si è arrivati. Le voci nuove vanno in cima, con la data e il numero di PR.
 
+## 2026-12-13 (sera) — Il battito nel check-in del mattino
+
+Provato sull'iPhone 17 Pro di Ste: il browser accende la torcia, 57 fotogrammi al secondo, tre misure tra 46 e 51 al
+minuto, uguali al polso contato nello stesso minuto (Ste è bradicardico). Correzioni dalle prove: con la torcia il
+battito può stare in un colore diverso dal rosso, quindi si leggono rosso, verde e blu e vince quello che pulsa di più
+tra i più puliti (`migliorCanale`); si legge tutta l'immagine; l'ora dei fotogrammi della fotocamera solo se scorre come
+quella del telefono; prima si sistema il dito guardando immagine e onda, poi parte la misura; si sceglie l'obiettivo.
+- `components/MisuraBattito.tsx`: la misura, condivisa tra check-in e pagina di prova.
+- Check-in: riga «Battito · facoltativo», un minuto, battito e variabilità con la frase dell'andamento contro il suo
+  solito dal 7° mattino (`andamentoVariabilita`, `fraseAndamento`). Migration 044 (`daily_checkin.battito_*`), da
+  applicare; senza, il check-in si salva senza battito.
+- Privacy: il battito tra i dati sulla salute del check-in, le immagini restano sul telefono (versione non cambiata).
+- `/prova/battito` resta per provare altri telefoni, con il segnale grezzo nei numeri copiati.
+
 ## 2026-12-13 — Analisi video: la proposta, e la pagina di prova del battito
 
 Dopo le prove dell'11-13/12 sui video di Ste (swing, clean, rematore, piegamenti, burpee, sprint, drop jump, corsa):

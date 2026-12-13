@@ -209,3 +209,54 @@ export function analizzaBattito(campioni: Campione[]): RisultatoBattito {
     durata: Math.round(durata),
   };
 }
+
+// ─── Il battito nel check-in del mattino ─────────────────────────────────────
+
+/** Una misura entra nel check-in solo con il battito trovato e la qualità almeno media. */
+export function misuraDaSalvare(r: RisultatoBattito): { bpm: number; rmssd: number | null; qualita: Qualita } | null {
+  if (r.bpm == null || r.qualita === 'scarsa') return null;
+  return { bpm: r.bpm, rmssd: r.rmssd, qualita: r.qualita };
+}
+
+/** Misure del mattino che servono prima di dire qualcosa sull'andamento: i primi giorni costruiscono il suo solito. */
+export const VARIABILITA_MISURE_MIN = 7;
+/** Il "solito" è fatto dalle ultime misure, al massimo queste. */
+export const VARIABILITA_MISURE_BASE = 14;
+/** Oltre mezza deviazione standard dal suo solito (sul logaritmo, come nelle ricerche sugli atleti) è "sopra" o "sotto". */
+export const VARIABILITA_SOGLIA_SD = 0.5;
+/** Una banda minima, così con misure tutte uguali non basta un millisecondo per cambiare frase. */
+export const VARIABILITA_BANDA_MIN = 0.05;
+
+export type Andamento =
+  | { stato: 'in_costruzione'; mancano: number }
+  | { stato: 'sopra' | 'nella' | 'sotto'; solito: number };
+
+/**
+ * La variabilità di oggi contro il SUO solito (mai contro gli altri, mai un giudizio su un numero solo).
+ * `precedenti` = le RMSSD dei mattini prima di oggi, dalla più vecchia alla più recente.
+ */
+export function andamentoVariabilita(oggi: number, precedenti: number[]): Andamento {
+  const validi = precedenti.filter((x) => Number.isFinite(x) && x > 0);
+  if (validi.length < VARIABILITA_MISURE_MIN) return { stato: 'in_costruzione', mancano: VARIABILITA_MISURE_MIN - validi.length };
+  const base = validi.slice(-VARIABILITA_MISURE_BASE).map(Math.log);
+  const media = base.reduce((a, b) => a + b, 0) / base.length;
+  const sd = Math.sqrt(base.reduce((a, b) => a + (b - media) ** 2, 0) / base.length);
+  const banda = Math.max(VARIABILITA_SOGLIA_SD * sd, VARIABILITA_BANDA_MIN);
+  const solito = Math.round(Math.exp(media));
+  const l = Math.log(Math.max(1, oggi));
+  if (l > media + banda) return { stato: 'sopra', solito };
+  if (l < media - banda) return { stato: 'sotto', solito };
+  return { stato: 'nella', solito };
+}
+
+/** La frase per il ragazzo: descrive, non diagnostica. */
+export function fraseAndamento(a: Andamento): string {
+  if (a.stato === 'in_costruzione') {
+    return a.mancano === 1
+      ? 'Ancora una misura e l\'app conosce il tuo solito.'
+      : `Ancora ${a.mancano} misure al mattino e l'app conosce il tuo solito.`;
+  }
+  if (a.stato === 'sotto') return `Variabilità più bassa del tuo solito (${a.solito}). Succede dopo giorni pesanti, poco sonno o quando stai covando qualcosa: ascolta come ti senti.`;
+  if (a.stato === 'sopra') return `Variabilità più alta del tuo solito (${a.solito}).`;
+  return `Variabilità nel tuo solito (${a.solito}).`;
+}

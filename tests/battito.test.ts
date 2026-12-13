@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { analizzaBattito, ditoSullaCamera, intervalliBuoni, migliorCanale, type Campione } from '@/lib/battito';
+import { analizzaBattito, andamentoVariabilita, ditoSullaCamera, intervalliBuoni, migliorCanale, misuraDaSalvare, type Campione } from '@/lib/battito';
 
 /**
  * Un segnale finto come quello della fotocamera: a ogni battito il rosso cala con un'onda breve,
@@ -87,5 +87,23 @@ describe('migliorCanale', () => {
     const { canale, risultato } = migliorCanale({ rosso, verde, blu });
     expect(canale).toBe('verde');
     expect(risultato.bpm).toBe(75);
+  });
+});
+
+describe('andamento della variabilità', () => {
+  it('i primi mattini costruiscono il solito', () => {
+    expect(andamentoVariabilita(80, [70, 75, 72])).toEqual({ stato: 'in_costruzione', mancano: 4 });
+  });
+  it('sotto, nella e sopra il suo solito', () => {
+    const prima = [80, 85, 78, 82, 90, 76, 84, 81];
+    expect(andamentoVariabilita(55, prima).stato).toBe('sotto');
+    expect(andamentoVariabilita(82, prima).stato).toBe('nella');
+    expect(andamentoVariabilita(120, prima).stato).toBe('sopra');
+  });
+  it('una misura scarsa non si salva', () => {
+    const base = { rmssd: 50, sdnn: 40, battiti: 60, rr: [], scartati: 0, fps: 30, durata: 60 };
+    expect(misuraDaSalvare({ ...base, bpm: 60, qualita: 'scarsa' })).toBeNull();
+    expect(misuraDaSalvare({ ...base, bpm: null, qualita: 'buona' })).toBeNull();
+    expect(misuraDaSalvare({ ...base, bpm: 60, qualita: 'media' })).toEqual({ bpm: 60, rmssd: 50, qualita: 'media' });
   });
 });

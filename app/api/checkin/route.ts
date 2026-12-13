@@ -13,6 +13,16 @@ const supabaseAdmin = createClient(
 
 const todayDate = todayItaly;
 
+/** Il battito dal client: intero 30-220, variabilità 0-400 o null, qualità buona o media (una misura scarsa non si salva). */
+function battitoValido(x: unknown): { bpm: number; rmssd: number | null; qualita: 'buona' | 'media' } | null {
+  if (!x || typeof x !== 'object') return null;
+  const { bpm, rmssd, qualita } = x as { bpm?: unknown; rmssd?: unknown; qualita?: unknown };
+  if (typeof bpm !== 'number' || !Number.isFinite(bpm) || bpm < 30 || bpm > 220) return null;
+  if (qualita !== 'buona' && qualita !== 'media') return null;
+  const r = typeof rmssd === 'number' && Number.isFinite(rmssd) && rmssd >= 0 && rmssd <= 400 ? Math.round(rmssd) : null;
+  return { bpm: Math.round(bpm), rmssd: r, qualita };
+}
+
 // ─── GET /api/checkin?userId=X ────────────────────────────────────────────────
 // Ritorna il check-in di oggi per l'utente (null se non esiste)
 export async function GET(request: NextRequest) {
@@ -79,9 +89,22 @@ export async function POST(request: NextRequest) {
     }
 
     if (error) throw error;
+
+    // Il battito dal dito (migration 044, facoltativo): scritto a parte, così senza la colonna il check-in resta salvato.
+    // Si scrive solo se c'è: un secondo salvataggio senza misura non cancella quella di prima.
+    const battito = battitoValido(body.battito);
+    let battitoSalvato: boolean | undefined;
+    if (battito) {
+      const { error: errB } = await supabaseAdmin.from('daily_checkin')
+        .update({ battito_bpm: battito.bpm, battito_rmssd: battito.rmssd, battito_qualita: battito.qualita })
+        .eq('user_id', userId).eq('date', todayDate());
+      battitoSalvato = !errB;
+      if (errB) console.warn('checkin battito non salvato (migration 044?):', errB.message);
+      else logEvent(userId, 'battito_misurato', { qualita: battito.qualita });
+    }
     logEvent(userId, 'checkin_saved');
 
-    return NextResponse.json({ success: true, checkin: data });
+    return NextResponse.json({ success: true, checkin: data, ...(battitoSalvato === undefined ? {} : { battitoSalvato }) });
   } catch (error: any) {
     console.error('❌ POST /api/checkin:', error.message);
     return NextResponse.json({ error: error.message }, { status: 500 });
