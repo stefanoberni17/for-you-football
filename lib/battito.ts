@@ -1,0 +1,178 @@
+/**
+ * Battito e variabilità del battito dal dito sulla fotocamera (13/12, prova per il check-in del mattino).
+ *
+ * Il polpastrello copre la fotocamera posteriore e la torcia: a ogni battito arriva più sangue e il rosso
+ * dell'immagine cala un poco. Da quel segnale si trovano i battiti, gli intervalli tra un battito e l'altro
+ * (RR) e da lì il battito medio e la variabilità (RMSSD, la misura usata dalle app validate tipo HRV4Training).
+ *
+ * Modulo puro: niente browser, niente rete. La pagina di prova (`app/prova/battito`) gli passa i campioni.
+ * Limite noto: nessuna validazione in una web app a 30 fotogrammi al secondo. Il battito è affidabile,
+ * la variabilità va confrontata con un orologio o una fascia cardio prima di metterla nel check-in.
+ */
+
+export interface Campione {
+  t: number; // secondi
+  v: number; // rosso medio dell'immagine, 0-255
+}
+
+export type Qualita = 'buona' | 'media' | 'scarsa';
+
+export interface RisultatoBattito {
+  bpm: number | null;
+  rmssd: number | null; // ms
+  sdnn: number | null;  // ms
+  battiti: number;      // picchi trovati
+  rr: number[];         // intervalli tenuti, in ms
+  scartati: number;     // intervalli scartati
+  qualita: Qualita;
+  fps: number;          // fotogrammi al secondo arrivati davvero
+  durata: number;       // secondi analizzati
+}
+
+/** Frequenza della griglia uniforme su cui si ricampiona il segnale. */
+export const FREQ_GRIGLIA = 60;
+/** Battito ammesso: 40-180 al minuto. */
+export const RR_MIN_S = 60 / 180;
+export const RR_MAX_S = 60 / 40;
+/** Un intervallo che si scosta più di così dalla mediana vicina è un artefatto (dito mosso, respiro). */
+export const RR_SCARTO_MAX = 0.2;
+/** Sotto questa quota di intervalli buoni la misura è scarsa. */
+export const QUALITA_BUONA = 0.85;
+export const QUALITA_MEDIA = 0.7;
+
+/** Il dito copre la fotocamera: immagine rossa, poco verde e poco blu. */
+export function ditoSullaCamera(r: number, g: number, b: number): boolean {
+  return r > 60 && r > 1.8 * g && r > 1.8 * b;
+}
+
+function mediaMobile(x: number[], finestra: number): number[] {
+  const n = x.length;
+  const out = new Array<number>(n);
+  const meta = Math.max(1, Math.floor(finestra / 2));
+  const somma = new Array<number>(n + 1);
+  somma[0] = 0;
+  for (let i = 0; i < n; i++) somma[i + 1] = somma[i] + x[i];
+  for (let i = 0; i < n; i++) {
+    const a = Math.max(0, i - meta);
+    const b = Math.min(n - 1, i + meta);
+    out[i] = (somma[b + 1] - somma[a]) / (b - a + 1);
+  }
+  return out;
+}
+
+const mediana = (x: number[]) => {
+  if (!x.length) return NaN;
+  const s = [...x].sort((a, b) => a - b);
+  const m = Math.floor(s.length / 2);
+  return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
+};
+
+/** Ricampiona su una griglia uniforme (i fotogrammi del browser non arrivano a passo fisso). */
+export function ricampiona(campioni: Campione[], freq = FREQ_GRIGLIA): { t0: number; dt: number; y: number[] } {
+  const c = [...campioni].filter((x) => Number.isFinite(x.t) && Number.isFinite(x.v)).sort((a, b) => a.t - b.t);
+  if (c.length < 2) return { t0: 0, dt: 1 / freq, y: [] };
+  const t0 = c[0].t;
+  const dt = 1 / freq;
+  const n = Math.floor((c[c.length - 1].t - t0) / dt) + 1;
+  const y: number[] = [];
+  let j = 0;
+  for (let i = 0; i < n; i++) {
+    const t = t0 + i * dt;
+    while (j < c.length - 2 && c[j + 1].t < t) j++;
+    const a = c[j], b = c[j + 1];
+    const f = b.t === a.t ? 0 : (t - a.t) / (b.t - a.t);
+    y.push(a.v + Math.min(1, Math.max(0, f)) * (b.v - a.v));
+  }
+  return { t0, dt, y };
+}
+
+/** Il segnale pulito: invertito (il battito fa calare il rosso), senza deriva lenta, senza tremolio. */
+export function segnalePulito(y: number[], freq = FREQ_GRIGLIA): number[] {
+  const inv = y.map((v) => -v);
+  const lento = mediaMobile(inv, Math.round(1.5 * freq));
+  const alto = inv.map((v, i) => v - lento[i]);
+  return mediaMobile(alto, Math.max(3, Math.round(0.12 * freq)));
+}
+
+/** I picchi del battito, in secondi dall'inizio, con l'affinamento parabolico tra un campione e l'altro. */
+export function trovaPicchi(s: number[], freq = FREQ_GRIGLIA): number[] {
+  const distanza = Math.round(RR_MIN_S * freq);
+  const ampiezza = mediana(s.map(Math.abs)) || 0;
+  const picchi: number[] = [];
+  for (let i = 1; i < s.length - 1; i++) {
+    if (s[i] <= 0 || s[i] < ampiezza * 0.5) continue;
+    let massimo = true;
+    for (let k = Math.max(0, i - distanza); k <= Math.min(s.length - 1, i + distanza); k++) {
+      if (s[k] > s[i] || (s[k] === s[i] && k < i)) { massimo = false; break; }
+    }
+    if (!massimo) continue;
+    const a = s[i - 1], b = s[i], c = s[i + 1];
+    const den = a - 2 * b + c;
+    const off = den === 0 ? 0 : (0.5 * (a - c)) / den;
+    picchi.push((i + Math.max(-0.5, Math.min(0.5, off))) / freq);
+  }
+  return picchi;
+}
+
+/** Intervalli buoni: dentro 40-180 al minuto e vicini alla mediana dei vicini. */
+export function intervalliBuoni(picchi: number[]): { rr: (number | null)[]; tenuti: number; scartati: number } {
+  const grezzi = picchi.slice(1).map((p, i) => p - picchi[i]);
+  const rr: (number | null)[] = grezzi.map((x) => (x >= RR_MIN_S && x <= RR_MAX_S ? x : null));
+  // Un picco in più (dito mosso) spezza un intervallo vero in uno troppo corto e uno sbagliato: via anche i vicini
+  grezzi.forEach((x, i) => {
+    if (x < RR_MIN_S) {
+      if (i > 0) rr[i - 1] = null;
+      if (i + 1 < rr.length) rr[i + 1] = null;
+    }
+  });
+  const validi = rr.filter((x): x is number => x != null);
+  const med = mediana(validi);
+  const finale = rr.map((x, i) => {
+    if (x == null) return null;
+    const vicini = rr.slice(Math.max(0, i - 3), i + 4).filter((v): v is number => v != null);
+    const rif = vicini.length >= 3 ? mediana(vicini) : med;
+    return Math.abs(x - rif) / rif <= RR_SCARTO_MAX ? x : null;
+  });
+  const tenuti = finale.filter((x) => x != null).length;
+  return { rr: finale, tenuti, scartati: finale.length - tenuti };
+}
+
+/** L'analisi completa dei campioni. */
+export function analizzaBattito(campioni: Campione[]): RisultatoBattito {
+  const ordinati = [...campioni].sort((a, b) => a.t - b.t);
+  const durata = ordinati.length > 1 ? ordinati[ordinati.length - 1].t - ordinati[0].t : 0;
+  const fps = durata > 0 ? (ordinati.length - 1) / durata : 0;
+  const vuoto: RisultatoBattito = { bpm: null, rmssd: null, sdnn: null, battiti: 0, rr: [], scartati: 0, qualita: 'scarsa', fps, durata };
+  if (durata < 8 || fps < 10) return vuoto;
+
+  const { y } = ricampiona(ordinati);
+  const s = segnalePulito(y);
+  const picchi = trovaPicchi(s);
+  const { rr, tenuti, scartati } = intervalliBuoni(picchi);
+  if (tenuti < 5) return { ...vuoto, battiti: picchi.length, scartati };
+
+  const validi = rr.filter((x): x is number => x != null);
+  const bpm = 60 / mediana(validi);
+  const differenze: number[] = [];
+  for (let i = 1; i < rr.length; i++) {
+    const a = rr[i - 1], b = rr[i];
+    if (a != null && b != null) differenze.push((b - a) * 1000);
+  }
+  const rmssd = differenze.length >= 4 ? Math.sqrt(differenze.reduce((s2, d) => s2 + d * d, 0) / differenze.length) : null;
+  const media = validi.reduce((a, b) => a + b, 0) / validi.length;
+  const sdnn = Math.sqrt(validi.reduce((a, b) => a + (b - media) ** 2, 0) / validi.length) * 1000;
+  const quota = tenuti / Math.max(1, rr.length);
+  const qualita: Qualita = quota >= QUALITA_BUONA ? 'buona' : quota >= QUALITA_MEDIA ? 'media' : 'scarsa';
+
+  return {
+    bpm: Math.round(bpm),
+    rmssd: rmssd == null ? null : Math.round(rmssd),
+    sdnn: Math.round(sdnn),
+    battiti: picchi.length,
+    rr: validi.map((x) => Math.round(x * 1000)),
+    scartati,
+    qualita,
+    fps: Math.round(fps * 10) / 10,
+    durata: Math.round(durata),
+  };
+}

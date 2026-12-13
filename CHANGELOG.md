@@ -2,6 +2,21 @@
 
 Storico datato delle modifiche, spostato qui da `CLAUDE.md` il 25/9/2026 (review esterna: "changelog e architettura mescolati"). `CLAUDE.md` descrive com'è fatta l'app; qui c'è come ci si è arrivati. Le voci nuove vanno in cima, con la data e il numero di PR.
 
+## 2026-12-13 — Analisi video: la proposta, e la pagina di prova del battito
+
+Dopo le prove dell'11-13/12 sui video di Ste (swing, clean, rematore, piegamenti, burpee, sprint, drop jump, corsa):
+- `docs/analisi-video-proposta.md`: dove usare l'analisi video (controllo dell'esecuzione dagli errori delle schede,
+  sessione di controllo del corpo per lato con la filosofia del piede, tempi dei test di corsa, salto e drop jump con
+  l'indice di forza reattiva), pacchetti e ordine di costruzione, e la ricerca sugli altri strumenti del telefono.
+  Decisioni di Ste: solo video a velocità normale, si parte dagli esercizi, il primo strumento in più è il battito al
+  mattino.
+- `docs/training-video-da-registrare.md` rifatto: 197 esercizi senza un video del canale (autore controllato su YouTube),
+  per uso nei piani veri; collegati il rematore con rotazione e i gradini 5 e 6 della scala bridge ai video di Ste.
+- **Pagina di prova del battito** (`/prova/battito`, non linkata, niente scritture): il dito sulla fotocamera e la
+  torcia, battito e variabilità (RMSSD) da `lib/battito.ts` (6 test con segnali finti a 30 e 60 fotogrammi). Provata in
+  Chromium con una fotocamera finta che batte ogni 0,8 s: 75 al minuto, variabilità zero. Da provare sull'iPhone di Ste
+  contro un orologio o una fascia.
+
 ## 2026-11-25 — Corpo: le sedute fatte restano, un test per catena
 
 Ste, 25/11: «lunedì avevo fatto l'allenamento, martedì ho rigenerato la settimana e mi ha cancellato l'allenamento
