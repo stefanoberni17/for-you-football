@@ -17,6 +17,8 @@ export const WASM_URL = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${
 export const MODELLO_URL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task';
 /** Velocità di riproduzione durante l'analisi (il video si ferma comunque su ogni fotogramma finché la posa non è letta) */
 export const VELOCITA_ANALISI = 0.25;
+/** La più bassa: sotto 1/16 i browser rifiutano la velocità */
+export const VELOCITA_MIN = 0.07;
 /** Il lato più lungo dell'immagine data a MediaPipe (il modello lavora comunque a 256 pixel) */
 export const LATO_MAX = 960;
 const FPS_STANDARD = [24, 25, 30, 48, 50, 60, 90, 120, 240];
@@ -32,6 +34,8 @@ export interface VideoTracciato {
   persi: number;
   /** se il video ha la frequenza variabile: i fotogrammi al secondo dei tratti veloci (null se è regolare) */
   fpsPicco: number | null;
+  /** la velocità di riproduzione usata nell'analisi (più bassa per i video con tanti fotogrammi al secondo) */
+  velocita: number;
 }
 
 type Landmarker = {
@@ -102,6 +106,7 @@ export async function tracciaVideo(video: HTMLVideoElement, progresso: (f: numbe
   video.muted = true;
   video.playbackRate = VELOCITA_ANALISI;
 
+  let ultimoT = -1, passoMin = Infinity;
   if (v.requestVideoFrameCallback) {
     // Il video si ferma su ogni fotogramma finché la posa non è letta, poi riparte: anche un telefono lento non ne salta.
     await new Promise<void>((ok, ko) => {
@@ -114,6 +119,14 @@ export async function tracciaVideo(video: HTMLVideoElement, progresso: (f: numbe
         if (finito) return;
         video.pause();
         if (annulla.fermo) { sbaglio(new Error('annullato')); return; }
+        // un video con tanti fotogrammi al secondo (il Rallentatore a 120) scorre più lento, così il telefono li
+        // legge tutti (13/12, IMG_1822: Safari ne leggeva 60 su 120 alla velocità di prima)
+        if (ultimoT >= 0 && meta.mediaTime - ultimoT > 0.002) passoMin = Math.min(passoMin, meta.mediaTime - ultimoT);
+        ultimoT = meta.mediaTime;
+        if (Number.isFinite(passoMin)) {
+          const giusta = Math.max(VELOCITA_MIN, Math.min(VELOCITA_ANALISI, VELOCITA_ANALISI * passoMin * 30));
+          if (giusta < video.playbackRate - 0.005) { try { video.playbackRate = giusta; } catch { /* resta com'è */ } }
+        }
         try { leggi(meta.mediaTime); } catch (e) { sbaglio(e); return; }
         progresso(Math.min(1, meta.mediaTime / Math.max(0.1, durata)));
         if (video.ended || meta.mediaTime >= durata - 0.001) { fine(); return; }
@@ -137,6 +150,7 @@ export async function tracciaVideo(video: HTMLVideoElement, progresso: (f: numbe
     }
   }
   video.pause();
+  const velocita = video.playbackRate;
   video.playbackRate = 1;
   video.currentTime = 0;
 
@@ -148,7 +162,7 @@ export async function tracciaVideo(video: HTMLVideoElement, progresso: (f: numbe
   const passi = fotogrammi.slice(1).map((x, i) => x.t - fotogrammi[i].t).filter((d) => d > 0);
   const persi = passi.reduce((n, d) => n + Math.max(0, Math.round(d / base) - 1), 0);
   progresso(1);
-  return { fotogrammi, larghezza: W, altezza: H, durata, fps, fpsPicco: f.variabile ? f.picco : null, persi };
+  return { fotogrammi, larghezza: W, altezza: H, durata, fps, fpsPicco: f.variabile ? f.picco : null, persi, velocita };
 }
 
 const allaStandard = (passo: number, tolleranza = 0.06) => FPS_STANDARD.find((x) => Math.abs(x * passo - 1) < tolleranza) ?? Math.round(1 / passo);

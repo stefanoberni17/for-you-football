@@ -172,7 +172,7 @@ export default function ProvaTestVideoPage() {
     return [
       `Prova test dal video For You Football, ${new Date().toLocaleString('it-IT')}`,
       `Test: ${TEST.find((x) => x.id === r.test)?.nome}${UNA_GAMBA.includes(r.test) ? ` (${lato === 'dx' ? 'destra' : 'sinistra'})` : ''}`,
-      `Video: ${tracciato.larghezza}×${tracciato.altezza}, ${tracciato.durata.toFixed(1)} s, ${tracciato.fps} fps, fotogrammi letti ${tracciato.fotogrammi.length}, persi ${tracciato.persi}${tracciato.fpsPicco ? `, frequenza variabile (a tratti ${tracciato.fpsPicco})` : ''}`,
+      `Video: ${tracciato.larghezza}×${tracciato.altezza}, ${tracciato.durata.toFixed(1)} s, ${tracciato.fps} fps, fotogrammi letti ${tracciato.fotogrammi.length}, persi ${tracciato.persi}${tracciato.fpsPicco ? `, frequenza variabile (a tratti ${tracciato.fpsPicco})` : ''}, velocità di analisi ${tracciato.velocita.toFixed(2)}`,
       ...(notaCamera ? [`Registrato in app: ${notaCamera}`] : []),
       `Girato: ${rallentatore ? `rallentatore ${rallentatore}` : 'velocità normale'} · fattore usato ${fattore.toFixed(2)} · dal volo sembra ×${stimaK?.toFixed(2) ?? '-'}`,
       ...r.salti.map((x, i) => `Salto ${i + 1}${inclusi[i] ? '' : ' (escluso)'}: stacco ${x.stacco.toFixed(3)} s · contatto ${x.contatto?.toFixed(3) ?? '-'} · volo ${x.volo.toFixed(3)} · altezza ${cm(x.altezza)} · RSI ${x.rsi?.toFixed(2) ?? '-'}${x.dubbio ? ` · dubbio: ${x.dubbio}` : ''}`),
