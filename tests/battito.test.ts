@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { analizzaBattito, ditoSullaCamera, intervalliBuoni, type Campione } from '@/lib/battito';
+import { analizzaBattito, ditoSullaCamera, intervalliBuoni, migliorCanale, type Campione } from '@/lib/battito';
 
 /**
  * Un segnale finto come quello della fotocamera: a ogni battito il rosso cala con un'onda breve,
@@ -72,7 +72,20 @@ describe('battito dal dito sulla fotocamera', () => {
 
   it('riconosce il dito sulla fotocamera', () => {
     expect(ditoSullaCamera(220, 40, 30)).toBe(true);
+    expect(ditoSullaCamera(255, 170, 90)).toBe(true);  // torcia forte: rosso saturo, verde alto
     expect(ditoSullaCamera(150, 140, 130)).toBe(false); // stanza illuminata, niente dito
     expect(ditoSullaCamera(20, 5, 5)).toBe(false);      // buio
+  });
+});
+
+describe('migliorCanale', () => {
+  it('con il rosso saturo dalla torcia trova il battito nel verde', () => {
+    const verde = segnaleFinto(Array(60).fill(800), { seme: 3 });
+    // rosso quasi saturo: lo stesso battito ma dieci volte più piccolo
+    const rosso: Campione[] = verde.map((x) => ({ t: x.t, v: 250 + (x.v - 200) / 10 }));
+    const blu: Campione[] = verde.map((x) => ({ t: x.t, v: 40 }));
+    const { canale, risultato } = migliorCanale({ rosso, verde, blu });
+    expect(canale).toBe('verde');
+    expect(risultato.bpm).toBe(75);
   });
 });

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Copy, HeartPulse, RotateCcw } from 'lucide-react';
-import { analizzaBattito, ditoSullaCamera, type Campione, type RisultatoBattito } from '@/lib/battito';
+import { ampiezzaSegnale, CANALI, ditoSullaCamera, migliorCanale, type Campione, type Canale } from '@/lib/battito';
 import { Banner, Button, Card, Chip, Testata } from '@/components/ui';
 
 /**
@@ -15,8 +15,41 @@ import { Banner, Button, Card, Chip, Testata } from '@/components/ui';
 
 type Fase = 'pronto' | 'avvio' | 'posiziona' | 'misura' | 'fine' | 'errore';
 type Fotocamera = { id: string; nome: string };
+/** Un fotogramma: l'ora del telefono, l'ora del fotogramma secondo la fotocamera, i tre colori medi. */
+type Fotogramma = { tMuro: number; tCam: number | null; r: number; g: number; b: number };
+type Analisi = ReturnType<typeof migliorCanale> & { orologio: 'fotocamera' | 'telefono' };
+const NOMI_CANALE: Record<Canale, string> = { rosso: 'R', verde: 'G', blu: 'B' };
 const DURATE = [30, 60, 90];
 const ASSESTAMENTO_S = 5; // i primi secondi non contano: il dito si assesta e la fotocamera regola la luce
+
+// L'ora del fotogramma data dalla fotocamera è più precisa, ma su alcuni telefoni resta ferma o salta:
+// si usa solo se scorre come l'orologio del telefono.
+function canaliDa(fotogrammi: Fotogramma[]) {
+  const cam = fotogrammi.filter((f) => f.tCam != null);
+  let orologio: Analisi['orologio'] = 'telefono';
+  if (cam.length === fotogrammi.length && fotogrammi.length > 20) {
+    const spanMuro = fotogrammi[fotogrammi.length - 1].tMuro - fotogrammi[0].tMuro;
+    const spanCam = (cam[cam.length - 1].tCam as number) - (cam[0].tCam as number);
+    let crescente = 0;
+    for (let i = 1; i < cam.length; i++) if ((cam[i].tCam as number) > (cam[i - 1].tCam as number)) crescente++;
+    if (spanMuro > 0 && Math.abs(spanCam / spanMuro - 1) < 0.1 && crescente >= 0.9 * (cam.length - 1)) orologio = 'fotocamera';
+  }
+  const t = (f: Fotogramma) => (orologio === 'fotocamera' ? (f.tCam as number) : f.tMuro);
+  const canali: Record<Canale, Campione[]> = {
+    rosso: fotogrammi.map((f) => ({ t: t(f), v: f.r })),
+    verde: fotogrammi.map((f) => ({ t: t(f), v: f.g })),
+    blu: fotogrammi.map((f) => ({ t: t(f), v: f.b })),
+  };
+  return { canali, orologio };
+}
+
+function descriviSegnale(fotogrammi: Fotogramma[]) {
+  if (fotogrammi.length < 30) return '';
+  const { canali } = canaliDa(fotogrammi);
+  const medie = CANALI.map((c) => `${NOMI_CANALE[c]} ${Math.round(canali[c].reduce((a, x) => a + x.v, 0) / canali[c].length)}`).join(' ');
+  const onde = CANALI.map((c) => `${NOMI_CANALE[c]} ${ampiezzaSegnale(canali[c]).toFixed(2)}`).join(' ');
+  return `colori ${medie} · battito visibile ${onde}`;
+}
 
 export default function ProvaBattitoPage() {
   const [fase, setFase] = useState<Fase>('pronto');
@@ -26,7 +59,8 @@ export default function ProvaBattitoPage() {
   const [secondi, setSecondi] = useState(0);
   const [dito, setDito] = useState(true);
   const [live, setLive] = useState<number | null>(null);
-  const [risultato, setRisultato] = useState<RisultatoBattito | null>(null);
+  const [analisi, setAnalisi] = useState<Analisi | null>(null);
+  const [diagnosi, setDiagnosi] = useState('');
   const [copiato, setCopiato] = useState(false);
   const [fotocamere, setFotocamere] = useState<Fotocamera[]>([]);
   const [fotocamera, setFotocamera] = useState<string | null>(null); // deviceId scelto
@@ -35,7 +69,8 @@ export default function ProvaBattitoPage() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const graficoRef = useRef<HTMLCanvasElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
-  const campioniRef = useRef<Campione[]>([]);
+  const campioniRef = useRef<Fotogramma[]>([]);
+  const canaleRef = useRef<Canale>('rosso');
   const inizioRef = useRef<number | null>(null);
   const attivoRef = useRef(false);
   const ultimoLiveRef = useRef(0);
@@ -60,16 +95,17 @@ export default function ProvaBattitoPage() {
     ctx.clearRect(0, 0, w, h);
     const tutti = campioniRef.current;
     if (tutti.length < 10) return;
-    const fine = tutti[tutti.length - 1].t;
-    const ultimi = tutti.filter((x) => x.t > fine - 6);
-    const vals = ultimi.map((x) => -x.v);
+    const fine = tutti[tutti.length - 1].tMuro;
+    const ultimi = tutti.filter((x) => x.tMuro > fine - 6);
+    const k = canaleRef.current === 'rosso' ? 'r' : canaleRef.current === 'verde' ? 'g' : 'b';
+    const vals = ultimi.map((x) => -x[k]);
     const min = Math.min(...vals), max = Math.max(...vals);
     const span = max - min || 1;
     ctx.strokeStyle = '#2dd17a';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ultimi.forEach((x, i) => {
-      const px = ((x.t - (fine - 6)) / 6) * w;
+      const px = ((x.tMuro - (fine - 6)) / 6) * w;
       const py = h - ((vals[i] - min) / span) * (h - 8) - 4;
       if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
     });
@@ -78,8 +114,10 @@ export default function ProvaBattitoPage() {
 
   const finisci = useCallback(() => {
     ferma();
-    const campioni = campioniRef.current.filter((x) => x.t >= ASSESTAMENTO_S);
-    setRisultato(analizzaBattito(campioni));
+    const fotogrammi = campioniRef.current.filter((x) => x.tMuro >= ASSESTAMENTO_S);
+    const { canali, orologio } = canaliDa(fotogrammi);
+    setAnalisi({ ...migliorCanale(canali), orologio });
+    setDiagnosi(descriviSegnale(fotogrammi));
     setFase('fine');
   }, [ferma]);
 
@@ -87,13 +125,15 @@ export default function ProvaBattitoPage() {
   const apri = useCallback(async (deviceId?: string | null) => {
     ferma();
     setErrore('');
-    setRisultato(null);
+    setAnalisi(null);
+    setDiagnosi('');
     setLive(null);
     setSecondi(0);
     setCopiato(false);
     campioniRef.current = [];
     inizioRef.current = null;
     misuraRef.current = false;
+    canaleRef.current = 'rosso';
     ditoRef.current = true;
     secondiRef.current = 0;
     setDito(true);
@@ -139,42 +179,55 @@ export default function ProvaBattitoPage() {
       attivoRef.current = true;
       setFase('posiziona');
 
-      const leggi = (tempoS: number) => {
+      const inizioCam = { v: null as number | null };
+      const leggi = (oraS: number, camS: number | null) => {
         if (!attivoRef.current) return;
-        if (inizioRef.current == null) inizioRef.current = tempoS;
-        const t = tempoS - inizioRef.current;
+        if (inizioRef.current == null) { inizioRef.current = oraS; inizioCam.v = camS; }
+        const t = oraS - inizioRef.current;
+        const tCam = camS != null && inizioCam.v != null ? camS - inizioCam.v : null;
         ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-        const { data } = ctx.getImageData(10, 7, 20, 16); // il centro dell'immagine
+        const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height); // tutta l'immagine: più pixel, meno rumore
         let r = 0, g = 0, b = 0;
         for (let i = 0; i < data.length; i += 4) { r += data[i]; g += data[i + 1]; b += data[i + 2]; }
         const n = data.length / 4;
         r /= n; g /= n; b /= n;
         const ok = ditoSullaCamera(r, g, b);
         if (ok !== ditoRef.current) { ditoRef.current = ok; setDito(ok); }
-        campioniRef.current.push({ t, v: r });
+        campioniRef.current.push({ tMuro: t, tCam, r, g, b });
+        if (t - ultimoLiveRef.current >= 1) {
+          // Ogni secondo: quale colore pulsa di più negli ultimi secondi (per l'onda) e il battito
+          ultimoLiveRef.current = t;
+          const recenti = campioniRef.current.filter((x) => x.tMuro > t - 10);
+          const { canali } = canaliDa(recenti);
+          let meglio: Canale = canaleRef.current;
+          for (const c of CANALI) if (ampiezzaSegnale(canali[c]) > ampiezzaSegnale(canali[meglio]) * 1.2) meglio = c;
+          canaleRef.current = meglio;
+          setDiagnosi(descriviSegnale(recenti));
+          if (misuraRef.current && t > ASSESTAMENTO_S + 8) setLive(migliorCanale(canali).risultato.bpm);
+        }
         if (!misuraRef.current) {
           // Mentre si sistema il dito si tengono solo gli ultimi secondi, per l'onda
-          if (campioniRef.current.length > 600) campioniRef.current = campioniRef.current.filter((x) => x.t > t - 8);
+          if (campioniRef.current.length > 900) campioniRef.current = campioniRef.current.filter((x) => x.tMuro > t - 12);
           disegna();
           prossimo();
           return;
         }
         if (Math.floor(t) !== secondiRef.current) { secondiRef.current = Math.floor(t); setSecondi(secondiRef.current); }
-        if (t - ultimoLiveRef.current >= 1 && t > ASSESTAMENTO_S + 8) {
-          ultimoLiveRef.current = t;
-          const recenti = campioniRef.current.filter((x) => x.t > t - 10);
-          setLive(analizzaBattito(recenti).bpm);
-        }
         disegna();
         if (t >= durata + ASSESTAMENTO_S) { finisci(); return; }
         prossimo();
       };
 
-      type ConCallback = HTMLVideoElement & { requestVideoFrameCallback?: (cb: (now: number, meta: { mediaTime: number }) => void) => number };
+      type Meta = { mediaTime?: number; captureTime?: number };
+      type ConCallback = HTMLVideoElement & { requestVideoFrameCallback?: (cb: (now: number, meta: Meta) => void) => number };
       const v = video as ConCallback;
       const prossimo = () => {
-        if (v.requestVideoFrameCallback) v.requestVideoFrameCallback((_now, meta) => leggi(meta.mediaTime));
-        else requestAnimationFrame((now) => leggi(now / 1000));
+        if (v.requestVideoFrameCallback) {
+          v.requestVideoFrameCallback((now, meta) => {
+            const cam = typeof meta.captureTime === 'number' ? meta.captureTime / 1000 : typeof meta.mediaTime === 'number' ? meta.mediaTime : null;
+            leggi(now / 1000, cam);
+          });
+        } else requestAnimationFrame((now) => leggi(now / 1000, null));
       };
       ultimoLiveRef.current = 0;
       prossimo();
@@ -199,20 +252,22 @@ export default function ProvaBattitoPage() {
     setFase('misura');
   };
 
-  const testoRisultato = (r: RisultatoBattito) => [
+  const testoRisultato = (a: Analisi) => { const r = a.risultato; return [
     `Prova battito For You Football, ${new Date().toLocaleString('it-IT')}`,
     `Battito: ${r.bpm ?? '-'} al minuto`,
     `Variabilità (RMSSD): ${r.rmssd ?? '-'} ms · SDNN: ${r.sdnn ?? '-'} ms`,
     `Battiti trovati: ${r.battiti} · intervalli tenuti: ${r.rr.length} · scartati: ${r.scartati} · qualità: ${r.qualita}`,
     `Durata: ${r.durata} s · fotogrammi al secondo: ${r.fps} · torcia: ${torcia ?? '-'}`,
-    `Fotocamera: ${nomeFotocamera || '-'}`,
+    `Fotocamera: ${nomeFotocamera || '-'} · colore usato: ${a.canale} · orologio: ${a.orologio}`,
+    `Per colore: ${CANALI.map((c) => `${c} ${a.tutti[c].bpm ?? '-'} bpm (${a.tutti[c].rr.length} tenuti, ${a.tutti[c].scartati} scartati, ${a.tutti[c].battiti} picchi)`).join(' · ')}`,
+    `Segnale: ${diagnosi || '-'}`,
     `Telefono: ${typeof navigator !== 'undefined' ? navigator.userAgent : ''}`,
     `Intervalli (ms): ${r.rr.join(' ')}`,
-  ].join('\n');
+  ].join('\n'); };
 
   const copia = async () => {
-    if (!risultato) return;
-    try { await navigator.clipboard.writeText(testoRisultato(risultato)); setCopiato(true); } catch { setCopiato(false); }
+    if (!analisi) return;
+    try { await navigator.clipboard.writeText(testoRisultato(analisi)); setCopiato(true); } catch { setCopiato(false); }
   };
 
   const mancanti = Math.max(0, durata + ASSESTAMENTO_S - secondi);
@@ -256,6 +311,7 @@ export default function ProvaBattitoPage() {
             </p>
             <canvas ref={graficoRef} width={600} height={140} className="mt-3 h-24 w-full rounded-btn bg-surface-2" />
             <p className="mt-2 text-caption text-muted">Torcia: {torcia ?? '…'} · {nomeFotocamera || 'fotocamera…'}</p>
+            {diagnosi && <p className="text-caption text-muted">{diagnosi}</p>}
           </Card>
           <Card>
             <ul className="list-disc space-y-2 pl-5 text-body-sm text-app">
@@ -291,6 +347,7 @@ export default function ProvaBattitoPage() {
             </div>
             <canvas ref={graficoRef} width={600} height={140} className="mt-3 h-24 w-full rounded-btn bg-surface-2" />
             <p className="mt-2 text-caption text-muted">Torcia: {torcia ?? '…'}</p>
+            {diagnosi && <p className="text-caption text-muted">{diagnosi}</p>}
           </Card>
           {!dito && fase === 'misura' && (
             <Banner tone="warn" title="Non vedo il dito">Copri bene la fotocamera e la torcia con il polpastrello, senza premere.</Banner>
@@ -299,11 +356,11 @@ export default function ProvaBattitoPage() {
         </>
       )}
 
-      {fase === 'fine' && risultato && (
+      {fase === 'fine' && analisi && (() => { const risultato = analisi.risultato; return (
         <>
           {risultato.bpm == null ? (
             <Banner tone="warn" title="Segnale troppo debole">
-              Non ho trovato abbastanza battiti puliti. Riprova tenendo il dito più fermo{torcia === 'non disponibile' ? ', vicino a una luce forte' : ''}.
+              Non ho trovato abbastanza battiti puliti. Riprova tenendo il dito più fermo{torcia === 'non disponibile' ? ', vicino a una luce forte' : ''}. Premi anche «Copia i numeri» e incollali a Claude: dicono cosa ha visto la fotocamera.
             </Banner>
           ) : (
             <Card variant="accent">
@@ -322,7 +379,7 @@ export default function ProvaBattitoPage() {
               <p className="mt-3 text-body-sm text-muted">
                 Qualità {risultato.qualita} · {risultato.rr.length} intervalli tenuti, {risultato.scartati} scartati · SDNN {risultato.sdnn ?? '–'} ms
               </p>
-              <p className="text-body-sm text-muted">{risultato.durata} secondi · {risultato.fps} fotogrammi al secondo · torcia {torcia}</p>
+              <p className="text-body-sm text-muted">{risultato.durata} secondi · {risultato.fps} fotogrammi al secondo · torcia {torcia} · colore {analisi.canale}</p>
             </Card>
           )}
           <Card>
@@ -333,7 +390,7 @@ export default function ProvaBattitoPage() {
             <Button variant="secondary" fullWidth icon={<Copy size={18} />} onClick={copia}>{copiato ? 'Copiato' : 'Copia i numeri'}</Button>
           </div>
         </>
-      )}
+      ); })()}
     </main>
   );
 }

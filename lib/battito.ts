@@ -12,7 +12,7 @@
 
 export interface Campione {
   t: number; // secondi
-  v: number; // rosso medio dell'immagine, 0-255
+  v: number; // media di un canale dell'immagine (rosso, verde o blu), 0-255
 }
 
 export type Qualita = 'buona' | 'media' | 'scarsa';
@@ -40,9 +40,42 @@ export const RR_SCARTO_MAX = 0.2;
 export const QUALITA_BUONA = 0.85;
 export const QUALITA_MEDIA = 0.7;
 
-/** Il dito copre la fotocamera: immagine rossa, poco verde e poco blu. */
+/**
+ * Il dito copre la fotocamera: immagine rossa, meno verde e meno blu. Con la torcia forte il rosso arriva a 255
+ * e il verde sale parecchio (anche 150-180): la soglia resta larga.
+ */
 export function ditoSullaCamera(r: number, g: number, b: number): boolean {
-  return r > 60 && r > 1.8 * g && r > 1.8 * b;
+  return r > 60 && r > 1.3 * g && r > 1.3 * b;
+}
+
+export type Canale = 'rosso' | 'verde' | 'blu';
+export const CANALI: Canale[] = ['rosso', 'verde', 'blu'];
+
+/** Quanto pulsa un canale: la deviazione standard del segnale pulito (livelli 0-255). */
+export function ampiezzaSegnale(campioni: Campione[]): number {
+  const { y } = ricampiona(campioni);
+  if (y.length < FREQ_GRIGLIA * 3) return 0;
+  const s = segnalePulito(y);
+  const m = s.reduce((a, b) => a + b, 0) / s.length;
+  return Math.sqrt(s.reduce((a, b) => a + (b - m) ** 2, 0) / s.length);
+}
+
+const quotaBuona = (r: RisultatoBattito) => (r.bpm == null ? -1 : r.rr.length / Math.max(1, r.rr.length + r.scartati));
+
+/**
+ * Il canale dove il battito si vede meglio. Con la torcia il rosso spesso si satura (255 fisso) e il battito
+ * sta nel verde; senza torcia di solito sta nel rosso. Si analizzano tutti e si tiene quello con più intervalli buoni.
+ */
+export function migliorCanale(canali: Record<Canale, Campione[]>): { canale: Canale; risultato: RisultatoBattito; tutti: Record<Canale, RisultatoBattito>; ampiezze: Record<Canale, number> } {
+  const tutti = {} as Record<Canale, RisultatoBattito>;
+  const ampiezze = {} as Record<Canale, number>;
+  for (const c of CANALI) { tutti[c] = analizzaBattito(canali[c] ?? []); ampiezze[c] = ampiezzaSegnale(canali[c] ?? []); }
+  // Tra i colori con la quota di intervalli buoni vicina alla migliore vince quello che pulsa di più:
+  // un colore quasi piatto può trovare il battito lo stesso, ma con i picchi spostati e la variabilità sbagliata.
+  const migliore = Math.max(...CANALI.map((c) => quotaBuona(tutti[c])));
+  const candidati = CANALI.filter((c) => quotaBuona(tutti[c]) >= 0 && quotaBuona(tutti[c]) >= migliore - 0.1);
+  const canale = candidati.length ? candidati.reduce((a, c) => (ampiezze[c] > ampiezze[a] ? c : a)) : 'rosso';
+  return { canale, risultato: tutti[canale], tutti, ampiezze };
 }
 
 function mediaMobile(x: number[], finestra: number): number[] {
