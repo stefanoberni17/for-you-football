@@ -42,6 +42,8 @@ export default function ProvaTestVideoPage() {
   const [progresso, setProgresso] = useState(0);
   // il browser non fa partire il video da solo (Risparmio energetico): serve un tocco
   const [serveTocco, setServeTocco] = useState(false);
+  // seconda lettura, un fotogramma alla volta (Rallentatore)
+  const [aPassi, setAPassi] = useState(false);
   const [url, setUrl] = useState<string | null>(null);
   const [tracciato, setTracciato] = useState<VideoTracciato | null>(null);
   const [risultato, setRisultato] = useState<RisultatoTest | null>(null);
@@ -71,6 +73,7 @@ export default function ProvaTestVideoPage() {
     setCopiato(false);
     setProgresso(0);
     setServeTocco(false);
+    setAPassi(false);
     setFase('analisi');
   };
 
@@ -85,8 +88,16 @@ export default function ProvaTestVideoPage() {
       try {
         const mod = await import('@/lib/tracciamentoVideo');
         ossaRef.current = mod.OSSA;
-        const tr = await mod.tracciaVideo(v, (f) => vivo && setProgresso(f), annullaRef.current, (x) => vivo && setServeTocco(x));
+        const tocco = (x: boolean) => vivo && setServeTocco(x);
+        let tr = await mod.tracciaVideo(v, (f) => vivo && setProgresso(f), annullaRef.current, tocco, { rallenta: rallentatore == null });
         if (!vivo) return;
+        // Rallentatore con i tempi veri (l'originale dell'iPhone) ma letto a meno fotogrammi di quelli girati: Safari
+        // riproducendo ne consegna 30-60 su 120. Si rilegge a passi, un fotogramma alla volta (13/12, IMG_1822)
+        if (rallentatore && fattoreRallentatore(rallentatore, tr.fps) === 1 && tr.fps < rallentatore * 0.7) {
+          setAPassi(true); setProgresso(0);
+          tr = await mod.tracciaVideo(v, (f) => vivo && setProgresso(f), annullaRef.current, tocco, { passo: rallentatore });
+          if (!vivo) return;
+        }
         const k = fattoreRallentatore(rallentatore, tr.fps);
         const stima = stimaRallentamento(tr.fotogrammi);
         const r = analizzaTest(test, alTempoVero(tr.fotogrammi, k), { altezzaImmagine: tr.altezza });
@@ -255,7 +266,10 @@ export default function ProvaTestVideoPage() {
 
       {fase === 'analisi' && (
         <Card>
-          <p className="text-body text-app">{progresso === 0 ? 'Preparo il tracciamento…' : `Leggo i movimenti… ${Math.round(progresso * 100)} %`}</p>
+          <p className="text-body text-app">
+            {aPassi ? `Rallentatore: leggo un fotogramma alla volta… ${Math.round(progresso * 100)} %`
+              : progresso === 0 ? 'Preparo il tracciamento…' : `Leggo i movimenti… ${Math.round(progresso * 100)} %`}
+          </p>
           <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-surface-2">
             <div className="h-full bg-forest-500 transition-[width]" style={{ width: `${Math.round(progresso * 100)}%` }} />
           </div>

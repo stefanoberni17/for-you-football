@@ -78,6 +78,13 @@ export async function tracciaVideo(
   video: HTMLVideoElement, progresso: (f: number) => void, annulla: { fermo: boolean },
   /** il browser non fa partire il video da solo (Risparmio energetico dell'iPhone): la pagina chiede un tocco */
   serveTocco: (serve: boolean) => void = () => {},
+  opzioni: {
+    /** a passi: niente riproduzione, si salta a ogni fotogramma (1/passo di secondo). Per i Rallentatori dell'iPhone,
+     *  di cui Safari riproducendo consegna 30-60 fotogrammi al secondo su 120 (13/12, IMG_1822) */
+    passo?: number;
+    /** false: alla velocità di analisi fissa, senza rallentare per i video con tanti fotogrammi */
+    rallenta?: boolean;
+  } = {},
 ): Promise<VideoTracciato> {
   const lm = await caricaLandmarker();
   if (video.readyState < 1) await new Promise<void>((ok, ko) => { video.onloadedmetadata = () => ok(); video.onerror = () => ko(new Error('video')); });
@@ -111,7 +118,18 @@ export async function tracciaVideo(
   video.playbackRate = VELOCITA_ANALISI;
 
   let ultimoT = -1, passoMin = Infinity;
-  if (v.requestVideoFrameCallback) {
+  if (opzioni.passo) {
+    // A passi: il tempo al centro di ogni fotogramma, il video fermo lì, la posa letta quando il fotogramma è pronto
+    const passo = 1 / opzioni.passo;
+    const n = Math.floor(durata / passo);
+    for (let i = 0; i < n; i++) {
+      if (annulla.fermo) throw new Error('annullato');
+      const t = (i + 0.5) * passo;
+      await vaiA(video, t);
+      leggi(i * passo);
+      progresso((i + 1) / n);
+    }
+  } else if (v.requestVideoFrameCallback) {
     // Il video si ferma su ogni fotogramma finché la posa non è letta, poi riparte: anche un telefono lento non ne salta.
     await new Promise<void>((ok, ko) => {
       let finito = false, guardia: ReturnType<typeof setTimeout> | null = null, rifiuti = 0;
@@ -147,7 +165,7 @@ export async function tracciaVideo(
         // legge tutti (13/12, IMG_1822: Safari ne leggeva 60 su 120 alla velocità di prima)
         if (ultimoT >= 0 && meta.mediaTime - ultimoT > 0.002) passoMin = Math.min(passoMin, meta.mediaTime - ultimoT);
         ultimoT = meta.mediaTime;
-        if (Number.isFinite(passoMin)) {
+        if (opzioni.rallenta !== false && Number.isFinite(passoMin)) {
           const giusta = Math.max(VELOCITA_MIN, Math.min(VELOCITA_ANALISI, VELOCITA_ANALISI * passoMin * 30));
           if (giusta < video.playbackRate - 0.005) { try { video.playbackRate = giusta; } catch { /* resta com'è */ } }
         }
@@ -203,6 +221,20 @@ export function frequenza(tempi: number[]): { fps: number; picco: number; variab
   const corti = d.filter((x) => x < med * 0.7);
   const variabile = corti.length >= d.length * 0.1;
   return { fps: allaStandard(med), picco: variabile ? allaStandard(corti[Math.floor(corti.length / 2)], 0.15) : allaStandard(med), variabile };
+}
+
+/** Il video fermo sul tempo `t`, con il fotogramma pronto da copiare (seeked, poi il fotogramma mostrato o due giri
+ *  di disegno se il browser non lo dice) */
+async function vaiA(video: HTMLVideoElement, t: number): Promise<void> {
+  const v = video as ConCallback;
+  const cercato = new Promise<void>((ok) => { video.onseeked = () => ok(); setTimeout(ok, 2000); });
+  const mostrato = v.requestVideoFrameCallback
+    ? new Promise<void>((ok) => { v.requestVideoFrameCallback!(() => ok()); setTimeout(ok, 300); })
+    : null;
+  video.currentTime = t;
+  await cercato;
+  if (mostrato) await mostrato;
+  else await new Promise<void>((ok) => requestAnimationFrame(() => requestAnimationFrame(() => ok())));
 }
 
 /** Le linee dello scheletro da disegnare (gambe e bacino, spalle, braccia) */
