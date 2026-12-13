@@ -13,7 +13,8 @@ import { Banner, Button, Card, Chip, Testata } from '@/components/ui';
  * Non è linkata dall'app: si apre a mano su /prova/battito.
  */
 
-type Fase = 'pronto' | 'avvio' | 'misura' | 'fine' | 'errore';
+type Fase = 'pronto' | 'avvio' | 'posiziona' | 'misura' | 'fine' | 'errore';
+type Fotocamera = { id: string; nome: string };
 const DURATE = [30, 60, 90];
 const ASSESTAMENTO_S = 5; // i primi secondi non contano: il dito si assesta e la fotocamera regola la luce
 
@@ -27,6 +28,9 @@ export default function ProvaBattitoPage() {
   const [live, setLive] = useState<number | null>(null);
   const [risultato, setRisultato] = useState<RisultatoBattito | null>(null);
   const [copiato, setCopiato] = useState(false);
+  const [fotocamere, setFotocamere] = useState<Fotocamera[]>([]);
+  const [fotocamera, setFotocamera] = useState<string | null>(null); // deviceId scelto
+  const [nomeFotocamera, setNomeFotocamera] = useState('');
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const graficoRef = useRef<HTMLCanvasElement>(null);
@@ -37,6 +41,7 @@ export default function ProvaBattitoPage() {
   const ultimoLiveRef = useRef(0);
   const ditoRef = useRef(true);
   const secondiRef = useRef(0);
+  const misuraRef = useRef(false); // false = si sistema il dito, true = si misura
 
   const ferma = useCallback(() => {
     attivoRef.current = false;
@@ -78,7 +83,9 @@ export default function ProvaBattitoPage() {
     setFase('fine');
   }, [ferma]);
 
-  const inizia = useCallback(async () => {
+  // Apre la fotocamera e mostra l'immagine e l'onda: si sistema il dito con calma, la misura parte dopo.
+  const apri = useCallback(async (deviceId?: string | null) => {
+    ferma();
     setErrore('');
     setRisultato(null);
     setLive(null);
@@ -86,17 +93,27 @@ export default function ProvaBattitoPage() {
     setCopiato(false);
     campioniRef.current = [];
     inizioRef.current = null;
+    misuraRef.current = false;
     ditoRef.current = true;
     secondiRef.current = 0;
     setDito(true);
     setFase('avvio');
     try {
+      const base = { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 60 } };
       const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: 'environment' }, width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 60 } },
+        video: deviceId ? { ...base, deviceId: { exact: deviceId } } : { ...base, facingMode: { ideal: 'environment' } },
         audio: false,
       });
       streamRef.current = stream;
       const track = stream.getVideoTracks()[0];
+      setNomeFotocamera(track.label || '');
+      setFotocamera(track.getSettings?.().deviceId ?? deviceId ?? null);
+      // Le fotocamere posteriori (su iPhone Pro sono più d'una): i nomi si leggono solo dopo il permesso.
+      try {
+        const tutte = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'videoinput');
+        const dietro = tutte.filter((d) => /back|rear|posterior|retro|environment/i.test(d.label));
+        setFotocamere((dietro.length ? dietro : tutte).map((d, i) => ({ id: d.deviceId, nome: d.label || `Fotocamera ${i + 1}` })));
+      } catch { setFotocamere([]); }
       // La torcia: Android Chrome da tempo, iPhone da poco e con qualche bug. Si prova e si dice com'è andata.
       let accesa = false;
       try {
@@ -120,7 +137,7 @@ export default function ProvaBattitoPage() {
       if (!ctx) throw new Error('canvas');
 
       attivoRef.current = true;
-      setFase('misura');
+      setFase('posiziona');
 
       const leggi = (tempoS: number) => {
         if (!attivoRef.current) return;
@@ -135,6 +152,13 @@ export default function ProvaBattitoPage() {
         const ok = ditoSullaCamera(r, g, b);
         if (ok !== ditoRef.current) { ditoRef.current = ok; setDito(ok); }
         campioniRef.current.push({ t, v: r });
+        if (!misuraRef.current) {
+          // Mentre si sistema il dito si tengono solo gli ultimi secondi, per l'onda
+          if (campioniRef.current.length > 600) campioniRef.current = campioniRef.current.filter((x) => x.t > t - 8);
+          disegna();
+          prossimo();
+          return;
+        }
         if (Math.floor(t) !== secondiRef.current) { secondiRef.current = Math.floor(t); setSecondi(secondiRef.current); }
         if (t - ultimoLiveRef.current >= 1 && t > ASSESTAMENTO_S + 8) {
           ultimoLiveRef.current = t;
@@ -164,12 +188,24 @@ export default function ProvaBattitoPage() {
     }
   }, [durata, ferma, finisci, disegna]);
 
+  const avviaMisura = () => {
+    campioniRef.current = [];
+    inizioRef.current = null;
+    secondiRef.current = 0;
+    ultimoLiveRef.current = 0;
+    setSecondi(0);
+    setLive(null);
+    misuraRef.current = true;
+    setFase('misura');
+  };
+
   const testoRisultato = (r: RisultatoBattito) => [
     `Prova battito For You Football, ${new Date().toLocaleString('it-IT')}`,
     `Battito: ${r.bpm ?? '-'} al minuto`,
     `Variabilità (RMSSD): ${r.rmssd ?? '-'} ms · SDNN: ${r.sdnn ?? '-'} ms`,
     `Battiti trovati: ${r.battiti} · intervalli tenuti: ${r.rr.length} · scartati: ${r.scartati} · qualità: ${r.qualita}`,
     `Durata: ${r.durata} s · fotogrammi al secondo: ${r.fps} · torcia: ${torcia ?? '-'}`,
+    `Fotocamera: ${nomeFotocamera || '-'}`,
     `Telefono: ${typeof navigator !== 'undefined' ? navigator.userAgent : ''}`,
     `Intervalli (ms): ${r.rr.join(' ')}`,
   ].join('\n');
@@ -185,16 +221,17 @@ export default function ProvaBattitoPage() {
     <main className="mx-auto max-w-md space-y-5 px-4 pb-tabbar-lg pt-6">
       <Testata titolo="Battito dal dito" sopra="Pagina di prova" sotto="Niente viene salvato. Serve a vedere se funziona sul tuo telefono." />
 
-      {/* Il video serve solo a leggere i colori: resta piccolo e coperto dal dito */}
+      {/* Il video serve a leggere i colori: grande mentre si sistema il dito, piccolo durante la misura */}
       <video ref={videoRef} playsInline muted aria-hidden
-        className={fase === 'avvio' || fase === 'misura' ? 'h-16 w-12 rounded-btn object-cover' : 'h-px w-px opacity-0'} />
+        className={fase === 'avvio' || fase === 'posiziona' ? 'h-48 w-full rounded-card object-cover'
+          : fase === 'misura' ? 'h-16 w-12 rounded-btn object-cover' : 'h-px w-px opacity-0'} />
 
       {(fase === 'pronto' || fase === 'errore') && (
         <>
           <Card>
             <ol className="list-decimal space-y-2 pl-5 text-body text-app">
               <li>Siediti e stai fermo, respira normale.</li>
-              <li>Appoggia il polpastrello dell&apos;indice sulla fotocamera posteriore e sulla torcia, senza premere.</li>
+              <li>Si apre la fotocamera: appoggia il dito sull&apos;obiettivo, senza premere, e guarda l&apos;immagine qui sopra. Quando è tutta rossa e l&apos;onda pulsa regolare, premi «Il dito è a posto».</li>
               <li>Tieni il dito fermo fino alla fine. I primi 5 secondi non contano.</li>
               <li>Se hai un orologio o una fascia cardio, segna il loro battito e la loro variabilità nello stesso momento.</li>
             </ol>
@@ -206,11 +243,43 @@ export default function ProvaBattitoPage() {
             </div>
           </div>
           {fase === 'errore' && <Banner tone="danger" title="La fotocamera non si è aperta">{errore}</Banner>}
-          <Button variant="primary" size="lg" fullWidth icon={<HeartPulse size={20} />} onClick={inizia}>Inizia la misura</Button>
+          <Button variant="primary" size="lg" fullWidth icon={<HeartPulse size={20} />} onClick={() => apri(fotocamera)}>Apri la fotocamera</Button>
         </>
       )}
 
-      {(fase === 'avvio' || fase === 'misura') && (
+      {(fase === 'avvio' || fase === 'posiziona') && (
+        <>
+          <Card>
+            <p className="text-body text-app">
+              {dito ? 'Ti vedo il dito. ' : 'Non vedo ancora il dito. '}
+              L&apos;immagine deve essere tutta rossa e l&apos;onda qui sotto deve salire e scendere a ogni battito.
+            </p>
+            <canvas ref={graficoRef} width={600} height={140} className="mt-3 h-24 w-full rounded-btn bg-surface-2" />
+            <p className="mt-2 text-caption text-muted">Torcia: {torcia ?? '…'} · {nomeFotocamera || 'fotocamera…'}</p>
+          </Card>
+          <Card>
+            <ul className="list-disc space-y-2 pl-5 text-body-sm text-app">
+              <li>Il dito va sull&apos;obiettivo che usa la pagina: se l&apos;immagine resta nera o normale, prova un altro obiettivo o cambia fotocamera qui sotto.</li>
+              <li>Se torcia e obiettivo sono lontani, stendi il dito di traverso: il polpastrello sull&apos;obiettivo, il resto del dito sopra la torcia. La luce passa dentro il dito.</li>
+              <li>Se la torcia non si accende, tieni il telefono con la fotocamera verso una lampada forte o una finestra: la luce attraversa il dito da dietro.</li>
+            </ul>
+          </Card>
+          {fotocamere.length > 1 && (
+            <div className="space-y-2">
+              <p className="text-body-sm text-muted">Fotocamera</p>
+              <div className="flex flex-wrap gap-2">
+                {fotocamere.map((f) => (
+                  <Chip key={f.id} selected={fotocamera === f.id} onClick={() => apri(f.id)}>{f.nome}</Chip>
+                ))}
+              </div>
+            </div>
+          )}
+          <Button variant="primary" size="lg" fullWidth icon={<HeartPulse size={20} />} disabled={fase !== 'posiziona'} onClick={avviaMisura}>Il dito è a posto: misura</Button>
+          <Button variant="ghost" fullWidth onClick={() => { ferma(); setFase('pronto'); }}>Annulla</Button>
+        </>
+      )}
+
+      {fase === 'misura' && (
         <>
           <Card variant="accent">
             <div className="flex items-end justify-between">
