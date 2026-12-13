@@ -462,3 +462,98 @@ export function letturaLati(spinta: { dx?: number; sx?: number }, controllo: { d
   const frase = (parti.length ? parti.join(' ') : (haSpinta || haControllo) ? 'Nessuna differenza netta tra destra e sinistra.' : '') + manca;
   return { dx, sx, frase: frase.trim() };
 }
+
+// ─── Il rallentatore (13/12, Ste: «riusciamo a farlo ad alto frame rate?») ──────────────────────────────────────
+// Dal browser la fotocamera dà 30 o 60 fotogrammi al secondo; i 120 e i 240 li ha solo il Rallentatore del
+// telefono. Un video al rallentatore scelto dalla galleria può arrivare in due modi: com'è stato girato (240
+// fotogrammi in un secondo vero: il tempo è già giusto) o «stirato» (ogni fotogramma mostrato a 30 al secondo:
+// il tempo del video è 8 volte quello vero). La pagina chiede come è stato girato e il fattore è
+// rallentatore / fotogrammi letti; la fisica del volo lo controlla.
+
+/** Il fattore tra il tempo del video e il tempo vero: 1 se il file ha già i fotogrammi veri al secondo. */
+export function fattoreRallentatore(rallentatore: number | null, fpsLetti: number): number {
+  if (!rallentatore || !(fpsLetti > 0)) return 1;
+  const k = rallentatore / fpsLetti;
+  return k < 1.2 ? 1 : k;
+}
+
+/** Fotogrammi rimessi al tempo vero. */
+export function alTempoVero(fotogrammi: Fotogramma[], fattore: number): Fotogramma[] {
+  return fattore === 1 ? fotogrammi : fotogrammi.map((f) => ({ t: f.t / fattore, punti: f.punti }));
+}
+
+export const STIMA_ARIA = 0.1;        // gambe: il piede più basso sopra il pavimento per dire «in aria»
+export const STIMA_FOTOGRAMMI_MIN = 6; // fotogrammi in aria (dopo aver tolto i bordi) per una parabola
+export const STIMA_R2_MIN = 0.9;
+export const STIMA_SALITA_MIN = 0.05; // gambe: quanto il bacino sale dai bordi del tratto alla cima
+
+/**
+ * Di quanto è rallentato il video, dalla caduta libera: in volo il bacino fa una parabola con l'accelerazione di
+ * gravità. Nel tempo del video l'accelerazione è g / k²: k = √(g / a). La gamba vale `GAMBA_M`, quindi la stima
+ * sbaglia del 10 % circa: basta per dire se è 1, 2, 4 o 8. Il pavimento è il piede più basso nei 3 secondi intorno
+ * (un volo rallentato 8 volte dura 4 secondi di video). Null se non c'è un volo leggibile.
+ */
+export function stimaRallentamento(fotogrammi: Fotogramma[]): { fattore: number; voli: number } | null {
+  const s = segnali(fotogrammi);
+  const n = s.t.length;
+  const w = Math.max(1, Math.round(3 / s.dt));
+  const aria = s.basso.map((b, i) => {
+    if (b == null) return false;
+    let pav: number | null = null;
+    for (let k = Math.max(0, i - w); k <= Math.min(n - 1, i + w); k++) { const x = s.basso[k]; if (x != null && (pav == null || x > pav)) pav = x; }
+    return pav != null && (pav - b) / s.L > STIMA_ARIA;
+  });
+  const stime: number[] = [];
+  for (let i = 0; i < n; i++) {
+    if (!aria[i]) continue;
+    let j = i; while (j < n && aria[j]) j++;
+    const bordo = Math.floor((j - i) * 0.15);
+    const idx: number[] = [];
+    for (let k = i + bordo; k < j - bordo; k++) if (s.anca[k]) idx.push(k);
+    if (idx.length >= STIMA_FOTOGRAMMI_MIN) {
+      // parabola y = a·u² + b·u + c sul bacino (u = tempo dal centro, per i conti stabili)
+      const t0 = s.t[idx[Math.floor(idx.length / 2)]];
+      const u = idx.map((k) => s.t[k] - t0), y = idx.map((k) => (s.anca[k] as { y: number }).y);
+      const S = (f: (q: number) => number) => idx.reduce((acc, _, q) => acc + f(q), 0);
+      const s0 = idx.length, s1 = S((q) => u[q]), s2 = S((q) => u[q] ** 2), s3 = S((q) => u[q] ** 3), s4 = S((q) => u[q] ** 4);
+      const y0 = S((q) => y[q]), y1 = S((q) => u[q] * y[q]), y2 = S((q) => u[q] ** 2 * y[q]);
+      const det3 = (m: number[][]) => m[0][0] * (m[1][1] * m[2][2] - m[1][2] * m[2][1]) - m[0][1] * (m[1][0] * m[2][2] - m[1][2] * m[2][0]) + m[0][2] * (m[1][0] * m[2][1] - m[1][1] * m[2][0]);
+      const M = [[s4, s3, s2], [s3, s2, s1], [s2, s1, s0]];
+      const D = det3(M);
+      if (Math.abs(D) > 1e-12) {
+        const a = det3([[y2, s3, s2], [y1, s2, s1], [y0, s1, s0]]) / D;
+        const b = det3([[s4, y2, s2], [s3, y1, s1], [s2, y0, s0]]) / D;
+        const c = det3([[s4, s3, y2], [s3, s2, y1], [s2, s1, y0]]) / D;
+        const media = y0 / s0;
+        const ssTot = S((q) => (y[q] - media) ** 2), ssRes = S((q) => (y[q] - (a * u[q] ** 2 + b * u[q] + c)) ** 2);
+        const acc = ((2 * a) / s.L) * GAMBA_M; // m/s² nel tempo del video, verso il basso (y cresce in basso)
+        // un volo vero: il bacino sale e riscende, con la cima dentro il tratto (non la discesa dal box, non il
+        // tempo fermo sul box) e un dislivello che si vede
+        const uMin = u[0], uMax = u[u.length - 1], uCima = a > 0 ? -b / (2 * a) : NaN;
+        const yCima = a * uCima ** 2 + b * uCima + c;
+        const sale = (Math.min(y[0], y[y.length - 1]) - yCima) / s.L;
+        const dentro = uCima > uMin + 0.25 * (uMax - uMin) && uCima < uMax - 0.25 * (uMax - uMin);
+        const k = acc > 0 ? Math.sqrt(G / acc) : NaN;
+        // sotto 0,5 il video andrebbe più veloce del vero: è il tracciamento che sbaglia, non un volo da contare
+        if (k >= 0.5 && k <= 16 && dentro && sale >= STIMA_SALITA_MIN && ssTot > 0 && 1 - ssRes / ssTot >= STIMA_R2_MIN) stime.push(k);
+      }
+    }
+    i = j;
+  }
+  if (!stime.length) return null;
+  return { fattore: mediana(stime), voli: stime.length };
+}
+
+/** Avviso se la scelta (normale o rallentatore) non torna con la fisica del volo. La stima sbaglia anche del 30 %
+ *  con le riprese vere (gamba misurata in prospettiva): si avvisa solo quando la differenza è grande. */
+export function avvisoRallentatore(fattoreScelto: number, stima: { fattore: number } | null): string | null {
+  if (!stima) return null;
+  const k = stima.fattore;
+  if (fattoreScelto === 1) {
+    return k >= 2 ? `Il video sembra al rallentatore (circa ${Math.round(k)} volte più lento del vero): scegli «Rallentatore» e rifai l'analisi.` : null;
+  }
+  const r = k / fattoreScelto;
+  if (r > 0.6 && r < 1.7) return null;
+  if (k < 1.5) return 'Il video sembra a velocità normale: scegli «Velocità normale» e rifai l\'analisi.';
+  return `Dal volo il video sembra rallentato circa ${Math.round(k)} volte, non ${Math.round(fattoreScelto)}: controlla 120 o 240.`;
+}

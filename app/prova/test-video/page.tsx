@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Copy, RotateCcw, Upload } from 'lucide-react';
-import { analizzaTest, letturaLati, segnali, type RisultatoTest, type TestSalto } from '@/lib/analisiSalti';
+import { alTempoVero, analizzaTest, avvisoRallentatore, fattoreRallentatore, letturaLati, segnali, stimaRallentamento, type RisultatoTest, type TestSalto } from '@/lib/analisiSalti';
 import type { VideoTracciato } from '@/lib/tracciamentoVideo';
 import { Banner, Button, Card, Chip, Testata } from '@/components/ui';
 
@@ -32,6 +32,11 @@ const s3 = (x: number | null) => (x == null ? '–' : `${x.toFixed(2)} s`);
 export default function ProvaTestVideoPage() {
   const [test, setTest] = useState<TestSalto>('drop_jump');
   const [lato, setLato] = useState<Lato>('dx');
+  // come è stato girato il video: velocità normale (null) o Rallentatore del telefono a 120 / 240
+  const [rallentatore, setRallentatore] = useState<120 | 240 | null>(null);
+  // tempo del video / tempo vero (8 per un 240 reso a 30 fotogrammi al secondo), e la stima dal volo
+  const [fattore, setFattore] = useState(1);
+  const [stimaK, setStimaK] = useState<number | null>(null);
   const [fase, setFase] = useState<Fase>('scelta');
   const [errore, setErrore] = useState('');
   const [progresso, setProgresso] = useState(0);
@@ -77,7 +82,13 @@ export default function ProvaTestVideoPage() {
         ossaRef.current = mod.OSSA;
         const tr = await mod.tracciaVideo(v, (f) => vivo && setProgresso(f), annullaRef.current);
         if (!vivo) return;
-        const r = analizzaTest(test, tr.fotogrammi, { altezzaImmagine: tr.altezza });
+        const k = fattoreRallentatore(rallentatore, tr.fps);
+        const stima = stimaRallentamento(tr.fotogrammi);
+        const r = analizzaTest(test, alTempoVero(tr.fotogrammi, k), { altezzaImmagine: tr.altezza });
+        const avviso = avvisoRallentatore(k, stima);
+        if (avviso) r.avvisi.unshift(avviso);
+        setFattore(k);
+        setStimaK(stima?.fattore ?? null);
         setTracciato(tr);
         setRisultato(r);
         setInclusi(r.salti.map((x) => !x.dubbio));
@@ -89,7 +100,7 @@ export default function ProvaTestVideoPage() {
       }
     })();
     return () => { vivo = false; annullaRef.current.fermo = true; };
-  }, [fase, url, test]);
+  }, [fase, url, test, rallentatore]);
 
   // lo scheletro sopra il video mentre si riguarda
   const disegna = useCallback((t: number) => {
@@ -109,32 +120,32 @@ export default function ProvaTestVideoPage() {
       ctx.strokeStyle = (a % 2 === 1 && b % 2 === 1) ? '#2dd17a' : '#6fa3d6'; // sinistra verde, destra blu
       ctx.beginPath(); ctx.moveTo(p[a].x, p[a].y); ctx.lineTo(p[b].x, p[b].y); ctx.stroke();
     }
-    const r = risultato;
+    const r = risultato, tv = t / fattore; // i tempi dei salti sono quelli veri
     if (r) {
-      const inVolo = r.salti.some((x) => t >= x.stacco && t <= x.atterraggio);
-      const aTerra = r.salti.some((x) => x.arrivo != null && t >= x.arrivo && t < x.stacco);
+      const inVolo = r.salti.some((x) => tv >= x.stacco && tv <= x.atterraggio);
+      const aTerra = r.salti.some((x) => x.arrivo != null && tv >= x.arrivo && tv < x.stacco);
       if (inVolo || aTerra) {
         ctx.font = `bold ${Math.round(tr.larghezza / 14)}px sans-serif`;
         ctx.fillStyle = inVolo ? '#2dd17a' : '#f5b041';
         ctx.fillText(inVolo ? 'IN VOLO' : 'CONTATTO', tr.larghezza * 0.04, tr.altezza * 0.08);
       }
     }
-  }, [tracciato, risultato]);
+  }, [tracciato, risultato, fattore]);
 
   useEffect(() => {
     if (fase !== 'risultato') return;
     const v = videoRef.current as (HTMLVideoElement & { requestVideoFrameCallback?: (cb: (n: number, m: { mediaTime: number }) => void) => number }) | null;
     if (!v) return;
     let vivo = true;
-    const giro = (_n: number, m: { mediaTime: number }) => { if (!vivo) return; disegna(m.mediaTime); setOra(m.mediaTime); v.requestVideoFrameCallback?.(giro); };
+    const giro = (_n: number, m: { mediaTime: number }) => { if (!vivo) return; disegna(m.mediaTime); setOra(m.mediaTime / fattore); v.requestVideoFrameCallback?.(giro); };
     v.requestVideoFrameCallback?.(giro);
-    const suSeek = () => { disegna(v.currentTime); setOra(v.currentTime); };
+    const suSeek = () => { disegna(v.currentTime); setOra(v.currentTime / fattore); };
     v.addEventListener('seeked', suSeek);
     suSeek();
     return () => { vivo = false; v.removeEventListener('seeked', suSeek); };
-  }, [fase, disegna]);
+  }, [fase, disegna, fattore]);
 
-  const vai = (t: number) => { const v = videoRef.current; if (!v) return; v.pause(); v.currentTime = Math.max(0, t); };
+  const vai = (t: number) => { const v = videoRef.current; if (!v) return; v.pause(); v.currentTime = Math.max(0, t) * fattore; };
 
   const scelti = useMemo(() => (risultato ? risultato.salti.filter((_, i) => inclusi[i]) : []), [risultato, inclusi]);
   const media = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null);
@@ -149,7 +160,7 @@ export default function ProvaTestVideoPage() {
     setLati((p) => ({ ...p, [risultato.test]: { ...(p[risultato.test] ?? {}), [lato]: val } }));
   }, [risultato, scelti, lato]);
 
-  const curva = useMemo(() => (tracciato ? segnali(tracciato.fotogrammi) : null), [tracciato]);
+  const curva = useMemo(() => (tracciato ? segnali(alTempoVero(tracciato.fotogrammi, fattore)) : null), [tracciato, fattore]);
 
   const testoCopia = () => {
     if (!risultato || !tracciato || !curva) return '';
@@ -158,6 +169,7 @@ export default function ProvaTestVideoPage() {
       `Prova test dal video For You Football, ${new Date().toLocaleString('it-IT')}`,
       `Test: ${TEST.find((x) => x.id === r.test)?.nome}${UNA_GAMBA.includes(r.test) ? ` (${lato === 'dx' ? 'destra' : 'sinistra'})` : ''}`,
       `Video: ${tracciato.larghezza}×${tracciato.altezza}, ${tracciato.durata.toFixed(1)} s, ${tracciato.fps} fps, fotogrammi letti ${tracciato.fotogrammi.length}, persi ${tracciato.persi}`,
+      `Girato: ${rallentatore ? `rallentatore ${rallentatore}` : 'velocità normale'} · fattore usato ${fattore.toFixed(2)} · dal volo sembra ×${stimaK?.toFixed(2) ?? '-'}`,
       ...r.salti.map((x, i) => `Salto ${i + 1}${inclusi[i] ? '' : ' (escluso)'}: stacco ${x.stacco.toFixed(3)} s · contatto ${x.contatto?.toFixed(3) ?? '-'} · volo ${x.volo.toFixed(3)} · altezza ${cm(x.altezza)} · RSI ${x.rsi?.toFixed(2) ?? '-'}${x.dubbio ? ` · dubbio: ${x.dubbio}` : ''}`),
       ...r.stabilita.map((x, i) => `Atterraggio ${i + 1} a ${x.atterraggio.toFixed(2)} s: oscillazione ${x.oscillazione.toFixed(1)} % · stabile dopo ${x.tempoStabile?.toFixed(2) ?? '-'} s`),
       `Avvisi: ${r.avvisi.join(' ') || '-'}`,
@@ -190,11 +202,25 @@ export default function ProvaTestVideoPage() {
               </div>
             </div>
           )}
+          <div className="space-y-2">
+            <p className="text-body-sm text-muted">Come l&apos;hai girato</p>
+            <div className="flex flex-wrap gap-2">
+              <Chip selected={rallentatore == null} onClick={() => setRallentatore(null)}>Velocità normale</Chip>
+              <Chip selected={rallentatore === 120} onClick={() => setRallentatore(120)}>Rallentatore 120</Chip>
+              <Chip selected={rallentatore === 240} onClick={() => setRallentatore(240)}>Rallentatore 240</Chip>
+            </div>
+            {rallentatore != null && (
+              <p className="text-caption text-muted">
+                Giralo con la Fotocamera in Rallentatore, poi sceglilo dalla galleria. Il salto deve stare nella parte lenta:
+                nell&apos;app Foto, con Modifica, allarga la parte lenta a tutto il video. Taglialo corto sul salto, l&apos;analisi è più veloce.
+              </p>
+            )}
+          </div>
           <Card>
             <p className="text-body text-app">{infoTest.come}</p>
             <p className="mt-3 text-body-sm text-muted">
               Telefono fermo e appoggiato, anche a terra. Tutto il corpo e i piedi dentro l&apos;inquadratura anche durante il salto.
-              Va bene a 30 fotogrammi al secondo; a 60 i tempi sono più precisi.
+              Va bene a 30 fotogrammi al secondo; a 60 i tempi sono più precisi. Per drop jump, pogo e salti su una gamba i tempi a terra più giusti vengono dal Rallentatore.
             </p>
           </Card>
           <DestraSinistra lati={lati} />
@@ -236,7 +262,10 @@ export default function ProvaTestVideoPage() {
           <Card variant="accent">
             <p className="text-body-sm text-muted">{infoTest.nome}{UNA_GAMBA.includes(test) ? ` · ${lato === 'dx' ? 'destra' : 'sinistra'}` : ''}</p>
             <Sintesi test={risultato.test} scelti={scelti} risultato={risultato} />
-            <p className="mt-2 text-caption text-muted">{tracciato.fps} fotogrammi al secondo{tracciato.persi ? ` · ${tracciato.persi} persi nell'analisi` : ''}</p>
+            <p className="mt-2 text-caption text-muted">
+              {fattore > 1 ? `Rallentatore: ${Math.round(tracciato.fps * fattore)} fotogrammi al secondo (il video è ${Math.round(fattore)} volte più lento del vero)` : `${tracciato.fps} fotogrammi al secondo`}
+              {tracciato.persi ? ` · ${tracciato.persi} persi nell'analisi` : ''}
+            </p>
           </Card>
 
           <DestraSinistra lati={lati} />

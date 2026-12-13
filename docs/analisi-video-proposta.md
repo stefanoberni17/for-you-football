@@ -7,8 +7,10 @@ e cosa resta da decidere. I punti marcati **Ste** sono decisioni sue.
 
 ## Le regole già decise
 
-- **Solo video a velocità normale** (Ste, 11/12). Si consigliano i 60 fotogrammi al secondo quando servono i tempi
-  (drop jump). Un video al rallentatore si riconosce dalla fisica del volo e si chiede di rifarlo.
+- ~~Solo video a velocità normale (Ste, 11/12)~~ **Anche il Rallentatore del telefono** (Ste, 13/12: «riusciamo a farlo
+  ad alto frame rate?»): dal browser la fotocamera dà 30-60 fotogrammi, i 120-240 solo dal Rallentatore scelto dalla
+  galleria. Il ragazzo dice come l'ha girato, i tempi si rimettono al vero e la fisica del volo controlla la scelta.
+  Per drop jump, pogo e salti su una gamba; per il salto da fermo e gli atterraggi bastano 60. Da provare sull'iPhone.
 - **L'analisi gira sul telefono del ragazzo**: niente costi di AI, niente server. I video **non si conservano**:
   si salvano i numeri e 2-3 fotogrammi segnati.
 - **Niente diagnosi.** Si dice «differenza tra destra e sinistra», «ginocchio che va verso l'interno»; mai

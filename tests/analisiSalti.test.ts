@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { analizzaTest, differenzaLati, letturaLati, type Fotogramma, type Punto } from '@/lib/analisiSalti';
+import { alTempoVero, analizzaTest, avvisoRallentatore, differenzaLati, fattoreRallentatore, letturaLati, stimaRallentamento, type Fotogramma, type Punto } from '@/lib/analisiSalti';
 
 /**
  * Salti finti con i tempi noti: una persona vista di fronte, la gamba (anca-caviglia) di 400 pixel ≈ 0,9 m.
@@ -155,5 +155,41 @@ describe('spinta e controllo insieme', () => {
   });
   it('con un test solo lo dice', () => {
     expect(letturaLati({ dx: 30, sx: 25 }, {}).frase).toContain('Manca l\'atterraggio');
+  });
+});
+
+describe('rallentatore', () => {
+  // un salto da fermo vero a 240 fps, poi lo stesso «stirato» come lo rende l'iPhone (ogni fotogramma a 30 al secondo)
+  const piede = (t: number) => volo(t, 0.6, 0.5);
+  const vero = campiona(1.6, 240, 0.001, piede);
+  const stirato = (k: number): Fotogramma[] => vero.map((f) => ({ t: f.t * k, punti: f.punti }));
+
+  it('il fattore: rallentatore diviso i fotogrammi letti, 1 se il file ha già i fotogrammi veri', () => {
+    expect(fattoreRallentatore(240, 30)).toBe(8);
+    expect(fattoreRallentatore(120, 30)).toBe(4);
+    expect(fattoreRallentatore(240, 240)).toBe(1);
+    expect(fattoreRallentatore(null, 30)).toBe(1);
+  });
+
+  it('dalla caduta libera si capisce di quanto è rallentato', () => {
+    for (const k of [1, 4, 8]) {
+      const st = stimaRallentamento(stirato(k));
+      expect(st).not.toBeNull();
+      expect(Math.abs((st as { fattore: number }).fattore / k - 1)).toBeLessThan(0.15);
+    }
+  });
+
+  it('rimesso al tempo vero, il salto torna quello vero', () => {
+    const r = analizzaTest('salto_fermo', alTempoVero(stirato(8), 8));
+    expect(r.salti).toHaveLength(1);
+    expect(Math.abs(r.salti[0].volo - 0.5)).toBeLessThan(0.02);
+  });
+
+  it('avviso quando la scelta non torna', () => {
+    expect(avvisoRallentatore(8, { fattore: 7.6 })).toBeNull();
+    expect(avvisoRallentatore(1, { fattore: 8 })).toMatch(/rallentatore/);
+    expect(avvisoRallentatore(8, { fattore: 1 })).toMatch(/velocità normale/i);
+    expect(avvisoRallentatore(4, { fattore: 8 })).toMatch(/8 volte, non 4/);
+    expect(avvisoRallentatore(8, null)).toBeNull();
   });
 });

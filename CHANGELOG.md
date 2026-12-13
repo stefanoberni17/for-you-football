@@ -2,6 +2,12 @@
 
 Storico datato delle modifiche, spostato qui da `CLAUDE.md` il 25/9/2026 (review esterna: "changelog e architettura mescolati"). `CLAUDE.md` descrive com'è fatta l'app; qui c'è come ci si è arrivati. Le voci nuove vanno in cima, con la data e il numero di PR.
 
+## 2026-12-13 (notte) — I test di salto al rallentatore, e la ricerca sui test e la fascia (PR #196)
+
+- **Ricerca** (`docs/ricerca-test-salto-2026-12.md`, appunti in `docs/ricerca-test-salto-2026-12/note/`): drop jump e RSI, salto da fermo e pogo, una gamba e destra/sinistra, fascia e ritorno elastico, Secret of Athleticism e Weck Method, catena posteriore. Il punto per l'app: a 30 fotogrammi al secondo un fotogramma vale un sesto di un contatto da 0,2 s; le app validate riprendono a 120-240.
+- **Il rallentatore nella pagina di prova** (Ste: «riusciamo a farlo ad alto frame rate da app direttamente?»). Dal browser la fotocamera dà 30-60 fotogrammi; i 120 e i 240 solo dal Rallentatore del telefono, scelto dalla galleria. Nuova scelta «Come l'hai girato»: velocità normale, Rallentatore 120 o 240. Il fattore è rallentatore / fotogrammi letti (1 se il file arriva con i fotogrammi veri), i tempi si rimettono al vero (`alTempoVero`) e la fisica controlla: in volo il bacino cade con g, nel tempo del video con g / k² (`stimaRallentamento`); se la scelta non torna c'è l'avviso. Provato con il drop jump al rallentatore del 2024: contatto 0,31 s, 52 cm, indice 1,68 come a mano; scelto «velocità normale» dice «sembra al rallentatore, circa 4 volte». Cambia la regola dell'11/12 «solo video a velocità normale»: da provare sull'iPhone di Ste (se il browser passa il file com'è o «stirato»).
+- **Da fare:** più esercizi per la catena posteriore (in `CLAUDE.md`).
+
 ## 2026-12-13 (notte) — I test di salto sui video nuovi di Ste
 
 13 video nuovi a 30 fps con il telefono a terra (salti da fermo di fronte e di lato, salti su una gamba, drop jump a
