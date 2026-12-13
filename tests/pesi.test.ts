@@ -5,7 +5,7 @@ import { SCENARI, SCENARI_DIFFICILI, contextFinto } from '@/lib/trainingSimulazi
 
 // Ste, 10/11: «controlla che tutti gli esercizi con kb e pesi abbiano il peso da usare»
 const CON_PESI = new Set(['kettlebell', 'palestra', 'manubri']);
-const SENZA_PESO = new Set(['plioi-knee-jump-progression-box-jump', 'plioi-knee-jumps-progression-box-jump']); // «palestra» per il box
+const SENZA_PESO = new Set(['plioi-knee-jump-progression-box-jump', 'plioi-knee-jumps-progression-box-jump', 'fpa-piegamenti-fyf-kettlebell']); // «palestra» per il box; il kettlebell dei piegamenti FYF è un appoggio
 const serveIlPeso = (id: string) => { const e = ESERCIZI_V2.find((x) => x.id === id); return !!e && CON_PESI.has(e.attrezzatura) && !SENZA_PESO.has(id); };
 
 describe('il peso da usare', () => {

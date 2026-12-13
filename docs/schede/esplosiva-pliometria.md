@@ -62,19 +62,19 @@ Per correggere: scrivi qui sotto nella PR o in chat il nome dell'esercizio e la 
 **Più difficile:** Più carico, o un piccolo stacco dei piedi da terra in cima.
 **Sicurezza:** Carichi alti solo con i fermi del rack. Fastidio al ginocchio davanti: riduci la profondità.
 
-### Kettlebell Dead Clean
-`fesp-kettlebell-dead-clean` · per lato · reps · kettlebell · [video](https://www.youtube.com/watch?v=zZwe3IYJT2w&list=PLSgoNQKJMucKqD1C-F1_q0LjNJtKVmRWt&index=19)
+### Kettlebell Clean
+`fesp-kettlebell-dead-clean` · per lato · reps · kettlebell · [video](https://youtube.com/shorts/dNhClQ0c3LA)
 
 **Esecuzione**
-1. Kettlebell a terra tra i piedi, piedi poco più larghi delle anche, una mano sulla maniglia, schiena neutra.
-2. Spingi le anche in avanti e tira il kettlebell su vicino al corpo, gomito che si piega mentre sale.
-3. Ricevilo al petto in posizione di rack: avambraccio verticale, kettlebell appoggiato sul braccio, polso dritto.
-4. Riportalo a terra in controllo e ripeti da fermo. Fai le ripetizioni indicate, poi cambia mano.
+1. Piedi poco più larghi delle anche, kettlebell in una mano che parte tra le gambe, come nello swing.
+2. Spinta delle anche, come nello swing: il kettlebell sale grazie alle anche, non al braccio.
+3. Tiralo vicino al corpo e portalo in rack: gomito stretto, polso dritto, kettlebell appoggiato sul braccio.
+4. Torna giù con controllo, di nuovo tra le gambe, e riparti. Fai le ripetizioni indicate, poi cambia mano.
 
-**Errori comuni:** Kettlebell che sbatte sull'avambraccio: si ruota la mano intorno alla maniglia. Tirare con il braccio invece che spingere con le anche. Schiena che si curva: il movimento parte dalle anche.
-**Più facile:** Kettlebell più leggero.
-**Più difficile:** Kettlebell più pesante, o senza appoggiarlo a terra tra una ripetizione e l'altra.
-**Sicurezza:** Spazio libero intorno. Fastidio alla schiena bassa: fermati e riduci il peso.
+**Errori comuni:** Kettlebell che sbatte sull'avambraccio: gomito stretto e polso dritto, la mano ruota intorno alla maniglia. Tirare con il braccio invece che spingere con le anche. Kettlebell che si allontana dal corpo mentre sale.
+**Più facile:** Kettlebell più leggero, o una ripetizione alla volta ripartendo da fermo.
+**Più difficile:** Kettlebell più pesante.
+**Sicurezza:** Spazio libero intorno. Fastidio alla schiena bassa o al polso: fermati e riduci il peso.
 
 ### Kettlebell Rotational Clean
 `fesp-kettlebell-rotational-clean` · per lato · reps · kettlebell · [video](https://www.youtube.com/watch?v=mQ0S_nhGzS4)

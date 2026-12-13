@@ -9,7 +9,7 @@ Totale: 197 esercizi — 79 già usciti nei piani, 57 nei blocchi, 53 solo nelle
 
 **Collegati il 4/12 senza registrare niente:** Kettlebell Bent-Over Row with Rotation → il tuo «Rematore con kettlebell»; Hamstring bridge a una gamba sul rialzo (scala, gradino 5) e la sua versione eccentrica (gradino 6) → i tuoi due short sull'hamstring bridge.
 
-**Da decidere con Ste:** «Kettlebell clean per calciatori» (`dNhClQ0c3LA`) è il Dead Clean o il Rotational Clean? «Piegamenti FYF su kettlebell» (`Y3escO8keAg`) non ha un esercizio nel catalogo: va aggiunto?
+**Deciso da Ste (13/12):** «Kettlebell clean per calciatori» (`dNhClQ0c3LA`) prende il posto del Dead Clean (`fesp-kettlebell-dead-clean`, ora «Kettlebell Clean», scheda dalle didascalie del video); «Piegamenti FYF su kettlebell» (`Y3escO8keAg`) è un esercizio nuovo, `fpa-piegamenti-fyf-kettlebell`, livello A, variante avanzata dei piegamenti.
 
 ## 1. Già usciti nei piani veri (da registrare per primi) (79)
 
