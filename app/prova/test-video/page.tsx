@@ -256,7 +256,10 @@ export default function ProvaTestVideoPage() {
           <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-surface-2">
             <div className="h-full bg-forest-500 transition-[width]" style={{ width: `${Math.round(progresso * 100)}%` }} />
           </div>
-          <p className="mt-2 text-caption text-muted">Il video si riproduce lento mentre il telefono legge la posa.</p>
+          <p className="mt-2 text-caption text-muted">
+            Il video si riproduce lento mentre il telefono legge la posa. Tieni aperta questa pagina: se passi a un&apos;altra app
+            l&apos;analisi si ferma e riprende quando torni.
+          </p>
           <Button variant="ghost" fullWidth onClick={() => { annullaRef.current.fermo = true; setFase('scelta'); }}>Annulla</Button>
         </Card>
       )}

@@ -110,11 +110,26 @@ export async function tracciaVideo(video: HTMLVideoElement, progresso: (f: numbe
   if (v.requestVideoFrameCallback) {
     // Il video si ferma su ogni fotogramma finché la posa non è letta, poi riparte: anche un telefono lento non ne salta.
     await new Promise<void>((ok, ko) => {
-      let finito = false, guardia: ReturnType<typeof setTimeout> | null = null;
+      let finito = false, guardia: ReturnType<typeof setTimeout> | null = null, rifiuti = 0;
       const fine = () => { if (finito) return; finito = true; if (guardia) clearTimeout(guardia); video.pause(); ok(); };
       const sbaglio = (e: unknown) => { if (finito) return; finito = true; if (guardia) clearTimeout(guardia); video.pause(); ko(e); };
       // se dopo la ripartenza non arriva un fotogramma, il video è finito (alcuni browser non mandano «ended»)
-      const sorveglia = () => { if (guardia) clearTimeout(guardia); guardia = setTimeout(() => { if (video.ended || video.currentTime >= durata - 0.1) fine(); else video.play().catch(sbaglio); }, 1500); };
+      // Con la pagina in secondo piano l'iPhone non fa ripartire il video («not allowed», 13/12: Ste era tornato su
+      // un'altra app durante l'analisi): si aspetta che la pagina torni visibile e si riparte da dove era
+      const riparti = () => {
+        if (finito) return;
+        if (document.hidden) {
+          const torna = () => { if (document.hidden) return; document.removeEventListener('visibilitychange', torna); riparti(); };
+          document.addEventListener('visibilitychange', torna);
+          return;
+        }
+        video.play().then(() => { rifiuti = 0; }, (e: unknown) => {
+          // rifiutato con la pagina visibile: si riprova qualche volta (il telefono che torna in primo piano), poi è un errore
+          if (document.hidden || ((e as { name?: string })?.name === 'NotAllowedError' && ++rifiuti < 20)) setTimeout(riparti, 300);
+          else sbaglio(e);
+        });
+      };
+      const sorveglia = () => { if (guardia) clearTimeout(guardia); guardia = setTimeout(() => { if (document.hidden) { sorveglia(); return; } if (video.ended || video.currentTime >= durata - 0.1) fine(); else riparti(); }, 1500); };
       const avanti = (_now: number, meta: { mediaTime: number }) => {
         if (finito) return;
         video.pause();
@@ -131,12 +146,12 @@ export async function tracciaVideo(video: HTMLVideoElement, progresso: (f: numbe
         progresso(Math.min(1, meta.mediaTime / Math.max(0.1, durata)));
         if (video.ended || meta.mediaTime >= durata - 0.001) { fine(); return; }
         v.requestVideoFrameCallback!(avanti);
-        video.play().catch(sbaglio);
+        riparti();
         sorveglia();
       };
       video.onended = () => fine();
       v.requestVideoFrameCallback!(avanti);
-      video.play().catch(sbaglio);
+      riparti();
       sorveglia();
     });
   } else {
