@@ -421,8 +421,15 @@ function Grafico({ curva, risultato, inclusi, ora, onTocca }: {
  * più fotogrammi possibile e dice quanti ne dà davvero: serve a sapere se registrare dentro l'app basta per i tempi
  * a terra, o se per drop jump e pogo resta il Rallentatore del telefono. Poi il video registrato va all'analisi.
  */
+const CONTO_SECONDI = 5;
+const REGISTRAZIONE_SECONDI = 10;
+
 function RegistraQui({ onVideo }: { onVideo: (f: File) => void }) {
-  const [stato, setStato] = useState<'chiusa' | 'apro' | 'pronta' | 'registro' | 'errore'>('chiusa');
+  const [stato, setStato] = useState<'chiusa' | 'apro' | 'pronta' | 'conto' | 'registro' | 'errore'>('chiusa');
+  const [conto, setConto] = useState(0);
+  const [torcia, setTorcia] = useState(false);
+  const [restano, setRestano] = useState(0);
+  const timer = useRef<ReturnType<typeof setTimeout>[]>([]);
   const [info, setInfo] = useState<{ fps: number | null; max: number | null; w: number | null; h: number | null } | null>(null);
   const [messaggio, setMessaggio] = useState('');
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -431,11 +438,12 @@ function RegistraQui({ onVideo }: { onVideo: (f: File) => void }) {
   const pezzi = useRef<Blob[]>([]);
 
   const chiudi = useCallback(() => {
+    timer.current.forEach(clearTimeout); timer.current = [];
     streamRef.current?.getTracks().forEach((t) => t.stop());
     streamRef.current = null;
     setStato('chiusa');
   }, []);
-  useEffect(() => () => { streamRef.current?.getTracks().forEach((t) => t.stop()); }, []);
+  useEffect(() => () => { timer.current.forEach(clearTimeout); streamRef.current?.getTracks().forEach((t) => t.stop()); }, []);
 
   const apri = async () => {
     setStato('apro'); setMessaggio('');
@@ -454,6 +462,8 @@ function RegistraQui({ onVideo }: { onVideo: (f: File) => void }) {
         try { await track.applyConstraints({ frameRate: { min: Math.min(60, max), ideal: max } }); }
         catch { try { await track.applyConstraints({ frameRate: { ideal: max } }); } catch { /* resta quello che c'è */ } }
       }
+      const capsT = (track.getCapabilities?.() ?? {}) as { torch?: boolean };
+      setTorcia(!!capsT.torch);
       const st = track.getSettings();
       setInfo({ fps: st.frameRate ?? null, max, w: st.width ?? null, h: st.height ?? null });
       if (videoRef.current) { videoRef.current.srcObject = stream; await videoRef.current.play().catch(() => {}); }
@@ -464,9 +474,38 @@ function RegistraQui({ onVideo }: { onVideo: (f: File) => void }) {
     }
   };
 
-  const registra = () => {
+  // il flash e il bip del conto alla rovescia (13/12, Ste: «il timer che parte dopo 5 secondi, con il flash che dà
+  // il conteggio e l'inizio»): un lampo corto a ogni secondo, uno lungo quando parte la registrazione
+  const lampo = (ms: number) => {
+    const track = streamRef.current?.getVideoTracks()[0];
+    if (!track || !torcia) return;
+    track.applyConstraints({ advanced: [{ torch: true } as MediaTrackConstraintSet] }).catch(() => {});
+    timer.current.push(setTimeout(() => { track.applyConstraints({ advanced: [{ torch: false } as MediaTrackConstraintSet] }).catch(() => {}); }, ms));
+  };
+  const audio = useRef<AudioContext | null>(null);
+  const bip = (ms: number, hz: number) => {
+    try {
+      const ctx = audio.current; if (!ctx) return;
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = hz; g.gain.value = 0.3; o.connect(g); g.connect(ctx.destination);
+      o.start(); o.stop(ctx.currentTime + ms / 1000);
+    } catch { /* senza suono */ }
+  };
+
+  const avvia = () => {
     const stream = streamRef.current;
     if (!stream || typeof MediaRecorder === 'undefined') { setMessaggio('Questo browser non sa registrare il video.'); setStato('errore'); return; }
+    try { audio.current = audio.current ?? new AudioContext(); audio.current.resume().catch(() => {}); } catch { /* senza suono */ }
+    setStato('conto');
+    for (let k = 0; k < CONTO_SECONDI; k++) {
+      timer.current.push(setTimeout(() => { setConto(CONTO_SECONDI - k); lampo(150); bip(120, 880); }, k * 1000));
+    }
+    timer.current.push(setTimeout(() => { lampo(700); bip(500, 1320); registra(); }, CONTO_SECONDI * 1000));
+  };
+
+  const registra = () => {
+    const stream = streamRef.current;
+    if (!stream) return;
     const tipo = ['video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find((t) => MediaRecorder.isTypeSupported?.(t));
     const rec = new MediaRecorder(stream, tipo ? { mimeType: tipo, videoBitsPerSecond: 8_000_000 } : undefined);
     pezzi.current = [];
@@ -480,6 +519,11 @@ function RegistraQui({ onVideo }: { onVideo: (f: File) => void }) {
     recRef.current = rec;
     rec.start();
     setStato('registro');
+    // si ferma da sola: chi fa il test è lontano dal telefono
+    for (let k = 0; k <= REGISTRAZIONE_SECONDI; k++) {
+      timer.current.push(setTimeout(() => setRestano(REGISTRAZIONE_SECONDI - k), k * 1000));
+    }
+    timer.current.push(setTimeout(() => { if (rec.state === 'recording') { lampo(150); bip(300, 660); rec.stop(); } }, REGISTRAZIONE_SECONDI * 1000));
   };
 
   if (stato === 'chiusa' || stato === 'errore') {
@@ -497,12 +541,19 @@ function RegistraQui({ onVideo }: { onVideo: (f: File) => void }) {
         {stato === 'apro' || !info ? 'Apro la fotocamera…'
           : `La fotocamera dell'app dà ${info.fps ? Math.round(info.fps) : '?'} fotogrammi al secondo${info.max ? ` (al massimo ${Math.round(info.max)})` : ''}${info.w && info.h ? ` · ${info.w}×${info.h}` : ''}.`}
       </p>
-      <p className="mt-1 text-caption text-muted">Telefono fermo, tutto il corpo e i piedi dentro, tanta luce (con poca luce il telefono rallenta). Avvia, fai il test, poi ferma: il video va all&apos;analisi.</p>
+      {stato === 'conto' && <p className="mt-2 text-center font-display text-display font-bold tabular-nums text-app">{conto}</p>}
+      <p className="mt-1 text-caption text-muted">
+        Telefono fermo, tutto il corpo e i piedi dentro, tanta luce (con poca luce il telefono rallenta). Premi Avvia e
+        mettiti in posizione: {torcia ? 'il flash lampeggia' : 'un bip suona'} a ogni secondo, {torcia ? 'un lampo lungo' : 'un bip lungo'} quando parte.
+        Si ferma da sola dopo {REGISTRAZIONE_SECONDI} secondi e il video va all&apos;analisi.
+      </p>
       <div className="mt-3 flex gap-2">
         {stato === 'registro'
-          ? <Button variant="primary" fullWidth icon={<Square size={18} />} onClick={() => recRef.current?.stop()}>Ferma e analizza</Button>
-          : <Button variant="primary" fullWidth icon={<Circle size={18} />} disabled={stato !== 'pronta'} onClick={registra}>Avvia</Button>}
-        <Button variant="ghost" onClick={() => { if (recRef.current?.state === 'recording') { recRef.current.onstop = null; recRef.current.stop(); } chiudi(); }}>Chiudi</Button>
+          ? <Button variant="primary" fullWidth icon={<Square size={18} />} onClick={() => recRef.current?.stop()}>Ferma e analizza ({restano}&quot;)</Button>
+          : <Button variant="primary" fullWidth icon={<Circle size={18} />} disabled={stato !== 'pronta'} onClick={avvia}>
+              {stato === 'conto' ? `Parte tra ${conto}…` : `Avvia (parte tra ${CONTO_SECONDI} secondi)`}
+            </Button>}
+        <Button variant="ghost" onClick={() => { if (recRef.current?.state === 'recording') { recRef.current.onstop = null; recRef.current.stop(); } setStato('chiusa'); chiudi(); }}>Chiudi</Button>
       </div>
     </Card>
   );
