@@ -55,13 +55,21 @@ function descriviSegnale(fotogrammi: Fotogramma[]) {
 
 export interface EsitoBattito {
   analisi: Analisi;
+  /** I campioni del colore usato, con l'orologio scelto (per seguire il battito nel tempo) */
+  campioni: Campione[];
+  /** Secondi da quando si è aperta la fotocamera a quando è partita la misura */
+  ritardoS: number;
   torcia: 'accesa' | 'non disponibile' | null;
   fotocamera: string;
   diagnosi: string;
 }
 
-export default function MisuraBattito({ durata = 60, onFine, onAnnulla, mostraDiagnosi = false, compatto = false }: {
+export default function MisuraBattito({ durata = 60, onFine, onAnnulla, mostraDiagnosi = false, compatto = false, assestamento = ASSESTAMENTO_S, avvioAutomatico = false }: {
   durata?: number;
+  /** Secondi iniziali che non contano (il dito si assesta, la fotocamera regola la luce) */
+  assestamento?: number;
+  /** Dopo lo sforzo non c'è tempo: la misura parte da sola appena vede il dito per 2 secondi */
+  avvioAutomatico?: boolean;
   onFine: (esito: EsitoBattito) => void;
   onAnnulla: () => void;
   /** I colori e quanto pulsa ciascuno: per la pagina di prova */
@@ -93,6 +101,9 @@ export default function MisuraBattito({ durata = 60, onFine, onAnnulla, mostraDi
   const misuraRef = useRef(false); // false = si sistema il dito, true = si misura
   const torciaRef = useRef<EsitoBattito['torcia']>(null);
   const nomeRef = useRef('');
+  const apertaRef = useRef(0);      // quando si è aperta la fotocamera (ms)
+  const ritardoRef = useRef(0);
+  const ditoDaRef = useRef<number | null>(null); // da quando vede il dito, per l'avvio automatico
   const onFineRef = useRef(onFine);
   onFineRef.current = onFine;
 
@@ -136,14 +147,17 @@ export default function MisuraBattito({ durata = 60, onFine, onAnnulla, mostraDi
 
   const finisci = useCallback(() => {
     ferma();
-    const fotogrammi = campioniRef.current.filter((x) => x.tMuro >= ASSESTAMENTO_S);
+    const fotogrammi = campioniRef.current.filter((x) => x.tMuro >= assestamento);
     const { canali, orologio } = canaliDa(fotogrammi);
     const scelta = migliorCanale(canali);
     const { y } = ricampiona(canali[scelta.canale], GREZZO_HZ);
     const media = y.length ? y.reduce((a, b) => a + b, 0) / y.length : 0;
     const grezzo = y.map((v) => (v - media).toFixed(1)).join(' ');
-    onFineRef.current({ analisi: { ...scelta, orologio, grezzo }, torcia: torciaRef.current, fotocamera: nomeRef.current, diagnosi: descriviSegnale(fotogrammi) });
-  }, [ferma]);
+    onFineRef.current({
+      analisi: { ...scelta, orologio, grezzo }, campioni: canali[scelta.canale], ritardoS: ritardoRef.current,
+      torcia: torciaRef.current, fotocamera: nomeRef.current, diagnosi: descriviSegnale(fotogrammi),
+    });
+  }, [ferma, assestamento]);
 
   // Apre la fotocamera e mostra l'immagine e l'onda: si sistema il dito con calma, la misura parte dopo.
   const apri = useCallback(async (deviceId?: string | null) => {
@@ -162,6 +176,8 @@ export default function MisuraBattito({ durata = 60, onFine, onAnnulla, mostraDi
     secondiRef.current = 0;
     setDito(true);
     setFase('avvio');
+    apertaRef.current = performance.now();
+    ditoDaRef.current = null;
     try {
       const base = { width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 60 } };
       const conFacing = () => navigator.mediaDevices.getUserMedia({ video: { ...base, facingMode: { ideal: 'environment' } }, audio: false });
@@ -238,7 +254,12 @@ export default function MisuraBattito({ durata = 60, onFine, onAnnulla, mostraDi
           for (const c of CANALI) if (ampiezzaSegnale(canali[c]) > ampiezzaSegnale(canali[meglio]) * 1.2) meglio = c;
           canaleRef.current = meglio;
           setDiagnosi(descriviSegnale(recenti));
-          if (misuraRef.current && t > ASSESTAMENTO_S + 8) setLive(migliorCanale(canali).risultato.bpm);
+          if (misuraRef.current && t > assestamento + 8) setLive(migliorCanale(canali).risultato.bpm);
+        }
+        if (!misuraRef.current && avvioAutomatico) {
+          if (!ok) ditoDaRef.current = null;
+          else if (ditoDaRef.current == null) ditoDaRef.current = t;
+          else if (t - ditoDaRef.current >= 2) { avviaMisuraRef.current(); prossimo(); return; }
         }
         if (!misuraRef.current) {
           // Mentre si sistema il dito si tengono solo gli ultimi secondi, per l'onda
@@ -249,7 +270,7 @@ export default function MisuraBattito({ durata = 60, onFine, onAnnulla, mostraDi
         }
         if (Math.floor(t) !== secondiRef.current) { secondiRef.current = Math.floor(t); setSecondi(secondiRef.current); }
         disegna();
-        if (t >= durata + ASSESTAMENTO_S) { finisci(); return; }
+        if (t >= durata + assestamento) { finisci(); return; }
         prossimo();
       };
 
@@ -275,7 +296,7 @@ export default function MisuraBattito({ durata = 60, onFine, onAnnulla, mostraDi
         : 'Non sono riuscito ad aprire la fotocamera su questo telefono.');
       setFase('errore');
     }
-  }, [durata, ferma, finisci, disegna]);
+  }, [durata, ferma, finisci, disegna, assestamento, avvioAutomatico]);
 
   // Si apre da sola: chi monta il componente ha già premuto il bottone
   useEffect(() => {
@@ -298,10 +319,13 @@ export default function MisuraBattito({ durata = 60, onFine, onAnnulla, mostraDi
     setSecondi(0);
     setLive(null);
     misuraRef.current = true;
+    ritardoRef.current = Math.round((performance.now() - apertaRef.current) / 1000);
     setFase('misura');
   };
+  const avviaMisuraRef = useRef(avviaMisura);
+  avviaMisuraRef.current = avviaMisura;
 
-  const mancanti = Math.max(0, durata + ASSESTAMENTO_S - secondi);
+  const mancanti = Math.max(0, durata + assestamento - secondi);
 
   return (
     <div className="space-y-4">
@@ -323,7 +347,9 @@ export default function MisuraBattito({ durata = 60, onFine, onAnnulla, mostraDi
           <Card>
             <p className="text-body text-app">
               {dito ? 'Ti vedo il dito. ' : 'Non vedo ancora il dito. '}
-              L&apos;immagine deve essere tutta rossa e l&apos;onda qui sotto deve salire e scendere a ogni battito.
+              {avvioAutomatico
+                ? 'La misura parte da sola appena vede il dito fermo per 2 secondi.'
+                : <>L&apos;immagine deve essere tutta rossa e l&apos;onda qui sotto deve salire e scendere a ogni battito.</>}
             </p>
             <canvas ref={graficoRef} width={600} height={140} className="mt-3 h-24 w-full rounded-btn bg-surface-2" />
             <p className="mt-2 text-caption text-muted">Torcia: {torcia ?? '…'} · {nomeFotocamera || 'fotocamera…'}</p>
@@ -357,7 +383,7 @@ export default function MisuraBattito({ durata = 60, onFine, onAnnulla, mostraDi
           <Card variant="accent">
             <div className="flex items-end justify-between">
               <div>
-                <p className="text-body-sm text-muted">{secondi < ASSESTAMENTO_S ? 'Assestamento…' : 'Misura in corso'}</p>
+                <p className="text-body-sm text-muted">{secondi < assestamento ? 'Assestamento…' : 'Misura in corso'}</p>
                 <p className="font-display text-display font-bold text-app">{live ?? '…'} <span className="text-title-3 font-semibold text-muted">al minuto</span></p>
               </div>
               <p className="text-title-2 font-semibold text-forest-300">{mancanti}&quot;</p>

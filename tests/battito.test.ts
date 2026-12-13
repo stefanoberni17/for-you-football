@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { analizzaBattito, andamentoVariabilita, ditoSullaCamera, intervalliBuoni, migliorCanale, misuraDaSalvare, type Campione } from '@/lib/battito';
+import { analizzaBattito, andamentoVariabilita, battitoNelTempo, ditoSullaCamera, intervalliBuoni, migliorCanale, misuraDaSalvare, recuperoBattito, type Campione } from '@/lib/battito';
 
 /**
  * Un segnale finto come quello della fotocamera: a ogni battito il rosso cala con un'onda breve,
@@ -105,5 +105,21 @@ describe('andamento della variabilità', () => {
     expect(misuraDaSalvare({ ...base, bpm: 60, qualita: 'scarsa' })).toBeNull();
     expect(misuraDaSalvare({ ...base, bpm: null, qualita: 'buona' })).toBeNull();
     expect(misuraDaSalvare({ ...base, bpm: 60, qualita: 'media' })).toEqual({ bpm: 60, rmssd: 50, qualita: 'media' });
+  });
+});
+
+describe('battito nel recupero', () => {
+  it('segue il battito che scende da 150 a 100', () => {
+    // intervalli che crescono piano: da 400 ms (150 al minuto) a 600 ms (100) in circa 70 secondi
+    const rr: number[] = [];
+    let t = 0;
+    while (t < 75000) { const v = 400 + Math.min(200, (t / 70000) * 200); rr.push(v); t += v; }
+    const punti = battitoNelTempo(segnaleFinto(rr, { fps: 60, seme: 5 }));
+    expect(punti.length).toBeGreaterThan(10);
+    expect(punti[0].bpm).toBeGreaterThan(140);
+    expect(punti[punti.length - 1].bpm).toBeLessThan(110);
+    const r = recuperoBattito(punti)!;
+    expect(r.calo30).toBeGreaterThan(10);
+    expect(r.calo60).toBeGreaterThan(r.calo30!);
   });
 });

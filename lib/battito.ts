@@ -260,3 +260,43 @@ export function fraseAndamento(a: Andamento): string {
   if (a.stato === 'sopra') return `Variabilità più alta del tuo solito (${a.solito}).`;
   return `Variabilità nel tuo solito (${a.solito}).`;
 }
+
+// ─── Il battito che scende dopo lo sforzo (prova del recupero, 13/12) ───────
+
+export interface PuntoBattito { t: number; bpm: number }
+
+/**
+ * Il battito nel tempo: a ogni `passo` secondi la mediana degli intervalli buoni entro `mezzaFinestra` secondi.
+ * Serve quando il battito cambia (dopo uno sforzo), dove il battito medio di tutta la misura non dice niente.
+ * `t` in secondi dall'inizio dei campioni.
+ */
+export function battitoNelTempo(campioni: Campione[], passo = 5, mezzaFinestra = 3): PuntoBattito[] {
+  const ordinati = [...campioni].sort((a, b) => a.t - b.t);
+  if (ordinati.length < 2) return [];
+  const { y } = ricampiona(ordinati);
+  const picchi = trovaPicchi(segnalePulito(y));
+  const { rr } = intervalliBuoni(picchi);
+  const battiti = rr.map((x, i) => (x == null ? null : { t: picchi[i + 1], rr: x })).filter((x): x is { t: number; rr: number } => x != null);
+  if (!battiti.length) return [];
+  const fine = picchi[picchi.length - 1];
+  const punti: PuntoBattito[] = [];
+  for (let t = mezzaFinestra; t <= fine + 1e-9; t += passo) {
+    const vicini = battiti.filter((b) => Math.abs(b.t - t) <= mezzaFinestra).map((b) => b.rr);
+    if (vicini.length >= 2) punti.push({ t: Math.round(t), bpm: Math.round(60 / mediana(vicini)) });
+  }
+  return punti;
+}
+
+export interface Recupero { primo: PuntoBattito; a30: number | null; a60: number | null; calo30: number | null; calo60: number | null }
+
+/** Quanto scende il battito: dal primo valore misurato a 30 e 60 secondi dopo (il punto più vicino, entro 3 s). */
+export function recuperoBattito(punti: PuntoBattito[]): Recupero | null {
+  if (!punti.length) return null;
+  const primo = punti[0];
+  const a = (dopo: number) => {
+    const p = punti.find((x) => Math.abs(x.t - (primo.t + dopo)) <= 3);
+    return p ? p.bpm : null;
+  };
+  const a30 = a(30), a60 = a(60);
+  return { primo, a30, a60, calo30: a30 == null ? null : primo.bpm - a30, calo60: a60 == null ? null : primo.bpm - a60 };
+}

@@ -15,6 +15,9 @@ quella del telefono; prima si sistema il dito guardando immagine e onda, poi par
   applicare; senza, il check-in si salva senza battito.
 - Privacy: il battito tra i dati sulla salute del check-in, le immagini restano sul telefono (versione non cambiata).
 - `/prova/battito` resta per provare altri telefoni, con il segnale grezzo nei numeri copiati.
+- `/prova/battito`, modalità «Recupero dopo lo sforzo»: la misura parte da sola appena vede il dito, il battito ogni 5
+  secondi e quanto scende a 30 e 60 secondi (`battitoNelTempo`, `recuperoBattito`). Con una fotocamera finta da 150
+  a 100 al minuto: 141 → 106 misurati contro 141 → 105 veri. Migration 044 applicata.
 
 ## 2026-12-13 — Analisi video: la proposta, e la pagina di prova del battito
 
