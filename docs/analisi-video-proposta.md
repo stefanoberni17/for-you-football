@@ -141,6 +141,34 @@ Il controllo dell'esecuzione sta in tutti perché serve a fare bene il piano, no
 5. **Controllo dell'esecuzione** (circa 2 giorni per esercizio, più le soglie).
 6. **Fluidità della corsa**, dopo la taratura con i video etichettati.
 
+## 7. Altri strumenti del telefono (ricerca del 13/12)
+
+Ricerca su studi e documentazione dei browser. Niente è stato ancora provato su un telefono. **[da verificare]** =
+da fonti secondarie. Tutti girano sul telefono, costo circa zero.
+
+| # | Strumento | Cosa dà all'app | Prove | Funziona nella web app? | Lavoro |
+|---|---|---|---|---|---|
+| 1 | **Telefono come goniometro** (appoggiato sulla tibia) | Caviglia al muro in gradi, per lato: entra nella sessione di controllo del corpo | Caviglia: affidabile (ICC 0,84-0,95). Anca: debole nei calciatori (ICC 0,54-0,75), solo come tendenza | Sì. iPhone: un tocco per dare il permesso ai sensori | Piccolo |
+| 2 | **Tempi di sprint dal video** | I test di corsa senza fotocellule (vedi sezione 3) | MySprint: r 0,99 contro le fotocellule (con video veloce); a 30 fps errore circa 0,09 s | Sì, di solito a 30 fps | Medio |
+| 3 | **Battito e variabilità del battito (HRV) col dito sulla fotocamera** | Un numero di recupero al mattino accanto al check-in, e nella condizione dell'atleta (tetto di carico) | App native validate (HRV4Training: errore circa 4 % contro l'ECG). **In una web app a 30 fps nessuna validazione**: il battito sì, l'HRV va verificato con una fascia cardio | Android sì con la torcia; iPhone torcia arrivata da poco, con bug noti | Medio |
+| 4 | **Voce durante la seduta** («3, 2, 1, via», esercizio dopo, recupero) | Il player parla, il ragazzo non guarda lo schermo | Tecnica solida da anni | Sì. Comandi vocali («avanti») no su iPhone. Si può usare la voce di Stef già fatta con ElevenLabs | Piccolo |
+| 5 | **Equilibrio con il telefono sul petto** | L'equilibrio a occhi chiusi misurato come oscillazione | Moderato contro la pedana; meno ripetibile, servono più prove | Sì, come il 1 | Piccolo-medio |
+| 6 | **Tempo di reazione sullo schermo** | Un gioco di reazione e scelta, da confrontare solo con se stessi sullo stesso telefono | Lo schermo ha 35-140 ms di ritardo: il valore assoluto non vale | Sì | Piccolo |
+| 7 | **Contapalleggi dal video** | I test di palleggi contati da soli, condivisibili | Progetti amatoriali, **nessuna precisione pubblicata**: va provato contro il conteggio a mano | Sì (riconoscimento della palla sul telefono) | Medio-grande |
+| 8 | **Commento scritto dai numeri** | Il preparatore o il Coach commenta salto, squilibri e HRV nella voce di Ste | Solo numeri, mai video | Sì (Claude, pochi centesimi a commento) | Piccolo |
+
+**Da scartare:** velocità della palla dal video (nessuna validazione, difficile a 30 fps), velocità di sprint dal GPS del
+telefono (troppo impreciso), fasce cardio Bluetooth (non funzionano su iPhone nel browser), battito dal viso (troppo
+sensibile a luce e movimento), salto dall'accelerometro (il video fa meglio).
+
+**Privacy.** Battito, HRV, gradi di movimento ed equilibrio sono dati sulla salute: li copre il consenso `health_data`
+che l'app chiede già. Si salvano solo i numeri.
+
+Fonti principali: Plews 2017 (IJSPP, HRV dalla fotocamera), Romero-Franco 2017 (Eur J Sport Sci, MySprint),
+Balsalobre-Fernández 2015 e la meta-analisi PMC10656545 (salto dal tempo di volo), J Foot Ankle Res 2019 (caviglia col
+telefono), PMC8623895 (anca nei calciatori), Behav Res Methods 2022 (ritardo degli schermi), WebKit bug 262131 (torcia
+su iPhone).
+
 ## Cosa serve da Ste
 
 - I video di prova a velocità normale (meglio 60 fps), una persona sola: corsa di fronte (15 m verso il telefono),
