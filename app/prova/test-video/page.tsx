@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Copy, RotateCcw, Upload } from 'lucide-react';
+import { Camera, Circle, Copy, RotateCcw, Square, Upload } from 'lucide-react';
 import { alTempoVero, analizzaTest, avvisoRallentatore, fattoreRallentatore, letturaLati, segnali, stimaRallentamento, type RisultatoTest, type TestSalto } from '@/lib/analisiSalti';
 import type { VideoTracciato } from '@/lib/tracciamentoVideo';
 import { Banner, Button, Card, Chip, Testata } from '@/components/ui';
@@ -231,6 +231,7 @@ export default function ProvaTestVideoPage() {
               <Upload size={20} /> Registra o scegli il video
             </span>
           </label>
+          <RegistraQui onVideo={(f) => { setRallentatore(null); scegliFile(f); }} />
         </>
       )}
 
@@ -411,6 +412,96 @@ function Grafico({ curva, risultato, inclusi, ora, onTocca }: {
         <line x1={X(ora)} x2={X(ora)} y1={0} y2={h} stroke="#ffffff" strokeWidth={1.5} />
       </svg>
       <p className="mt-1 text-caption text-muted">Verde = in volo · arancio = contatto a terra</p>
+    </Card>
+  );
+}
+
+/**
+ * La fotocamera dell'app (13/12, Ste: «per l'app non è meglio registrare direttamente in app?»). Chiede al browser
+ * più fotogrammi possibile e dice quanti ne dà davvero: serve a sapere se registrare dentro l'app basta per i tempi
+ * a terra, o se per drop jump e pogo resta il Rallentatore del telefono. Poi il video registrato va all'analisi.
+ */
+function RegistraQui({ onVideo }: { onVideo: (f: File) => void }) {
+  const [stato, setStato] = useState<'chiusa' | 'apro' | 'pronta' | 'registro' | 'errore'>('chiusa');
+  const [info, setInfo] = useState<{ fps: number | null; max: number | null; w: number | null; h: number | null } | null>(null);
+  const [messaggio, setMessaggio] = useState('');
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const recRef = useRef<MediaRecorder | null>(null);
+  const pezzi = useRef<Blob[]>([]);
+
+  const chiudi = useCallback(() => {
+    streamRef.current?.getTracks().forEach((t) => t.stop());
+    streamRef.current = null;
+    setStato('chiusa');
+  }, []);
+  useEffect(() => () => { streamRef.current?.getTracks().forEach((t) => t.stop()); }, []);
+
+  const apri = async () => {
+    setStato('apro'); setMessaggio('');
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: { facingMode: { ideal: 'environment' }, frameRate: { ideal: 240 }, width: { ideal: 1280 }, height: { ideal: 720 } },
+      });
+      streamRef.current = stream;
+      const track = stream.getVideoTracks()[0];
+      const caps = (track.getCapabilities?.() ?? {}) as { frameRate?: { max?: number } };
+      const max = caps.frameRate?.max ?? null;
+      // se la fotocamera dice di poter andare più veloce, si chiede il massimo
+      if (max && (track.getSettings().frameRate ?? 0) < max) {
+        try { await track.applyConstraints({ frameRate: { ideal: max } }); } catch { /* resta quello che c'è */ }
+      }
+      const st = track.getSettings();
+      setInfo({ fps: st.frameRate ?? null, max, w: st.width ?? null, h: st.height ?? null });
+      if (videoRef.current) { videoRef.current.srcObject = stream; await videoRef.current.play().catch(() => {}); }
+      setStato('pronta');
+    } catch {
+      setMessaggio('Non riesco ad aprire la fotocamera: controlla il permesso nelle impostazioni del browser.');
+      setStato('errore');
+    }
+  };
+
+  const registra = () => {
+    const stream = streamRef.current;
+    if (!stream || typeof MediaRecorder === 'undefined') { setMessaggio('Questo browser non sa registrare il video.'); setStato('errore'); return; }
+    const tipo = ['video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find((t) => MediaRecorder.isTypeSupported?.(t));
+    const rec = new MediaRecorder(stream, tipo ? { mimeType: tipo, videoBitsPerSecond: 8_000_000 } : undefined);
+    pezzi.current = [];
+    rec.ondataavailable = (e) => { if (e.data.size) pezzi.current.push(e.data); };
+    rec.onstop = () => {
+      const mime = rec.mimeType || tipo || 'video/mp4';
+      const blob = new Blob(pezzi.current, { type: mime });
+      chiudi();
+      onVideo(new File([blob], `registrato.${mime.includes('mp4') ? 'mp4' : 'webm'}`, { type: mime }));
+    };
+    recRef.current = rec;
+    rec.start();
+    setStato('registro');
+  };
+
+  if (stato === 'chiusa' || stato === 'errore') {
+    return (
+      <>
+        <Button variant="secondary" fullWidth icon={<Camera size={18} />} onClick={apri}>Registra qui, con la fotocamera dell&apos;app</Button>
+        {stato === 'errore' && <Banner tone="danger" title="Fotocamera">{messaggio}</Banner>}
+      </>
+    );
+  }
+  return (
+    <Card>
+      <video ref={videoRef} playsInline muted autoPlay className="w-full rounded-btn bg-black" />
+      <p className="mt-2 text-body text-app">
+        {stato === 'apro' || !info ? 'Apro la fotocamera…'
+          : `La fotocamera dell'app dà ${info.fps ? Math.round(info.fps) : '?'} fotogrammi al secondo${info.max ? ` (al massimo ${Math.round(info.max)})` : ''}${info.w && info.h ? ` · ${info.w}×${info.h}` : ''}.`}
+      </p>
+      <p className="mt-1 text-caption text-muted">Telefono fermo, tutto il corpo e i piedi dentro. Avvia, fai il test, poi ferma: il video va all&apos;analisi.</p>
+      <div className="mt-3 flex gap-2">
+        {stato === 'registro'
+          ? <Button variant="primary" fullWidth icon={<Square size={18} />} onClick={() => recRef.current?.stop()}>Ferma e analizza</Button>
+          : <Button variant="primary" fullWidth icon={<Circle size={18} />} disabled={stato !== 'pronta'} onClick={registra}>Avvia</Button>}
+        <Button variant="ghost" onClick={() => { if (recRef.current?.state === 'recording') { recRef.current.onstop = null; recRef.current.stop(); } chiudi(); }}>Chiudi</Button>
+      </div>
     </Card>
   );
 }
