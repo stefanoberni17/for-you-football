@@ -28,7 +28,11 @@ e cosa resta da decidere. I punti marcati **Ste** sono decisioni sue.
     di uno o due dicendo il tempo giusto, solo quando si salta; quelli letti riproducendo sono giusti. Tolta;
   - ora il tratto attorno a ogni salto si riproduce di nuovo alla velocità più bassa (0,07) e i fotogrammi nuovi si
     uniscono alla lettura veloce: nel browser simulato 0,236 / 0,572 / 40 cm, come la lettura completa (0,237 / 0,576 /
-    41). **Da provare sull'iPhone**: «Copia i numeri» dice quanti fotogrammi ha dato la rilettura lenta su quanti attesi.
+    41). Sull'iPhone però Safari, anche a un quattordicesimo della velocità, consegna un fotogramma su quattro
+    («33 su 129»): resta come ripiego;
+  - ora i tratti dei salti si leggono dal file con WebCodecs (mp4box + `VideoDecoder`, tutti i fotogrammi con il loro
+    tempo, la rotazione del file applicata): nel browser simulato 125 su 125, uguale alla lettura completa. **Da
+    provare sull'iPhone**: se Safari decodifica l'HEVC del video a 120 con WebCodecs, «Copia i numeri» dice «dal file».
   - Da non dimenticare: niente Risparmio energetico, pagina aperta durante l'analisi.
 - **L'analisi gira sul telefono del ragazzo**: niente costi di AI, niente server. I video **non si conservano**:
   si salvano i numeri e 2-3 fotogrammi segnati.

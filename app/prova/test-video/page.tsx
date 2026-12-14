@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Camera, Circle, Copy, RotateCcw, Square, Upload } from 'lucide-react';
-import { alTempoVero, analizzaTest, trattiDaRileggere, unisciFotogrammi, avvisoRallentatore, fattoreRallentatore, letturaLati, segnali, stimaRallentamento, type RisultatoTest, type TestSalto } from '@/lib/analisiSalti';
+import { alTempoVero, analizzaTest, trattiDaRileggere, type Fotogramma, unisciFotogrammi, avvisoRallentatore, fattoreRallentatore, letturaLati, segnali, stimaRallentamento, type RisultatoTest, type TestSalto } from '@/lib/analisiSalti';
 import type { VideoTracciato } from '@/lib/tracciamentoVideo';
 import { fpsDalFile } from '@/lib/fpsDalFile';
 import { Banner, Button, Card, Chip, Testata } from '@/components/ui';
@@ -45,7 +45,7 @@ export default function ProvaTestVideoPage() {
   const [serveTocco, setServeTocco] = useState(false);
   // seconda lettura, un fotogramma alla volta (Rallentatore)
   const [aPassi, setAPassi] = useState(false);
-  const [riletti, setRiletti] = useState<{ letti: number; attesi: number; fps: number; picco: number | null } | null>(null);
+  const [riletti, setRiletti] = useState<{ letti: number; attesi: number; fps: number; picco: number | null; modo: string } | null>(null);
   const [url, setUrl] = useState<string | null>(null);
   const [tracciato, setTracciato] = useState<VideoTracciato | null>(null);
   const [risultato, setRisultato] = useState<RisultatoTest | null>(null);
@@ -62,12 +62,15 @@ export default function ProvaTestVideoPage() {
   const annullaRef = useRef({ fermo: false });
   // i fotogrammi al secondo scritti nel file (null se non si capisce, es. i video registrati in app)
   const fpsFileRef = useRef<number | null>(null);
+  // il file scelto: con WebCodecs i tratti dei salti si rileggono decodificandolo (14/12)
+  const fileRef = useRef<Blob | null>(null);
   const ossaRef = useRef<[number, number][]>([]);
 
   useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
 
   const scegliFile = async (f: File | null | undefined) => {
     if (!f) return;
+    fileRef.current = f;
     const n = await fpsDalFile(f);
     fpsFileRef.current = n == null ? null : ([24, 25, 30, 48, 50, 60, 90, 100, 120, 240].find((x) => Math.abs(x / n - 1) < 0.03) ?? Math.round(n));
     if (url) URL.revokeObjectURL(url);
@@ -113,10 +116,31 @@ export default function ProvaTestVideoPage() {
           const tratti = trattiDaRileggere(prima);
           if (tratti.length) {
             setAPassi(true); setProgresso(0);
-            const lenti = await mod.tracciaVideo(v, (f) => vivo && setProgresso(f), annullaRef.current, tocco, { tratti });
-            if (!vivo) return;
             const secondi = tratti.reduce((n, [a, b]) => n + b - a, 0);
-            setRiletti({ letti: lenti.fotogrammi.length, attesi: Math.round(secondi * fps), fps: lenti.fps, picco: lenti.fpsPicco });
+            // Prima dal file, fotogramma per fotogramma (WebCodecs): tutti i fotogrammi con il loro tempo. Se il browser
+            // non sa farlo (o le misure non tornano con quelle del video), si rilegge riproducendo lentamente
+            let lenti: { fotogrammi: Fotogramma[] } | null = null;
+            let perche = '';
+            if (fileRef.current && fpsFile != null) {
+              try {
+                const df = await mod.tracciaDalFile(fileRef.current, tratti, (f) => vivo && setProgresso(f), annullaRef.current);
+                if (df.larghezza === tr.larghezza && df.altezza === tr.altezza && df.letti >= secondi * fps * 0.5) {
+                  lenti = df;
+                  setRiletti({ letti: df.letti, attesi: Math.round(secondi * fps), fps: mod.frequenza(df.fotogrammi.map((x) => x.t)).fps, picco: null, modo: `dal file (${df.codec})` });
+                } else perche = `dal file non torna: ${df.larghezza}×${df.altezza}, ${df.letti} fotogrammi`;
+              } catch (e) {
+                if ((e as Error)?.message === 'annullato') throw e;
+                perche = `dal file no: ${(e as Error)?.message ?? e}`;
+              }
+              if (!vivo) return;
+            }
+            if (!lenti) {
+              setProgresso(0);
+              const r2 = await mod.tracciaVideo(v, (f) => vivo && setProgresso(f), annullaRef.current, tocco, { tratti });
+              if (!vivo) return;
+              lenti = r2;
+              setRiletti({ letti: r2.fotogrammi.length, attesi: Math.round(secondi * fps), fps: r2.fps, picco: r2.fpsPicco, modo: `lentamente${perche ? `; ${perche}` : ''}` });
+            }
             tr = { ...tr, fotogrammi: unisciFotogrammi(tr.fotogrammi, lenti.fotogrammi, fps) };
           }
         }
@@ -209,7 +233,7 @@ export default function ProvaTestVideoPage() {
       `Prova test dal video For You Football, ${new Date().toLocaleString('it-IT')}`,
       `Test: ${TEST.find((x) => x.id === r.test)?.nome}${UNA_GAMBA.includes(r.test) ? ` (${lato === 'dx' ? 'destra' : 'sinistra'})` : ''}`,
       `Video: ${tracciato.larghezza}×${tracciato.altezza}, ${tracciato.durata.toFixed(1)} s, ${tracciato.fps} fps, fotogrammi letti ${tracciato.fotogrammi.length}, persi ${tracciato.persi}${tracciato.fpsPicco ? `, frequenza variabile (a tratti ${tracciato.fpsPicco})` : ''}, velocità di analisi ${tracciato.velocita.toFixed(2)}`,
-      `Fotogrammi al secondo scritti nel file: ${fpsFileRef.current ?? 'non letti'}${riletti ? ` · riletti lentamente attorno ai salti: ${riletti.letti} fotogrammi su ${riletti.attesi} (passo ${riletti.fps} al secondo${riletti.picco ? `, a tratti ${riletti.picco}` : ''})` : ''}`,
+      `Fotogrammi al secondo scritti nel file: ${fpsFileRef.current ?? 'non letti'}${riletti ? ` · riletti attorno ai salti ${riletti.modo}: ${riletti.letti} fotogrammi su ${riletti.attesi} (passo ${riletti.fps} al secondo${riletti.picco ? `, a tratti ${riletti.picco}` : ''})` : ''}`,
       ...(notaCamera ? [`Registrato in app: ${notaCamera}`] : []),
       `Girato: ${rallentatore ? `rallentatore ${rallentatore}` : 'velocità normale'} · fattore usato ${fattore.toFixed(2)} · dal volo sembra ×${stimaK?.toFixed(2) ?? '-'}`,
       ...r.salti.map((x, i) => `Salto ${i + 1}${inclusi[i] ? '' : ' (escluso)'}: stacco ${x.stacco.toFixed(3)} s · contatto ${x.contatto?.toFixed(3) ?? '-'} · volo ${x.volo.toFixed(3)} · altezza ${cm(x.altezza)} · RSI ${x.rsi?.toFixed(2) ?? '-'}${x.dubbio ? ` · dubbio: ${x.dubbio}` : ''}`),
@@ -290,7 +314,7 @@ export default function ProvaTestVideoPage() {
       {fase === 'analisi' && (
         <Card>
           <p className="text-body text-app">
-            {aPassi ? `Rileggo lentamente i salti… ${Math.round(progresso * 100)} %`
+            {aPassi ? `Rileggo i salti fotogramma per fotogramma… ${Math.round(progresso * 100)} %`
               : progresso === 0 ? 'Preparo il tracciamento…' : `Leggo i movimenti… ${Math.round(progresso * 100)} %`}
           </p>
           <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-surface-2">

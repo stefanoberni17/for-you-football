@@ -22,6 +22,7 @@
     "@supabase/ssr": "^0.8.0",
     "@supabase/supabase-js": "^2.95.3",
     "lucide-react": "^0.564.0",
+    "mp4box": "2.6.0",
     "next": "16.1.6",
     "node-telegram-bot-api": "^0.67.0",
     "react": "19.2.3",

@@ -259,3 +259,143 @@ export const OSSA: [number, number][] = [
   [24, 26], [26, 28], [28, 30], [28, 32], [30, 32],
   [11, 13], [13, 15], [12, 14], [14, 16],
 ];
+
+export interface DalFile {
+  fotogrammi: Fotogramma[];
+  larghezza: number;
+  altezza: number;
+  /** fotogrammi decodificati e letti nei tratti */
+  letti: number;
+  codec: string;
+}
+
+/**
+ * I tratti del video letti dal file, fotogramma per fotogramma, senza il lettore del browser (14/12): il file MP4/MOV
+ * si apre con mp4box, i fotogrammi si decodificano con WebCodecs (`VideoDecoder`) con il loro tempo esatto. Safari,
+ * riproducendo un video a 120, ne consegna 30-60 anche rallentato, e saltando ne mostra alcuni spostati di uno o due:
+ * qui ci sono tutti. La rotazione scritta nel file (il video verticale dell'iPhone è salvato orizzontale) si applica
+ * a mano, così le coordinate sono quelle del video come lo mostra il browser. Errore se il browser non ha WebCodecs o
+ * non sa decodificare quel formato: la pagina torna alla rilettura di prima.
+ */
+export async function tracciaDalFile(
+  file: Blob, tratti: [number, number][], progresso: (f: number) => void, annulla: { fermo: boolean },
+): Promise<DalFile> {
+  if (typeof VideoDecoder === 'undefined' || typeof EncodedVideoChunk === 'undefined') throw new Error('webcodecs_assente');
+  const lm = await caricaLandmarker();
+  const { createFile, DataStream, Endianness, MP4BoxBuffer } = await import('mp4box');
+  const buf = await file.arrayBuffer();
+  const mp4 = createFile();
+  type Info = { videoTracks: { id: number; codec: string; nb_samples: number; matrix: ArrayLike<number>; video?: { width: number; height: number }; timescale: number }[] };
+  // i campioni, in ordine di decodifica: l'estrazione parte dentro onReady, con tutto il file già dato
+  type Campione = { cts: number; dts: number; duration: number; timescale: number; is_sync: boolean; data?: Uint8Array };
+  const campioni: Campione[] = [];
+  const info = await new Promise<Info>((ok, ko) => {
+    mp4.onError = (_m, e) => ko(new Error(`mp4: ${e}`));
+    mp4.onReady = (i) => {
+      const t = (i as unknown as Info).videoTracks[0];
+      if (t) {
+        mp4.onSamples = (_id, _u, sm) => { campioni.push(...(sm as unknown as Campione[])); };
+        mp4.setExtractionOptions(t.id, undefined, { nbSamples: t.nb_samples });
+        mp4.start();
+      }
+      ok(i as unknown as Info);
+    };
+    mp4.appendBuffer(MP4BoxBuffer.fromArrayBuffer(buf, 0));
+    mp4.flush();
+    setTimeout(() => ko(new Error('mp4_illeggibile')), 5000);
+  });
+  const track = info.videoTracks[0];
+  if (!track?.video) throw new Error('mp4_senza_video');
+  const trak = mp4.getTrackById(track.id) as unknown as { mdia: { minf: { stbl: { stsd: { entries: Record<string, { write: (s: unknown) => void } | undefined>[] } } } } };
+  let description: Uint8Array | undefined;
+  for (const e of trak.mdia.minf.stbl.stsd.entries) {
+    const box = e.avcC ?? e.hvcC ?? e.vpcC ?? e.av1C;
+    if (box) { const s = new DataStream(undefined, 0, Endianness.BIG_ENDIAN); box.write(s); description = new Uint8Array(s.buffer, 8); break; }
+  }
+  const cw = track.video.width, ch = track.video.height;
+  // Dolby Vision 8.x è compatibile con HEVC: il decoder lo legge come hvc1
+  const codec = track.codec.replace(/^dv(h1|he)/, 'hvc1');
+  const config: VideoDecoderConfig = { codec, codedWidth: cw, codedHeight: ch, description };
+  const ok = await VideoDecoder.isConfigSupported(config).catch(() => ({ supported: false }));
+  if (!ok.supported) throw new Error(`codec_non_supportato ${codec}`);
+
+  for (let i = 0; i < 50 && campioni.length < track.nb_samples; i++) await new Promise((r) => setTimeout(r, 20));
+  if (!campioni.length) throw new Error('mp4_senza_campioni');
+  const ts = campioni[0].timescale;
+  const t0 = Math.min(...campioni.map((c) => c.cts)) / ts;
+
+  // la rotazione del file: matrice 16.16 (a b u / c d v / x y w)
+  const m = Array.from(track.matrix ?? [65536, 0, 0, 0, 65536, 0, 0, 0, 1073741824]);
+  const a = m[0] / 65536, b = m[1] / 65536, c = m[3] / 65536, d = m[4] / 65536;
+  const angoli = [[0, 0], [cw, 0], [0, ch], [cw, ch]].map(([x, y]) => [a * x + c * y, b * x + d * y]);
+  const minX = Math.min(...angoli.map((p) => p[0])), minY = Math.min(...angoli.map((p) => p[1]));
+  const W = Math.round(Math.max(...angoli.map((p) => p[0])) - minX), H = Math.round(Math.max(...angoli.map((p) => p[1])) - minY);
+  const scala = Math.min(1, LATO_MAX / Math.max(W, H));
+  const tela = document.createElement('canvas');
+  tela.width = Math.max(1, Math.round(W * scala)); tela.height = Math.max(1, Math.round(H * scala));
+  const ctx = tela.getContext('2d');
+  if (!ctx) throw new Error('tela');
+
+  const finestre = tratti.map(([da, fine]) => [Math.max(0, da - ASSESTAMENTO_S), da, fine] as const);
+  const inizio = Math.min(...finestre.map((f) => f[0])), fine = Math.max(...finestre.map((f) => f[2]));
+  const totale = finestre.reduce((n, f) => n + f[2] - f[0], 0) || 1;
+  // si parte dal fotogramma chiave prima del primo tratto e ci si ferma poco dopo l'ultimo (i B-frame arrivano dopo)
+  let primo = 0;
+  campioni.forEach((cm, i) => { if (cm.is_sync && cm.cts / ts - t0 <= inizio) primo = i; });
+
+  const fotogrammi: Fotogramma[] = [];
+  const pronti: VideoFrame[] = [];
+  let errore: unknown = null, fatto = 0, letti = 0;
+  let spostamento = 0, tLetto: number | null = null;
+  const lavora = () => {
+    while (pronti.length) {
+      const f = pronti.shift()!;
+      const t = f.timestamp / 1e6 - t0;
+      const finestra = finestre.find(([p, , e]) => t >= p - 1e-4 && t <= e + 1e-4);
+      if (finestra) {
+        if (tLetto == null || t <= tLetto) spostamento = Math.max(0, ultimoTs + 1000 - t * 1000);
+        tLetto = t;
+        let tms = Math.round(t * 1000 + spostamento);
+        if (tms <= ultimoTs) tms = ultimoTs + 1;
+        ultimoTs = tms;
+        ctx.setTransform(a * scala, b * scala, c * scala, d * scala, -minX * scala, -minY * scala);
+        ctx.drawImage(f, 0, 0, cw, ch);
+        const r = lm.detectForVideo(tela, tms);
+        const p = r.landmarks?.[0];
+        if (t >= finestra[1] - 1e-4) {
+          fotogrammi.push({ t, punti: p ? p.map((q) => ({ x: q.x * W, y: q.y * H, v: q.visibility ?? 1 })) : null });
+          letti++;
+        }
+        fatto = Math.max(fatto, t);
+        progresso(Math.min(1, Math.max(0, (fatto - inizio) / totale)));
+      }
+      f.close();
+    }
+  };
+  const dec = new VideoDecoder({ output: (f) => pronti.push(f), error: (e) => { errore = e; } });
+  dec.configure(config);
+  try {
+    for (let i = primo; i < campioni.length; i++) {
+      if (annulla.fermo) throw new Error('annullato');
+      if (errore) throw errore;
+      const cm = campioni[i];
+      if (cm.dts / ts - t0 > fine + 0.15) break;
+      dec.decode(new EncodedVideoChunk({ type: cm.is_sync ? 'key' : 'delta', timestamp: Math.round((cm.cts * 1e6) / ts), duration: Math.round((cm.duration * 1e6) / ts), data: cm.data! }));
+      lavora();
+      while (dec.decodeQueueSize > 4 && !errore) { await new Promise((r) => setTimeout(r, 0)); lavora(); }
+    }
+    // durante il flush si chiudono i fotogrammi man mano: il decoder ne tiene pochi in giro e senza si fermerebbe
+    let finito = false;
+    const svuota = dec.flush().finally(() => { finito = true; });
+    while (!finito && !errore) { await new Promise((r) => setTimeout(r, 0)); lavora(); }
+    await svuota;
+    lavora();
+    if (errore) throw errore;
+  } finally {
+    pronti.forEach((f) => f.close());
+    if (dec.state !== 'closed') dec.close();
+  }
+  fotogrammi.sort((x, y) => x.t - y.t);
+  progresso(1);
+  return { fotogrammi, larghezza: W, altezza: H, letti, codec };
+}
