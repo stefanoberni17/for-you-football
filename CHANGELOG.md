@@ -2,6 +2,12 @@
 
 Storico datato delle modifiche, spostato qui da `CLAUDE.md` il 25/9/2026 (review esterna: "changelog e architettura mescolati"). `CLAUDE.md` descrive com'è fatta l'app; qui c'è come ci si è arrivati. Le voci nuove vanno in cima, con la data e il numero di PR.
 
+## 2026-12-14 — Il movimento nei test di salto (PR #196)
+
+- **`lib/movimentoSalti.ts`** (Ste: «analizzare il movimento del ginocchio, oscillazione delle braccia per spingere su»): sui salti trovati da `analizzaTest`, di lato piega di ginocchio e anca, busto, braccia (dietro la spalla, allo stacco, quando passano le spalle davanti al corpo), ginocchio all'atterraggio; di fronte il ginocchio verso l'interno o l'esterno per gamba (destra e sinistra dalla posizione nell'immagine, su una gamba solo quella d'appoggio, trovata da sola); braccia e discesa del bacino in tutte e due. Di tre quarti niente angoli. Solo numeri nella pagina di prova (card «Il movimento», righe «Movimento ·» in «Copia i numeri»), niente consigli finché non ci sono le soglie. 5 test in `tests/movimentoSalti.test.ts`.
+- Provato sui video di Ste del 13/12 (13 video più IMG_1822), controllando lo scheletro disegnato sui fotogrammi: la gamba d'appoggio esce giusta in tutti e quattro i video su una gamba; drop jump con il bacino che scende 0,08-0,09 gambe e le braccia sopra le spalle 0,05-0,10" prima dello stacco; nell'atterraggio su una gamba la destra va verso l'interno (+6°), la sinistra no, come la destra meno stabile già vista. Tabella in `docs/analisi-video-proposta.md`.
+- La seconda prova di Ste su IMG_1822 dal file: 0,237 / 0,573 / 40 cm, come la prima (0,238): stabile.
+
 ## 2026-12-13 (notte) — I test di salto al rallentatore, e la ricerca sui test e la fascia (PR #196)
 
 - **Ricerca** (`docs/ricerca-test-salto-2026-12.md`, appunti in `docs/ricerca-test-salto-2026-12/note/`): drop jump e RSI, salto da fermo e pogo, una gamba e destra/sinistra, fascia e ritorno elastico, Secret of Athleticism e Weck Method, catena posteriore. Il punto per l'app: a 30 fotogrammi al secondo un fotogramma vale un sesto di un contatto da 0,2 s; le app validate riprendono a 120-240.

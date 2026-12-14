@@ -5,6 +5,7 @@ import { Camera, Circle, Copy, RotateCcw, Square, Upload } from 'lucide-react';
 import { alTempoVero, analizzaTest, trattiDaRileggere, type Fotogramma, unisciFotogrammi, avvisoRallentatore, fattoreRallentatore, letturaLati, segnali, stimaRallentamento, type RisultatoTest, type TestSalto } from '@/lib/analisiSalti';
 import type { VideoTracciato } from '@/lib/tracciamentoVideo';
 import { fpsDalFile } from '@/lib/fpsDalFile';
+import { analizzaMovimento, righeMovimento } from '@/lib/movimentoSalti';
 import { Banner, Button, Card, Chip, Testata } from '@/components/ui';
 
 /**
@@ -225,6 +226,8 @@ export default function ProvaTestVideoPage() {
   }, [risultato, scelti, lato]);
 
   const curva = useMemo(() => (tracciato ? segnali(alTempoVero(tracciato.fotogrammi, fattore)) : null), [tracciato, fattore]);
+  // il movimento (ginocchio, anca, busto, braccia) nei salti trovati: per ora solo numeri
+  const movimento = useMemo(() => (tracciato && risultato ? righeMovimento(analizzaMovimento(alTempoVero(tracciato.fotogrammi, fattore), risultato)) : []), [tracciato, risultato, fattore]);
 
   const testoCopia = () => {
     if (!risultato || !tracciato || !curva) return '';
@@ -239,6 +242,7 @@ export default function ProvaTestVideoPage() {
       ...r.salti.map((x, i) => `Salto ${i + 1}${inclusi[i] ? '' : ' (escluso)'}: stacco ${x.stacco.toFixed(3)} s · contatto ${x.contatto?.toFixed(3) ?? '-'} · volo ${x.volo.toFixed(3)} · altezza ${cm(x.altezza)} · RSI ${x.rsi?.toFixed(2) ?? '-'}${x.dubbio ? ` · dubbio: ${x.dubbio}` : ''}`),
       ...r.stabilita.map((x, i) => `Atterraggio ${i + 1} a ${x.atterraggio.toFixed(2)} s: oscillazione ${x.oscillazione.toFixed(1)} % · stabile dopo ${x.tempoStabile?.toFixed(2) ?? '-'} s`),
       `Avvisi: ${r.avvisi.join(' ') || '-'}`,
+      ...movimento.map((x) => `Movimento · ${x}`),
       `Telefono: ${navigator.userAgent}`,
       `Piede più basso sopra il pavimento (in gambe), tempo:valore: ${curva.t.map((t, i) => `${t.toFixed(3)}:${curva.h[i]?.toFixed(2) ?? '-'}`).join(' ')}`,
     ].join('\n');
@@ -382,6 +386,16 @@ export default function ProvaTestVideoPage() {
                   </li>
                 ))}
               </ul>
+            </Card>
+          )}
+
+          {movimento.length > 1 && (
+            <Card>
+              <p className="text-body-sm text-muted">Il movimento (solo numeri, per ora)</p>
+              <ul className="mt-2 space-y-2">
+                {movimento.map((x) => <li key={x} className="text-body-sm text-app">{x}</li>)}
+              </ul>
+              <p className="mt-2 text-caption text-muted">Piega 0° = gamba distesa. Polsi e bacino in lunghezze della gamba. Di lato: ginocchio, anca, busto, braccia; di fronte: ginocchio verso l&apos;interno (+) o l&apos;esterno (−).</p>
             </Card>
           )}
 

@@ -52,7 +52,7 @@ export const RIMBALZO_MAX_S = 0.8;
 // Indici di MediaPipe
 const ANCA_SX = 23, ANCA_DX = 24, CAV_SX = 27, CAV_DX = 28, TALL_SX = 29, TALL_DX = 30, PUNTA_SX = 31, PUNTA_DX = 32;
 
-const mediana = (x: number[]) => {
+export const mediana = (x: number[]) => {
   if (!x.length) return NaN;
   const s = [...x].sort((a, b) => a - b);
   const m = Math.floor(s.length / 2);

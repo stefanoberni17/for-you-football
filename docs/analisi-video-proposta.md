@@ -174,6 +174,32 @@ bene dopo. Prima versione nella pagina di prova (`letturaLati`): spinge meno →
 ma tiene peggio → stabilità di caviglia e anca, atterraggi; tutti e due → prima la stabilità, poi la forza.
 I saltelli bassi (pogo, 1808-1809) con il telefono a terra di fronte non si leggono ancora.
 
+**Il movimento nei salti (14/12, Ste: «analizzare il movimento del ginocchio, oscillazione delle braccia per spingere
+su, ecc. per dare consigli e utilizzare poi i dati per il coach»).** `lib/movimentoSalti.ts` misura sui salti già trovati
+quello che il telefono vede. Per ora solo numeri, nella pagina di prova (card «Il movimento» e «Copia i numeri»):
+- **Di lato:** quanto piega il ginocchio all'arrivo, al massimo e allo stacco; l'anca; il busto in avanti; le braccia
+  (quanto vanno dietro la spalla, quanto in alto allo stacco, quando passano le spalle salendo: di lato conta solo il
+  polso davanti al corpo, perché un braccio teso indietro è alto ma non spinge su); il ginocchio all'atterraggio.
+- **Di fronte:** il ginocchio verso l'interno (+) o l'esterno (−) visto di fronte, nel punto più basso del contatto e
+  dell'atterraggio, destra e sinistra dalla posizione nell'immagine (MediaPipe a volte scambia le etichette); nei salti
+  su una gamba solo la gamba d'appoggio, riconosciuta da sola (il piede alto per tutto il contatto). Le braccia e la
+  discesa del bacino si misurano anche di fronte.
+- Di tre quarti (spalle/busto tra 0,3 e 0,5) niente angoli: l'avviso dice di mettere il telefono di lato o di fronte.
+
+Sui video di Ste (quasi tutti di fronte; di lato solo 1811 e 1813), controllati sullo scheletro disegnato:
+
+| Video | Cosa esce |
+|---|---|
+| Drop jump 1822 (120 fps), 1816, 1817 | bacino che scende 0,08-0,09 gambe nel contatto (rimbalzo rigido), polsi sopra le spalle 0,05-0,10" prima dello stacco, ginocchia leggermente verso l'esterno (−2 / −11° nel contatto, −12 / −21° all'atterraggio) |
+| Drop jump su una gamba 1818, 1819 | gamba d'appoggio riconosciuta (destra, sinistra); ginocchio −5 / −6° nel contatto |
+| Salto da fermo 1806 | il bacino scende 0,23 gambe nel piegamento, braccia sopra le spalle 0,09" prima dello stacco |
+| Salto su una gamba di lato 1811 dx, 1813 sx | ginocchio piegato 76° e 91°, busto avanti 52-54°, braccia dietro la spalla 0,62 e 0,51 gambe, davanti sopra le spalle 0,07-0,09" prima dello stacco; all'atterraggio piega 67° e 87° |
+| Atterraggio su una gamba 1815 dx, 1814 sx | destra +6° (verso l'interno), sinistra −10°: torna con la destra meno stabile |
+
+Il salto da fermo 1807 (lontano, poca luce, cammina prima di saltare) dà −38° a destra: con il telefono lontano e
+poca luce gli angoli non valgono. I consigli («pieghi troppo», «usa le braccia», «il ginocchio va dentro») aspettano le
+soglie: dagli studi e decise da **Ste**. I dati andrebbero al preparatore del Corpo, non al Coach della testa.
+
 **Sicurezza.** La scheda del drop jump dice box da 30 a 50 cm: l'app chiede l'altezza e la tiene dentro un limite per
 livello (**Ste**: quale).
 
