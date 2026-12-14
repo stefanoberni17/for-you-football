@@ -31,8 +31,9 @@ e cosa resta da decidere. I punti marcati **Ste** sono decisioni sue.
     41). Sull'iPhone però Safari, anche a un quattordicesimo della velocità, consegna un fotogramma su quattro
     («33 su 129»): resta come ripiego;
   - ora i tratti dei salti si leggono dal file con WebCodecs (mp4box + `VideoDecoder`, tutti i fotogrammi con il loro
-    tempo, la rotazione del file applicata): nel browser simulato 125 su 125, uguale alla lettura completa. **Da
-    provare sull'iPhone**: se Safari decodifica l'HEVC del video a 120 con WebCodecs, «Copia i numeri» dice «dal file».
+    tempo, la rotazione del file applicata): nel browser simulato 125 su 125, uguale alla lettura completa. **Sull'iPhone
+    funziona** (14/12, IMG_1822: 130 su 130, contatto 0,238, volo 0,573, 40 cm; Safari passa il video della galleria
+    già convertito in H.264, sempre a 120). Il limite di un fotogramma a 60 sul contatto non c'è più.
   - Da non dimenticare: niente Risparmio energetico, pagina aperta durante l'analisi.
 - **L'analisi gira sul telefono del ragazzo**: niente costi di AI, niente server. I video **non si conservano**:
   si salvano i numeri e 2-3 fotogrammi segnati.
