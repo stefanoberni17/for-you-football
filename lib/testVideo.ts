@@ -113,21 +113,29 @@ export function valoreTesto(t: TestVideo, v: number): string {
 
 /** Il controllo prima di registrare, sull'anteprima: tutto il corpo dentro, non troppo lontano, di lato o di fronte */
 export const INQUADRATURA_MARGINE = 0.02;
-export const INQUADRATURA_ALTEZZA_MIN = 0.35;
-export interface Inquadratura { ok: boolean; frase: string }
+/** Dalla testa ai piedi almeno così dell'altezza dell'immagine: nei video di Ste del 13/12 l'analisi andava già al 24 %, sotto (1807, 23 %) no */
+export const INQUADRATURA_ALTEZZA_MIN = 0.25;
+/** `frase` si legge sullo schermo, `voce` si dice ad alta voce: chi si mette in posizione è lontano e lo schermo non
+ *  lo guarda (Ste, 14/12), quindi la voce parla dal suo punto di vista (si sposta lui, non il telefono) */
+export interface Inquadratura { ok: boolean; frase: string; voce: string }
 export function controlloInquadratura(p: Punto[] | null, W: number, H: number, vista: 'lato' | 'fronte'): Inquadratura {
-  if (!p) return { ok: false, frase: 'Non ti vedo: mettiti davanti al telefono, tutto intero.' };
+  const no = (frase: string, voce: string): Inquadratura => ({ ok: false, frase, voce });
+  if (!p) return no('Non ti vedo: mettiti davanti al telefono, tutto intero.', 'Non ti vedo. Mettiti davanti al telefono.');
   const testa = p[0], piedi = [p[27], p[28], p[29], p[30], p[31], p[32]];
   const visibili = piedi.filter((q) => q.v >= 0.5);
-  if (visibili.length < 3) return { ok: false, frase: 'Non vedo bene i piedi: allontana il telefono o inclinalo un po\' più giù.' };
+  if (visibili.length < 3) return no('Non vedo bene i piedi: allontanati o inclina il telefono più giù.', 'Non vedo i piedi. Fai un passo indietro.');
   const yPiedi = Math.max(...visibili.map((q) => q.y));
-  if (yPiedi > H * (1 - INQUADRATURA_MARGINE)) return { ok: false, frase: 'I piedi escono in basso: allontana il telefono o inclinalo più giù.' };
-  if (testa.v >= 0.5 && testa.y < H * INQUADRATURA_MARGINE) return { ok: false, frase: 'La testa esce in alto: allontana il telefono.' };
+  if (yPiedi > H * (1 - INQUADRATURA_MARGINE)) return no('I piedi escono in basso: allontanati o inclina il telefono più giù.', 'I piedi escono. Fai un passo indietro.');
+  if (testa.v >= 0.5 && testa.y < H * INQUADRATURA_MARGINE) return no('La testa esce in alto: allontanati.', 'La testa esce. Fai un passo indietro.');
   const xs = [0, 11, 12, 23, 24, 27, 28, 29, 30, 31, 32].map((i) => p[i]).filter((q) => q.v >= 0.5).map((q) => q.x);
-  if (Math.min(...xs) < W * INQUADRATURA_MARGINE || Math.max(...xs) > W * (1 - INQUADRATURA_MARGINE)) return { ok: false, frase: 'Esci di lato: mettiti al centro dell\'inquadratura.' };
-  if (testa.v >= 0.5 && (yPiedi - testa.y) / H < INQUADRATURA_ALTEZZA_MIN) return { ok: false, frase: 'Sei lontano: avvicinati un po\' al telefono.' };
+  if (Math.min(...xs) < W * INQUADRATURA_MARGINE || Math.max(...xs) > W * (1 - INQUADRATURA_MARGINE)) {
+    // la fotocamera dietro non specchia: la parte sinistra dell'immagine è la destra di chi è inquadrato
+    const aSinistraNellImmagine = (Math.min(...xs) + Math.max(...xs)) / 2 < W / 2;
+    return no('Esci di lato: mettiti al centro dell\'inquadratura.', `Esci dall'inquadratura. Spostati alla tua ${aSinistraNellImmagine ? 'sinistra' : 'destra'}.`);
+  }
+  if (testa.v >= 0.5 && (yPiedi - testa.y) / H < INQUADRATURA_ALTEZZA_MIN) return no('Sei lontano: avvicinati un po\' al telefono.', 'Sei lontano. Avvicinati di un passo.');
   const v = vistaDi([{ t: 0, punti: p }]).vista;
-  if (vista === 'lato' && v !== 'lato') return { ok: false, frase: 'Girati di lato rispetto al telefono.' };
-  if (vista === 'fronte' && v !== 'fronte') return { ok: false, frase: 'Mettiti di fronte al telefono.' };
-  return { ok: true, frase: `Pronto: ti vedo tutto, ${vista === 'lato' ? 'di lato' : 'di fronte'}.` };
+  if (vista === 'lato' && v !== 'lato') return no('Girati di lato rispetto al telefono.', 'Girati di lato.');
+  if (vista === 'fronte' && v !== 'fronte') return no('Mettiti di fronte al telefono.', 'Girati verso il telefono.');
+  return { ok: true, frase: `Pronto: ti vedo tutto, ${vista === 'lato' ? 'di lato' : 'di fronte'}.`, voce: 'Ti vedo. Resta lì.' };
 }

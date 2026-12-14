@@ -141,5 +141,8 @@ describe('controllo dell\'inquadratura prima di registrare', () => {
     expect(controlloInquadratura(p, 400, 600, 'fronte').frase).toContain('piedi escono');
     expect(controlloInquadratura(p.map((q) => ({ ...q, y: q.y + 1000 })), 400, 3000, 'fronte').frase).toContain('lontano');
     expect(controlloInquadratura(null, 400, 700, 'fronte').ok).toBe(false);
+    // la voce parla dal punto di vista di chi è lontano: si sposta lui
+    expect(controlloInquadratura(p, 400, 600, 'fronte').voce).toContain('passo indietro');
+    expect(controlloInquadratura(p.map((q) => ({ ...q, x: q.x - 145 })), 400, 700, 'fronte').voce).toContain('alla tua sinistra');
   });
 });

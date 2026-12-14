@@ -13,6 +13,33 @@ import { controlloInquadratura, type Inquadratura } from '@/lib/testVideo';
 const CONTO_SECONDI = 5;
 /** Il controllo dell'inquadratura sull'anteprima, ogni tanto (ms) */
 const CONTROLLO_OGNI_MS = 600;
+/** La guida a voce (14/12, Ste: «uno mentre posiziona il telefono non guarda lo schermo»): ti vede bene per così (ms)
+ *  di fila → parte il conto alla rovescia da solo */
+const GUIDA_OK_MS = 2000;
+/** Quante volte di fila il controllo deve vedere la stessa cosa prima che la voce la dica */
+const GUIDA_CONFERME = 2;
+/** La stessa indicazione si ripete dopo così (ms), una nuova si dice subito */
+const GUIDA_RIPETI_MS = 4500;
+/** Dopo così (ms) senza mai vederti bene la guida si ferma e lo dice */
+const GUIDA_MAX_MS = 90000;
+/** Se il controllo non risponde (il modello non si carica) dopo così (ms) si parte lo stesso */
+const GUIDA_SENZA_CONTROLLO_MS = 12000;
+
+/** Una frase ad alta voce, in italiano. Una correzione interrompe quella prima; con `coda` aspetta che finisca
+ *  (la frase d'inizio non va tagliata da «Ti vedo») */
+function parla(testo: string, coda = false) {
+  try {
+    const s = window.speechSynthesis;
+    if (!s) return;
+    if (!coda) s.cancel();
+    const u = new SpeechSynthesisUtterance(testo);
+    u.lang = 'it-IT';
+    u.rate = 1.05;
+    const voce = s.getVoices().find((v) => v.lang?.toLowerCase().startsWith('it'));
+    if (voce) u.voice = voce;
+    s.speak(u);
+  } catch { /* senza voce */ }
+}
 
 export default function RegistraVideo({ onVideo, secondi = 10, vista, prova = false, etichetta }: {
   onVideo: (f: File, nota: string) => void;
@@ -25,7 +52,7 @@ export default function RegistraVideo({ onVideo, secondi = 10, vista, prova = fa
   etichetta?: string;
 }) {
   const REGISTRAZIONE_SECONDI = secondi;
-  const [stato, setStato] = useState<'chiusa' | 'apro' | 'pronta' | 'conto' | 'registro' | 'errore'>('chiusa');
+  const [stato, setStato] = useState<'chiusa' | 'apro' | 'pronta' | 'guida' | 'conto' | 'registro' | 'errore'>('chiusa');
   const [conto, setConto] = useState(0);
   const [torcia, setTorcia] = useState(false);
   const [restano, setRestano] = useState(0);
@@ -53,7 +80,7 @@ export default function RegistraVideo({ onVideo, secondi = 10, vista, prova = fa
   // il controllo dell'inquadratura sull'anteprima (14/12): corpo tutto dentro, di lato o di fronte. Anche durante il
   // conto alla rovescia, così chi si sta mettendo in posizione sente se va bene
   useEffect(() => {
-    if (!vista || (stato !== 'pronta' && stato !== 'conto')) return;
+    if (!vista || (stato !== 'pronta' && stato !== 'guida' && stato !== 'conto')) return;
     let vivo = true, giro: ReturnType<typeof setTimeout> | null = null;
     const controlla = async () => {
       const v = videoRef.current;
@@ -68,6 +95,63 @@ export default function RegistraVideo({ onVideo, secondi = 10, vista, prova = fa
     controlla();
     return () => { vivo = false; if (giro) clearTimeout(giro); };
   }, [stato, vista]);
+
+  // La guida a voce: dice cosa sistemare (dal punto di vista di chi è lontano), accende la luce del flash quando ti
+  // vede bene (la fotocamera dietro guarda te, quindi la luce la vedi) e dopo 2 secondi buoni parte da sola
+  // `ultima`/`volte`: una cosa si dice (e la partenza si annulla) solo se il controllo la vede due volte di fila, così un
+  // fotogramma letto male non fa cambiare idea alla voce
+  const guida = useRef({ da: 0, okDa: null as number | null, detto: '', quando: 0, luce: false, ultima: '', volte: 0 });
+  const luce = (accesa: boolean) => {
+    const g = guida.current, track = streamRef.current?.getVideoTracks()[0];
+    if (!track || !torcia || g.luce === accesa) return;
+    g.luce = accesa;
+    track.applyConstraints({ advanced: [{ torch: accesa } as MediaTrackConstraintSet] }).catch(() => {});
+  };
+  useEffect(() => {
+    if (stato !== 'guida') return;
+    const g = guida.current, ora = Date.now();
+    if (!inquadratura) {
+      if (ora - g.da > GUIDA_SENZA_CONTROLLO_MS) { parla('Parto lo stesso.'); luce(false); avviaConto(); }
+      return;
+    }
+    const chiave = inquadratura.ok ? 'ok' : inquadratura.voce;
+    if (chiave === g.ultima) g.volte++; else { g.ultima = chiave; g.volte = 1; }
+    const stabile = g.volte >= GUIDA_CONFERME;
+    if (inquadratura.ok) {
+      if (g.okDa == null) {
+        if (!stabile) return;
+        g.okDa = ora;
+        luce(true);
+        bip(90, 1320); setTimeout(() => bip(90, 1320), 160);
+        parla(inquadratura.voce, true); g.detto = inquadratura.voce; g.quando = ora;
+      } else if (ora - g.okDa >= GUIDA_OK_MS) { luce(false); parla(`Perfetto. Parto tra ${CONTO_SECONDI}.`, true); avviaConto(); }
+      return;
+    }
+    if (ora - g.da > GUIDA_MAX_MS) { parla('Non ti vedo bene. Torna al telefono.'); luce(false); setStato('pronta'); return; }
+    if (!stabile) return;
+    g.okDa = null;
+    luce(false);
+    if (inquadratura.voce !== g.detto || ora - g.quando > GUIDA_RIPETI_MS) { parla(inquadratura.voce); g.detto = inquadratura.voce; g.quando = ora; }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [inquadratura, stato]);
+  // se la guida non riceve controlli (il modello non si carica) si parte lo stesso dopo un po'
+  const ultimaInq = useRef<Inquadratura | null>(null);
+  useEffect(() => { ultimaInq.current = inquadratura; }, [inquadratura]);
+  useEffect(() => {
+    if (stato !== 'guida') return;
+    const t = setTimeout(() => { if (!ultimaInq.current) { parla('Parto lo stesso.'); avviaConto(); } }, GUIDA_SENZA_CONTROLLO_MS + 500);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [stato]);
+
+  /** Il tocco su «Avvia» con la guida: sblocca suono e voce (iPhone vuole un gesto), poi metti giù il telefono */
+  const avviaGuida = () => {
+    try { audio.current = audio.current ?? new AudioContext(); audio.current.resume().catch(() => {}); } catch { /* senza suono */ }
+    guida.current = { da: Date.now(), okDa: null, detto: '', quando: 0, luce: false, ultima: '', volte: 0 };
+    setInquadratura(null);
+    parla('Metti giù il telefono e vai in posizione. Ti dico io cosa sistemare.');
+    setStato('guida');
+  };
 
   const apri = async (bassaRis = bassa) => {
     setStato('apro'); setMessaggio(''); setAnteprima(null);
@@ -138,7 +222,7 @@ export default function RegistraVideo({ onVideo, secondi = 10, vista, prova = fa
     } catch { /* senza suono */ }
   };
 
-  const avvia = () => {
+  const avviaConto = () => {
     const stream = streamRef.current;
     if (!stream || typeof MediaRecorder === 'undefined') { setMessaggio('Questo browser non sa registrare il video.'); setStato('errore'); return; }
     try { audio.current = audio.current ?? new AudioContext(); audio.current.resume().catch(() => {}); } catch { /* senza suono */ }
@@ -192,11 +276,12 @@ export default function RegistraVideo({ onVideo, secondi = 10, vista, prova = fa
     recRef.current = rec;
     rec.start();
     setStato('registro');
+    if (vista) setTimeout(() => parla('Via.'), 50);
     // si ferma da sola: chi fa il test è lontano dal telefono
     for (let k = 0; k <= REGISTRAZIONE_SECONDI; k++) {
       timer.current.push(setTimeout(() => setRestano(REGISTRAZIONE_SECONDI - k), k * 1000));
     }
-    timer.current.push(setTimeout(() => { if (rec.state === 'recording') { lampo(150); bip(300, 660); rec.stop(); } }, REGISTRAZIONE_SECONDI * 1000));
+    timer.current.push(setTimeout(() => { if (rec.state === 'recording') { lampo(150); bip(300, 660); rec.stop(); if (vista) parla('Fatto. Puoi tornare al telefono.'); } }, REGISTRAZIONE_SECONDI * 1000));
   };
 
   if (stato === 'chiusa' || stato === 'errore') {
@@ -210,6 +295,11 @@ export default function RegistraVideo({ onVideo, secondi = 10, vista, prova = fa
   return (
     <Card>
       <video ref={videoRef} playsInline muted autoPlay className="w-full rounded-btn bg-black" />
+      {stato === 'guida' && (
+        <p className="mt-2 rounded-btn bg-surface-2 px-3 py-2 text-body text-app">
+          Ti guido a voce. Quando ti vedo bene {torcia ? 'si accende la luce del flash, ' : ''}senti due bip e dopo 2 secondi parte il conto alla rovescia.
+        </p>
+      )}
       {vista && stato !== 'apro' && stato !== 'registro' && (
         <p className={`mt-2 rounded-btn px-3 py-2 text-body font-semibold ${inquadratura?.ok ? 'bg-forest-500/15 text-forest-300' : 'bg-warning/15 text-warning'}`}>
           {inquadratura?.frase ?? 'Controllo l\'inquadratura…'}
@@ -232,17 +322,23 @@ export default function RegistraVideo({ onVideo, secondi = 10, vista, prova = fa
       )}
       {stato === 'conto' && <p className="mt-2 text-center font-display text-display font-bold tabular-nums text-app">{conto}</p>}
       <p className="mt-1 text-caption text-muted">
-        Telefono fermo e appoggiato, tutto il corpo e i piedi dentro, tanta luce (con poca luce il telefono rallenta). Premi Avvia e
-        mettiti in posizione: {torcia ? 'il flash lampeggia' : 'un bip suona'} a ogni secondo, {torcia ? 'un lampo lungo' : 'un bip lungo'} quando parte.
-        Si ferma da sola dopo {REGISTRAZIONE_SECONDI} secondi e il video va all&apos;analisi.
+        {vista
+          ? <>Premi Avvia, appoggia il telefono e vai in posizione: ti dico a voce cosa sistemare (tieni la suoneria attiva e il volume alto). Quando ti vedo bene parte da solo, con {torcia ? 'un lampo' : 'un bip'} a ogni secondo e {torcia ? 'uno lungo' : 'uno lungo'} quando registra. Si ferma dopo {REGISTRAZIONE_SECONDI} secondi e il video va all&apos;analisi.</>
+          : <>Telefono fermo e appoggiato, tutto il corpo e i piedi dentro, tanta luce (con poca luce il telefono rallenta). Premi Avvia e
+            mettiti in posizione: {torcia ? 'il flash lampeggia' : 'un bip suona'} a ogni secondo, {torcia ? 'un lampo lungo' : 'un bip lungo'} quando parte.
+            Si ferma da sola dopo {REGISTRAZIONE_SECONDI} secondi e il video va all&apos;analisi.</>}
       </p>
       <div className="mt-3 flex gap-2">
         {stato === 'registro'
           ? <Button variant="primary" fullWidth icon={<Square size={18} />} onClick={() => recRef.current?.stop()}>Ferma e analizza ({restano}&quot;)</Button>
-          : <Button variant="primary" fullWidth icon={<Circle size={18} />} disabled={stato !== 'pronta'} onClick={avvia}>
-              {stato === 'conto' ? `Parte tra ${conto}…` : `Avvia (parte tra ${CONTO_SECONDI} secondi)`}
-            </Button>}
-        <Button variant="ghost" onClick={() => { if (recRef.current?.state === 'recording') { recRef.current.onstop = null; recRef.current.stop(); } setStato('chiusa'); chiudi(); }}>Chiudi</Button>
+          : vista
+            ? <Button variant="primary" fullWidth icon={<Circle size={18} />} disabled={stato !== 'pronta'} onClick={avviaGuida}>
+                {stato === 'conto' ? `Parte tra ${conto}…` : stato === 'guida' ? 'Ti sto guardando…' : 'Avvia, ti guido a voce'}
+              </Button>
+            : <Button variant="primary" fullWidth icon={<Circle size={18} />} disabled={stato !== 'pronta'} onClick={avviaConto}>
+                {stato === 'conto' ? `Parte tra ${conto}…` : `Avvia (parte tra ${CONTO_SECONDI} secondi)`}
+              </Button>}
+        <Button variant="ghost" onClick={() => { try { window.speechSynthesis?.cancel(); } catch { /* niente */ } luce(false); if (recRef.current?.state === 'recording') { recRef.current.onstop = null; recRef.current.stop(); } setStato('chiusa'); chiudi(); }}>Chiudi</Button>
       </div>
     </Card>
   );
