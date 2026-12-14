@@ -251,7 +251,7 @@ function TestVideoPage() {
             </ol>
           </Card>
           {fase === 'errore' && <Banner tone="danger" title="Analisi non riuscita">{errore}</Banner>}
-          <RegistraVideo secondi={test.secondi} vista={test.vista} etichetta="Registra con l'app" onVideo={(f) => usaVideo(f, true)} />
+          <RegistraVideo secondi={test.secondi} vista={test.vista} spazio={test.spazio} etichetta="Registra con l'app" onVideo={(f) => usaVideo(f, true)} />
           <label className="block">
             <input type="file" accept="video/*" className="sr-only" onChange={(e) => { usaVideo(e.target.files?.[0], false); e.target.value = ''; }} />
             <span className="flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-btn bg-surface-2 px-5 text-body font-semibold text-app">

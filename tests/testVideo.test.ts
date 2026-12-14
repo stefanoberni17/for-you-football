@@ -145,4 +145,19 @@ describe('controllo dell\'inquadratura prima di registrare', () => {
     expect(controlloInquadratura(p, 400, 600, 'fronte').voce).toContain('passo indietro');
     expect(controlloInquadratura(p.map((q) => ({ ...q, x: q.x - 145 })), 400, 700, 'fronte').voce).toContain('alla tua sinistra');
   });
+
+  it('nei salti chiede spazio sopra la testa e sotto i piedi (si viene avanti e si sale)', async () => {
+    const { controlloInquadratura, testVideoById } = await import('@/lib/testVideo');
+    const drop = testVideoById('drop_jump')!.spazio!;
+    // corpo di 572 su 700: ci sta, ma per il drop jump non c'è spazio
+    expect(controlloInquadratura(fronte(), 400, 700, 'fronte').ok).toBe(true);
+    const stretto = controlloInquadratura(fronte(), 400, 700, 'fronte', drop);
+    expect(stretto.ok).toBe(false);
+    expect(stretto.voce).toContain('passo indietro');
+    // più lontano (corpo più piccolo, spazio sopra e sotto): va
+    const lontano = fronte().map((q) => ({ ...q, y: q.y + 200 }));
+    expect(controlloInquadratura(lontano, 400, 1100, 'fronte', drop).ok).toBe(true);
+    // equilibrio e caviglia non ne hanno bisogno
+    expect(testVideoById('equilibrio')!.spazio).toBeUndefined();
+  });
 });

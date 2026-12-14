@@ -14,6 +14,7 @@ Storico datato delle modifiche, spostato qui da `CLAUDE.md` il 25/9/2026 (review
 - **`lib/analisiVideoClient.ts`**: l'analisi dei salti (lettura veloce, rilettura con il modello grande, tempi al vero) tolta dalla pagina di prova e condivisa; equilibrio e caviglia con una lettura sola a 10-15 fotogrammi al secondo e il video al doppio (`fpsMax`, `velocita` in `tracciaVideo`).
 - `GET /api/training/test?video=1` (i propri risultati dal video), lo storico del Campo che li chiama per nome («Mobilità della caviglia (dal video, destra)»).
 - Provato nel browser del server con i video di Ste convertiti in H.264: IMG_1822 (drop jump) RSI 1,82, 0,23 s a terra, 42 cm (dal suo iPhone 1,70 / 0,237 / 40), 4' 21" di analisi senza GPU; caviglia ed equilibrio girano dall'inizio alla fine su video di salti (senza video veri di quei test i numeri non dicono niente). 8 test nuovi in `tests/testVideo.test.ts`.
+- **Spazio per i salti** (Ste: «nei salti di fronte dalla partenza uno cade in avanti e salta in alto, quindi prende più inquadratura»): nei test di salto il controllo vuole spazio libero sopra la testa e sotto i piedi nella posizione di partenza (drop jump 0,3 e 0,25 altezze del corpo, atterraggio 0,2 e 0,25, salto su una gamba 0,25 e 0,1, pogo 0,15 e 0,05); se manca la voce dice «Per il salto serve più spazio. Fai un passo indietro.» Il drop jump di Ste (IMG_1822) partiva con 0,62 sopra e 0,88 sotto.
 
 ## 2026-12-14 — Il movimento nei test di salto (PR #196)
 

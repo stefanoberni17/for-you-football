@@ -36,35 +36,41 @@ export interface TestVideo {
   salto: TestSalto | null;
   /** servono i tempi a terra giusti: meglio 60 fotogrammi al secondo o il Rallentatore */
   tempiFini: boolean;
+  /** lo spazio libero da lasciare sopra la testa e sotto i piedi nella posizione di partenza, in altezze del corpo
+   *  (14/12, Ste: «nei salti di fronte dalla partenza uno cade in avanti e salta in alto, quindi prende più
+   *  inquadratura»): verso il telefono diventa più grande, in volo la testa sale, scendendo dal box i piedi scendono */
+  spazio?: SpazioSalto;
 }
+
+export interface SpazioSalto { sopra: number; sotto: number }
 
 const TELEFONO_A_TERRA = 'Appoggia il telefono a terra (contro una scarpa o una borraccia), in verticale';
 
 export const TEST_VIDEO: TestVideo[] = [
   {
     id: 'drop_jump', distanza: '2-3 metri', nome: 'Drop jump', cosa: 'Quanto torni su per ogni frazione di secondo a terra: la molla delle gambe.',
-    vista: 'fronte', perLato: false, secondi: 15, salto: 'drop_jump', tempiFini: true,
-    telefono: `${TELEFONO_A_TERRA}, di fronte a te a 2-3 metri. Box e piedi sempre dentro.`,
-    passi: ['Sali su un box di 30 cm, mani sui fianchi.', 'Scendi con un passo, senza saltare giù.', 'Appena tocchi terra rimbalza in alto: il meno possibile a terra, il più in alto possibile.', 'Rifallo 3 volte, con qualche secondo tra uno e l\'altro.'],
+    vista: 'fronte', perLato: false, secondi: 15, salto: 'drop_jump', tempiFini: true, spazio: { sopra: 0.3, sotto: 0.25 },
+    telefono: `${TELEFONO_A_TERRA}, di fronte a te a 2-3 metri. Box e piedi sempre dentro, e spazio sopra la testa: scendendo vieni verso il telefono e poi salti.`,
+    passi: ['Sali su un box di 30 cm, mani sui fianchi: la voce ti controlla lì, nella posizione di partenza.', 'Scendi con un passo, senza saltare giù.', 'Appena tocchi terra rimbalza in alto: il meno possibile a terra, il più in alto possibile.', 'Rifallo 3 volte, con qualche secondo tra uno e l\'altro.'],
     misura: { nome: 'RSI', unita: '', verso: 'max', decimali: 2, leggi: 'Altezza del salto diviso il tempo a terra: più alto è meglio.' },
   },
   {
     id: 'pogo', distanza: '2-3 metri', nome: 'Pogo', cosa: 'Rigidità ed elasticità di caviglia e piede: quanto rimbalzi e quanto tieni.',
-    vista: 'lato', perLato: false, secondi: 12, salto: 'pogo', tempiFini: true,
+    vista: 'lato', perLato: false, secondi: 12, salto: 'pogo', tempiFini: true, spazio: { sopra: 0.15, sotto: 0.05 },
     telefono: `${TELEFONO_A_TERRA}, di lato a 2-3 metri. Tutto il corpo dentro.`,
     passi: ['Mani sui fianchi, ginocchia quasi tese.', 'Saltelli sulle punte, il più rapidi e alti possibile, 15-20 di fila.', 'Il tallone non tocca terra: la molla è la caviglia.'],
     misura: { nome: 'RSI medio', unita: '', verso: 'max', decimali: 2, leggi: 'Quanto torni su per ogni frazione di secondo a terra, in media: più alto è meglio.' },
   },
   {
     id: 'salto_una_gamba', distanza: '2-3 metri', nome: 'Salto su una gamba', cosa: 'La spinta di ogni gamba, destra contro sinistra.',
-    vista: 'fronte', perLato: true, secondi: 15, salto: 'salto_una_gamba', tempiFini: false,
-    telefono: `${TELEFONO_A_TERRA}, di fronte a te a 2-3 metri.`,
+    vista: 'fronte', perLato: true, secondi: 15, salto: 'salto_una_gamba', tempiFini: false, spazio: { sopra: 0.25, sotto: 0.1 },
+    telefono: `${TELEFONO_A_TERRA}, di fronte a te a 2-3 metri, con spazio sopra la testa per il salto.`,
     passi: ['Su una gamba sola, mani sui fianchi.', 'Salta in alto sul posto 3 volte, con una pausa tra uno e l\'altro.', 'Poi un altro video con l\'altra gamba.'],
     misura: { nome: 'salto migliore', unita: 'cm', verso: 'max', decimali: 0, leggi: 'Calcolato dal tempo in volo.' },
   },
   {
     id: 'atterraggio_una_gamba', distanza: '2-3 metri', nome: 'Atterraggio su una gamba', cosa: 'Il controllo all\'atterraggio di ogni gamba: quanto oscilli e quanto ci metti a fermarti.',
-    vista: 'fronte', perLato: true, secondi: 15, salto: 'atterraggio_una_gamba', tempiFini: false,
+    vista: 'fronte', perLato: true, secondi: 15, salto: 'atterraggio_una_gamba', tempiFini: false, spazio: { sopra: 0.2, sotto: 0.25 },
     telefono: `${TELEFONO_A_TERRA}, di fronte a te a 2-3 metri. Box e piedi sempre dentro.`,
     passi: ['Sali su un box di 30 cm.', 'Scendi e atterra su una gamba sola, tieni la posizione 3 secondi.', 'Rifallo 3 volte, poi un altro video con l\'altra gamba.'],
     misura: { nome: 'oscillazione', unita: '%', verso: 'min', decimali: 1, leggi: 'Quanto si muove il bacino dopo l\'atterraggio, in % della gamba: più basso è meglio.' },
@@ -118,7 +124,7 @@ export const INQUADRATURA_ALTEZZA_MIN = 0.25;
 /** `frase` si legge sullo schermo, `voce` si dice ad alta voce: chi si mette in posizione è lontano e lo schermo non
  *  lo guarda (Ste, 14/12), quindi la voce parla dal suo punto di vista (si sposta lui, non il telefono) */
 export interface Inquadratura { ok: boolean; frase: string; voce: string }
-export function controlloInquadratura(p: Punto[] | null, W: number, H: number, vista: 'lato' | 'fronte'): Inquadratura {
+export function controlloInquadratura(p: Punto[] | null, W: number, H: number, vista: 'lato' | 'fronte', spazio?: SpazioSalto): Inquadratura {
   const no = (frase: string, voce: string): Inquadratura => ({ ok: false, frase, voce });
   if (!p) return no('Non ti vedo: mettiti davanti al telefono, tutto intero.', 'Non ti vedo. Mettiti davanti al telefono.');
   const testa = p[0], piedi = [p[27], p[28], p[29], p[30], p[31], p[32]];
@@ -134,6 +140,13 @@ export function controlloInquadratura(p: Punto[] | null, W: number, H: number, v
     return no('Esci di lato: mettiti al centro dell\'inquadratura.', `Esci dall'inquadratura. Spostati alla tua ${aSinistraNellImmagine ? 'sinistra' : 'destra'}.`);
   }
   if (testa.v >= 0.5 && (yPiedi - testa.y) / H < INQUADRATURA_ALTEZZA_MIN) return no('Sei lontano: avvicinati un po\' al telefono.', 'Sei lontano. Avvicinati di un passo.');
+  // nei salti serve spazio intorno: dalla partenza si viene verso il telefono e si sale. Un passo indietro aiuta sia
+  // sopra sia sotto (il telefono a terra guarda in su: allontanandosi la testa scende e i piedi salgono nell'immagine)
+  if (spazio && testa.v >= 0.5) {
+    const corpo = yPiedi - testa.y;
+    const manca = testa.y < spazio.sopra * corpo || H - yPiedi < spazio.sotto * corpo;
+    if (manca) return no('Nel salto usciresti dall\'inquadratura: fai un passo indietro, serve spazio sopra la testa e sotto i piedi.', 'Per il salto serve più spazio. Fai un passo indietro.');
+  }
   const v = vistaDi([{ t: 0, punti: p }]).vista;
   if (vista === 'lato' && v !== 'lato') return no('Girati di lato rispetto al telefono.', 'Girati di lato.');
   if (vista === 'fronte' && v !== 'fronte') return no('Mettiti di fronte al telefono.', 'Girati verso il telefono.');

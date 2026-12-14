@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Camera, Circle, Square } from 'lucide-react';
 import { Banner, Button, Card, Chip } from '@/components/ui';
-import { controlloInquadratura, type Inquadratura } from '@/lib/testVideo';
+import { controlloInquadratura, type Inquadratura, type SpazioSalto } from '@/lib/testVideo';
 
 /**
  * La fotocamera dell'app (13/12, Ste: «per l'app non è meglio registrare direttamente in app?»). Chiede al browser
@@ -41,12 +41,14 @@ function parla(testo: string, coda = false) {
   } catch { /* senza voce */ }
 }
 
-export default function RegistraVideo({ onVideo, secondi = 10, vista, prova = false, etichetta }: {
+export default function RegistraVideo({ onVideo, secondi = 10, vista, spazio, prova = false, etichetta }: {
   onVideo: (f: File, nota: string) => void;
   /** quanto dura la registrazione: si ferma da sola */
   secondi?: number;
   /** con la vista il telefono controlla prima di partire che il corpo sia tutto dentro, di lato o di fronte */
   vista?: 'lato' | 'fronte';
+  /** nei salti lo spazio da lasciare sopra la testa e sotto i piedi (`TestVideo.spazio`) */
+  spazio?: SpazioSalto;
   /** la pagina di prova: fotogrammi, risoluzione e conteggi a vista */
   prova?: boolean;
   etichetta?: string;
@@ -88,13 +90,13 @@ export default function RegistraVideo({ onVideo, secondi = 10, vista, prova = fa
         const mod = await import('@/lib/tracciamentoVideo');
         if (!vivo || !v) return;
         const p = await mod.posaDalVivo(v);
-        if (vivo && v.videoWidth) setInquadratura(controlloInquadratura(p, v.videoWidth, v.videoHeight, vista));
+        if (vivo && v.videoWidth) setInquadratura(controlloInquadratura(p, v.videoWidth, v.videoHeight, vista, spazio));
       } catch { /* senza controllo */ }
       if (vivo) giro = setTimeout(controlla, CONTROLLO_OGNI_MS);
     };
     controlla();
     return () => { vivo = false; if (giro) clearTimeout(giro); };
-  }, [stato, vista]);
+  }, [stato, vista, spazio]);
 
   // La guida a voce: dice cosa sistemare (dal punto di vista di chi è lontano), accende la luce del flash quando ti
   // vede bene (la fotocamera dietro guarda te, quindi la luce la vedi) e dopo 2 secondi buoni parte da sola
