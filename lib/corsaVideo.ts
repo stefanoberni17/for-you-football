@@ -32,6 +32,8 @@ export const FERMO_MS = 0.5;
 export const BUCO_MAX_S = 0.2;
 /** La curva della partenza: lo scarto medio oltre questo vuol dire che la corsa non si legge bene */
 export const SCARTO_MAX_M = 0.15;
+/** Nel secondo prima della partenza il bacino si è spostato di così dal punto di partenza (un passo o un caricamento all'indietro) */
+export const INDIETRO_M = 0.15;
 /** Sotto questi fotogrammi al secondo i tempi sono indicativi */
 export const FPS_PRECISI = 50;
 
@@ -223,6 +225,9 @@ export function analizzaCorsa(tipo: TestCorsa, fotogrammi: Fotogramma[], coni: C
   if (!partenza) { avvisi.unshift('La corsa non si legge bene: riprova con il telefono più fermo e tutti i cinesini dentro.'); return { ...vuoto, passaggi, avvisi }; }
   if (partenza.scarto > SCARTO_MAX_M) avvisi.push('La corsa si legge male (il telefono si muove o ti perdo di vista): i tempi sono indicativi.');
   if (fermo < metri[0] - 1.5 || fermo > metri[0] + 1) avvisi.push('Non sei partito dal primo cinesino: i tempi non valgono per 5 e 10 m.');
+  // un passo o un caricamento all'indietro prima di partire: il tempo parte dal primo movimento in avanti
+  const prima = serie.filter((q) => q.t >= partenza.t0 - 1 && q.t <= partenza.t0).map((q) => q.s);
+  if (prima.length && Math.max(...prima.map((x) => Math.abs(x - fermo))) > INDIETRO_M) avvisi.push('Prima di partire ti sei mosso, avanti o indietro: il tempo parte dal primo movimento in avanti. Stai fermo un secondo e parti senza caricare all\'indietro.');
   const dal = passaggi.map((p) => ({ m: p.m, t: p.t - partenza.t0 })).filter((p) => p.m > metri[0]);
   const v = opz.vLanciata;
   let prof: Profilo | null = null;

@@ -60,6 +60,18 @@ describe('corsa dal video', () => {
     }
   });
 
+  it('caricare all\'indietro prima di partire: avviso', () => {
+    // 0,4 m indietro tra 0,4 e 0,9 s, poi la partenza a 1 s
+    const v = accelerazione(60).map((f) => {
+      if (!f.punti || f.t < 0.4 || f.t >= 1) return f;
+      const k = Math.sin(((f.t - 0.4) / 0.6) * Math.PI);
+      return { ...f, punti: f.punti.map((q) => (q.v ? { ...q, x: q.x - 32 * k } : q)) };
+    });
+    const r = analizzaCorsa('accelerazione', v, CONI);
+    expect(r.avvisi.some((a) => a.includes('ti sei mosso'))).toBe(true);
+    expect(analizzaCorsa('accelerazione', accelerazione(60), CONI).avvisi.some((a) => a.includes('ti sei mosso'))).toBe(false);
+  });
+
   it('accelerazione con la lanciata: il profilo forza-velocità', () => {
     const r = analizzaCorsa('accelerazione', accelerazione(60), CONI, { vLanciata: 8.5 });
     expect(r.profilo).not.toBeNull();

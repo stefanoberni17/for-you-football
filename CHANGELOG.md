@@ -2,6 +2,14 @@
 
 Storico datato delle modifiche, spostato qui da `CLAUDE.md` il 25/9/2026 (review esterna: "changelog e architettura mescolati"). `CLAUDE.md` descrive com'è fatta l'app; qui c'è come ci si è arrivati. Le voci nuove vanno in cima, con la data e il numero di PR.
 
+## 2026-12-14 (sera) — La corsa dal video (PR #196)
+
+Ste: «su quelli di corsa lo farei per analizzare l'accelerazione e la velocità». Due test nuovi in `/allenamento/test/video`.
+- **Accelerazione sui 10 metri** e **velocità lanciata** (10 m dopo 20 di rincorsa). Telefono fermo di lato, in orizzontale, davanti al cinesino dei 5 m a 8-10 m dalla linea; tre cinesini piatti a 0, 5 e 10 m. Si gira con la fotocamera del telefono (anche 0,5×, 60 o Rallentatore), poi si toccano i tre cinesini sul fotogramma.
+- `lib/corsaVideo.ts`: il bacino seguito e trasformato in metri tra i cinesini, i passaggi letti tra un fotogramma e l'altro; il primo movimento dalla curva della partenza (Samozino), tempi a 5 e 10 m da lì (non confrontabili con le fotocellule); la lanciata con tempo e velocità media; con tutte e due il profilo forza-velocità stimato (forza e potenza per kg). Salvati come `video:accelerazione` (secondi) e `video:lanciata` (km/h), fuori da rombo e planner come gli altri.
+- `analizzaCorsaVideo`: una lettura veloce del video per trovare la corsa, poi solo quel tratto con il modello grande a risoluzione piena (la persona è lontana).
+- Provato con un video finto costruito dal video di lato di Ste fatto scorrere sulla curva di una partenza vera: tempi giusti entro 5 millesimi a 30 e 60 fotogrammi. Manca la prova su una corsa vera.
+
 ## 2026-12-14 (pomeriggio) — I test dal video nel Corpo (PR #196)
 
 - **`/allenamento/test/video`** (Ste: «andiamo avanti con tutto»; link «Test dal video» nella pagina Test del Corpo): sei test, ognuno con il disegno di dove mettere il telefono (a terra, di lato o di fronte, a che distanza), i passi, «Registra con l'app» o «Scegli un video dalla galleria» (con il Rallentatore per drop jump e pogo), l'analisi sul telefono, il numero con come leggerlo, le righe, il movimento nel dettaglio richiudibile, «Salva il risultato», le volte prima, destra contro sinistra. Il video resta sul telefono.

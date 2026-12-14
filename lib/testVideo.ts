@@ -96,7 +96,7 @@ export const TEST_VIDEO: TestVideo[] = [
     id: 'accelerazione', distanza: '8-10 metri', nome: 'Accelerazione sui 10 metri', cosa: 'Quanto ci metti a 5 e 10 metri partendo da fermo.',
     vista: 'lato', perLato: false, secondi: 30, salto: null, tempiFini: true, corsa: 'accelerazione',
     telefono: 'Telefono in orizzontale, appoggiato a terra o a una borraccia, ben fermo, davanti al cinesino dei 5 m e a 8-10 metri dalla linea. Con lo 0,5× puoi stare più vicino. Devi vedere tutti e tre i cinesini, con qualche metro prima e dopo.',
-    passi: ['Metti tre cinesini piatti (o tre segni a terra) in fila: 0, 5 e 10 metri.', 'Fai partire il video, vai al primo cinesino e fermati un secondo, in piedi, un piede avanti.', 'Parti quando vuoi e corri forte sopra la linea dei cinesini fino a oltre i 10 metri.', 'Ferma il video, sceglilo qui e tocca i tre cinesini sul fotogramma.'],
+    passi: ['Metti tre cinesini piatti (o tre segni a terra) in fila: 0, 5 e 10 metri.', 'Fai partire il video, vai al primo cinesino e fermati un secondo, in piedi, un piede avanti.', 'Parti quando vuoi, senza caricare all\'indietro, e corri forte sopra la linea dei cinesini fino a oltre i 10 metri.', 'Ferma il video, sceglilo qui e tocca i tre cinesini sul fotogramma.'],
     misura: { nome: 'tempo sui 10 m', unita: 'secondi', verso: 'min', decimali: 2, leggi: 'Dal primo movimento a quando il bacino passa i 10 metri: più basso è meglio. Non si confronta con le fotocellule, che partono quando tagli il raggio.' },
   },
   {
