@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { alTempoVero, analizzaTest, fotogrammiDaRileggere, unisciFotogrammi, avvisoRallentatore, differenzaLati, fattoreRallentatore, letturaLati, stimaRallentamento, type Fotogramma, type Punto } from '@/lib/analisiSalti';
+import { alTempoVero, analizzaTest, trattiDaRileggere, unisciFotogrammi, avvisoRallentatore, differenzaLati, fattoreRallentatore, letturaLati, stimaRallentamento, type Fotogramma, type Punto } from '@/lib/analisiSalti';
 
 /**
  * Salti finti con i tempi noti: una persona vista di fronte, la gamba (anca-caviglia) di 400 pixel ≈ 0,9 m.
@@ -201,14 +201,27 @@ describe('rileggere solo attorno ai salti', () => {
   const pieno = campiona(3.5, 120, 0, piede);
   const veloci = pieno.filter((_, i) => i % 4 === 1);
 
-  it('pochi fotogrammi da rileggere, e i tempi tornano quelli a 120', () => {
+  it('un tratto solo attorno al salto, e i tempi tornano quelli a 120', () => {
     const prima = analizzaTest('drop_jump', veloci);
-    const solo = fotogrammiDaRileggere(prima, 120, veloci.map((f) => f.t));
-    expect(solo.length).toBeGreaterThan(10);
-    expect(solo.length).toBeLessThan(40);
-    const precisi = solo.map((i) => pieno[i]);
+    const tratti = trattiDaRileggere(prima);
+    expect(tratti).toHaveLength(1);
+    const [da, a] = tratti[0];
+    expect(da).toBeLessThan(ARRIVO);
+    expect(a).toBeGreaterThan(STACCO + T);
+    expect(a - da).toBeLessThan(1.2);
+    const precisi = pieno.filter((f) => f.t >= da && f.t <= a);
     const r = analizzaTest('drop_jump', unisciFotogrammi(veloci, precisi, 120));
     expect(Math.abs((r.salti[0].contatto ?? 0) - 0.23)).toBeLessThan(0.012);
     expect(Math.abs(r.salti[0].volo - T)).toBeLessThan(0.012);
+  });
+
+  it('i tratti vicini si uniscono, quelli lontani no', () => {
+    const salto = (arrivo: number | null, stacco: number, atterraggio: number) => ({ arrivo, stacco, atterraggio });
+    const r = { salti: [salto(null, 1, 1.5), salto(null, 1.6, 2.1), salto(null, 4, 4.5)] } as unknown as Parameters<typeof trattiDaRileggere>[0];
+    const t = trattiDaRileggere(r);
+    expect(t).toHaveLength(2);
+    expect(t[0][0]).toBeCloseTo(0.85);
+    expect(t[0][1]).toBeCloseTo(2.2);
+    expect(t[1][0]).toBeCloseTo(3.85);
   });
 });

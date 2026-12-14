@@ -563,18 +563,28 @@ export function avvisoRallentatore(fattoreScelto: number, stima: { fattore: numb
 // e ogni salto costa all'iPhone circa 2 secondi. Si rileggono solo i fotogrammi attorno ai momenti che decidono i
 // tempi: l'arrivo a terra (dal box), lo stacco e l'atterraggio di ogni salto.
 
-/** Mezza finestra attorno a ogni momento: un fotogramma a 30 al secondo, più un margine */
-export const FINESTRA_PRECISA_S = 0.035;
+/** Quanto prima dell'arrivo (o dello stacco) e quanto dopo l'atterraggio si rilegge, in secondi */
+export const RILETTURA_PRIMA_S = 0.15;
+export const RILETTURA_DOPO_S = 0.1;
+/** Due tratti più vicini di così si rileggono insieme */
+const RILETTURA_UNISCI_S = 0.3;
 
-/** Gli indici dei fotogrammi (a `fps`) da rileggere attorno ai momenti dei salti, senza quelli già letti. */
-export function fotogrammiDaRileggere(r: RisultatoTest, fps: number, gia: number[], mezza = FINESTRA_PRECISA_S): number[] {
-  const momenti = r.salti.flatMap((s) => [s.arrivo, s.stacco, s.atterraggio]).filter((x): x is number => x != null && Number.isFinite(x));
-  const letti = new Set(gia.map((t) => Math.round(t * fps)));
-  const out = new Set<number>();
-  for (const m of momenti) {
-    for (let i = Math.floor((m - mezza) * fps); i <= Math.ceil((m + mezza) * fps); i++) if (i >= 0 && !letti.has(i)) out.add(i);
+/**
+ * I tratti del video da rileggere lentamente, uno per salto (dall'arrivo a terra, o dallo stacco, fino
+ * all'atterraggio), con un margine prima perché la posa si assesti; i tratti vicini si uniscono.
+ */
+export function trattiDaRileggere(r: RisultatoTest): [number, number][] {
+  const grezzi = r.salti
+    .map((s) => [(s.arrivo ?? s.stacco) - RILETTURA_PRIMA_S, s.atterraggio + RILETTURA_DOPO_S] as [number, number])
+    .filter(([a, b]) => Number.isFinite(a) && Number.isFinite(b) && b > a)
+    .sort((x, y) => x[0] - y[0]);
+  const out: [number, number][] = [];
+  for (const [a, b] of grezzi) {
+    const ultimo = out[out.length - 1];
+    if (ultimo && a - ultimo[1] < RILETTURA_UNISCI_S) ultimo[1] = Math.max(ultimo[1], b);
+    else out.push([Math.max(0, a), b]);
   }
-  return [...out].sort((a, b) => a - b);
+  return out;
 }
 
 /** Buco massimo tra due fotogrammi veri entro cui si stima la posizione in mezzo */

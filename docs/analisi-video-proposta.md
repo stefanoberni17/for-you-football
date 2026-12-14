@@ -23,10 +23,12 @@ e cosa resta da decidere. I punti marcati **Ste** sono decisioni sue.
   energetico, che in più non fa partire i video da soli), e leggere tutti i 120 a passi costa all'iPhone circa 2
   secondi a fotogramma (un quarto d'ora). Stato:
   - lettura veloce a 60 sull'iPhone: contatto 0,247 s, volo 0,571, 40 cm (contatto con 2 centesimi in più);
-  - rilettura solo attorno ai salti (14-20 fotogrammi): la prima prova sull'iPhone ha dato 0,207 / 0,616 / 47 cm,
-    peggio, per due fotogrammi riletti con la posa sbagliata (Safari mostrava ancora il fotogramma vecchio). Ora ogni
-    fotogramma riletto è controllato sul tempo mostrato; nel browser simulato 0,225 / 0,575 / 41 cm. **Da provare
-    sull'iPhone**: se Safari sbaglia ancora, si tiene la lettura veloce a 60.
+  - rilettura saltando da un fotogramma all'altro attorno ai salti: sull'iPhone 0,207 / 0,616 / 47 cm e poi, con il
+    controllo dei tempi, 0,211 / 0,628 / 48 cm. Confrontando le curve (14/12): Safari mostra alcuni fotogrammi spostati
+    di uno o due dicendo il tempo giusto, solo quando si salta; quelli letti riproducendo sono giusti. Tolta;
+  - ora il tratto attorno a ogni salto si riproduce di nuovo alla velocità più bassa (0,07) e i fotogrammi nuovi si
+    uniscono alla lettura veloce: nel browser simulato 0,236 / 0,572 / 40 cm, come la lettura completa (0,237 / 0,576 /
+    41). **Da provare sull'iPhone**: «Copia i numeri» dice quanti fotogrammi ha dato la rilettura lenta su quanti attesi.
   - Da non dimenticare: niente Risparmio energetico, pagina aperta durante l'analisi.
 - **L'analisi gira sul telefono del ragazzo**: niente costi di AI, niente server. I video **non si conservano**:
   si salvano i numeri e 2-3 fotogrammi segnati.
