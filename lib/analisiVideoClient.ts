@@ -5,9 +5,11 @@
  * Salti: lettura veloce di tutto il video, poi la rilettura attorno a ogni salto con il modello grande (dal file con
  * WebCodecs, o riproducendo lentamente se mancano fotogrammi), i tempi rimessi al vero per il Rallentatore.
  * Equilibrio e caviglia: una lettura sola, 10-15 fotogrammi al secondo, con il video che scorre al doppio.
+ * Corsa: lettura veloce per trovare il tratto tra i cinesini, poi quel tratto con il modello grande.
  */
 import { alTempoVero, analizzaTest, avvisoRallentatore, fattoreRallentatore, stimaRallentamento, trattiDaRileggere, unisciFotogrammi, type Fotogramma, type RisultatoTest, type TestSalto } from './analisiSalti';
 import type { VideoTracciato } from './tracciamentoVideo';
+import { analizzaCorsa, finestraCorsa, type Cono, type RisultatoCorsa, type TestCorsa } from './corsaVideo';
 
 export interface Riletti { letti: number; attesi: number; fps: number; picco: number | null; modo: string }
 export interface EsitoSalto { tracciato: VideoTracciato; fattore: number; stimaK: number | null; riletti: Riletti | null; risultato: RisultatoTest }
@@ -86,4 +88,38 @@ export const VELOCITA_LENTI = 2;
 export async function leggiMovimentoLento(o: { video: HTMLVideoElement; fps?: number } & Richiami): Promise<VideoTracciato> {
   const mod = await import('./tracciamentoVideo');
   return mod.tracciaVideo(o.video, o.progresso, o.annulla, o.serveTocco, { rallenta: false, fpsMax: o.fps ?? FPS_LENTI, velocita: VELOCITA_LENTI });
+}
+
+/** La corsa (14/12): una lettura veloce di tutto il video (8 fotogrammi al secondo, video al doppio) per trovare dove
+ *  si corre tra i cinesini, poi quel tratto riletto fotogramma per fotogramma con il modello grande a risoluzione
+ *  piena (la persona è lontana e piccola): dal file con WebCodecs, o riproducendo lentamente */
+export const FPS_CERCA_CORSA = 8;
+export async function analizzaCorsaVideo(o: {
+  video: HTMLVideoElement; file: Blob | null; fpsFile: number | null; rallentatore: 120 | 240 | null;
+  tipo: TestCorsa; coni: Cono[]; vLanciata?: number | null;
+} & Richiami): Promise<{ risultato: RisultatoCorsa; fattore: number; tratto: [number, number]; modo: string }> {
+  const mod = await import('./tracciamentoVideo');
+  const { video: v, file, progresso, annulla, serveTocco } = o;
+  const cerca = await mod.tracciaVideo(v, (f) => progresso(f * 0.35), annulla, serveTocco, { rallenta: false, fpsMax: FPS_CERCA_CORSA, velocita: 2 });
+  const fattore = fattoreRallentatore(o.rallentatore, o.fpsFile ?? cerca.fpsPicco ?? cerca.fps);
+  const tratto = finestraCorsa(o.tipo, cerca.fotogrammi, o.coni, cerca.durata, fattore);
+  if (!tratto) {
+    return { risultato: analizzaCorsa(o.tipo, alTempoVero(cerca.fotogrammi, fattore), o.coni, { vLanciata: o.vLanciata }), fattore, tratto: [0, cerca.durata], modo: 'lettura veloce' };
+  }
+  o.rilettura?.(true);
+  const avanti = (f: number) => progresso(0.35 + f * 0.65);
+  let fotogrammi: Fotogramma[] | null = null, modo = '';
+  if (file) {
+    try {
+      const df = await mod.tracciaDalFile(file, [tratto], avanti, annulla, { preciso: true });
+      if (df.larghezza === cerca.larghezza && df.altezza === cerca.altezza && df.letti > 10) { fotogrammi = df.fotogrammi; modo = `dal file (${df.codec}), modello grande`; }
+    } catch (e) {
+      if ((e as Error)?.message === 'annullato') throw e;
+    }
+  }
+  if (!fotogrammi) {
+    fotogrammi = (await mod.tracciaVideo(v, avanti, annulla, serveTocco, { tratti: [tratto], preciso: true })).fotogrammi;
+    modo = 'lentamente, modello grande';
+  }
+  return { risultato: analizzaCorsa(o.tipo, alTempoVero(fotogrammi, fattore), o.coni, { vLanciata: o.vLanciata }), fattore, tratto, modo };
 }

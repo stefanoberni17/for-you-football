@@ -7,7 +7,8 @@ import { supabase } from '@/lib/supabase';
 import { authFetch } from '@/lib/authFetch';
 import { useWakeLock } from '@/lib/useWakeLock';
 import { alTempoVero, differenzaLati, type RisultatoTest } from '@/lib/analisiSalti';
-import { analizzaSalto, fpsStandard, leggiMovimentoLento } from '@/lib/analisiVideoClient';
+import { analizzaCorsaVideo, analizzaSalto, fpsStandard, leggiMovimentoLento } from '@/lib/analisiVideoClient';
+import { CONI_METRI, coniValidi, righeCorsa, type Cono } from '@/lib/corsaVideo';
 import { fpsDalFile } from '@/lib/fpsDalFile';
 import { analizzaMovimento, righeMovimento } from '@/lib/movimentoSalti';
 import { analizzaEquilibrio, righeEquilibrio } from '@/lib/equilibrioVideo';
@@ -24,7 +25,7 @@ import { Banner, Button, Card, Chip, Elenco, RigaElenco, Testata } from '@/compo
  * l'equilibrio a occhi chiusi va nel test che c'era già.
  */
 
-type Fase = 'lista' | 'test' | 'analisi' | 'risultato' | 'errore';
+type Fase = 'lista' | 'test' | 'coni' | 'analisi' | 'risultato' | 'errore';
 interface Riga { test_id: string; valore: number; created_at: string; dettaglio?: Record<string, unknown> | null }
 interface Esito { valore: number | null; righe: string[]; movimento?: string[]; avvisi: string[]; dettaglio: Record<string, unknown> }
 
@@ -82,6 +83,7 @@ function TestVideoPage() {
   const [serveTocco, setServeTocco] = useState(false);
   const [errore, setErrore] = useState('');
   const [esito, setEsito] = useState<Esito | null>(null);
+  const [coni, setConi] = useState<Cono[]>([]);
   const [salvato, setSalvato] = useState<'no' | 'salvo' | 'si' | 'errore'>('no');
   const videoRef = useRef<HTMLVideoElement>(null);
   const fileRef = useRef<Blob | null>(null);
@@ -120,7 +122,8 @@ function TestVideoPage() {
     if (url) URL.revokeObjectURL(url);
     setUrl(URL.createObjectURL(f));
     setEsito(null); setErrore(''); setProgresso(0); setRilettura(false); setServeTocco(false); setSalvato('no');
-    setFase('analisi');
+    // la corsa: prima si toccano i cinesini sul fotogramma
+    setFase(test.corsa ? 'coni' : 'analisi');
   };
 
   // l'analisi parte quando il video è nel DOM
@@ -135,7 +138,19 @@ function TestVideoPage() {
       try {
         const info: Record<string, unknown> = { lato: test.perLato ? lato : null };
         let e: Esito;
-        if (test.salto) {
+        if (test.corsa) {
+          const l = ultimo.get(idSalvataggio('lanciata', null));
+          const a = await analizzaCorsaVideo({ video: v, file: fileRef.current, fpsFile: fpsFileRef.current, rallentatore, tipo: test.corsa, coni, vLanciata: l ? l.valore / 3.6 : null, rilettura: (x) => vivo && setRilettura(x), ...richiami });
+          if (!vivo) return;
+          const r = a.risultato;
+          const valore = test.corsa === 'accelerazione' ? (r.tempo == null ? null : r2(r.tempo)) : (r.velocitaMedia == null ? null : Math.round(r.velocitaMedia * 36) / 10);
+          e = { valore, righe: righeCorsa(r), avvisi: r.avvisi, dettaglio: {
+            ...info, fps: Math.round(r.fps), passaggi: r.passaggi.map((p) => ({ m: p.m, t: r2(p.t) })), velocitaMax: r.velocitaMax == null ? null : r2(r.velocitaMax),
+            partenza: r.partenza && { vmax: r2(r.partenza.vmax), tau: r2(r.partenza.tau), scarto: r2(r.partenza.scarto) },
+            profilo: r.profilo && { vmax: r2(r.profilo.vmax), tau: r2(r.profilo.tau), forzaKg: r2(r.profilo.forzaKg), potenzaKg: r2(r.profilo.potenzaKg) },
+            coni: coni.map((c) => ({ x: Math.round(c.x), y: Math.round(c.y), m: c.m })), tratto: a.tratto.map(r2), lettura: a.modo,
+          } };
+        } else if (test.salto) {
           const a = await analizzaSalto({ video: v, file: fileRef.current, fpsFile: fpsFileRef.current, rallentatore, test: test.salto, rilettura: (x) => vivo && setRilettura(x), ...richiami });
           if (!vivo) return;
           const fotogrammi = alTempoVero(a.tracciato.fotogrammi, a.fattore);
@@ -236,7 +251,7 @@ function TestVideoPage() {
           )}
           <Card>
             <p className="text-body-sm font-semibold text-app">Il telefono</p>
-            <SchemaTelefono vista={test.vista} distanza={test.distanza} />
+            {test.corsa ? <SchemaCorsa distanza={test.distanza} lanciata={test.corsa === 'lanciata'} /> : <SchemaTelefono vista={test.vista} distanza={test.distanza} />}
             <p className="mt-2 text-body text-app">{test.telefono}</p>
           </Card>
           <Card>
@@ -251,7 +266,17 @@ function TestVideoPage() {
             </ol>
           </Card>
           {fase === 'errore' && <Banner tone="danger" title="Analisi non riuscita">{errore}</Banner>}
-          <RegistraVideo secondi={test.secondi} vista={test.vista} spazio={test.spazio} etichetta="Registra con l'app" onVideo={(f) => usaVideo(f, true)} />
+          {test.corsa ? (
+            // la corsa si gira con la fotocamera del telefono: in orizzontale, con lo 0,5× se c'è, anche a 60 o al Rallentatore
+            <label className="block">
+              <input type="file" accept="video/*" capture="environment" className="sr-only" onChange={(e) => { usaVideo(e.target.files?.[0], false); e.target.value = ''; }} />
+              <span className="flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-btn bg-gradient-to-br from-forest-500 to-forest-600 px-5 text-body font-semibold text-white">
+                <Video size={18} /> Registra con la fotocamera
+              </span>
+            </label>
+          ) : (
+            <RegistraVideo secondi={test.secondi} vista={test.vista} spazio={test.spazio} etichetta="Registra con l'app" onVideo={(f) => usaVideo(f, true)} />
+          )}
           <label className="block">
             <input type="file" accept="video/*" className="sr-only" onChange={(e) => { usaVideo(e.target.files?.[0], false); e.target.value = ''; }} />
             <span className="flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-btn bg-surface-2 px-5 text-body font-semibold text-app">
@@ -272,6 +297,10 @@ function TestVideoPage() {
         </>
       )}
 
+      {fase === 'coni' && url && (
+        <ScegliConi url={url} onFatto={(c) => { setConi(c); setFase('analisi'); }} onAnnulla={() => setFase('test')} />
+      )}
+
       {fase === 'analisi' && url && (
         <>
           <div className="overflow-hidden rounded-card bg-black">
@@ -279,7 +308,7 @@ function TestVideoPage() {
           </div>
           <Card>
             <p className="text-body text-app">
-              {rilettura ? `Rileggo i salti con più precisione… ${Math.round(progresso * 100)} %`
+              {rilettura ? `Rileggo ${test.corsa ? 'la corsa' : 'i salti'} con più precisione… ${Math.round(progresso * 100)} %`
                 : progresso === 0 ? 'Preparo l\'analisi…' : `Guardo il movimento… ${Math.round(progresso * 100)} %`}
             </p>
             <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-surface-2">
@@ -401,6 +430,101 @@ function SchemaTelefono({ vista, distanza }: { vista: 'lato' | 'fronte'; distanz
         </g>
       )}
       <text x="215" y="12" textAnchor="middle" className="fill-current text-muted" fontSize="11">{vista === 'lato' ? 'di lato' : 'di fronte'}</text>
+    </svg>
+  );
+}
+
+/** I cinesini sul fotogramma: si toccano in ordine (partenza, 5 m, 10 m), il cursore sceglie un fotogramma dove si
+ *  vedono bene. Le coordinate tornano in pixel del video (il video è contenuto nel riquadro, con le bande) */
+function ScegliConi({ url, onFatto, onAnnulla }: { url: string; onFatto: (c: Cono[]) => void; onAnnulla: () => void }) {
+  const ref = useRef<HTMLVideoElement>(null);
+  const [dim, setDim] = useState<{ W: number; H: number; durata: number } | null>(null);
+  const [t, setT] = useState(0);
+  const [punti, setPunti] = useState<{ x: number; y: number }[]>([]);
+  // la misura del video sullo schermo, per mettere i punti sopra i cinesini
+  const [schermo, setSchermo] = useState<{ w: number; h: number } | null>(null);
+  useEffect(() => {
+    const v = ref.current;
+    if (!v || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => setSchermo({ w: v.clientWidth, h: v.clientHeight }));
+    ro.observe(v);
+    return () => ro.disconnect();
+  }, []);
+  const scala = (w: number, h: number) => {
+    if (!dim) return null;
+    const k = Math.min(w / dim.W, h / dim.H);
+    return { k, ox: (w - dim.W * k) / 2, oy: (h - dim.H * k) / 2 };
+  };
+  const tocca = (e: React.PointerEvent<HTMLVideoElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const b = scala(r.width, r.height);
+    if (!b || !dim || punti.length >= CONI_METRI.length) return;
+    const x = (e.clientX - r.left - b.ox) / b.k, y = (e.clientY - r.top - b.oy) / b.k;
+    if (x < 0 || y < 0 || x > dim.W || y > dim.H) return;
+    setPunti([...punti, { x, y }]);
+  };
+  const coni: Cono[] = punti.map((p, i) => ({ ...p, m: CONI_METRI[i] }));
+  const pronti = punti.length === CONI_METRI.length;
+  const validi = pronti && !!dim && coniValidi(coni, dim.W);
+  const b = schermo ? scala(schermo.w, schermo.h) : null;
+  return (
+    <>
+      <Card>
+        <p className="text-body text-app">
+          {pronti ? (validi ? 'Fatto. Se i punti sono sui cinesini, analizza.' : 'I tre punti non sono in fila: ricomincia.')
+            : `Tocca la base del cinesino ${punti.length === 0 ? 'della partenza (0 m)' : `dei ${CONI_METRI[punti.length]} m`}.`}
+        </p>
+        <p className="mt-1 text-caption text-muted">In ordine: partenza, 5 m, 10 m. Se in questo fotogramma non si vedono bene, sposta il cursore.</p>
+      </Card>
+      <div className="relative touch-none select-none overflow-hidden rounded-card bg-black">
+        <video ref={ref} src={url} playsInline muted preload="auto" onPointerUp={tocca} className="block max-h-[60vh] w-full object-contain"
+          onLoadedMetadata={(e) => {
+            const v = e.currentTarget;
+            setDim({ W: v.videoWidth, H: v.videoHeight, durata: v.duration });
+            // iPhone mostra il fotogramma solo dopo un play
+            v.play().then(() => { v.pause(); v.currentTime = 0.1; }).catch(() => { v.currentTime = 0.1; });
+          }} />
+        {b && coni.map((c) => (
+          <span key={c.m} className="pointer-events-none absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center"
+            style={{ left: b.ox + c.x * b.k, top: b.oy + c.y * b.k }}>
+            <span className="h-5 w-5 rounded-full border-2 border-white shadow-e1" />
+            <span className="mt-1 rounded bg-black/70 px-1 text-caption font-bold text-white">{c.m} m</span>
+          </span>
+        ))}
+      </div>
+      {dim && (
+        <input type="range" min={0} max={dim.durata || 0} step={0.05} value={t} aria-label="Fotogramma"
+          className="w-full" onChange={(e) => { const x = Number(e.target.value); setT(x); if (ref.current) ref.current.currentTime = x; }} />
+      )}
+      <Button variant="primary" fullWidth disabled={!validi} onClick={() => onFatto(coni)}>Analizza la corsa</Button>
+      <div className="flex gap-2">
+        <Button variant="secondary" fullWidth icon={<RotateCcw size={18} />} onClick={() => setPunti([])}>Ricomincia</Button>
+        <Button variant="ghost" fullWidth onClick={onAnnulla}>Annulla</Button>
+      </div>
+    </>
+  );
+}
+
+/** La corsa vista dall'alto: tre cinesini in fila, il telefono davanti a quello dei 5 m */
+function SchemaCorsa({ distanza, lanciata }: { distanza: string; lanciata: boolean }) {
+  const coni = [{ x: 90, m: '0' }, { x: 160, m: '5' }, { x: 230, m: '10 m' }];
+  return (
+    <svg viewBox="0 0 300 120" className="mt-2 w-full" role="img" aria-label="Il telefono di lato, davanti al cinesino dei 5 metri">
+      <line x1="10" x2="290" y1="30" y2="30" stroke="currentColor" className="text-divider" strokeWidth="2" />
+      {lanciata && <text x="14" y="22" className="fill-current text-muted" fontSize="11">rincorsa 20 m</text>}
+      {/* la freccia della corsa */}
+      <line x1={lanciata ? 14 : 80} x2="282" y1="30" y2="30" stroke="#2dd17a" strokeWidth="3" />
+      <path d="M282 30 l-8 -5 v10 z" fill="#2dd17a" />
+      {coni.map((c) => (
+        <g key={c.m}>
+          <ellipse cx={c.x} cy="30" rx="7" ry="4" fill="#f59e0b" />
+          <text x={c.x} y="50" textAnchor="middle" className="fill-current text-muted" fontSize="11">{c.m}</text>
+        </g>
+      ))}
+      {/* il telefono, in orizzontale */}
+      <rect x="145" y="92" width="30" height="16" rx="3" fill="none" stroke="#6fa3d6" strokeWidth="3" />
+      <line x1="160" x2="160" y1="88" y2="56" stroke="currentColor" className="text-muted" strokeWidth="1.5" strokeDasharray="4 4" />
+      <text x="168" y="76" className="fill-current text-muted" fontSize="12">{distanza}</text>
     </svg>
   );
 }

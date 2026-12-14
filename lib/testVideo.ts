@@ -8,9 +8,10 @@
  *   dal planner finché Ste non decide le soglie (il Campo è congelato per le regole nuove).
  */
 import type { Punto, TestSalto } from './analisiSalti';
+import type { TestCorsa } from './corsaVideo';
 import { vistaDi } from './movimentoSalti';
 
-export type IdTestVideo = 'drop_jump' | 'pogo' | 'salto_una_gamba' | 'atterraggio_una_gamba' | 'equilibrio' | 'caviglia';
+export type IdTestVideo = 'drop_jump' | 'pogo' | 'salto_una_gamba' | 'atterraggio_una_gamba' | 'equilibrio' | 'caviglia' | 'accelerazione' | 'lanciata';
 export type Lato = 'dx' | 'sx';
 
 export interface TestVideo {
@@ -32,7 +33,7 @@ export interface TestVideo {
   passi: string[];
   /** il numero principale che si salva, e come leggerlo */
   misura: { nome: string; unita: string; verso: 'max' | 'min'; decimali: number; leggi: string };
-  /** il test di salto da analizzare (null = equilibrio o caviglia, con la loro analisi) */
+  /** il test di salto da analizzare (null = equilibrio, caviglia o corsa, con la loro analisi) */
   salto: TestSalto | null;
   /** servono i tempi a terra giusti: meglio 60 fotogrammi al secondo o il Rallentatore */
   tempiFini: boolean;
@@ -40,6 +41,8 @@ export interface TestVideo {
    *  (14/12, Ste: «nei salti di fronte dalla partenza uno cade in avanti e salta in alto, quindi prende più
    *  inquadratura»): verso il telefono diventa più grande, in volo la testa sale, scendendo dal box i piedi scendono */
   spazio?: SpazioSalto;
+  /** la corsa (14/12): si registra con la fotocamera del telefono, in orizzontale, e si toccano i cinesini */
+  corsa?: TestCorsa;
 }
 
 export interface SpazioSalto { sopra: number; sotto: number }
@@ -88,6 +91,20 @@ export const TEST_VIDEO: TestVideo[] = [
     telefono: `${TELEFONO_A_TERRA}, di lato a 1,5-2 metri, all'altezza dei piedi. La gamba davanti deve essere quella più vicina al telefono.`,
     passi: ['Scalzo, in affondo davanti a un muro: piede davanti a una spanna dal muro.', 'Porta il ginocchio verso il muro senza alzare il tallone, poi torna indietro.', 'Fallo 5 volte, con calma, arrivando ogni volta il più avanti che puoi.', 'Poi un altro video con l\'altra gamba davanti.'],
     misura: { nome: 'angolo della tibia', unita: '°', verso: 'max', decimali: 0, leggi: 'Quanto va avanti la tibia con il tallone a terra: più alto è meglio.' },
+  },
+  {
+    id: 'accelerazione', distanza: '8-10 metri', nome: 'Accelerazione sui 10 metri', cosa: 'Quanto ci metti a 5 e 10 metri partendo da fermo.',
+    vista: 'lato', perLato: false, secondi: 30, salto: null, tempiFini: true, corsa: 'accelerazione',
+    telefono: 'Telefono in orizzontale, appoggiato a terra o a una borraccia, ben fermo, davanti al cinesino dei 5 m e a 8-10 metri dalla linea. Con lo 0,5× puoi stare più vicino. Devi vedere tutti e tre i cinesini, con qualche metro prima e dopo.',
+    passi: ['Metti tre cinesini piatti (o tre segni a terra) in fila: 0, 5 e 10 metri.', 'Fai partire il video, vai al primo cinesino e fermati un secondo, in piedi, un piede avanti.', 'Parti quando vuoi e corri forte sopra la linea dei cinesini fino a oltre i 10 metri.', 'Ferma il video, sceglilo qui e tocca i tre cinesini sul fotogramma.'],
+    misura: { nome: 'tempo sui 10 m', unita: 'secondi', verso: 'min', decimali: 2, leggi: 'Dal primo movimento a quando il bacino passa i 10 metri: più basso è meglio. Non si confronta con le fotocellule, che partono quando tagli il raggio.' },
+  },
+  {
+    id: 'lanciata', distanza: '8-10 metri', nome: 'Velocità lanciata', cosa: 'La tua velocità massima: 10 metri dopo la rincorsa.',
+    vista: 'lato', perLato: false, secondi: 40, salto: null, tempiFini: true, corsa: 'lanciata',
+    telefono: 'Telefono in orizzontale, appoggiato a terra o a una borraccia, ben fermo, davanti al cinesino dei 5 m e a 8-10 metri dalla linea. Con lo 0,5× puoi stare più vicino. Devi vedere tutti e tre i cinesini, con qualche metro prima e dopo.',
+    passi: ['Tre cinesini piatti in fila a 0, 5 e 10 metri; un quarto segno 20 metri prima del primo, per la rincorsa.', 'Fai partire il video e vai al segno della rincorsa.', 'Accelera nei 20 metri, passa il primo cinesino già al massimo e tieni fino a oltre i 10 metri, sopra la linea dei cinesini.', 'Ferma il video, sceglilo qui e tocca i tre cinesini sul fotogramma.'],
+    misura: { nome: 'velocità', unita: 'km/h', verso: 'max', decimali: 1, leggi: 'La velocità media nei 10 metri lanciati: è vicina alla tua velocità massima.' },
   },
 ];
 
