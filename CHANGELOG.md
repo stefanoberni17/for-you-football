@@ -2,6 +2,15 @@
 
 Storico datato delle modifiche, spostato qui da `CLAUDE.md` il 25/9/2026 (review esterna: "changelog e architettura mescolati"). `CLAUDE.md` descrive com'è fatta l'app; qui c'è come ci si è arrivati. Le voci nuove vanno in cima, con la data e il numero di PR.
 
+## 2026-12-14 (sera) — Le tenute dal video: «fatto bene?» (PR #196)
+
+Ste: «il 6 teniamolo per ultimo… potremmo usarlo per esercizi che devono andare a tempo, o tenute, o isometrie».
+- **Plank, wall sit, affondo isometrico** (per gamba) in `/allenamento/test/video`, gruppo «Tenute: fatto bene?». Si fa partire il video con la fotocamera del telefono, si tiene più che si può, si ferma il video: il tempo lo conta l'analisi.
+- `lib/tenuteVideo.ts`: per ogni fotogramma se la posizione è giusta e la misura chiave (plank: il bacino rispetto alla linea spalla-caviglia; wall sit e affondo: l'angolo del ginocchio). Comincia quando sei giù e fermo, finisce quando esci di posizione o la misura si sposta oltre la tolleranza da come avevi cominciato (plank 10°, ginocchio 15°), e dice perché («il bacino è sceso», «ti sei alzato», «la schiena si è staccata dal muro»).
+- Si salvano nei test del Campo con lo stesso protocollo (`test-core`, `t2-wall-sit`, `t2-affondo-iso-dx/sx`), come l'equilibrio: contano per livelli e Carta come quelli col cronometro.
+- L'elenco dei test dal video ora è a gruppi: Salti, Equilibrio e caviglia, Corsa, Tenute.
+- Provato su pose finte (5 test); manca la prova su un video vero.
+
 ## 2026-12-14 (sera) — La corsa dal video (PR #196)
 
 Ste: «su quelli di corsa lo farei per analizzare l'accelerazione e la velocità». Due test nuovi in `/allenamento/test/video`.

@@ -122,7 +122,7 @@ export async function POST(request: NextRequest) {
       const { error: insertError } = await insertRow({
         user_id: userId, test_session_id: session.id, test_id: testV2.id,
         valore: valoreSalvato, livello_calcolato: livello, punteggio_calcolato: punteggio,
-      }, dettaglio);
+      }, dettaglio ?? dettaglioDalVideo);
       if (insertError) return NextResponse.json({ error: insertError.message }, { status: 500 });
       return NextResponse.json({ success: true, livello, punteggio, valore: valoreSalvato, dettaglio: dettaglio ?? null });
     }
@@ -170,7 +170,8 @@ export async function POST(request: NextRequest) {
 }
 
 /**
- * GET ?video=1 → i risultati dei test dal video dell'utente (14/12): righe `video:…` e l'equilibrio a occhi chiusi,
+ * GET ?video=1 → i risultati dei test dal video dell'utente (14/12): righe `video:…`, l'equilibrio a occhi chiusi e
+ * le tenute (plank, wall sit, affondo isometrico: anche quelli col cronometro, la pagina tiene quelli dal video),
  * dal più recente, con il dettaglio. Solo i propri dati, solo lettura.
  */
 export async function GET(request: NextRequest) {
@@ -179,7 +180,7 @@ export async function GET(request: NextRequest) {
     if (!userId) return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
     const q = (conDettaglio: boolean) => supabaseAdmin.from('training_test_results')
       .select(conDettaglio ? 'test_id, valore, created_at, dettaglio' : 'test_id, valore, created_at')
-      .eq('user_id', userId).or('test_id.like.video:%,test_id.like.test-fascia-eq-%')
+      .eq('user_id', userId).or('test_id.like.video:%,test_id.like.test-fascia-eq-%,test_id.eq.test-core,test_id.eq.t2-wall-sit,test_id.like.t2-affondo-iso-%')
       .order('created_at', { ascending: false }).limit(200);
     let r = await q(true);
     if (r.error && /dettaglio/.test(r.error.message)) r = await q(false);

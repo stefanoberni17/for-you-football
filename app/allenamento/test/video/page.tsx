@@ -14,9 +14,10 @@ import { analizzaMovimento, righeMovimento } from '@/lib/movimentoSalti';
 import { analizzaEquilibrio, righeEquilibrio } from '@/lib/equilibrioVideo';
 import { analizzaCaviglia, righeCaviglia } from '@/lib/cavigliaVideo';
 import { elasticitaPogo, righePogo } from '@/lib/pogoVideo';
-import { idSalvataggio, latoTesto, TEST_VIDEO, testVideoById, valoreTesto, type IdTestVideo, type Lato, type TestVideo } from '@/lib/testVideo';
+import { GRUPPI_TEST_VIDEO, idSalvataggio, inTestEsistente, latoTesto, TEST_VIDEO, testVideoById, valoreTesto, type IdTestVideo, type Lato, type TestVideo } from '@/lib/testVideo';
+import { analizzaTenuta, righeTenuta } from '@/lib/tenuteVideo';
 import RegistraVideo from '@/components/RegistraVideo';
-import { Banner, Button, Card, Chip, Elenco, RigaElenco, Testata } from '@/components/ui';
+import { Banner, Button, Card, Chip, Elenco, RigaElenco, Testata, TitoloGruppo } from '@/components/ui';
 
 /**
  * I test dal video nel Corpo (14/12, Ste: «andiamo avanti con tutto»). Si sceglie il test, si vede dove mettere il
@@ -161,9 +162,16 @@ function TestVideoPage() {
           e = esitoSalto(test, a.risultato, righeMovimento(m), { pesoKg, pieghe }, info);
           if (test.tempiFini && (info.fps as number) < 50) e.avvisi.push(`Il video ha ${info.fps} fotogrammi al secondo: i tempi a terra sono indicativi. Con la fotocamera a 60 o con il Rallentatore sono più precisi.`);
         } else {
-          const tr = await leggiMovimentoLento({ video: v, fps: test.id === 'equilibrio' ? 10 : 15, ...richiami });
+          // le tenute durano minuti: 6 letture al secondo bastano per i secondi e la forma
+          const tr = await leggiMovimentoLento({ video: v, fps: test.tenuta ? 6 : test.id === 'equilibrio' ? 10 : 15, ...richiami });
           if (!vivo) return;
-          if (test.id === 'equilibrio') {
+          if (test.tenuta) {
+            const r = analizzaTenuta(test.tenuta, tr.fotogrammi);
+            e = { valore: r.inizio == null ? null : Math.round(r.secondi), righe: righeTenuta(r), avvisi: r.avvisi, dettaglio: {
+              ...info, inizio: r.inizio == null ? null : r2(r.inizio), ceduta: r.ceduta, motivo: r.motivo,
+              partenza: r.partenza == null ? null : Math.round(r.partenza), fine: r.fine == null ? null : Math.round(r.fine),
+            } };
+          } else if (test.id === 'equilibrio') {
             const r = analizzaEquilibrio(tr.fotogrammi);
             const { avvisi, ...resto } = r;
             e = { valore: r.inizio == null ? null : Math.round(r.secondi), righe: righeEquilibrio(r), avvisi, dettaglio: { ...info, ...resto } };
@@ -215,21 +223,26 @@ function TestVideoPage() {
       <main className="mx-auto max-w-md space-y-5 px-4 pb-tabbar-lg pt-6">
         <Testata indietro={{ href: '/allenamento/test', label: 'Test' }} sopra="Test" titolo="Test dal video"
           sotto="Il telefono guarda il movimento e misura. Il video resta sul telefono: si salvano solo i numeri." />
-        <Elenco>
-          {TEST_VIDEO.map((t) => (
-            <RigaElenco key={t.id} onClick={() => scegli(t.id)} icona={<Video />} titolo={t.nome} valore={rigaUltimo(t)} />
-          ))}
-        </Elenco>
+        {GRUPPI_TEST_VIDEO.map((g) => (
+          <section key={g} className="space-y-2">
+            <TitoloGruppo>{g}</TitoloGruppo>
+            <Elenco>
+              {TEST_VIDEO.filter((t) => t.gruppo === g).map((t) => (
+                <RigaElenco key={t.id} onClick={() => scegli(t.id)} icona={<Video />} titolo={t.nome} valore={rigaUltimo(t)} />
+              ))}
+            </Elenco>
+          </section>
+        ))}
         <p className="text-caption text-muted">
           Per ora i numeri si guardano rispetto a te stesso, nel tempo e tra destra e sinistra. Non cambiano ancora il tuo
-          programma.
+          programma, tranne equilibrio e tenute: vanno nei test che c&apos;erano già, come se li avessi fatti con il cronometro.
         </p>
       </main>
     );
   }
 
   const idLato = idSalvataggio(test.id, test.perLato ? lato : null);
-  const precedenti = storico.filter((r) => r.test_id === idLato && (test.id !== 'equilibrio' || (r.dettaglio as { dalVideo?: boolean } | null)?.dalVideo));
+  const precedenti = storico.filter((r) => r.test_id === idLato && (!inTestEsistente(test.id) || (r.dettaglio as { dalVideo?: boolean } | null)?.dalVideo));
   const altroLato: Lato = lato === 'dx' ? 'sx' : 'dx';
   const dx = ultimo.get(idSalvataggio(test.id, 'dx')), sx = ultimo.get(idSalvataggio(test.id, 'sx'));
 
@@ -251,7 +264,7 @@ function TestVideoPage() {
           )}
           <Card>
             <p className="text-body-sm font-semibold text-app">Il telefono</p>
-            {test.corsa ? <SchemaCorsa distanza={test.distanza} lanciata={test.corsa === 'lanciata'} /> : <SchemaTelefono vista={test.vista} distanza={test.distanza} />}
+            {test.corsa ? <SchemaCorsa distanza={test.distanza} lanciata={test.corsa === 'lanciata'} /> : <SchemaTelefono vista={test.vista} distanza={test.distanza} sdraiato={test.tenuta === 'plank'} />}
             <p className="mt-2 text-body text-app">{test.telefono}</p>
           </Card>
           <Card>
@@ -266,8 +279,9 @@ function TestVideoPage() {
             </ol>
           </Card>
           {fase === 'errore' && <Banner tone="danger" title="Analisi non riuscita">{errore}</Banner>}
-          {test.corsa ? (
-            // la corsa si gira con la fotocamera del telefono: in orizzontale, con lo 0,5× se c'è, anche a 60 o al Rallentatore
+          {test.fotocamera ? (
+            // corsa e tenute si girano con la fotocamera del telefono: anche in orizzontale (la corsa con lo 0,5× se c'è,
+            // a 60 o al Rallentatore); il tempo lo conta l'analisi, quindi si fa partire prima e si ferma dopo
             <label className="block">
               <input type="file" accept="video/*" capture="environment" className="sr-only" onChange={(e) => { usaVideo(e.target.files?.[0], false); e.target.value = ''; }} />
               <span className="flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-btn bg-gradient-to-br from-forest-500 to-forest-600 px-5 text-body font-semibold text-white">
@@ -401,16 +415,28 @@ function Precedenti({ t, righe }: { t: TestVideo; righe: Riga[] }) {
 }
 
 /** Dove mettere il telefono: un disegno semplice, a terra, di lato o di fronte */
-function SchemaTelefono({ vista, distanza }: { vista: 'lato' | 'fronte'; distanza: string }) {
+function SchemaTelefono({ vista, distanza, sdraiato = false }: { vista: 'lato' | 'fronte'; distanza: string; sdraiato?: boolean }) {
   return (
     <svg viewBox="0 0 300 110" className="mt-2 w-full" role="img" aria-label={vista === 'lato' ? 'Il telefono a terra, di lato' : 'Il telefono a terra, di fronte'}>
       <line x1="10" x2="290" y1="98" y2="98" stroke="currentColor" className="text-divider" strokeWidth="2" />
       {/* il telefono, in piedi a terra */}
-      <rect x="24" y="66" width="18" height="32" rx="3" fill="none" stroke="#6fa3d6" strokeWidth="3" />
-      <circle cx="33" cy="72" r="2" fill="#6fa3d6" />
+      {sdraiato ? (
+        // in orizzontale
+        <><rect x="14" y="80" width="32" height="18" rx="3" fill="none" stroke="#6fa3d6" strokeWidth="3" /><circle cx="20" cy="89" r="2" fill="#6fa3d6" /></>
+      ) : (
+        <><rect x="24" y="66" width="18" height="32" rx="3" fill="none" stroke="#6fa3d6" strokeWidth="3" /><circle cx="33" cy="72" r="2" fill="#6fa3d6" /></>
+      )}
       <line x1="46" x2="150" y1="82" y2="82" stroke="currentColor" className="text-muted" strokeWidth="1.5" strokeDasharray="4 4" />
       <text x="98" y="76" textAnchor="middle" className="fill-current text-muted" fontSize="12">{distanza}</text>
-      {vista === 'lato' ? (
+      {sdraiato ? (
+        // in plank, di profilo: avambracci a terra, corpo in linea
+        <g stroke="#2dd17a" strokeWidth="4" strokeLinecap="round" fill="none">
+          <circle cx="178" cy="72" r="8" />
+          <line x1="186" y1="76" x2="270" y2="90" />
+          <line x1="190" y1="78" x2="190" y2="96" /><line x1="190" y1="96" x2="172" y2="96" />
+          <line x1="270" y1="90" x2="282" y2="96" />
+        </g>
+      ) : vista === 'lato' ? (
         // di profilo: guarda verso destra
         <g stroke="#2dd17a" strokeWidth="4" strokeLinecap="round" fill="none">
           <circle cx="215" cy="22" r="9" />
@@ -429,7 +455,7 @@ function SchemaTelefono({ vista, distanza }: { vista: 'lato' | 'fronte'; distanz
           <line x1="215" y1="62" x2="205" y2="96" /><line x1="215" y1="62" x2="225" y2="96" />
         </g>
       )}
-      <text x="215" y="12" textAnchor="middle" className="fill-current text-muted" fontSize="11">{vista === 'lato' ? 'di lato' : 'di fronte'}</text>
+      <text x="215" y={sdraiato ? 60 : 12} textAnchor="middle" className="fill-current text-muted" fontSize="11">{vista === 'lato' ? 'di lato' : 'di fronte'}</text>
     </svg>
   );
 }

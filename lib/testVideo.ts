@@ -9,9 +9,10 @@
  */
 import type { Punto, TestSalto } from './analisiSalti';
 import type { TestCorsa } from './corsaVideo';
+import type { Tenuta } from './tenuteVideo';
 import { vistaDi } from './movimentoSalti';
 
-export type IdTestVideo = 'drop_jump' | 'pogo' | 'salto_una_gamba' | 'atterraggio_una_gamba' | 'equilibrio' | 'caviglia' | 'accelerazione' | 'lanciata';
+export type IdTestVideo = 'drop_jump' | 'pogo' | 'salto_una_gamba' | 'atterraggio_una_gamba' | 'equilibrio' | 'caviglia' | 'accelerazione' | 'lanciata' | 'plank' | 'wall_sit' | 'affondo_iso';
 export type Lato = 'dx' | 'sx';
 
 export interface TestVideo {
@@ -43,7 +44,16 @@ export interface TestVideo {
   spazio?: SpazioSalto;
   /** la corsa (14/12): si registra con la fotocamera del telefono, in orizzontale, e si toccano i cinesini */
   corsa?: TestCorsa;
+  /** le tenute (14/12, «fatto bene?»): i secondi con la forma pulita e perché è finita */
+  tenuta?: Tenuta;
+  /** si registra con la fotocamera del telefono (anche in orizzontale), non con la registrazione guidata dell'app */
+  fotocamera?: boolean;
+  /** il gruppo nell'elenco */
+  gruppo: GruppoTestVideo;
 }
+
+export type GruppoTestVideo = 'Salti' | 'Equilibrio e caviglia' | 'Corsa' | 'Tenute: fatto bene?';
+export const GRUPPI_TEST_VIDEO: GruppoTestVideo[] = ['Salti', 'Equilibrio e caviglia', 'Corsa', 'Tenute: fatto bene?'];
 
 export interface SpazioSalto { sopra: number; sotto: number }
 
@@ -51,68 +61,94 @@ const TELEFONO_A_TERRA = 'Appoggia il telefono a terra (contro una scarpa o una 
 
 export const TEST_VIDEO: TestVideo[] = [
   {
-    id: 'drop_jump', distanza: '2-3 metri', nome: 'Drop jump', cosa: 'Quanto torni su per ogni frazione di secondo a terra: la molla delle gambe.',
+    id: 'drop_jump', gruppo: 'Salti', distanza: '2-3 metri', nome: 'Drop jump', cosa: 'Quanto torni su per ogni frazione di secondo a terra: la molla delle gambe.',
     vista: 'fronte', perLato: false, secondi: 15, salto: 'drop_jump', tempiFini: true, spazio: { sopra: 0.3, sotto: 0.25 },
     telefono: `${TELEFONO_A_TERRA}, di fronte a te a 2-3 metri. Box e piedi sempre dentro, e spazio sopra la testa: scendendo vieni verso il telefono e poi salti.`,
     passi: ['Sali su un box di 30 cm, mani sui fianchi: la voce ti controlla lì, nella posizione di partenza.', 'Scendi con un passo, senza saltare giù.', 'Appena tocchi terra rimbalza in alto: il meno possibile a terra, il più in alto possibile.', 'Rifallo 3 volte, con qualche secondo tra uno e l\'altro.'],
     misura: { nome: 'RSI', unita: '', verso: 'max', decimali: 2, leggi: 'Altezza del salto diviso il tempo a terra: più alto è meglio.' },
   },
   {
-    id: 'pogo', distanza: '2-3 metri', nome: 'Pogo', cosa: 'Rigidità ed elasticità di caviglia e piede: quanto rimbalzi e quanto tieni.',
+    id: 'pogo', gruppo: 'Salti', distanza: '2-3 metri', nome: 'Pogo', cosa: 'Rigidità ed elasticità di caviglia e piede: quanto rimbalzi e quanto tieni.',
     vista: 'lato', perLato: false, secondi: 12, salto: 'pogo', tempiFini: true, spazio: { sopra: 0.15, sotto: 0.05 },
     telefono: `${TELEFONO_A_TERRA}, di lato a 2-3 metri. Tutto il corpo dentro.`,
     passi: ['Mani sui fianchi, ginocchia quasi tese.', 'Saltelli sulle punte, il più rapidi e alti possibile, 15-20 di fila.', 'Il tallone non tocca terra: la molla è la caviglia.'],
     misura: { nome: 'RSI medio', unita: '', verso: 'max', decimali: 2, leggi: 'Quanto torni su per ogni frazione di secondo a terra, in media: più alto è meglio.' },
   },
   {
-    id: 'salto_una_gamba', distanza: '2-3 metri', nome: 'Salto su una gamba', cosa: 'La spinta di ogni gamba, destra contro sinistra.',
+    id: 'salto_una_gamba', gruppo: 'Salti', distanza: '2-3 metri', nome: 'Salto su una gamba', cosa: 'La spinta di ogni gamba, destra contro sinistra.',
     vista: 'fronte', perLato: true, secondi: 15, salto: 'salto_una_gamba', tempiFini: false, spazio: { sopra: 0.25, sotto: 0.1 },
     telefono: `${TELEFONO_A_TERRA}, di fronte a te a 2-3 metri, con spazio sopra la testa per il salto.`,
     passi: ['Su una gamba sola, mani sui fianchi.', 'Salta in alto sul posto 3 volte, con una pausa tra uno e l\'altro.', 'Poi un altro video con l\'altra gamba.'],
     misura: { nome: 'salto migliore', unita: 'cm', verso: 'max', decimali: 0, leggi: 'Calcolato dal tempo in volo.' },
   },
   {
-    id: 'atterraggio_una_gamba', distanza: '2-3 metri', nome: 'Atterraggio su una gamba', cosa: 'Il controllo all\'atterraggio di ogni gamba: quanto oscilli e quanto ci metti a fermarti.',
+    id: 'atterraggio_una_gamba', gruppo: 'Salti', distanza: '2-3 metri', nome: 'Atterraggio su una gamba', cosa: 'Il controllo all\'atterraggio di ogni gamba: quanto oscilli e quanto ci metti a fermarti.',
     vista: 'fronte', perLato: true, secondi: 15, salto: 'atterraggio_una_gamba', tempiFini: false, spazio: { sopra: 0.2, sotto: 0.25 },
     telefono: `${TELEFONO_A_TERRA}, di fronte a te a 2-3 metri. Box e piedi sempre dentro.`,
     passi: ['Sali su un box di 30 cm.', 'Scendi e atterra su una gamba sola, tieni la posizione 3 secondi.', 'Rifallo 3 volte, poi un altro video con l\'altra gamba.'],
     misura: { nome: 'oscillazione', unita: '%', verso: 'min', decimali: 1, leggi: 'Quanto si muove il bacino dopo l\'atterraggio, in % della gamba: più basso è meglio.' },
   },
   {
-    id: 'equilibrio', distanza: '2-3 metri', nome: 'Equilibrio a occhi chiusi', cosa: '60 secondi su una gamba a occhi chiusi: quanto tieni e quanto compensi.',
+    id: 'equilibrio', gruppo: 'Equilibrio e caviglia', distanza: '2-3 metri', nome: 'Equilibrio a occhi chiusi', cosa: '60 secondi su una gamba a occhi chiusi: quanto tieni e quanto compensi.',
     vista: 'fronte', perLato: true, secondi: 70, salto: null, tempiFini: false,
     telefono: `${TELEFONO_A_TERRA}, di fronte a te a 2-3 metri, ben fermo: se si muove sembra che oscilli tu.`,
     passi: ['Scalzo, braccia lungo i fianchi.', 'Alza un piede, poi chiudi gli occhi e resta fermo 60 secondi.', 'Se perdi l\'equilibrio appoggia il piede, poi rialzalo e continua fino alla fine.', 'Poi un altro video con l\'altra gamba.'],
     misura: { nome: 'secondi', unita: 'secondi', verso: 'max', decimali: 0, leggi: 'In equilibrio prima di appoggiare il piede, su 60.' },
   },
   {
-    id: 'caviglia', distanza: '1,5-2 metri', nome: 'Mobilità della caviglia', cosa: 'Quanto la tibia va avanti con il tallone a terra: il ginocchio al muro.',
+    id: 'caviglia', gruppo: 'Equilibrio e caviglia', distanza: '1,5-2 metri', nome: 'Mobilità della caviglia', cosa: 'Quanto la tibia va avanti con il tallone a terra: il ginocchio al muro.',
     vista: 'lato', perLato: true, secondi: 25, salto: null, tempiFini: false,
     telefono: `${TELEFONO_A_TERRA}, di lato a 1,5-2 metri, all'altezza dei piedi. La gamba davanti deve essere quella più vicina al telefono.`,
     passi: ['Scalzo, in affondo davanti a un muro: piede davanti a una spanna dal muro.', 'Porta il ginocchio verso il muro senza alzare il tallone, poi torna indietro.', 'Fallo 5 volte, con calma, arrivando ogni volta il più avanti che puoi.', 'Poi un altro video con l\'altra gamba davanti.'],
     misura: { nome: 'angolo della tibia', unita: '°', verso: 'max', decimali: 0, leggi: 'Quanto va avanti la tibia con il tallone a terra: più alto è meglio.' },
   },
   {
-    id: 'accelerazione', distanza: '8-10 metri', nome: 'Accelerazione sui 10 metri', cosa: 'Quanto ci metti a 5 e 10 metri partendo da fermo.',
-    vista: 'lato', perLato: false, secondi: 30, salto: null, tempiFini: true, corsa: 'accelerazione',
+    id: 'accelerazione', gruppo: 'Corsa', distanza: '8-10 metri', nome: 'Accelerazione sui 10 metri', cosa: 'Quanto ci metti a 5 e 10 metri partendo da fermo.',
+    vista: 'lato', perLato: false, secondi: 30, salto: null, tempiFini: true, corsa: 'accelerazione', fotocamera: true,
     telefono: 'Telefono in orizzontale, appoggiato a terra o a una borraccia, ben fermo, davanti al cinesino dei 5 m e a 8-10 metri dalla linea. Con lo 0,5× puoi stare più vicino. Devi vedere tutti e tre i cinesini, con qualche metro prima e dopo.',
     passi: ['Metti tre cinesini piatti (o tre segni a terra) in fila: 0, 5 e 10 metri.', 'Fai partire il video, vai al primo cinesino e fermati un secondo, in piedi, un piede avanti.', 'Parti quando vuoi, senza caricare all\'indietro, e corri forte sopra la linea dei cinesini fino a oltre i 10 metri.', 'Ferma il video, sceglilo qui e tocca i tre cinesini sul fotogramma.'],
     misura: { nome: 'tempo sui 10 m', unita: 'secondi', verso: 'min', decimali: 2, leggi: 'Dal primo movimento a quando il bacino passa i 10 metri: più basso è meglio. Non si confronta con le fotocellule, che partono quando tagli il raggio.' },
   },
   {
-    id: 'lanciata', distanza: '8-10 metri', nome: 'Velocità lanciata', cosa: 'La tua velocità massima: 10 metri dopo la rincorsa.',
-    vista: 'lato', perLato: false, secondi: 40, salto: null, tempiFini: true, corsa: 'lanciata',
+    id: 'lanciata', gruppo: 'Corsa', distanza: '8-10 metri', nome: 'Velocità lanciata', cosa: 'La tua velocità massima: 10 metri dopo la rincorsa.',
+    vista: 'lato', perLato: false, secondi: 40, salto: null, tempiFini: true, corsa: 'lanciata', fotocamera: true,
     telefono: 'Telefono in orizzontale, appoggiato a terra o a una borraccia, ben fermo, davanti al cinesino dei 5 m e a 8-10 metri dalla linea. Con lo 0,5× puoi stare più vicino. Devi vedere tutti e tre i cinesini, con qualche metro prima e dopo.',
     passi: ['Tre cinesini piatti in fila a 0, 5 e 10 metri; un quarto segno 20 metri prima del primo, per la rincorsa.', 'Fai partire il video e vai al segno della rincorsa.', 'Accelera nei 20 metri, passa il primo cinesino già al massimo e tieni fino a oltre i 10 metri, sopra la linea dei cinesini.', 'Ferma il video, sceglilo qui e tocca i tre cinesini sul fotogramma.'],
     misura: { nome: 'velocità', unita: 'km/h', verso: 'max', decimali: 1, leggi: 'La velocità media nei 10 metri lanciati: è vicina alla tua velocità massima.' },
+  },
+  {
+    id: 'plank', gruppo: 'Tenute: fatto bene?', distanza: '2-3 metri', nome: 'Plank', cosa: 'Quanto tieni il plank con il corpo in linea, e quando cede.',
+    vista: 'lato', perLato: false, secondi: 240, salto: null, tempiFini: false, tenuta: 'plank', fotocamera: true,
+    telefono: 'Telefono in orizzontale, appoggiato a terra, di lato a 2-3 metri: dalla testa ai piedi tutto dentro, anche da sdraiato.',
+    passi: ['Fai partire il video e mettiti di lato al telefono.', 'Gomiti sotto le spalle, corpo in linea dai talloni alla testa: tieni più che puoi.', 'Quando il bacino cede e non riesci più a correggerlo, fermati e ferma il video.', 'Il tempo lo conto io dal video: non serve il cronometro.'],
+    misura: { nome: 'secondi', unita: 'secondi', verso: 'max', decimali: 0, leggi: 'Con il corpo in linea: finisce quando il bacino scende o sale di più di 10° da come avevi cominciato.' },
+  },
+  {
+    id: 'wall_sit', gruppo: 'Tenute: fatto bene?', distanza: '2-3 metri', nome: 'Wall sit', cosa: 'Quanto tieni la seduta al muro, e quando cede.',
+    vista: 'lato', perLato: false, secondi: 240, salto: null, tempiFini: false, tenuta: 'wall_sit', fotocamera: true,
+    telefono: 'Telefono appoggiato a terra, di lato a 2-3 metri: tutto il corpo dentro.',
+    passi: ['Fai partire il video e mettiti con la schiena al muro, di lato al telefono.', 'Scendi finché le cosce sono parallele a terra e tieni più che puoi.', 'Quando non ce la fai più, alzati e ferma il video.', 'Il tempo lo conto io dal video: non serve il cronometro.'],
+    misura: { nome: 'secondi', unita: 'secondi', verso: 'max', decimali: 0, leggi: 'Seduto al muro: finisce quando ti alzi, o il ginocchio si apre di più di 15° da come avevi cominciato.' },
+  },
+  {
+    id: 'affondo_iso', gruppo: 'Tenute: fatto bene?', distanza: '2-3 metri', nome: 'Affondo isometrico', cosa: 'Quanto tieni l\'affondo fermo, per gamba, e quando cede.',
+    vista: 'lato', perLato: true, secondi: 240, salto: null, tempiFini: false, tenuta: 'affondo_iso', fotocamera: true,
+    telefono: 'Telefono appoggiato a terra, di lato a 2-3 metri: tutto il corpo dentro.',
+    passi: ['Fai partire il video e mettiti di lato al telefono.', 'Affondo con la gamba scelta davanti: ginocchio davanti a 90°, quello dietro vicino a terra, busto dritto. Tieni più che puoi.', 'Quando non ce la fai più, alzati e ferma il video.', 'Poi un altro video con l\'altra gamba davanti.'],
+    misura: { nome: 'secondi', unita: 'secondi', verso: 'max', decimali: 0, leggi: 'In affondo fermo: finisce quando ti alzi, o il ginocchio davanti si apre di più di 15° da come avevi cominciato.' },
   },
 ];
 
 export const testVideoById = (id: string) => TEST_VIDEO.find((t) => t.id === id);
 
-/** Dove si salva il risultato: l'equilibrio nel test del Campo, gli altri in `video:<id>[-lato]` */
+/** Dove si salva il risultato: equilibrio e tenute nei test del Campo che misurano la stessa cosa, gli altri in
+ *  `video:<id>[-lato]` */
 export function idSalvataggio(id: IdTestVideo, lato: Lato | null): string {
   if (id === 'equilibrio') return `test-fascia-eq-${lato ?? 'dx'}`;
+  // le tenute nei test del Campo con lo stesso protocollo (quanti secondi con la forma pulita)
+  if (id === 'plank') return 'test-core';
+  if (id === 'wall_sit') return 't2-wall-sit';
+  if (id === 'affondo_iso') return `t2-affondo-iso-${lato ?? 'dx'}`;
   return `video:${id}${lato ? `-${lato}` : ''}`;
 }
 
@@ -123,6 +159,9 @@ export function testDaIdSalvato(id: string): { test: TestVideo; lato: Lato | nul
   const test = testVideoById(m[1]);
   return test ? { test, lato: (m[2] as Lato | undefined) ?? null } : null;
 }
+
+/** Si salva in un test del Campo che c'era già (con i suoi livelli): equilibrio e tenute */
+export const inTestEsistente = (id: IdTestVideo) => !idSalvataggio(id, 'dx').startsWith('video:');
 
 export const isIdVideo = (id: string) => testDaIdSalvato(id) != null;
 
