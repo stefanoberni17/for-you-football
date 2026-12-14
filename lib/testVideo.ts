@@ -1,0 +1,133 @@
+/**
+ * I test dal video nel Corpo (14/12, Ste: «andiamo avanti con tutto»; la ricerca in docs/ricerca-test-salto-2026-12.md
+ * e docs/ricerca-atterraggio-caviglia-2026-12.md). Modulo puro: cosa sono, come si gira il video, cosa si salva.
+ *
+ * Si salvano come gli altri test (`training_test_results`), con il dettaglio dell'analisi nel JSON:
+ * - l'equilibrio a occhi chiusi nel test che c'era già (`test-fascia-eq-dx/sx`, i secondi): il video lo misura;
+ * - gli altri in righe `video:<test>` (`-dx` / `-sx` per lato), con il livello `video`: fuori dal rombo, dai livelli e
+ *   dal planner finché Ste non decide le soglie (il Campo è congelato per le regole nuove).
+ */
+import type { Punto, TestSalto } from './analisiSalti';
+import { vistaDi } from './movimentoSalti';
+
+export type IdTestVideo = 'drop_jump' | 'pogo' | 'salto_una_gamba' | 'atterraggio_una_gamba' | 'equilibrio' | 'caviglia';
+export type Lato = 'dx' | 'sx';
+
+export interface TestVideo {
+  id: IdTestVideo;
+  nome: string;
+  /** cosa misura, in una riga */
+  cosa: string;
+  /** il telefono: di lato o di fronte */
+  vista: 'lato' | 'fronte';
+  /** si fa per gamba */
+  perLato: boolean;
+  /** quanto dura la registrazione in app (secondi) */
+  secondi: number;
+  /** dove mettere il telefono */
+  telefono: string;
+  /** la distanza dal telefono, per il disegno */
+  distanza: string;
+  /** come si fa */
+  passi: string[];
+  /** il numero principale che si salva, e come leggerlo */
+  misura: { nome: string; unita: string; verso: 'max' | 'min'; decimali: number; leggi: string };
+  /** il test di salto da analizzare (null = equilibrio o caviglia, con la loro analisi) */
+  salto: TestSalto | null;
+  /** servono i tempi a terra giusti: meglio 60 fotogrammi al secondo o il Rallentatore */
+  tempiFini: boolean;
+}
+
+const TELEFONO_A_TERRA = 'Appoggia il telefono a terra (contro una scarpa o una borraccia), in verticale';
+
+export const TEST_VIDEO: TestVideo[] = [
+  {
+    id: 'drop_jump', distanza: '2-3 metri', nome: 'Drop jump', cosa: 'Quanto torni su per ogni frazione di secondo a terra: la molla delle gambe.',
+    vista: 'fronte', perLato: false, secondi: 15, salto: 'drop_jump', tempiFini: true,
+    telefono: `${TELEFONO_A_TERRA}, di fronte a te a 2-3 metri. Box e piedi sempre dentro.`,
+    passi: ['Sali su un box di 30 cm, mani sui fianchi.', 'Scendi con un passo, senza saltare giù.', 'Appena tocchi terra rimbalza in alto: il meno possibile a terra, il più in alto possibile.', 'Rifallo 3 volte, con qualche secondo tra uno e l\'altro.'],
+    misura: { nome: 'RSI', unita: '', verso: 'max', decimali: 2, leggi: 'Altezza del salto diviso il tempo a terra: più alto è meglio.' },
+  },
+  {
+    id: 'pogo', distanza: '2-3 metri', nome: 'Pogo', cosa: 'Rigidità ed elasticità di caviglia e piede: quanto rimbalzi e quanto tieni.',
+    vista: 'lato', perLato: false, secondi: 12, salto: 'pogo', tempiFini: true,
+    telefono: `${TELEFONO_A_TERRA}, di lato a 2-3 metri. Tutto il corpo dentro.`,
+    passi: ['Mani sui fianchi, ginocchia quasi tese.', 'Saltelli sulle punte, il più rapidi e alti possibile, 15-20 di fila.', 'Il tallone non tocca terra: la molla è la caviglia.'],
+    misura: { nome: 'RSI medio', unita: '', verso: 'max', decimali: 2, leggi: 'Quanto torni su per ogni frazione di secondo a terra, in media: più alto è meglio.' },
+  },
+  {
+    id: 'salto_una_gamba', distanza: '2-3 metri', nome: 'Salto su una gamba', cosa: 'La spinta di ogni gamba, destra contro sinistra.',
+    vista: 'fronte', perLato: true, secondi: 15, salto: 'salto_una_gamba', tempiFini: false,
+    telefono: `${TELEFONO_A_TERRA}, di fronte a te a 2-3 metri.`,
+    passi: ['Su una gamba sola, mani sui fianchi.', 'Salta in alto sul posto 3 volte, con una pausa tra uno e l\'altro.', 'Poi un altro video con l\'altra gamba.'],
+    misura: { nome: 'salto migliore', unita: 'cm', verso: 'max', decimali: 0, leggi: 'Calcolato dal tempo in volo.' },
+  },
+  {
+    id: 'atterraggio_una_gamba', distanza: '2-3 metri', nome: 'Atterraggio su una gamba', cosa: 'Il controllo all\'atterraggio di ogni gamba: quanto oscilli e quanto ci metti a fermarti.',
+    vista: 'fronte', perLato: true, secondi: 15, salto: 'atterraggio_una_gamba', tempiFini: false,
+    telefono: `${TELEFONO_A_TERRA}, di fronte a te a 2-3 metri. Box e piedi sempre dentro.`,
+    passi: ['Sali su un box di 30 cm.', 'Scendi e atterra su una gamba sola, tieni la posizione 3 secondi.', 'Rifallo 3 volte, poi un altro video con l\'altra gamba.'],
+    misura: { nome: 'oscillazione', unita: '%', verso: 'min', decimali: 1, leggi: 'Quanto si muove il bacino dopo l\'atterraggio, in % della gamba: più basso è meglio.' },
+  },
+  {
+    id: 'equilibrio', distanza: '2-3 metri', nome: 'Equilibrio a occhi chiusi', cosa: '60 secondi su una gamba a occhi chiusi: quanto tieni e quanto compensi.',
+    vista: 'fronte', perLato: true, secondi: 70, salto: null, tempiFini: false,
+    telefono: `${TELEFONO_A_TERRA}, di fronte a te a 2-3 metri, ben fermo: se si muove sembra che oscilli tu.`,
+    passi: ['Scalzo, braccia lungo i fianchi.', 'Alza un piede, poi chiudi gli occhi e resta fermo 60 secondi.', 'Se perdi l\'equilibrio appoggia il piede, poi rialzalo e continua fino alla fine.', 'Poi un altro video con l\'altra gamba.'],
+    misura: { nome: 'secondi', unita: 'secondi', verso: 'max', decimali: 0, leggi: 'In equilibrio prima di appoggiare il piede, su 60.' },
+  },
+  {
+    id: 'caviglia', distanza: '1,5-2 metri', nome: 'Mobilità della caviglia', cosa: 'Quanto la tibia va avanti con il tallone a terra: il ginocchio al muro.',
+    vista: 'lato', perLato: true, secondi: 25, salto: null, tempiFini: false,
+    telefono: `${TELEFONO_A_TERRA}, di lato a 1,5-2 metri, all'altezza dei piedi. La gamba davanti deve essere quella più vicina al telefono.`,
+    passi: ['Scalzo, in affondo davanti a un muro: piede davanti a una spanna dal muro.', 'Porta il ginocchio verso il muro senza alzare il tallone, poi torna indietro.', 'Fallo 5 volte, con calma, arrivando ogni volta il più avanti che puoi.', 'Poi un altro video con l\'altra gamba davanti.'],
+    misura: { nome: 'angolo della tibia', unita: '°', verso: 'max', decimali: 0, leggi: 'Quanto va avanti la tibia con il tallone a terra: più alto è meglio.' },
+  },
+];
+
+export const testVideoById = (id: string) => TEST_VIDEO.find((t) => t.id === id);
+
+/** Dove si salva il risultato: l'equilibrio nel test del Campo, gli altri in `video:<id>[-lato]` */
+export function idSalvataggio(id: IdTestVideo, lato: Lato | null): string {
+  if (id === 'equilibrio') return `test-fascia-eq-${lato ?? 'dx'}`;
+  return `video:${id}${lato ? `-${lato}` : ''}`;
+}
+
+/** Il test di un id salvato `video:…` (per lo storico) */
+export function testDaIdSalvato(id: string): { test: TestVideo; lato: Lato | null } | null {
+  const m = /^video:([a-z_]+?)(?:-(dx|sx))?$/.exec(id);
+  if (!m) return null;
+  const test = testVideoById(m[1]);
+  return test ? { test, lato: (m[2] as Lato | undefined) ?? null } : null;
+}
+
+export const isIdVideo = (id: string) => testDaIdSalvato(id) != null;
+
+export const latoTesto = (l: Lato) => (l === 'dx' ? 'destra' : 'sinistra');
+
+/** Il numero da mostrare, con l'unità */
+export function valoreTesto(t: TestVideo, v: number): string {
+  const n = v.toLocaleString('it-IT', { minimumFractionDigits: t.misura.decimali, maximumFractionDigits: t.misura.decimali });
+  return t.misura.unita === '' ? n : t.misura.unita === '%' || t.misura.unita === '°' ? `${n}${t.misura.unita === '%' ? ' %' : '°'}` : `${n} ${t.misura.unita === 'secondi' ? 's' : t.misura.unita}`;
+}
+
+/** Il controllo prima di registrare, sull'anteprima: tutto il corpo dentro, non troppo lontano, di lato o di fronte */
+export const INQUADRATURA_MARGINE = 0.02;
+export const INQUADRATURA_ALTEZZA_MIN = 0.35;
+export interface Inquadratura { ok: boolean; frase: string }
+export function controlloInquadratura(p: Punto[] | null, W: number, H: number, vista: 'lato' | 'fronte'): Inquadratura {
+  if (!p) return { ok: false, frase: 'Non ti vedo: mettiti davanti al telefono, tutto intero.' };
+  const testa = p[0], piedi = [p[27], p[28], p[29], p[30], p[31], p[32]];
+  const visibili = piedi.filter((q) => q.v >= 0.5);
+  if (visibili.length < 3) return { ok: false, frase: 'Non vedo bene i piedi: allontana il telefono o inclinalo un po\' più giù.' };
+  const yPiedi = Math.max(...visibili.map((q) => q.y));
+  if (yPiedi > H * (1 - INQUADRATURA_MARGINE)) return { ok: false, frase: 'I piedi escono in basso: allontana il telefono o inclinalo più giù.' };
+  if (testa.v >= 0.5 && testa.y < H * INQUADRATURA_MARGINE) return { ok: false, frase: 'La testa esce in alto: allontana il telefono.' };
+  const xs = [0, 11, 12, 23, 24, 27, 28, 29, 30, 31, 32].map((i) => p[i]).filter((q) => q.v >= 0.5).map((q) => q.x);
+  if (Math.min(...xs) < W * INQUADRATURA_MARGINE || Math.max(...xs) > W * (1 - INQUADRATURA_MARGINE)) return { ok: false, frase: 'Esci di lato: mettiti al centro dell\'inquadratura.' };
+  if (testa.v >= 0.5 && (yPiedi - testa.y) / H < INQUADRATURA_ALTEZZA_MIN) return { ok: false, frase: 'Sei lontano: avvicinati un po\' al telefono.' };
+  const v = vistaDi([{ t: 0, punti: p }]).vista;
+  if (vista === 'lato' && v !== 'lato') return { ok: false, frase: 'Girati di lato rispetto al telefono.' };
+  if (vista === 'fronte' && v !== 'fronte') return { ok: false, frase: 'Mettiti di fronte al telefono.' };
+  return { ok: true, frase: `Pronto: ti vedo tutto, ${vista === 'lato' ? 'di lato' : 'di fronte'}.` };
+}

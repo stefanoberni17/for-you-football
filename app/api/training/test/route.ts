@@ -6,6 +6,7 @@ import { scoreTest } from '@/lib/trainingEngine';
 import { esercizioById, testById } from '@/lib/trainingCatalog';
 import { livelloV2, punteggioV2, scoreLift, testV2ById } from '@/lib/trainingTestsV2';
 import { loadSesso } from '@/lib/sessoServer';
+import { isIdVideo } from '@/lib/testVideo';
 
 const supabaseAdmin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co',
@@ -22,8 +23,18 @@ const AREE_LADDER = new Set(['spinta', 'tirata', 'core', 'lombari', 'squat', 'af
  * POST { test_id: 't2-…', valore }     → test v2 da campo (soglie File_DB, verso max/min)
  * POST { test_id: 't2-lift-…', peso, reps } → batteria palestra: 1RM Brzycki (valore),
  *                                         livello dal rapporto 1RM/peso corporeo (setup)
+ * POST { test_id: 'video:…', valore, dettaglio } → test dal video (14/12): livello 'video', fuori da rombo e livelli
+ *                                         finché Ste non decide le soglie; il dettaglio è l'analisi
+ * POST { test_id: 'test-fascia-eq-dx', valore, dettaglio } → l'equilibrio misurato dal video, nel test di sempre
  * POST { action: 'complete' }          → chiude la sessione test aperta
  */
+
+/** Il dettaglio dell'analisi dal video: un oggetto piccolo (niente video, niente punti della posa) */
+const DETTAGLIO_MAX = 8000;
+function dettaglioVideo(x: unknown): Record<string, unknown> | undefined {
+  if (!x || typeof x !== 'object' || Array.isArray(x)) return undefined;
+  try { return JSON.stringify(x).length <= DETTAGLIO_MAX ? (x as Record<string, unknown>) : undefined; } catch { return undefined; }
+}
 export async function POST(request: NextRequest) {
   try {
     const userId = await getAuthUser(request);
@@ -43,9 +54,11 @@ export async function POST(request: NextRequest) {
 
     const { test_id, skill_esercizio_id, valore } = body || {};
     const isSkill = typeof skill_esercizio_id === 'string' && skill_esercizio_id.length > 0;
+    const isVideo = !isSkill && typeof test_id === 'string' && isIdVideo(test_id);
+    const dettaglioDalVideo = dettaglioVideo(body?.dettaglio);
     const skillEx = isSkill ? esercizioById(skill_esercizio_id) : undefined;
-    const testV2 = !isSkill && typeof test_id === 'string' ? testV2ById(test_id) : undefined;
-    const test = isSkill || testV2 ? undefined : testById(test_id);
+    const testV2 = !isSkill && !isVideo && typeof test_id === 'string' ? testV2ById(test_id) : undefined;
+    const test = isSkill || isVideo || testV2 ? undefined : testById(test_id);
     const isLift = !!testV2?.lift;
     // Lift: peso × reps; tutti gli altri: valore (decimali ammessi per i tempi)
     const num = isLift ? NaN : Number(valore);
@@ -56,7 +69,7 @@ export async function POST(request: NextRequest) {
         return NextResponse.json({ error: 'Peso (0-500 kg) o ripetizioni (1-12) non validi' }, { status: 400 });
       }
     } else if (!Number.isFinite(num) || num < 0 || num > 10000
-      || (isSkill ? !skillEx || !AREE_LADDER.has(skillEx.area) : !test && !testV2)) {
+      || (isSkill ? !skillEx || !AREE_LADDER.has(skillEx.area) : !test && !testV2 && !isVideo)) {
       return NextResponse.json({ error: 'Test o valore non valido' }, { status: 400 });
     }
 
@@ -114,6 +127,15 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ success: true, livello, punteggio, valore: valoreSalvato, dettaglio: dettaglio ?? null });
     }
 
+    // Test dal video (14/12): niente livello né punteggio, il numero e l'analisi
+    if (isVideo) {
+      const { error: insertError } = await insertRow({
+        user_id: userId, test_session_id: session.id, test_id, valore: num, livello_calcolato: 'video', punteggio_calcolato: 0,
+      }, dettaglioDalVideo);
+      if (insertError) return NextResponse.json({ error: insertError.message }, { status: 500 });
+      return NextResponse.json({ success: true, video: true });
+    }
+
     // Punto scala skill: nessun livello/punteggio (non entra nel rombo), solo il max misurato
     if (isSkill && skillEx) {
       const { error: insertError } = await supabaseAdmin.from('training_test_results').insert({
@@ -129,19 +151,42 @@ export async function POST(request: NextRequest) {
     }
 
     const scored = scoreTest(test_id, num, sesso)!;
-    const { error: insertError } = await supabaseAdmin.from('training_test_results').insert({
+    // l'equilibrio misurato dal video porta anche l'analisi (compensazioni, appoggi)
+    const { error: insertError } = await insertRow({
       user_id: userId,
       test_session_id: session.id,
       test_id,
       valore: num,
       livello_calcolato: scored.livello,
       punteggio_calcolato: scored.punteggio,
-    });
+    }, dettaglioDalVideo);
     if (insertError) return NextResponse.json({ error: insertError.message }, { status: 500 });
 
     return NextResponse.json({ success: true, livello: scored.livello, punteggio: scored.punteggio });
   } catch (err) {
     console.error('training/test error:', err);
+    return NextResponse.json({ error: 'internal' }, { status: 500 });
+  }
+}
+
+/**
+ * GET ?video=1 → i risultati dei test dal video dell'utente (14/12): righe `video:…` e l'equilibrio a occhi chiusi,
+ * dal più recente, con il dettaglio. Solo i propri dati, solo lettura.
+ */
+export async function GET(request: NextRequest) {
+  try {
+    const userId = await getAuthUser(request);
+    if (!userId) return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
+    const q = (conDettaglio: boolean) => supabaseAdmin.from('training_test_results')
+      .select(conDettaglio ? 'test_id, valore, created_at, dettaglio' : 'test_id, valore, created_at')
+      .eq('user_id', userId).or('test_id.like.video:%,test_id.like.test-fascia-eq-%')
+      .order('created_at', { ascending: false }).limit(200);
+    let r = await q(true);
+    if (r.error && /dettaglio/.test(r.error.message)) r = await q(false);
+    if (r.error) return NextResponse.json({ error: r.error.message }, { status: 500 });
+    return NextResponse.json({ risultati: r.data ?? [] });
+  } catch (err) {
+    console.error('training/test GET error:', err);
     return NextResponse.json({ error: 'internal' }, { status: 500 });
   }
 }

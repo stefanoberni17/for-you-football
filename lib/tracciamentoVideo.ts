@@ -101,6 +101,10 @@ export async function tracciaVideo(
     rallenta?: boolean;
     /** il modello grande e il fotogramma intero: per la rilettura attorno ai salti */
     preciso?: boolean;
+    /** i video lunghi e lenti (equilibrio 60", caviglia, 14/12): non più di così fotogrammi letti al secondo, con il
+     *  video che scorre più veloce (`velocita`). Gli altri fotogrammi passano senza fermarsi */
+    fpsMax?: number;
+    velocita?: number;
   } = {},
 ): Promise<VideoTracciato> {
   const lm = await caricaLandmarker(opzioni.preciso ? 'heavy' : 'full');
@@ -146,7 +150,7 @@ export async function tracciaVideo(
   for (const [da, a] of tratti) {
     const partenza = opzioni.tratti ? Math.max(0, da - ASSESTAMENTO_S) : da;
     await vaiA(video, partenza);
-    video.playbackRate = opzioni.tratti ? VELOCITA_MIN : VELOCITA_ANALISI;
+    video.playbackRate = opzioni.tratti ? VELOCITA_MIN : (opzioni.velocita ?? VELOCITA_ANALISI);
     const avanzamento = (t: number) => progresso(Math.min(1, (fatto + Math.max(0, t - da)) / totale));
     if (v.requestVideoFrameCallback) {
       // Il video si ferma su ogni fotogramma finché la posa non è letta, poi riparte: anche un telefono lento non ne salta.
@@ -176,15 +180,23 @@ export async function tracciaVideo(
           });
         };
         const sorveglia = () => { if (guardia) clearTimeout(guardia); guardia = setTimeout(() => { if (document.hidden || rifiuti >= 5) { sorveglia(); return; } if (video.ended || video.currentTime >= a - 0.1) fine(); else riparti(); }, 1500); };
+        let letto = -Infinity;
         const avanti = (_now: number, meta: { mediaTime: number }) => {
           if (finito) return;
+          // troppo vicino all'ultimo letto: passa senza fermarsi (solo con `fpsMax`)
+          if (opzioni.fpsMax && meta.mediaTime - letto < 1 / opzioni.fpsMax - 0.002 && meta.mediaTime < a - 0.05 && !video.ended) {
+            v.requestVideoFrameCallback!(avanti);
+            sorveglia();
+            return;
+          }
+          letto = meta.mediaTime;
           video.pause();
           if (annulla.fermo) { sbaglio(new Error('annullato')); return; }
           // un video con tanti fotogrammi al secondo (il Rallentatore a 120) scorre più lento, così il telefono li
           // legge tutti (13/12, IMG_1822: Safari ne leggeva 60 su 120 alla velocità di prima)
           if (ultimoT >= 0 && meta.mediaTime - ultimoT > 0.002) passoMin = Math.min(passoMin, meta.mediaTime - ultimoT);
           ultimoT = meta.mediaTime;
-          if (!opzioni.tratti && opzioni.rallenta !== false && Number.isFinite(passoMin)) {
+          if (!opzioni.tratti && opzioni.rallenta !== false && !opzioni.fpsMax && Number.isFinite(passoMin)) {
             const giusta = Math.max(VELOCITA_MIN, Math.min(VELOCITA_ANALISI, VELOCITA_ANALISI * passoMin * 30));
             if (giusta < video.playbackRate - 0.005) { try { video.playbackRate = giusta; } catch { /* resta com'è */ } }
           }
@@ -408,4 +420,27 @@ export async function tracciaDalFile(
   fotogrammi.sort((x, y) => x.t - y.t);
   progresso(1);
   return { fotogrammi, larghezza: W, altezza: H, letti, codec };
+}
+
+/**
+ * La posa dall'anteprima della fotocamera, per il controllo prima di registrare (14/12, Ste: «la registrazione deve
+ * essere facile da fare per il ragazzo»): corpo tutto dentro, di lato o di fronte. Un fotogramma rimpicciolito, il
+ * modello normale, lo stesso orologio crescente dell'analisi.
+ */
+let telaVivo: HTMLCanvasElement | null = null;
+export async function posaDalVivo(video: HTMLVideoElement): Promise<Punto[] | null> {
+  const W = video.videoWidth, H = video.videoHeight;
+  if (!W || !H || video.readyState < 2) return null;
+  const lm = await caricaLandmarker('full');
+  const scala = Math.min(1, 480 / Math.max(W, H));
+  telaVivo = telaVivo ?? document.createElement('canvas');
+  telaVivo.width = Math.max(1, Math.round(W * scala)); telaVivo.height = Math.max(1, Math.round(H * scala));
+  const ctx = telaVivo.getContext('2d');
+  if (!ctx) return null;
+  ctx.drawImage(video, 0, 0, telaVivo.width, telaVivo.height);
+  let ts = Math.round(performance.now());
+  if (ts <= ultimoTs) ts = ultimoTs + 1;
+  ultimoTs = ts;
+  const p = lm.detectForVideo(telaVivo, ts).landmarks?.[0];
+  return p ? p.map((q) => ({ x: q.x * W, y: q.y * H, v: q.visibility ?? 1 })) : null;
 }

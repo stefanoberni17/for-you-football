@@ -1,8 +1,10 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Camera, Circle, Copy, RotateCcw, Square, Upload } from 'lucide-react';
-import { alTempoVero, analizzaTest, trattiDaRileggere, type Fotogramma, unisciFotogrammi, avvisoRallentatore, fattoreRallentatore, letturaLati, segnali, stimaRallentamento, type RisultatoTest, type TestSalto } from '@/lib/analisiSalti';
+import { Copy, RotateCcw, Upload } from 'lucide-react';
+import RegistraVideo from '@/components/RegistraVideo';
+import { alTempoVero, letturaLati, segnali, type RisultatoTest, type TestSalto } from '@/lib/analisiSalti';
+import { analizzaSalto, fpsStandard } from '@/lib/analisiVideoClient';
 import type { VideoTracciato } from '@/lib/tracciamentoVideo';
 import { fpsDalFile } from '@/lib/fpsDalFile';
 import { analizzaMovimento, righeMovimento } from '@/lib/movimentoSalti';
@@ -73,7 +75,7 @@ export default function ProvaTestVideoPage() {
     if (!f) return;
     fileRef.current = f;
     const n = await fpsDalFile(f);
-    fpsFileRef.current = n == null ? null : ([24, 25, 30, 48, 50, 60, 90, 100, 120, 240].find((x) => Math.abs(x / n - 1) < 0.03) ?? Math.round(n));
+    fpsFileRef.current = fpsStandard(n);
     if (url) URL.revokeObjectURL(url);
     const u = URL.createObjectURL(f);
     setUrl(u);
@@ -99,66 +101,19 @@ export default function ProvaTestVideoPage() {
       try {
         const mod = await import('@/lib/tracciamentoVideo');
         ossaRef.current = mod.OSSA;
-        const tocco = (x: boolean) => vivo && setServeTocco(x);
-        const fpsFile = fpsFileRef.current;
-        // Un video con più fotogrammi al secondo di quelli che Safari consegna riproducendo (l'iPhone a 120: 30-60;
-        // 13/12). Dopo la lettura veloce, il tratto attorno a ogni salto si riproduce di nuovo alla velocità più bassa e
-        // i fotogrammi nuovi entrano al ritmo del file. Saltare a ogni fotogramma costava 2 secondi l'uno e Safari ne
-        // mostrava alcuni spostati di uno o due fotogrammi (14/12). Il ritmo: quello scritto nel file, o il Rallentatore
-        // scelto se il file ha i tempi veri
-        let tr = await mod.tracciaVideo(v, (f) => vivo && setProgresso(f), annullaRef.current, tocco, { rallenta: false });
+        // lettura veloce, rilettura attorno ai salti, tempi rimessi al vero: lib/analisiVideoClient.ts (14/12)
+        const e = await analizzaSalto({
+          video: v, file: fileRef.current, fpsFile: fpsFileRef.current, rallentatore, test,
+          progresso: (f) => vivo && setProgresso(f), rilettura: (x) => vivo && setAPassi(x),
+          serveTocco: (x) => vivo && setServeTocco(x), annulla: annullaRef.current,
+        });
         if (!vivo) return;
-        const lettiAlSecondo = tr.fotogrammi.length / Math.max(0.1, tr.durata);
-        const ritmo = fpsFile != null && fpsFile > 65 ? fpsFile
-          : rallentatore && fattoreRallentatore(rallentatore, tr.fpsPicco ?? tr.fps) === 1 ? rallentatore : null;
-        // Mancano fotogrammi (il video a 120): la rilettura serve ai tempi. Altrimenti, con il file in mano, si rilegge
-        // lo stesso attorno ai salti con il modello grande a risoluzione piena: serve agli angoli (14/12)
-        const servonoTempi = !!ritmo && lettiAlSecondo < ritmo * 0.7;
-        const prima = analizzaTest(test, tr.fotogrammi, { altezzaImmagine: tr.altezza });
-        const tratti = trattiDaRileggere(prima);
-        if (tratti.length && (servonoTempi || fileRef.current)) {
-          const fps = servonoTempi ? Math.min(240, ritmo as number) : (fpsFile ?? tr.fps);
-          setAPassi(true); setProgresso(0);
-          const secondi = tratti.reduce((n, [a, b]) => n + b - a, 0);
-          // Prima dal file, fotogramma per fotogramma (WebCodecs) e con il modello grande: tutti i fotogrammi con il loro
-          // tempo. Se il browser non sa farlo (o le misure non tornano con quelle del video) e mancano fotogrammi, si
-          // rilegge riproducendo lentamente
-          let lenti: { fotogrammi: Fotogramma[] } | null = null;
-          let perche = '';
-          if (fileRef.current) {
-            try {
-              const df = await mod.tracciaDalFile(fileRef.current, tratti, (f) => vivo && setProgresso(f), annullaRef.current, { preciso: true });
-              if (df.larghezza === tr.larghezza && df.altezza === tr.altezza && df.letti >= secondi * fps * 0.5) {
-                lenti = df;
-                setRiletti({ letti: df.letti, attesi: Math.round(secondi * fps), fps: mod.frequenza(df.fotogrammi.map((x) => x.t)).fps, picco: null, modo: `dal file (${df.codec}), modello grande` });
-              } else perche = `dal file non torna: ${df.larghezza}×${df.altezza}, ${df.letti} fotogrammi`;
-            } catch (e) {
-              if ((e as Error)?.message === 'annullato') throw e;
-              perche = `dal file no: ${(e as Error)?.message ?? e}`;
-            }
-            if (!vivo) return;
-          }
-          if (!lenti && servonoTempi) {
-            setProgresso(0);
-            const r2 = await mod.tracciaVideo(v, (f) => vivo && setProgresso(f), annullaRef.current, tocco, { tratti, preciso: true });
-            if (!vivo) return;
-            lenti = r2;
-            setRiletti({ letti: r2.fotogrammi.length, attesi: Math.round(secondi * fps), fps: r2.fps, picco: r2.fpsPicco, modo: `lentamente, modello grande${perche ? `; ${perche}` : ''}` });
-          } else if (!lenti && perche) {
-            setRiletti({ letti: 0, attesi: Math.round(secondi * fps), fps, picco: null, modo: `non riletti (${perche})` });
-          }
-          if (lenti) tr = { ...tr, fotogrammi: unisciFotogrammi(tr.fotogrammi, lenti.fotogrammi, fps) };
-        }
-        const k = fattoreRallentatore(rallentatore, fpsFile ?? tr.fpsPicco ?? tr.fps);
-        const stima = stimaRallentamento(tr.fotogrammi);
-        const r = analizzaTest(test, alTempoVero(tr.fotogrammi, k), { altezzaImmagine: tr.altezza });
-        const avviso = avvisoRallentatore(k, stima);
-        if (avviso) r.avvisi.unshift(avviso);
-        setFattore(k);
-        setStimaK(stima?.fattore ?? null);
-        setTracciato(tr);
-        setRisultato(r);
-        setInclusi(r.salti.map((x) => !x.dubbio));
+        setRiletti(e.riletti);
+        setFattore(e.fattore);
+        setStimaK(e.stimaK);
+        setTracciato(e.tracciato);
+        setRisultato(e.risultato);
+        setInclusi(e.risultato.salti.map((x) => !x.dubbio));
         setFase('risultato');
       } catch (e) {
         if (!vivo || (e as Error)?.message === 'annullato') return;
@@ -305,7 +260,7 @@ export default function ProvaTestVideoPage() {
               <Upload size={20} /> Registra o scegli il video
             </span>
           </label>
-          <RegistraQui onVideo={(f, nota) => { setRallentatore(null); setNotaCamera(nota); scegliFile(f); }} />
+          <RegistraVideo prova onVideo={(f, nota) => { setRallentatore(null); setNotaCamera(nota); scegliFile(f); }} />
         </>
       )}
 
@@ -508,213 +463,6 @@ function Grafico({ curva, risultato, inclusi, ora, onTocca }: {
         <line x1={X(ora)} x2={X(ora)} y1={0} y2={h} stroke="#ffffff" strokeWidth={1.5} />
       </svg>
       <p className="mt-1 text-caption text-muted">Verde = in volo · arancio = contatto a terra</p>
-    </Card>
-  );
-}
-
-/**
- * La fotocamera dell'app (13/12, Ste: «per l'app non è meglio registrare direttamente in app?»). Chiede al browser
- * più fotogrammi possibile e dice quanti ne dà davvero: serve a sapere se registrare dentro l'app basta per i tempi
- * a terra, o se per drop jump e pogo resta il Rallentatore del telefono. Poi il video registrato va all'analisi.
- */
-const CONTO_SECONDI = 5;
-const REGISTRAZIONE_SECONDI = 10;
-
-function RegistraQui({ onVideo }: { onVideo: (f: File, nota: string) => void }) {
-  const [stato, setStato] = useState<'chiusa' | 'apro' | 'pronta' | 'conto' | 'registro' | 'errore'>('chiusa');
-  const [conto, setConto] = useState(0);
-  const [torcia, setTorcia] = useState(false);
-  const [restano, setRestano] = useState(0);
-  // risoluzione bassa: meno lavoro per il telefono, può tenere 60 regolari (13/12, Ste: «non ci sono soluzioni migliori?»)
-  const [bassa, setBassa] = useState(false);
-  // i fotogrammi dell'anteprima contati per 2 secondi: dicono se la fotocamera è regolare prima di registrare
-  const [anteprima, setAnteprima] = useState<{ fps: number; ritardi: number } | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout>[]>([]);
-  const [info, setInfo] = useState<{ fps: number | null; max: number | null; w: number | null; h: number | null } | null>(null);
-  const [messaggio, setMessaggio] = useState('');
-  const videoRef = useRef<HTMLVideoElement>(null);
-  const streamRef = useRef<MediaStream | null>(null);
-  const recRef = useRef<MediaRecorder | null>(null);
-  const pezzi = useRef<Blob[]>([]);
-
-  const chiudi = useCallback(() => {
-    timer.current.forEach(clearTimeout); timer.current = [];
-    streamRef.current?.getTracks().forEach((t) => t.stop());
-    streamRef.current = null;
-    setStato('chiusa');
-  }, []);
-  useEffect(() => () => { timer.current.forEach(clearTimeout); streamRef.current?.getTracks().forEach((t) => t.stop()); }, []);
-
-  const apri = async (bassaRis = bassa) => {
-    setStato('apro'); setMessaggio(''); setAnteprima(null);
-    streamRef.current?.getTracks().forEach((t) => t.stop());
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: false,
-        video: { facingMode: { ideal: 'environment' }, frameRate: { ideal: 240 }, width: { ideal: bassaRis ? 640 : 1280 }, height: { ideal: bassaRis ? 480 : 720 } },
-      });
-      streamRef.current = stream;
-      const track = stream.getVideoTracks()[0];
-      const caps = (track.getCapabilities?.() ?? {}) as { frameRate?: { max?: number } };
-      const max = caps.frameRate?.max ?? null;
-      // se la fotocamera dice di poter andare più veloce, si chiede il massimo
-      // almeno 60 se la fotocamera li ha: con poca luce l'iPhone scende da solo a 30 (13/12, il drop jump in casa la sera)
-      if (max && (track.getSettings().frameRate ?? 0) < max) {
-        try { await track.applyConstraints({ frameRate: { min: Math.min(60, max), ideal: max } }); }
-        catch { try { await track.applyConstraints({ frameRate: { ideal: max } }); } catch { /* resta quello che c'è */ } }
-      }
-      const capsT = (track.getCapabilities?.() ?? {}) as { torch?: boolean };
-      setTorcia(!!capsT.torch);
-      const st = track.getSettings();
-      setInfo({ fps: st.frameRate ?? null, max, w: st.width ?? null, h: st.height ?? null });
-      if (videoRef.current) { videoRef.current.srcObject = stream; await videoRef.current.play().catch(() => {}); }
-      setStato('pronta');
-      misuraAnteprima();
-    } catch {
-      setMessaggio('Non riesco ad aprire la fotocamera: controlla il permesso nelle impostazioni del browser.');
-      setStato('errore');
-    }
-  };
-
-  const misuraAnteprima = () => {
-    const v = videoRef.current as (HTMLVideoElement & { requestVideoFrameCallback?: (cb: (n: number, m: { presentedFrames: number }) => void) => number }) | null;
-    if (!v?.requestVideoFrameCallback) return;
-    const tempi: number[] = [];
-    let primo: { t: number; f: number } | null = null;
-    const giro = (now: number, m: { presentedFrames: number }) => {
-      if (!streamRef.current) return;
-      if (!primo) primo = { t: now, f: m.presentedFrames };
-      tempi.push(now);
-      if (now - primo.t < 2000) { v.requestVideoFrameCallback!(giro); return; }
-      const fps = ((m.presentedFrames - primo.f) / (now - primo.t)) * 1000;
-      const d = tempi.slice(1).map((t, i) => t - tempi[i]).sort((a, b) => a - b);
-      const med = d[Math.floor(d.length / 2)] ?? 0;
-      const ritardi = d.length ? Math.round((d.filter((x) => x > med * 1.6).length / d.length) * 100) : 0;
-      setAnteprima({ fps: Math.round(fps), ritardi });
-    };
-    // mezzo secondo per assestarsi, poi 2 secondi di conto
-    timer.current.push(setTimeout(() => v.requestVideoFrameCallback!(giro), 500));
-  };
-
-  // il flash e il bip del conto alla rovescia (13/12, Ste: «il timer che parte dopo 5 secondi, con il flash che dà
-  // il conteggio e l'inizio»): un lampo corto a ogni secondo, uno lungo quando parte la registrazione
-  const lampo = (ms: number) => {
-    const track = streamRef.current?.getVideoTracks()[0];
-    if (!track || !torcia) return;
-    track.applyConstraints({ advanced: [{ torch: true } as MediaTrackConstraintSet] }).catch(() => {});
-    timer.current.push(setTimeout(() => { track.applyConstraints({ advanced: [{ torch: false } as MediaTrackConstraintSet] }).catch(() => {}); }, ms));
-  };
-  const audio = useRef<AudioContext | null>(null);
-  const bip = (ms: number, hz: number) => {
-    try {
-      const ctx = audio.current; if (!ctx) return;
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.frequency.value = hz; g.gain.value = 0.3; o.connect(g); g.connect(ctx.destination);
-      o.start(); o.stop(ctx.currentTime + ms / 1000);
-    } catch { /* senza suono */ }
-  };
-
-  const avvia = () => {
-    const stream = streamRef.current;
-    if (!stream || typeof MediaRecorder === 'undefined') { setMessaggio('Questo browser non sa registrare il video.'); setStato('errore'); return; }
-    try { audio.current = audio.current ?? new AudioContext(); audio.current.resume().catch(() => {}); } catch { /* senza suono */ }
-    setStato('conto');
-    for (let k = 0; k < CONTO_SECONDI; k++) {
-      timer.current.push(setTimeout(() => { setConto(CONTO_SECONDI - k); lampo(150); bip(120, 880); }, k * 1000));
-    }
-    timer.current.push(setTimeout(() => { lampo(700); bip(500, 1320); registra(); }, CONTO_SECONDI * 1000));
-  };
-
-  /** Conta i fotogrammi dell'anteprima da adesso: la funzione che torna dice quanti al secondo e quanti in ritardo */
-  const contaFotogrammi = () => {
-    const v = videoRef.current as (HTMLVideoElement & { requestVideoFrameCallback?: (cb: (n: number, m: { presentedFrames: number }) => void) => number }) | null;
-    const tempi: number[] = [];
-    let primo: number | null = null, ultimo = 0, attivo = true;
-    const giro = (now: number, m: { presentedFrames: number }) => {
-      if (!attivo) return;
-      if (primo == null) primo = m.presentedFrames;
-      ultimo = m.presentedFrames; tempi.push(now);
-      v?.requestVideoFrameCallback?.(giro);
-    };
-    v?.requestVideoFrameCallback?.(giro);
-    return () => {
-      attivo = false;
-      if (tempi.length < 10 || primo == null) return null;
-      const durata = tempi[tempi.length - 1] - tempi[0];
-      const d = tempi.slice(1).map((t, i) => t - tempi[i]).sort((a, b) => a - b);
-      const med = d[Math.floor(d.length / 2)];
-      return { fps: Math.round(((ultimo - primo) / durata) * 1000), ritardi: Math.round((d.filter((x) => x > med * 1.6).length / d.length) * 100) };
-    };
-  };
-
-  const registra = () => {
-    const stream = streamRef.current;
-    if (!stream) return;
-    const tipo = ['video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find((t) => MediaRecorder.isTypeSupported?.(t));
-    // qualità più bassa: meno lavoro per il telefono (13/12: l'anteprima era a 60 regolari, il video registrato no)
-    const rec = new MediaRecorder(stream, tipo ? { mimeType: tipo, videoBitsPerSecond: 2_500_000 } : undefined);
-    // i fotogrammi che la fotocamera dà mentre si registra, contati sull'anteprima
-    const conti = contaFotogrammi();
-    pezzi.current = [];
-    rec.ondataavailable = (e) => { if (e.data.size) pezzi.current.push(e.data); };
-    rec.onstop = () => {
-      const mime = rec.mimeType || tipo || 'video/mp4';
-      const blob = new Blob(pezzi.current, { type: mime });
-      chiudi();
-      const c = conti();
-      const nota = c ? `durante la registrazione la fotocamera dava ${c.fps} al secondo, ${c.ritardi <= 5 ? 'regolari' : `irregolari (${c.ritardi} % in ritardo)`}; ${mime}, ${(blob.size / 1e6).toFixed(1)} MB` : `${mime}, ${(blob.size / 1e6).toFixed(1)} MB`;
-      onVideo(new File([blob], `registrato.${mime.includes('mp4') ? 'mp4' : 'webm'}`, { type: mime }), nota);
-    };
-    recRef.current = rec;
-    rec.start();
-    setStato('registro');
-    // si ferma da sola: chi fa il test è lontano dal telefono
-    for (let k = 0; k <= REGISTRAZIONE_SECONDI; k++) {
-      timer.current.push(setTimeout(() => setRestano(REGISTRAZIONE_SECONDI - k), k * 1000));
-    }
-    timer.current.push(setTimeout(() => { if (rec.state === 'recording') { lampo(150); bip(300, 660); rec.stop(); } }, REGISTRAZIONE_SECONDI * 1000));
-  };
-
-  if (stato === 'chiusa' || stato === 'errore') {
-    return (
-      <>
-        <Button variant="secondary" fullWidth icon={<Camera size={18} />} onClick={() => apri()}>Registra qui, con la fotocamera dell&apos;app</Button>
-        {stato === 'errore' && <Banner tone="danger" title="Fotocamera">{messaggio}</Banner>}
-      </>
-    );
-  }
-  return (
-    <Card>
-      <video ref={videoRef} playsInline muted autoPlay className="w-full rounded-btn bg-black" />
-      <p className="mt-2 text-body text-app">
-        {stato === 'apro' || !info ? 'Apro la fotocamera…'
-          : `La fotocamera dell'app dà ${info.fps ? Math.round(info.fps) : '?'} fotogrammi al secondo${info.max ? ` (al massimo ${Math.round(info.max)})` : ''}${info.w && info.h ? ` · ${info.w}×${info.h}` : ''}.`}
-      </p>
-      {stato !== 'apro' && (
-        <p className="text-body-sm text-muted">
-          {anteprima ? `Contati nell'anteprima: ${anteprima.fps} al secondo, ${anteprima.ritardi <= 5 ? 'regolari' : `irregolari (${anteprima.ritardi} % in ritardo)`}.` : 'Conto i fotogrammi dell\'anteprima…'}
-        </p>
-      )}
-      {(stato === 'pronta' || stato === 'apro') && (
-        <div className="mt-2 flex flex-wrap gap-2">
-          <Chip selected={!bassa} onClick={() => { if (!bassa) return; setBassa(false); apri(false); }}>Risoluzione alta</Chip>
-          <Chip selected={bassa} onClick={() => { if (bassa) return; setBassa(true); apri(true); }}>Bassa (640×480)</Chip>
-        </div>
-      )}
-      {stato === 'conto' && <p className="mt-2 text-center font-display text-display font-bold tabular-nums text-app">{conto}</p>}
-      <p className="mt-1 text-caption text-muted">
-        Telefono fermo, tutto il corpo e i piedi dentro, tanta luce (con poca luce il telefono rallenta). Premi Avvia e
-        mettiti in posizione: {torcia ? 'il flash lampeggia' : 'un bip suona'} a ogni secondo, {torcia ? 'un lampo lungo' : 'un bip lungo'} quando parte.
-        Si ferma da sola dopo {REGISTRAZIONE_SECONDI} secondi e il video va all&apos;analisi.
-      </p>
-      <div className="mt-3 flex gap-2">
-        {stato === 'registro'
-          ? <Button variant="primary" fullWidth icon={<Square size={18} />} onClick={() => recRef.current?.stop()}>Ferma e analizza ({restano}&quot;)</Button>
-          : <Button variant="primary" fullWidth icon={<Circle size={18} />} disabled={stato !== 'pronta'} onClick={avvia}>
-              {stato === 'conto' ? `Parte tra ${conto}…` : `Avvia (parte tra ${CONTO_SECONDI} secondi)`}
-            </Button>}
-        <Button variant="ghost" onClick={() => { if (recRef.current?.state === 'recording') { recRef.current.onstop = null; recRef.current.stop(); } setStato('chiusa'); chiudi(); }}>Chiudi</Button>
-      </div>
     </Card>
   );
 }
