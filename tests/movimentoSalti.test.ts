@@ -9,13 +9,13 @@ const P = (x: number, y: number, v = 1): Punto => ({ x, y, v });
  * del ginocchio (gradi di piegamento, il bacino scende di conseguenza), `polso` = altezza dei polsi rispetto alle
  * spalle (pixel, + = sopra), `davanti` = polsi davanti (+) o dietro (−) le spalle, `cavDx` = caviglia destra alzata.
  */
-function posa(o: { larghezza: number; piega?: number; polso?: number; davanti?: number; cavDx?: number; ginDentro?: number }): Punto[] {
+function posa(o: { larghezza: number; piega?: number; polso?: number; davanti?: number; cavDx?: number; ginDentro?: number; scendi?: number }): Punto[] {
   const p: Punto[] = Array.from({ length: 33 }, () => P(0, 0));
   const coscia = 100, tibia = 100, piega = ((o.piega ?? 0) * Math.PI) / 180;
   const cx = 300, piedeY = 900;
   // tibia verticale, coscia inclinata in avanti (verso +x) del piegamento: il bacino scende
   const ginY = piedeY - tibia;
-  const ancaY = ginY - coscia * Math.cos(piega), ancaDx = -coscia * Math.sin(piega);
+  const ancaY = ginY - coscia * Math.cos(piega) + (o.scendi ?? 0), ancaDx = -coscia * Math.sin(piega);
   const spallaY = ancaY - 200;
   const w = o.larghezza / 2;
   // destra della persona = sinistra nell'immagine (guarda il telefono)
@@ -65,7 +65,7 @@ describe('movimento nei salti', () => {
     const m = analizzaMovimento(fr, risultato([salto(1.0, 1.2, 1.6)]));
     expect(m.vista).toBe('lato');
     const s = m.salti[0];
-    expect(180 - (s.ginocchio?.minimo ?? 180)).toBeGreaterThanOrEqual(37);
+    expect(180 - (s.ginocchio?.minimo ?? 180)).toBeGreaterThanOrEqual(33); // il filtro smussa un po' la punta
     expect(s.ginocchio?.quando).toBeCloseTo(0.1, 1);
     expect(s.braccia?.spalle).toBeLessThan(0);
     expect(s.braccia?.spalle).toBeGreaterThan(-0.1);
@@ -98,5 +98,20 @@ describe('movimento nei salti', () => {
     // la destra è alzata: si misura solo la sinistra, che va verso l'interno
     expect(s.valgo?.contatto?.dx).toBeNull();
     expect(s.valgo?.contatto?.sx).toBeGreaterThan(5);
+  });
+
+  it('di fronte a due gambe: rapporto ginocchia/caviglie e quanto va dentro dal tocco', () => {
+    const fr: Fotogramma[] = [];
+    for (let i = 0; i <= 200; i++) {
+      const t = i / 100;
+      // dal tocco (1,0) il ginocchio va dentro fino a 1,1 e torna allo stacco (1,2)
+      const dentro = t >= 1.0 && t <= 1.2 ? 30 - Math.abs(t - 1.1) * 300 : 0;
+      fr.push({ t, punti: posa({ larghezza: 120, ginDentro: Math.max(0, dentro), scendi: Math.max(0, dentro) }) });
+    }
+    const s = analizzaMovimento(fr, risultato([salto(1.0, 1.2, 1.6)])).salti[0];
+    expect(s.rapporto?.contatto).toBeLessThan(0.7);
+    expect(s.valgoDalTocco?.contatto?.dx).toBeGreaterThan(10);
+    expect(s.valgoDalTocco?.contatto?.sx).toBeGreaterThan(10);
+    expect(righeMovimento(analizzaMovimento(fr, risultato([salto(1.0, 1.2, 1.6)]))).join('\n')).toContain('ginocchia/caviglie');
   });
 });

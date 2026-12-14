@@ -563,9 +563,10 @@ export function avvisoRallentatore(fattoreScelto: number, stima: { fattore: numb
 // e ogni salto costa all'iPhone circa 2 secondi. Si rileggono solo i fotogrammi attorno ai momenti che decidono i
 // tempi: l'arrivo a terra (dal box), lo stacco e l'atterraggio di ogni salto.
 
-/** Quanto prima dell'arrivo (o dello stacco) e quanto dopo l'atterraggio si rilegge, in secondi */
+/** Quanto prima dell'arrivo (o dello stacco) e quanto dopo l'atterraggio si rilegge, in secondi (dopo: 0,45 dal 14/12,
+ *  perché il movimento guarda anche i 0,4 s dell'atterraggio, `ATTERRAGGIO_S` in lib/movimentoSalti.ts) */
 export const RILETTURA_PRIMA_S = 0.15;
-export const RILETTURA_DOPO_S = 0.1;
+export const RILETTURA_DOPO_S = 0.45;
 /** Due tratti più vicini di così si rileggono insieme */
 const RILETTURA_UNISCI_S = 0.3;
 

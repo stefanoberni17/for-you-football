@@ -111,39 +111,43 @@ export default function ProvaTestVideoPage() {
         const lettiAlSecondo = tr.fotogrammi.length / Math.max(0.1, tr.durata);
         const ritmo = fpsFile != null && fpsFile > 65 ? fpsFile
           : rallentatore && fattoreRallentatore(rallentatore, tr.fpsPicco ?? tr.fps) === 1 ? rallentatore : null;
-        if (ritmo && lettiAlSecondo < ritmo * 0.7) {
-          const fps = Math.min(240, ritmo);
-          const prima = analizzaTest(test, tr.fotogrammi, { altezzaImmagine: tr.altezza });
-          const tratti = trattiDaRileggere(prima);
-          if (tratti.length) {
-            setAPassi(true); setProgresso(0);
-            const secondi = tratti.reduce((n, [a, b]) => n + b - a, 0);
-            // Prima dal file, fotogramma per fotogramma (WebCodecs): tutti i fotogrammi con il loro tempo. Se il browser
-            // non sa farlo (o le misure non tornano con quelle del video), si rilegge riproducendo lentamente
-            let lenti: { fotogrammi: Fotogramma[] } | null = null;
-            let perche = '';
-            if (fileRef.current && fpsFile != null) {
-              try {
-                const df = await mod.tracciaDalFile(fileRef.current, tratti, (f) => vivo && setProgresso(f), annullaRef.current);
-                if (df.larghezza === tr.larghezza && df.altezza === tr.altezza && df.letti >= secondi * fps * 0.5) {
-                  lenti = df;
-                  setRiletti({ letti: df.letti, attesi: Math.round(secondi * fps), fps: mod.frequenza(df.fotogrammi.map((x) => x.t)).fps, picco: null, modo: `dal file (${df.codec})` });
-                } else perche = `dal file non torna: ${df.larghezza}×${df.altezza}, ${df.letti} fotogrammi`;
-              } catch (e) {
-                if ((e as Error)?.message === 'annullato') throw e;
-                perche = `dal file no: ${(e as Error)?.message ?? e}`;
-              }
-              if (!vivo) return;
+        // Mancano fotogrammi (il video a 120): la rilettura serve ai tempi. Altrimenti, con il file in mano, si rilegge
+        // lo stesso attorno ai salti con il modello grande a risoluzione piena: serve agli angoli (14/12)
+        const servonoTempi = !!ritmo && lettiAlSecondo < ritmo * 0.7;
+        const prima = analizzaTest(test, tr.fotogrammi, { altezzaImmagine: tr.altezza });
+        const tratti = trattiDaRileggere(prima);
+        if (tratti.length && (servonoTempi || fileRef.current)) {
+          const fps = servonoTempi ? Math.min(240, ritmo as number) : (fpsFile ?? tr.fps);
+          setAPassi(true); setProgresso(0);
+          const secondi = tratti.reduce((n, [a, b]) => n + b - a, 0);
+          // Prima dal file, fotogramma per fotogramma (WebCodecs) e con il modello grande: tutti i fotogrammi con il loro
+          // tempo. Se il browser non sa farlo (o le misure non tornano con quelle del video) e mancano fotogrammi, si
+          // rilegge riproducendo lentamente
+          let lenti: { fotogrammi: Fotogramma[] } | null = null;
+          let perche = '';
+          if (fileRef.current) {
+            try {
+              const df = await mod.tracciaDalFile(fileRef.current, tratti, (f) => vivo && setProgresso(f), annullaRef.current, { preciso: true });
+              if (df.larghezza === tr.larghezza && df.altezza === tr.altezza && df.letti >= secondi * fps * 0.5) {
+                lenti = df;
+                setRiletti({ letti: df.letti, attesi: Math.round(secondi * fps), fps: mod.frequenza(df.fotogrammi.map((x) => x.t)).fps, picco: null, modo: `dal file (${df.codec}), modello grande` });
+              } else perche = `dal file non torna: ${df.larghezza}×${df.altezza}, ${df.letti} fotogrammi`;
+            } catch (e) {
+              if ((e as Error)?.message === 'annullato') throw e;
+              perche = `dal file no: ${(e as Error)?.message ?? e}`;
             }
-            if (!lenti) {
-              setProgresso(0);
-              const r2 = await mod.tracciaVideo(v, (f) => vivo && setProgresso(f), annullaRef.current, tocco, { tratti });
-              if (!vivo) return;
-              lenti = r2;
-              setRiletti({ letti: r2.fotogrammi.length, attesi: Math.round(secondi * fps), fps: r2.fps, picco: r2.fpsPicco, modo: `lentamente${perche ? `; ${perche}` : ''}` });
-            }
-            tr = { ...tr, fotogrammi: unisciFotogrammi(tr.fotogrammi, lenti.fotogrammi, fps) };
+            if (!vivo) return;
           }
+          if (!lenti && servonoTempi) {
+            setProgresso(0);
+            const r2 = await mod.tracciaVideo(v, (f) => vivo && setProgresso(f), annullaRef.current, tocco, { tratti, preciso: true });
+            if (!vivo) return;
+            lenti = r2;
+            setRiletti({ letti: r2.fotogrammi.length, attesi: Math.round(secondi * fps), fps: r2.fps, picco: r2.fpsPicco, modo: `lentamente, modello grande${perche ? `; ${perche}` : ''}` });
+          } else if (!lenti && perche) {
+            setRiletti({ letti: 0, attesi: Math.round(secondi * fps), fps, picco: null, modo: `non riletti (${perche})` });
+          }
+          if (lenti) tr = { ...tr, fotogrammi: unisciFotogrammi(tr.fotogrammi, lenti.fotogrammi, fps) };
         }
         const k = fattoreRallentatore(rallentatore, fpsFile ?? tr.fpsPicco ?? tr.fps);
         const stima = stimaRallentamento(tr.fotogrammi);

@@ -196,6 +196,13 @@ Sui video di Ste (quasi tutti di fronte; di lato solo 1811 e 1813), controllati 
 | Salto su una gamba di lato 1811 dx, 1813 sx | ginocchio piegato 76° e 91°, busto avanti 52-54°, braccia dietro la spalla 0,62 e 0,51 gambe, davanti sopra le spalle 0,07-0,09" prima dello stacco; all'atterraggio piega 67° e 87° |
 | Atterraggio su una gamba 1815 dx, 1814 sx | destra +6° (verso l'interno), sinistra −10°: torna con la destra meno stabile |
 
+Dopo la ricerca del 14/12 (`docs/ricerca-atterraggio-caviglia-2026-12.md`): la rilettura dei salti usa il modello grande
+a risoluzione piena, i punti passano dal filtro della biomeccanica (`lib/filtroPose.ts`) e di fronte escono anche il
+rapporto ginocchia/caviglie e la variazione dal tocco. Sui video di Ste il rapporto è 1,00-1,18 nel contatto dei drop
+jump e 1,26-1,55 all'atterraggio: le ginocchia stanno sopra o fuori dalle caviglie, mai dentro. La caviglia vista di
+lato resta la misura più debole: si prova con i bollini (veri o «virtuali», messi sul primo fotogramma e seguiti
+dall'app) sui video di Ste girati apposta.
+
 Il salto da fermo 1807 (lontano, poca luce, cammina prima di saltare) dà −38° a destra: con il telefono lontano e
 poca luce gli angoli non valgono. I consigli («pieghi troppo», «usa le braccia», «il ginocchio va dentro») aspettano le
 soglie: dagli studi e decise da **Ste**. I dati andrebbero al preparatore del Corpo, non al Coach della testa.

@@ -18,6 +18,7 @@
  */
 
 import { mediana, type Fotogramma, type Punto, type RisultatoTest } from './analisiSalti';
+import { filtraPunti } from './filtroPose';
 
 // Indici di MediaPipe (sx/dx = della persona)
 const NASO = 0, ORECCHIO_SX = 7, ORECCHIO_DX = 8, SPALLA_SX = 11, SPALLA_DX = 12, POLSO_SX = 15, POLSO_DX = 16, ANCA_SX = 23, ANCA_DX = 24;
@@ -66,6 +67,13 @@ export interface MovimentoSalto {
   /** di fronte: ginocchio verso l'interno (gradi, + = verso l'interno, − = verso l'esterno), per gamba; nei test su
    *  una gamba solo quella d'appoggio */
   valgo?: { contatto: { dx: number | null; sx: number | null } | null; atterraggio: { dx: number | null; sx: number | null } | null };
+  /** di fronte: quanto il ginocchio va verso l'interno DAL TOCCO al punto più basso (gradi, + = verso l'interno). Dalla
+   *  ricerca del 14/12: con MediaPipe il valore assoluto è spostato di molti gradi, la variazione dal contatto no */
+  valgoDalTocco?: { contatto: { dx: number | null; sx: number | null } | null; atterraggio: { dx: number | null; sx: number | null } | null };
+  /** di fronte, a due gambe: distanza tra le ginocchia / distanza tra le caviglie nel punto più basso (1 = ginocchia
+   *  sopra le caviglie, sotto 1 = ginocchia verso l'interno). Nel drop jump regge meglio dell'angolo contro il 3D
+   *  (Mizner 2012, r² 0,25 contro 0,15) */
+  rapporto?: { contatto: number | null; atterraggio: number | null };
 }
 
 export interface Movimento {
@@ -123,9 +131,31 @@ export function valgoGamba(anca: Punto, gin: Punto, cav: Punto, centroX: number)
   return lato === 0 || versoCentro === 0 ? 0 : lato === versoCentro ? piega : -piega;
 }
 
+/** Le coppie destra/sinistra (spalle, gomiti, polsi, anche, ginocchia, caviglie, talloni, punte) in ordine dalla
+ *  posizione nell'immagine: la destra della persona a sinistra. Si decide sulle anche e vale per tutto il lato */
+const COPPIE: [number, number][] = [[11, 12], [13, 14], [15, 16], [23, 24], [25, 26], [27, 28], [29, 30], [31, 32]];
+export function ordinaFronte(f: Fotogramma): Fotogramma {
+  const p = f.punti;
+  if (!p) return f;
+  const q = [...p];
+  // per le gambe conta il ginocchio (se le anche sono quasi sovrapposte decide quello), per il braccio la spalla
+  const scambiaGambe = p[GIN_DX].x > p[GIN_SX].x;
+  const scambiaBraccia = p[SPALLA_DX].x > p[SPALLA_SX].x;
+  for (const [sx, dx] of COPPIE) {
+    const gamba = sx >= 23;
+    if (gamba ? scambiaGambe : scambiaBraccia) { q[sx] = p[dx]; q[dx] = p[sx]; }
+  }
+  return { t: f.t, punti: q };
+}
+
 /** Il movimento nei salti trovati dall'analisi dei tempi. */
-export function analizzaMovimento(fotogrammi: Fotogramma[], r: RisultatoTest): Movimento {
-  const { vista, larghezza } = vistaDi(fotogrammi);
+export function analizzaMovimento(grezzi: Fotogramma[], r: RisultatoTest): Movimento {
+  // i punti filtrati come in biomeccanica (mediana su tre, buchi brevi, Butterworth a fase zero): prima degli angoli
+  // di fronte MediaPipe a volte scambia destra e sinistra da un fotogramma all'altro: prima di filtrare ogni coppia si
+  // rimette in ordine dalla posizione nell'immagine (la destra di chi guarda il telefono sta a sinistra), altrimenti il
+  // filtro mescola le due gambe
+  const { vista, larghezza } = vistaDi(grezzi);
+  const fotogrammi = filtraPunti(vista === 'fronte' ? grezzi.map(ordinaFronte) : grezzi);
   const avvisi: string[] = [];
   const t = fotogrammi.map((f) => f.t);
   const idx = (da: number, a: number) => t.map((x, i) => (x >= da && x <= a ? i : -1)).filter((i) => i >= 0);
@@ -197,6 +227,13 @@ export function analizzaMovimento(fotogrammi: Fotogramma[], r: RisultatoTest): M
       sx: vedeG(g.sx) ? valgoGamba(g.sx.anca, g.sx.gin, g.sx.cav, cx) : null,
     };
   };
+  const rapportoIn = (i: number): number | null => {
+    const p = fotogrammi[i]?.punti; if (!p) return null;
+    const g = gambeFronte(p);
+    if (!vedeG(g.dx) || !vedeG(g.sx)) return null;
+    const cav = Math.abs(g.dx.cav.x - g.sx.cav.x);
+    return cav > 0 ? Math.round((Math.abs(g.dx.gin.x - g.sx.gin.x) / cav) * 100) / 100 : null;
+  };
   // su una gamba (il test lo dice, o un piede resta alto per tutto il contatto) conta solo quella d'appoggio
   const appoggio = (ii: number[]): 'dx' | 'sx' | null => {
     const diff: number[] = [];
@@ -211,6 +248,31 @@ export function analizzaMovimento(fotogrammi: Fotogramma[], r: RisultatoTest): M
   const tond = (x: number) => Math.round(x);
   const tond2 = (x: number) => Math.round(x * 100) / 100;
 
+  // di fronte: il ginocchio verso l'interno nel punto più basso, la sua variazione dal tocco e il rapporto
+  // ginocchia/caviglie; su una gamba solo la gamba d'appoggio, e niente rapporto
+  type DxSx = { dx: number | null; sx: number | null };
+  const frontali = (contatto: number[], iTocco: number, dopo: number[], iAtterra: number) => {
+    const una = (ii: number[], i0: number) => {
+      const iB = piuBasso(ii);
+      const x = iB >= 0 ? valgoIn(iB) : null;
+      if (!x) return { valgo: null as DxSx | null, dal: null as DxSx | null, rapporto: null as number | null };
+      const a = appoggio(ii);
+      const tiene = (lato: 'dx' | 'sx', v: number | null) => (v == null || a === (lato === 'dx' ? 'sx' : 'dx') ? null : v);
+      const x0 = i0 >= 0 ? valgoIn(i0) : null;
+      const diff = (lato: 'dx' | 'sx') => { const v = x[lato], v0 = x0?.[lato]; return v == null || v0 == null ? null : tond(v - v0); };
+      return {
+        valgo: { dx: tiene('dx', x.dx == null ? null : tond(x.dx)), sx: tiene('sx', x.sx == null ? null : tond(x.sx)) },
+        dal: x0 ? { dx: tiene('dx', diff('dx')), sx: tiene('sx', diff('sx')) } : null,
+        rapporto: a == null ? rapportoIn(iB) : null,
+      };
+    };
+    const c = contatto.length ? una(contatto, iTocco) : null, d = una(dopo, iAtterra);
+    return {
+      valgo: { contatto: c?.valgo ?? null, atterraggio: d.valgo },
+      valgoDalTocco: { contatto: c?.dal ?? null, atterraggio: d.dal },
+      rapporto: c?.rapporto != null || d.rapporto != null ? { contatto: c?.rapporto ?? null, atterraggio: d.rapporto } : null,
+    };
+  };
   // nell'atterraggio su una gamba non c'è uno stacco da misurare: si guarda solo l'atterraggio
   const eventi = r.salti.length ? r.salti : r.stabilita.map((x) => ({ arrivo: null, stacco: NaN, atterraggio: x.atterraggio }));
   const salti: MovimentoSalto[] = eventi.map((s) => {
@@ -220,9 +282,10 @@ export function analizzaMovimento(fotogrammi: Fotogramma[], r: RisultatoTest): M
       const iB = piuBasso(dopo), i0 = vicino(s.atterraggio);
       if (vista !== 'tre_quarti' && iB >= 0 && bacinoY[i0] != null) m.bacino = { contatto: null, atterraggio: tond2(Math.max(0, ((bacinoY[iB] as number) - (bacinoY[i0] as number)) / L)) };
       if (vista === 'lato') { const iAtt = minDi(angGin, dopo); if (iAtt >= 0) m.atterraggio = tond(angGin[iAtt] as number); }
-      if (vista === 'fronte' && iB >= 0) {
-        const x = valgoIn(iB), a = appoggio(dopo) ?? null;
-        if (x) m.valgo = { contatto: null, atterraggio: { dx: a === 'sx' || x.dx == null ? null : tond(x.dx), sx: a === 'dx' || x.sx == null ? null : tond(x.sx) } };
+      if (vista === 'fronte') {
+        const misure = frontali([], -1, dopo, i0);
+        m.valgo = misure.valgo; m.valgoDalTocco = misure.valgoDalTocco;
+        if (misure.rapporto) m.rapporto = misure.rapporto;
       }
       return m;
     }
@@ -265,12 +328,9 @@ export function analizzaMovimento(fotogrammi: Fotogramma[], r: RisultatoTest): M
       const iAtt = minDi(angGin, dopo);
       if (iAtt >= 0) m.atterraggio = tond(angGin[iAtt] as number);
     } else if (vista === 'fronte') {
-      const v = (i: number, ii: number[]) => {
-        const x = i >= 0 ? valgoIn(i) : null; if (!x) return null;
-        const a = appoggio(ii);
-        return { dx: a === 'sx' || x.dx == null ? null : tond(x.dx), sx: a === 'dx' || x.sx == null ? null : tond(x.sx) };
-      };
-      m.valgo = { contatto: v(piuBasso(contatto), contatto), atterraggio: v(piuBasso(dopo), dopo) };
+      const misure = frontali(contatto, s.arrivo != null ? vicino(s.arrivo) : -1, dopo, vicino(s.atterraggio));
+      m.valgo = misure.valgo; m.valgoDalTocco = misure.valgoDalTocco;
+      if (misure.rapporto) m.rapporto = misure.rapporto;
     }
     return m;
   });
@@ -299,7 +359,13 @@ export function righeMovimento(m: Movimento): string[] {
     if (s.valgo) {
       const v = (x: { dx: number | null; sx: number | null } | null) => (x ? [x.dx != null ? `destro ${x.dx}°` : '', x.sx != null ? `sinistro ${x.sx}°` : ''].filter(Boolean).join(', ') || '-' : '-');
       parti.push(`ginocchio verso l'interno (+) o l'esterno (−): ${s.valgo.contatto ? `nel ${s.conArrivo ? 'contatto' : 'piegamento'} ${v(s.valgo.contatto)}; ` : ''}all'atterraggio ${v(s.valgo.atterraggio)}`);
+      const dal = s.valgoDalTocco;
+      if (dal && (dal.contatto || dal.atterraggio)) {
+        const segno = (x: { dx: number | null; sx: number | null } | null) => (x ? [x.dx != null ? `destro ${x.dx >= 0 ? '+' : ''}${x.dx}°` : '', x.sx != null ? `sinistro ${x.sx >= 0 ? '+' : ''}${x.sx}°` : ''].filter(Boolean).join(', ') || '-' : '-');
+        parti.push(`dal tocco al punto più basso: ${dal.contatto ? `nel ${s.conArrivo ? 'contatto' : 'piegamento'} ${segno(dal.contatto)}; ` : ''}all'atterraggio ${segno(dal.atterraggio)}`);
+      }
     }
+    if (s.rapporto) parti.push(`ginocchia/caviglie (1 = ginocchia sopra le caviglie, sotto 1 = verso l'interno): ${s.rapporto.contatto != null ? `${s.rapporto.contatto.toFixed(2)} nel ${s.conArrivo ? 'contatto' : 'piegamento'}, ` : ''}${s.rapporto.atterraggio?.toFixed(2) ?? '-'} all'atterraggio`);
     if (parti.length) righe.push(`${s.soloAtterraggio ? 'Atterraggio' : 'Salto'} ${k + 1}: ${parti.join(' · ')}`);
   });
   m.avvisi.forEach((a) => righe.push(a));

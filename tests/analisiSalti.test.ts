@@ -208,7 +208,8 @@ describe('rileggere solo attorno ai salti', () => {
     const [da, a] = tratti[0];
     expect(da).toBeLessThan(ARRIVO);
     expect(a).toBeGreaterThan(STACCO + T);
-    expect(a - da).toBeLessThan(1.2);
+    expect(a - da).toBeLessThan(1.6);
+    expect(a).toBeGreaterThan(STACCO + T + 0.4); // anche l'atterraggio, per il movimento
     const precisi = pieno.filter((f) => f.t >= da && f.t <= a);
     const r = analizzaTest('drop_jump', unisciFotogrammi(veloci, precisi, 120));
     expect(Math.abs((r.salti[0].contatto ?? 0) - 0.23)).toBeLessThan(0.012);
@@ -221,7 +222,7 @@ describe('rileggere solo attorno ai salti', () => {
     const t = trattiDaRileggere(r);
     expect(t).toHaveLength(2);
     expect(t[0][0]).toBeCloseTo(0.85);
-    expect(t[0][1]).toBeCloseTo(2.2);
+    expect(t[0][1]).toBeCloseTo(2.55);
     expect(t[1][0]).toBeCloseTo(3.85);
   });
 });

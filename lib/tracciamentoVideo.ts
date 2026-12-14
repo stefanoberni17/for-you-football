@@ -15,6 +15,10 @@ import type { Fotogramma, Punto } from './analisiSalti';
 export const VERSIONE_MEDIAPIPE = '1.2.3';
 export const WASM_URL = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${VERSIONE_MEDIAPIPE}/wasm`;
 export const MODELLO_URL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task';
+/** Il modello grande (~30 MB): nella rilettura attorno ai salti, dove si misurano gli angoli (14/12, video di lato di
+ *  Ste: il tremolio della caviglia da un fotogramma all'altro scende da 1,7-4,9° a 1,3-2,1°, il ginocchio sotto 1°) */
+export const MODELLO_HEAVY_URL = 'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_heavy/float16/1/pose_landmarker_heavy.task';
+export type Modello = 'full' | 'heavy';
 /** Velocità di riproduzione durante l'analisi (il video si ferma comunque su ogni fotogramma finché la posa non è letta) */
 export const VELOCITA_ANALISI = 0.25;
 /** La più bassa: sotto 1/16 i browser rifiutano la velocità */
@@ -24,6 +28,8 @@ export const VELOCITA_MIN = 0.07;
 export const ASSESTAMENTO_S = 0.25;
 /** Il lato più lungo dell'immagine data a MediaPipe (il modello lavora comunque a 256 pixel) */
 export const LATO_MAX = 960;
+/** Nella rilettura attorno ai salti il fotogramma intero: con il modello grande un po' meglio sulla caviglia */
+export const LATO_MAX_PRECISO = 1920;
 const FPS_STANDARD = [24, 25, 30, 48, 50, 60, 90, 120, 240];
 
 export interface VideoTracciato {
@@ -46,16 +52,17 @@ type Landmarker = {
   close: () => void;
 };
 
-let landmarker: Promise<Landmarker> | null = null;
+const landmarkers: Partial<Record<Modello, Promise<Landmarker>>> = {};
 
-/** Il motore e il modello: si scaricano una volta per pagina */
-export function caricaLandmarker(): Promise<Landmarker> {
+/** Il motore e il modello: si scaricano una volta per pagina. Se il modello grande non si carica si usa il normale */
+export function caricaLandmarker(modello: Modello = 'full'): Promise<Landmarker> {
+  let landmarker = landmarkers[modello];
   if (!landmarker) {
-    landmarker = (async () => {
+    landmarker = landmarkers[modello] = (async () => {
       const { FilesetResolver, PoseLandmarker } = await import('@mediapipe/tasks-vision');
       const fileset = await FilesetResolver.forVisionTasks(WASM_URL);
       const crea = (delegate: 'GPU' | 'CPU') => PoseLandmarker.createFromOptions(fileset, {
-        baseOptions: { modelAssetPath: MODELLO_URL, delegate },
+        baseOptions: { modelAssetPath: modello === 'heavy' ? MODELLO_HEAVY_URL : MODELLO_URL, delegate },
         runningMode: 'VIDEO',
         numPoses: 1,
         minPoseDetectionConfidence: 0.4,
@@ -64,9 +71,9 @@ export function caricaLandmarker(): Promise<Landmarker> {
       });
       try { return (await crea('GPU')) as unknown as Landmarker; } catch { return (await crea('CPU')) as unknown as Landmarker; }
     })();
-    landmarker.catch(() => { landmarker = null; });
+    landmarker.catch(() => { delete landmarkers[modello]; });
   }
-  return landmarker;
+  return modello === 'heavy' ? landmarker.catch(() => caricaLandmarker('full')) : landmarker;
 }
 
 type ConCallback = HTMLVideoElement & {
@@ -92,9 +99,11 @@ export async function tracciaVideo(
     tratti?: [number, number][];
     /** false: alla velocità di analisi fissa, senza rallentare per i video con tanti fotogrammi */
     rallenta?: boolean;
+    /** il modello grande e il fotogramma intero: per la rilettura attorno ai salti */
+    preciso?: boolean;
   } = {},
 ): Promise<VideoTracciato> {
-  const lm = await caricaLandmarker();
+  const lm = await caricaLandmarker(opzioni.preciso ? 'heavy' : 'full');
   if (video.readyState < 1) await new Promise<void>((ok, ko) => { video.onloadedmetadata = () => ok(); video.onerror = () => ko(new Error('video')); });
   const W = video.videoWidth, H = video.videoHeight, durata = video.duration;
   const v = video as ConCallback;
@@ -103,7 +112,7 @@ export async function tracciaVideo(
   // Ogni fotogramma si copia in un'immagine normale e più piccola prima di MediaPipe (13/12, IMG_1822: il
   // Rallentatore dell'iPhone è HEVC a 10 bit in HDR, e il browser non è riuscito ad analizzarlo). La posa esce in
   // coordinate da 0 a 1, quindi si riporta alla misura vera del video.
-  const scala = Math.min(1, LATO_MAX / Math.max(W, H));
+  const scala = Math.min(1, (opzioni.preciso ? LATO_MAX_PRECISO : LATO_MAX) / Math.max(W, H));
   const tela = document.createElement('canvas');
   tela.width = Math.max(1, Math.round(W * scala)); tela.height = Math.max(1, Math.round(H * scala));
   const ctx = tela.getContext('2d', { willReadFrequently: false });
@@ -279,9 +288,10 @@ export interface DalFile {
  */
 export async function tracciaDalFile(
   file: Blob, tratti: [number, number][], progresso: (f: number) => void, annulla: { fermo: boolean },
+  opzioni: { preciso?: boolean } = {},
 ): Promise<DalFile> {
   if (typeof VideoDecoder === 'undefined' || typeof EncodedVideoChunk === 'undefined') throw new Error('webcodecs_assente');
-  const lm = await caricaLandmarker();
+  const lm = await caricaLandmarker(opzioni.preciso ? 'heavy' : 'full');
   const { createFile, DataStream, Endianness, MP4BoxBuffer } = await import('mp4box');
   const buf = await file.arrayBuffer();
   const mp4 = createFile();
@@ -330,7 +340,7 @@ export async function tracciaDalFile(
   const angoli = [[0, 0], [cw, 0], [0, ch], [cw, ch]].map(([x, y]) => [a * x + c * y, b * x + d * y]);
   const minX = Math.min(...angoli.map((p) => p[0])), minY = Math.min(...angoli.map((p) => p[1]));
   const W = Math.round(Math.max(...angoli.map((p) => p[0])) - minX), H = Math.round(Math.max(...angoli.map((p) => p[1])) - minY);
-  const scala = Math.min(1, LATO_MAX / Math.max(W, H));
+  const scala = Math.min(1, (opzioni.preciso ? LATO_MAX_PRECISO : LATO_MAX) / Math.max(W, H));
   const tela = document.createElement('canvas');
   tela.width = Math.max(1, Math.round(W * scala)); tela.height = Math.max(1, Math.round(H * scala));
   const ctx = tela.getContext('2d');
