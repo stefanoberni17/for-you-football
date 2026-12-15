@@ -180,6 +180,10 @@ export function frasiRisultato(r: RisultatoRespiroCuore): { titolo: string; righ
   } else if (oG != null && oG >= ONDA_MIN) {
     righe.push(`Con il 4-6 il battito saliva e scendeva di ${oG} a ogni respiro: inspirando accelera, espirando rallenta.`);
   }
+  const bN = r.normale.bpm as number, bG = r.guidato.bpm as number;
+  if (Math.abs(bG - bN) >= 3) {
+    righe.push(`Il battito medio è un po' diverso (${bN} e ${bG}): succede, non è questo il punto. Conta quanto il battito segue il respiro.`);
+  }
   if (rG >= rN * 1.5) {
     const volte = rG / rN;
     righe.push(volte >= 2 && rN >= 10 ? `La variabilità è più che raddoppiata (da ${rN} a ${rG}).` : `La variabilità è salita da ${rN} a ${rG}.`);

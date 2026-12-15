@@ -5,6 +5,7 @@ Storico datato delle modifiche, spostato qui da `CLAUDE.md` il 25/9/2026 (review
 ## 2026-12-15 — «Respiro e cuore» (PR #196)
 
 Ste: «come il respiro modifica anche il battito e la variabilità… un effetto wow»; «facciamo solo 1 per ora; mettiamo come esempio che controllando respiro e pensieri si controlla anche il battito in maniera indiretta».
+- Niente ansia (Ste, 15/12): «è solo un esempio», «non c'è un numero giusto», l'avviso che non è uno strumento medico, non fa diagnosi e non sostituisce nessun controllo (`AVVISO_NON_MEDICO`, anche nella card e nel foglio del battito); il battito medio diverso tra i due respiri detto come normale; la variabilità del mattino come andamento del recupero; tolto «quando stai covando qualcosa» dalla frase dell'andamento.
 - Pagina `/esperimenti/respiro-cuore`: due misure con il dito sulla fotocamera dietro che si fanno anche separate, in qualunque ordine (Ste: «li terrei staccati i 2 tipi di respiro… che si possono anche fare separati»): 1' di respiro normale e 1'30" con il respiro del Reset (4" naso, 6" bocca) con il cerchio da seguire, ognuna con il suo risultato e il suo grafico; con tutte e due il confronto (battito, variabilità, quanto sale e scende il battito a ogni respiro) e due grafici sulla stessa scala con le fasce degli inspiri, poi la spiegazione. Niente si salva.
 - Entrate: Palestra › Mente («Prova sul tuo corpo») e la card del battito in I tuoi dati. Calcoli in `lib/respiroCuore.ts` con 5 test.
 

@@ -5,7 +5,7 @@ import { HeartPulse } from 'lucide-react';
 import { authFetch } from '@/lib/authFetch';
 import { Button, Card, Riquadro, SectionTitle, Sheet } from '@/components/ui';
 import MisuraBattito from './MisuraBattito';
-import { andamentoVariabilita, fraseAndamento, misuraDaSalvare } from '@/lib/battito';
+import { andamentoVariabilita, AVVISO_NON_MEDICO, fraseAndamento, misuraDaSalvare } from '@/lib/battito';
 import { todayItaly } from '@/lib/dateItaly';
 
 /**
@@ -144,6 +144,7 @@ export function MisuraBattitoSheet({ open, onClose, misure, onSalvata }: {
           <p className="text-body text-app">Un minuto con il polpastrello sulla fotocamera dietro, appoggiato senza premere.</p>
           <p className="text-body text-app">{CONSIGLIO_RESPIRO}</p>
           <p className="text-body-sm text-muted">{CONSIGLIO_MOMENTO}</p>
+          <p className="text-caption text-faint">{AVVISO_NON_MEDICO}</p>
         </div>
       )}
       {fase === 'misura' && (
@@ -259,6 +260,9 @@ export default function BattitoCard({ misure, onSalvata, apriSubito = false }: {
         </ul>
       )}
 
+      <p className="mt-3 text-caption text-faint">
+        Conta l&apos;andamento nel tempo contro il tuo solito, non il numero di un giorno: non c&apos;è un numero giusto, ognuno ha i suoi. {AVVISO_NON_MEDICO}
+      </p>
       <Button variant="ghost" fullWidth href="/esperimenti/respiro-cuore" className="mt-2">Prova: come il respiro cambia il battito</Button>
 
       <MisuraBattitoSheet open={aperto} onClose={() => setAperto(false)} misure={misure} onSalvata={onSalvata} />

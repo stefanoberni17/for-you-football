@@ -94,6 +94,7 @@ describe('respiro e cuore', () => {
     const f = frasiRisultato(r);
     expect(f.titolo).toBe('Il respiro ha mosso il cuore');
     expect(f.righe.join(' ')).toMatch(/inspirando il cuore accelera/);
+    expect(f.righe.join(' ')).toMatch(/battito medio è un po' diverso .*non è questo il punto/);
   });
 
   it('senza il dito (segnale piatto) non confronta e chiede di riprovare', () => {

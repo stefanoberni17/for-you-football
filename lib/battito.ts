@@ -249,6 +249,12 @@ export function andamentoVariabilita(oggi: number, precedenti: number[]): Andame
   return { stato: 'nella', solito };
 }
 
+/**
+ * Detto chiaro dove si misura il battito (Ste, 15/12: «non lo vorrei far diventare qualcosa che crea ansia…
+ * è solo un esempio, non è una cosa medica, non sostituisce alcuna analisi e non fa diagnosi»).
+ */
+export const AVVISO_NON_MEDICO = 'Non è uno strumento medico: non fa diagnosi e non sostituisce nessun controllo. Se hai dubbi sul tuo cuore, parlane con un medico.';
+
 /** La frase per il ragazzo: descrive, non diagnostica. */
 export function fraseAndamento(a: Andamento): string {
   if (a.stato === 'in_costruzione') {
@@ -256,7 +262,7 @@ export function fraseAndamento(a: Andamento): string {
       ? 'Ancora una misura e l\'app conosce il tuo solito.'
       : `Ancora ${a.mancano} misure al mattino e l'app conosce il tuo solito.`;
   }
-  if (a.stato === 'sotto') return `Variabilità più bassa del tuo solito (${a.solito}). Succede dopo giorni pesanti, poco sonno o quando stai covando qualcosa: ascolta come ti senti.`;
+  if (a.stato === 'sotto') return `Variabilità più bassa del tuo solito (${a.solito}). Succede dopo giorni pesanti o dopo poco sonno: ascolta come ti senti. Conta se resta così per più giorni, non un giorno solo.`;
   if (a.stato === 'sopra') return `Variabilità più alta del tuo solito (${a.solito}).`;
   return `Variabilità nel tuo solito (${a.solito}).`;
 }

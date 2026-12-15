@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { HeartPulse } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import MisuraBattito from '@/components/MisuraBattito';
+import { AVVISO_NON_MEDICO } from '@/lib/battito';
 import { ASSESTAMENTO_S } from '@/components/MisuraBattito';
 import { Banner, Button, Card, Testata, TitoloGruppo } from '@/components/ui';
 import {
@@ -72,7 +73,11 @@ export default function RespiroCuorePage() {
                   Siediti, il gomito appoggiato, il polpastrello sulla fotocamera dietro senza premere: la torcia si accende da sola.
                   Le due misure le fai quando vuoi, anche una sola.
                 </p>
+                <p className="mt-3 text-body text-app">
+                  È solo un esempio, per vedere con i tuoi occhi che il respiro agisce sul corpo. Non c&apos;è un numero giusto da fare: ognuno ha i suoi, conta come cambiano quando cambi il respiro.
+                </p>
                 <p className="mt-3 text-caption text-muted">Per vedere la differenza fanne una dopo l&apos;altra, prima il respiro normale. Non salviamo niente: l&apos;immagine resta sul telefono.</p>
+                <p className="mt-2 text-caption text-faint">{AVVISO_NON_MEDICO}</p>
               </Card>
             )}
 
@@ -220,7 +225,10 @@ function CosaVuolDire() {
           <p>Il cuore non lo comandi: non puoi decidere il battito. Il respiro sì. Quando inspiri il cuore accelera un poco, quando espiri rallenta: lo fa da solo, ed è un segno che il corpo funziona bene.</p>
           <p>Respirando lento quell&apos;onda diventa grande e la variabilità sale: è il freno del corpo che lavora. Così, passando dal respiro, arrivi al battito.</p>
           <p>Con i pensieri succede lo stesso: un pensiero sotto pressione alza il battito anche da fermo, e tornare al respiro aiuta a riportarlo giù. È per questo che il Reset funziona anche in campo.</p>
+          <p>Questi numeri non sono un voto: non c&apos;è un battito giusto né una variabilità giusta, ognuno ha i suoi e cambiano da un giorno all&apos;altro. Qui servono solo a vedere che il respiro arriva al cuore.</p>
+          <p>Misurata al mattino, sempre allo stesso modo e con il respiro normale, la variabilità racconta anche come recuperi: dopo giorni pesanti o poco sonno tende a scendere sotto il tuo solito. Per questo c&apos;è la misura del battito in Home: conta l&apos;andamento nel tempo, non il numero di un giorno.</p>
         </div>
+        <p className="mt-4 text-caption text-faint">È solo un esempio. {AVVISO_NON_MEDICO}</p>
       </Card>
     </>
   );
