@@ -1,4 +1,5 @@
 import { loadSesso } from './sessoServer';
+import { FILTRO_CHECKIN_FATTO } from '@/lib/checkinRighe';
 import { sessoPerCoach } from './sesso';
 import { calendarioDellaSettimana } from '@/lib/settimanaServer';
 import Anthropic from '@anthropic-ai/sdk';
@@ -1002,12 +1003,14 @@ export async function buildUserContext(userId: string): Promise<string> {
       .from('daily_checkin')
       .select('physical_state, sleep_hours, recovery_quality, mental_state')
       .eq('user_id', userId)
+      .or(FILTRO_CHECKIN_FATTO)
       .eq('date', todayStr)
       .maybeSingle(),
     supabaseAdmin
       .from('daily_checkin')
       .select('physical_state, sleep_hours, recovery_quality, mental_state')
       .eq('user_id', userId)
+      .or(FILTRO_CHECKIN_FATTO)
       .gte('date', sevenDaysAgo)
       .order('date', { ascending: false }),
     // "Le tue azioni durante il giorno"

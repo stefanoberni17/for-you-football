@@ -2,6 +2,13 @@
 
 Storico datato delle modifiche, spostato qui da `CLAUDE.md` il 25/9/2026 (review esterna: "changelog e architettura mescolati"). `CLAUDE.md` descrive com'è fatta l'app; qui c'è come ci si è arrivati. Le voci nuove vanno in cima, con la data e il numero di PR.
 
+## 2026-12-15 — Il battito fuori dal check-in (PR #196)
+
+Ste: «non lo vedo attivo nel check-in» (era solo sul Preview), «aggiungilo fuori check in», «lo metterei nella home con un quadratino nuovo», «dovrebbe essere una respirazione naturale non forzata vero?».
+- Riquadro «Battito» in Home (bpm di oggi o «Misura»), card in cima a I tuoi dati con le ultime misure, riga «Misura il battito» nel Profilo (`components/BattitoCard.tsx`).
+- Il foglio dice di respirare normale (non contare, non rallentare, non trattenere), al mattino, fermo, sempre nello stesso momento e prima del Reset; anche la riga del check-in dice «respiro normale».
+- `PATCH /api/checkin { battito }`: aggiorna la riga di oggi o ne crea una con il solo battito, che non conta come check-in (`lib/checkinRighe.ts`, filtro nelle letture di Coach, Corpo, Carta e storico); il foglio del mattino si apre lo stesso con il battito già misurato.
+
 ## 2026-12-15 — Test dal video: pogo e caviglia dopo la prima prova di Ste (PR #196)
 
 Ste: «pogo e drop funzionano mi sa. Test della caviglia non funziona bene e anche l'inquadratura è difficile da trovare».

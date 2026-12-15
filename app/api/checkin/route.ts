@@ -110,3 +110,32 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 }
+
+// ─── PATCH /api/checkin ───────────────────────────────────────────────────────
+// Il battito misurato FUORI dal check-in (15/12, Ste: «aggiungilo fuori check in»): da I tuoi dati.
+// Con il check-in di oggi già fatto si aggiorna la sua riga; senza, si crea una riga con il solo battito
+// (non è un check-in: `checkinFatto` in lib/checkinRighe.ts, e il foglio del mattino si apre lo stesso).
+// Il check-in fatto dopo non la cancella: il POST scrive solo le sue colonne.
+export async function PATCH(request: NextRequest) {
+  try {
+    const userId = await getAuthUser(request);
+    if (!userId) return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
+    const body = await request.json().catch(() => ({}));
+    const battito = battitoValido(body?.battito);
+    if (!battito) return NextResponse.json({ error: 'misura_non_valida' }, { status: 400 });
+    const { data, error } = await supabaseAdmin.from('daily_checkin')
+      .upsert({ user_id: userId, date: todayDate(), battito_bpm: battito.bpm, battito_rmssd: battito.rmssd, battito_qualita: battito.qualita },
+        { onConflict: 'user_id,date' })
+      .select().single();
+    if (error) {
+      if (/battito_/.test(error.message)) return NextResponse.json({ success: false, skipped: 'migration_044' });
+      throw error;
+    }
+    logEvent(userId, 'battito_misurato', { qualita: battito.qualita, fuoriCheckin: true });
+    return NextResponse.json({ success: true, checkin: data });
+  } catch (error) {
+    const msg = error instanceof Error ? error.message : String(error);
+    console.error('❌ PATCH /api/checkin:', msg);
+    return NextResponse.json({ error: msg }, { status: 500 });
+  }
+}

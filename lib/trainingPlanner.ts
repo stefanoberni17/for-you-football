@@ -6,6 +6,7 @@
  * PRIMA di ogni salvataggio. Piano non valido → 1 retry con gli errori nel
  * prompt → fallback deterministico. Mai generazione live durante la seduta.
  */
+import { FILTRO_CHECKIN_FATTO } from '@/lib/checkinRighe';
 import { calendarioDellaSettimana } from '@/lib/settimanaServer';
 import Anthropic from '@anthropic-ai/sdk';
 import { preferenzeValide, FASI, type PreferenzeSetup } from './trainingSetup';
@@ -302,7 +303,7 @@ export async function loadPlannerContext(userId: string, opzioni: { feedback?: b
   // Check-in giornalieri: gli ultimi 14 per la condizione (M11, tetto personale), i primi 7 per la media del prompt
   const { data: checkins14 } = await supabaseAdmin.from('daily_checkin')
     .select('date, physical_state, sleep_hours, recovery_quality, mental_state')
-    .eq('user_id', userId).order('date', { ascending: false }).limit(14);
+    .eq('user_id', userId).or(FILTRO_CHECKIN_FATTO).order('date', { ascending: false }).limit(14);
   const checkins = (checkins14 || []).slice(0, 7);
   const oggi = todayRome();
   const cOggiRow = (checkins || []).find((c: { date: string }) => c.date === oggi);

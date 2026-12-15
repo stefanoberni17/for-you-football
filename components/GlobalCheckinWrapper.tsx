@@ -8,12 +8,15 @@ import DailyCheckinModal from './DailyCheckinModal';
 import { CheckinContext } from './CheckinContext';
 import { todayItaly, dateItaly } from '@/lib/dateItaly';
 import { trackOnboarding } from '@/lib/onboardingTrack';
+import { checkinFatto } from '@/lib/checkinRighe';
 
 export default function GlobalCheckinWrapper({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const [userId, setUserId] = useState<string>('');
   const [showCheckin, setShowCheckin] = useState(false);
   const [checkinDone, setCheckinDone] = useState(true);
+  // Il battito già misurato oggi da I tuoi dati (15/12): il foglio lo mostra invece di chiederlo di nuovo
+  const [battitoOggi, setBattitoOggi] = useState<{ bpm: number; rmssd: number | null; qualita: 'buona' | 'media' } | null>(null);
 
   const skipPages = ['/login', '/register', '/reset-password', '/onboarding', '/pricing', '/beta-complete', '/riattiva', '/completa-profilo', '/scopri'];
   // /allenamento/* è il binario training, separato dal rituale mentale
@@ -70,7 +73,12 @@ export default function GlobalCheckinWrapper({ children }: { children: React.Rea
       try {
         const res = await authFetch(`/api/checkin?userId=${session.user.id}`);
         const data = await res.json();
-        if (!data.checkin) {
+        // Una riga con il solo battito (misurato da I tuoi dati, 15/12) non è un check-in: il foglio si apre lo stesso
+        if (!checkinFatto(data.checkin)) {
+          const c = data.checkin;
+          if (c && typeof c.battito_bpm === 'number' && (c.battito_qualita === 'buona' || c.battito_qualita === 'media')) {
+            setBattitoOggi({ bpm: c.battito_bpm, rmssd: typeof c.battito_rmssd === 'number' ? c.battito_rmssd : null, qualita: c.battito_qualita });
+          }
           setShowCheckin(true);
           setCheckinDone(false);
         } else {
@@ -106,6 +114,7 @@ export default function GlobalCheckinWrapper({ children }: { children: React.Rea
           userId={userId}
           onComplete={handleComplete}
           onSkip={handleSkip}
+          battitoIniziale={battitoOggi}
         />
       )}
       {children}

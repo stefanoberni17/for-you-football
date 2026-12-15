@@ -1,6 +1,6 @@
 import type { ComponentType, SVGProps } from 'react';
 import {
-  BookOpen, CalendarDays, CalendarRange, ChartColumn, Dumbbell, Eye, History, IdCard, Key, LifeBuoy,
+  HeartPulse, BookOpen, CalendarDays, CalendarRange, ChartColumn, Dumbbell, Eye, History, IdCard, Key, LifeBuoy,
   ListChecks, MessageCircle, Route, Settings2, Timer, Wind, Zap, Bandage,
 } from 'lucide-react';
 import IconaCorpo, { IconaMente } from './IconaCorpo';
@@ -39,6 +39,7 @@ export const FUNZIONI = {
   gate: { parte: 'mente', nome: 'Gate', Icona: Key },
   risposte: { parte: 'mente', nome: 'Le tue risposte', Icona: BookOpen },
   dati: { parte: 'mente', nome: 'I tuoi dati', Icona: ChartColumn },
+  battito: { parte: null, nome: 'Battito', Icona: HeartPulse }, // 15/12: la misura dal dito anche fuori dal check-in
   coach: { parte: 'mente', nome: 'Coach', Icona: MessageCircle },
   prePartita: { parte: 'mente', nome: 'Prima della partita', Icona: IconaPallone }, // 14/11: «Oggi giochi: arriva pronto»
   // Corpo

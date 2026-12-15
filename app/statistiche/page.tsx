@@ -20,6 +20,8 @@ import { Activity, Moon, Zap, Brain, Flame, Target, TrendingUp, TrendingDown, Cl
 import EmptyState from '@/components/EmptyState';
 import { AppLoader, Button, Card, Chip, SectionTitle, Testata } from '@/components/ui';
 import { todayItaly, daysAgoItaly } from '@/lib/dateItaly';
+import { checkinFatto } from '@/lib/checkinRighe';
+import BattitoCard, { misureDaRighe, type MisuraGiorno } from '@/components/BattitoCard';
 
 /**
  * /statistiche — 4 blocchi (review 16/9, prima 9 card e 4 grafici):
@@ -37,6 +39,9 @@ interface Checkin {
   sleep_hours: number | null;
   recovery_quality: number | null;
   mental_state: number | null;
+  battito_bpm?: number | null;
+  battito_rmssd?: number | null;
+  battito_qualita?: string | null;
 }
 
 interface ActionsHistory {
@@ -170,14 +175,19 @@ export default function StatistichePage() {
   const [checkins, setCheckins] = useState<Checkin[]>([]);
   const [period, setPeriod] = useState<Period>(30);
   const [actionsHistory, setActionsHistory] = useState<ActionsHistory | null>(null);
+  // Il battito (15/12): anche le righe con la sola misura, che non sono check-in
+  const [misure, setMisure] = useState<MisuraGiorno[]>([]);
+  const [apriBattito, setApriBattito] = useState(false);
 
   const loadData = async (uid: string, days: number) => {
     const [checkinsRes, actionsRes] = await Promise.all([
-      authFetch(`/api/checkin/history?userId=${uid}&days=${days}`),
+      authFetch(`/api/checkin/history?days=${days}&conBattito=1`),
       authFetch(`/api/actions/history?userId=${uid}&days=30`),
     ]);
     const data = await checkinsRes.json();
-    setCheckins(data.checkins || []);
+    const righe: Checkin[] = data.checkins || [];
+    setCheckins(righe.filter(checkinFatto));
+    setMisure(misureDaRighe(righe));
     if (actionsRes.ok) {
       const a = await actionsRes.json();
       setActionsHistory(a);
@@ -188,6 +198,7 @@ export default function StatistichePage() {
     const init = async () => {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) { router.push('/login'); return; }
+      try { setApriBattito(new URLSearchParams(window.location.search).get('battito') === '1'); } catch { /* niente */ }
       await loadData(session.user.id, 90);
       setLoading(false);
     };
@@ -252,6 +263,10 @@ export default function StatistichePage() {
         <div>
           <Testata indietro={{ back: '/profilo', label: 'Profilo' }} titolo="I tuoi dati" sotto="Stai tenendo botta? Qui lo vedi." />
         </div>
+
+        {/* ─── Il battito, anche fuori dal check-in (15/12) ──────────────── */}
+        <BattitoCard misure={misure} apriSubito={apriBattito}
+          onSalvata={(m) => setMisure((prev) => [...prev.filter((x) => x.date !== m.date), m].sort((a, b) => a.date.localeCompare(b.date)))} />
 
         {/* ─── Blocco 1: Costanza ──────────────────────────────────────── */}
         {hasActions && actionsHistory ? (

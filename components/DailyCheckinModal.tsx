@@ -14,6 +14,8 @@ interface DailyCheckinModalProps {
   userId: string;
   onComplete: () => void;
   onSkip: () => void;
+  /** Il battito già misurato oggi fuori dal check-in (I tuoi dati, 15/12). */
+  battitoIniziale?: BattitoOggi | null;
 }
 
 // Label per i punti chiave degli slider 0-10
@@ -48,7 +50,7 @@ function getSliderColor(value: number): string {
   return 'text-accent-glow';
 }
 
-export default function DailyCheckinModal({ userId, onComplete, onSkip }: DailyCheckinModalProps) {
+export default function DailyCheckinModal({ userId, onComplete, onSkip, battitoIniziale = null }: DailyCheckinModalProps) {
   const [physicalState, setPhysicalState] = useState<number>(5);
   const [sleepHours, setSleepHours] = useState<number>(7);
   const [recoveryQuality, setRecoveryQuality] = useState<number>(5);
@@ -58,7 +60,7 @@ export default function DailyCheckinModal({ userId, onComplete, onSkip }: DailyC
   const [saveError, setSaveError] = useState(false);
   // Il battito dal dito (13/12, facoltativo): un minuto con il polpastrello sulla fotocamera dietro
   const [misuraAperta, setMisuraAperta] = useState(false);
-  const [battito, setBattito] = useState<BattitoOggi | null>(null);
+  const [battito, setBattito] = useState<BattitoOggi | null>(battitoIniziale);
   const [battitoDebole, setBattitoDebole] = useState(false);
   const [andamento, setAndamento] = useState<string | null>(null);
   const [fotocameraOk, setFotocameraOk] = useState(false);
@@ -115,7 +117,7 @@ export default function DailyCheckinModal({ userId, onComplete, onSkip }: DailyC
   // La variabilità di oggi contro il SUO solito: le misure dei mattini prima di oggi (ultimi 30 giorni)
   const calcolaAndamento = async (rmssd: number) => {
     try {
-      const r = await authFetch('/api/checkin/history?days=30');
+      const r = await authFetch('/api/checkin/history?days=30&conBattito=1');
       if (!r.ok) return;
       const { checkins } = await r.json() as { checkins: { date: string; battito_rmssd?: number | null }[] };
       const oggi = todayItaly();
@@ -258,7 +260,7 @@ export default function DailyCheckinModal({ userId, onComplete, onSkip }: DailyC
                     {battito.rmssd != null && <> · variabilità <span className="font-display font-bold tabular-nums">{battito.rmssd}</span></>}
                   </p>
                 ) : (
-                  <p className="text-body-sm text-app">{battitoDebole ? 'Segnale troppo debole: riprova tenendo il dito più fermo.' : '1 minuto con il dito sulla fotocamera dietro.'}</p>
+                  <p className="text-body-sm text-app">{battitoDebole ? 'Segnale troppo debole: riprova tenendo il dito più fermo.' : '1 minuto con il dito sulla fotocamera dietro, respiro normale.'}</p>
                 )}
               </div>
               <Button variant="secondary" size="sm" onClick={() => setMisuraAperta(true)}>{battito || battitoDebole ? 'Rifai' : 'Misura'}</Button>
