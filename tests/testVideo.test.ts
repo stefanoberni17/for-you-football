@@ -68,34 +68,23 @@ describe('equilibrio a occhi chiusi dal video', () => {
   });
 });
 
-describe('mobilità della caviglia al muro: i punti toccati', () => {
-  it('l\'angolo della tibia dal pavimento, anche con il telefono storto', () => {
-    // tibia di 300 px inclinata di 35° verso la punta (la punta a sinistra), pavimento dritto
+describe('mobilità della caviglia al muro: i punti', () => {
+  it('l\'angolo della tibia dal pavimento (l\'orizzontale), da tutti e due i lati', () => {
     const r = (35 * Math.PI) / 180;
-    const cav = { x: 400, y: 800 }, gin = { x: 400 - 300 * Math.sin(r), y: 800 - 300 * Math.cos(r) };
-    const m = angoloDaPunti({ x: 430, y: 840 }, { x: 250, y: 840 }, cav, gin)!;
-    expect(m.angolo).toBeCloseTo(35, 5);
-    expect(Math.abs(m.pavimento)).toBeLessThan(0.01);
-    // tutto ruotato di 8°: l'angolo resta 35, il pavimento dice 8
-    const ruota = (q: { x: number; y: number }) => {
-      const a = (8 * Math.PI) / 180, c = { x: 400, y: 800 };
-      return { x: c.x + (q.x - c.x) * Math.cos(a) - (q.y - c.y) * Math.sin(a), y: c.y + (q.x - c.x) * Math.sin(a) + (q.y - c.y) * Math.cos(a) };
-    };
-    const m2 = angoloDaPunti(ruota({ x: 430, y: 840 }), ruota({ x: 250, y: 840 }), ruota(cav), ruota(gin))!;
-    expect(m2.angolo).toBeCloseTo(35, 5);
-    expect(Math.abs(m2.pavimento)).toBeCloseTo(8, 5);
-    expect(righeCaviglia(m2).join(' ')).toContain('storto di 8°');
-    // il ginocchio dietro la caviglia: angolo negativo; il ginocchio sotto la caviglia: niente
-    expect(angoloDaPunti({ x: 430, y: 840 }, { x: 250, y: 840 }, cav, { x: 450, y: 520 })!.angolo).toBeLessThan(0);
-    expect(angoloDaPunti({ x: 430, y: 840 }, { x: 250, y: 840 }, cav, { x: 380, y: 900 })).toBeNull();
-    expect(angoloDaPunti({ x: 430, y: 840 }, { x: 430, y: 840 }, cav, gin)).toBeNull();
+    const cav = { x: 400, y: 800 };
+    // le punte a sinistra o a destra: stesso angolo
+    expect(angoloDaPunti(cav, { x: 400 - 300 * Math.sin(r), y: 800 - 300 * Math.cos(r) })!.angolo).toBeCloseTo(35, 5);
+    expect(angoloDaPunti(cav, { x: 400 + 300 * Math.sin(r), y: 800 - 300 * Math.cos(r) })!.angolo).toBeCloseTo(35, 5);
+    // il ginocchio sotto la caviglia: niente
+    expect(angoloDaPunti(cav, { x: 380, y: 900 })).toBeNull();
+    expect(righeCaviglia({ angolo: 35.4 })[0]).toContain('35°');
   });
 });
 
 describe('mobilità della caviglia al muro: automatica', () => {
   /** Di lato, le punte a sinistra. La gamba davanti (sx) va al muro e torna: tre volte, 2" ferma al muro a 38°, 37°,
    *  36°; la gamba dietro ha la tibia indietro. `sbaglio` mette un fotogramma assurdo a 70°. Tibia 300 px */
-  function video(o: { sbaglio?: boolean; fermo?: number; rampa?: number } = {}): Fotogramma[] {
+  function video(o: { sbaglio?: boolean; fermo?: number; rampa?: number; talloneSu?: number; destra?: boolean } = {}): Fotogramma[] {
     const fps = 10, fr: Fotogramma[] = [];
     const muro = [38, 37, 36];
     for (let i = 0; i < 16 * fps; i++) {
@@ -106,12 +95,15 @@ describe('mobilità della caviglia al muro: automatica', () => {
       let gradi = 10 + ((muro[k] ?? 38) - 10) * f;
       if (o.sbaglio && i === 120) gradi = 70;
       const ang = (gradi * Math.PI) / 180;
+      // il tallone si alza nella volta indicata, quando è al muro (40 px = 0,13 tibie)
+      const su = o.talloneSu === k && f > 0.9 ? 40 : 0;
       const p = vuoti().map(() => ({ x: 0, y: 0, v: 0 }));
       p[27] = { x: 400, y: 800, v: 1 }; p[25] = { x: 400 - 300 * Math.sin(ang), y: 800 - 300 * Math.cos(ang), v: 1 };
-      p[29] = { x: 430, y: 812, v: 1 }; p[31] = { x: 300, y: 812, v: 1 };
+      p[29] = { x: 430, y: 812 - su, v: 1 }; p[31] = { x: 300, y: 812, v: 1 };
       p[28] = { x: 650, y: 790, v: 1 }; p[26] = { x: 650 + 300 * Math.sin(0.5), y: 790 - 300 * Math.cos(0.5), v: 1 };
       p[30] = { x: 680, y: 800, v: 1 }; p[32] = { x: 560, y: 812, v: 1 };
-      fr.push({ t, punti: p });
+      // girato dall'altro lato: tutto specchiato, le punte a destra
+      fr.push({ t, punti: o.destra ? p.map((q) => ({ ...q, x: 1000 - q.x })) : p });
     }
     return fr;
   }
@@ -123,8 +115,21 @@ describe('mobilità della caviglia al muro: automatica', () => {
     expect(r.migliore?.punti.caviglia.x).toBeCloseTo(400, 0);
     expect(r.migliore?.daControllare).toBe(false);
     const p = r.migliore!.punti;
-    expect(angoloDaPunti(p.tallone, p.punta, p.caviglia, p.ginocchio)!.angolo).toBeCloseTo(38, 0);
+    expect(angoloDaPunti(p.caviglia, p.ginocchio)!.angolo).toBeCloseTo(38, 0);
     expect(righeAutomatiche(r)[0]).toContain('38°');
+  });
+
+  it('girato dall\'altro lato misura lo stesso', () => {
+    const r = analizzaCaviglia(video({ destra: true }));
+    expect(r.angolo).toBeCloseTo(38, 0);
+    expect(r.migliore?.punti.caviglia.x).toBeCloseTo(600, 0);
+  });
+
+  it('la volta con il tallone su non conta: vince la migliore con il tallone a terra', () => {
+    const r = analizzaCaviglia(video({ talloneSu: 0 }));
+    expect(r.momenti.map((m) => m.talloneSu)).toEqual([true, false, false]);
+    expect(r.angolo).toBeCloseTo(37, 0);
+    expect(righeAutomatiche(r)[1]).toContain('(tallone su)');
   });
 
   it('un fotogramma sbagliato non fa il record', () => {

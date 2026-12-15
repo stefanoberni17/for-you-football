@@ -32,8 +32,9 @@ interface Esito { valore: number | null; righe: string[]; movimento?: string[]; 
   /** la caviglia: il fotogramma misurato con i punti, da guardare e, se serve, sistemare */
   fotogramma?: { t: number; punti: PuntiCaviglia } }
 
-const puntiInOrdine = (p: PuntiCaviglia) => [p.tallone, p.punta, p.caviglia, p.ginocchio];
-const LINEE_CAVIGLIA: [number, number][] = [[0, 1], [2, 3]];
+const puntiInOrdine = (p: PuntiCaviglia) => [p.caviglia, p.ginocchio];
+/** la tibia, da caviglia a ginocchio; il pavimento è l'orizzontale dell'immagine che passa per la caviglia */
+const LINEE_CAVIGLIA: [number, number][] = [[0, 1]];
 
 const data = (s: string) => new Date(s).toLocaleDateString('it-IT', { day: 'numeric', month: 'short' });
 const media = (x: number[]) => (x.length ? x.reduce((a, b) => a + b, 0) / x.length : null);
@@ -172,7 +173,7 @@ function TestVideoPage() {
           const tr = await leggiMovimentoLento({ video: v, fps: test.tenuta ? 6 : 10, preciso: test.id === 'caviglia', ...richiami });
           if (!vivo) return;
           if (test.id === 'caviglia') {
-            const r = analizzaCaviglia(tr.fotogrammi);
+            const r = analizzaCaviglia(tr.fotogrammi, { larghezza: tr.larghezza, altezza: tr.altezza });
             e = { valore: r.angolo == null ? null : Math.round(r.angolo), righe: righeAutomatiche(r), avvisi: r.avvisi,
               fotogramma: r.migliore ? { t: r.migliore.t, punti: r.migliore.punti } : undefined, dettaglio: {
                 ...info, metodo: 'automatico', angolo: r.angolo, gamba: r.gamba,
@@ -336,17 +337,17 @@ function TestVideoPage() {
 
       {fase === 'punti' && url && esito?.fotogramma && (
         // la caviglia: il riconoscimento ha messo i punti, il ragazzo li sistema se sono sbagliati e l'angolo si rifà
-        <PuntiSulFotogramma url={url} istruzioni={ISTRUZIONI_CAVIGLIA} etichette={['tallone', 'punta', 'caviglia', 'ginocchio']} linee={LINEE_CAVIGLIA}
+        <PuntiSulFotogramma url={url} istruzioni={ISTRUZIONI_CAVIGLIA} etichette={['caviglia', 'ginocchio']} linee={LINEE_CAVIGLIA} assi={0}
           iniziali={{ t: esito.fotogramma.t, punti: puntiInOrdine(esito.fotogramma.punti) }}
-          spiegazione="Trascina i punti sbagliati al posto giusto. Se serve, sposta il cursore su un momento con il ginocchio più avanti e il tallone giù."
-          valida={(p) => (angoloDaPunti(p[0], p[1], p[2], p[3]) ? null : 'I punti non tornano: il ginocchio deve stare sopra la caviglia.')}
+          spiegazione="Trascina i punti: mentre li sposti vedi l'ingrandimento. La linea tratteggiata è il pavimento. Se serve, sposta il cursore sul momento con il ginocchio al muro e il tallone giù."
+          valida={(p) => (angoloDaPunti(p[0], p[1]) ? null : 'I punti non tornano: il ginocchio deve stare sopra la caviglia.')}
           bottone="Misura di nuovo" onAnnulla={() => setFase('risultato')}
           onFatto={(p, t) => {
-            const m = angoloDaPunti(p[0], p[1], p[2], p[3]);
+            const m = angoloDaPunti(p[0], p[1]);
             if (!m) return;
             setEsito({ valore: Math.round(m.angolo), righe: righeCaviglia(m), avvisi: [],
-              fotogramma: { t, punti: { tallone: p[0], punta: p[1], caviglia: p[2], ginocchio: p[3] } }, dettaglio: {
-                lato: test.perLato ? lato : null, t: r2(t), metodo: 'corretto a mano', angolo: Math.round(m.angolo * 10) / 10, pavimento: Math.round(m.pavimento * 10) / 10,
+              fotogramma: { t, punti: { caviglia: p[0], ginocchio: p[1] } }, dettaglio: {
+                lato: test.perLato ? lato : null, t: r2(t), metodo: 'corretto a mano', angolo: Math.round(m.angolo * 10) / 10,
                 automatico: esito.dettaglio.angolo ?? null, punti: p.map((q) => ({ x: Math.round(q.x), y: Math.round(q.y) })),
               } });
             setSalvato('no'); setFase('risultato');
@@ -389,7 +390,7 @@ function TestVideoPage() {
           </Card>
           {esito.fotogramma && url && (
             <Card>
-              <p className="text-body-sm text-muted">Il momento misurato: le linee sono il pavimento e la tibia</p>
+              <p className="text-body-sm text-muted">Il momento misurato: la linea piena è la tibia, quella tratteggiata il pavimento</p>
               <div className="mt-2"><FotogrammaConPunti url={url} t={esito.fotogramma.t} punti={puntiInOrdine(esito.fotogramma.punti)} /></div>
               <Button variant="secondary" fullWidth className="mt-3" onClick={() => setFase('punti')}>I punti non sono giusti? Sistemali</Button>
             </Card>
@@ -537,12 +538,16 @@ function useRiquadroVideo() {
   return { ref, dim, setDim, schermo, b, aSchermo, daTocco };
 }
 
-function PuntiSopra({ punti, etichette, linee, schermo, aSchermo }: {
+function PuntiSopra({ punti, etichette, linee, schermo, aSchermo, assi }: {
   punti: Xy[]; etichette?: string[]; linee: [number, number][]; schermo: { w: number; h: number }; aSchermo: (q: Xy) => Xy;
+  /** il punto da cui passa il pavimento (l'orizzontale, tratteggiata): la caviglia */
+  assi?: number;
 }) {
+  const base = assi != null && punti[assi] ? aSchermo(punti[assi]) : null;
   return (
     <>
       <svg className="pointer-events-none absolute inset-0" width={schermo.w} height={schermo.h}>
+        {base && <line x1={0} y1={base.y} x2={schermo.w} y2={base.y} stroke="#ffffff" strokeOpacity="0.8" strokeWidth="2" strokeDasharray="8 6" />}
         {linee.filter(([a, c]) => punti[a] && punti[c]).map(([a, c]) => (
           <line key={`${a}-${c}`} x1={aSchermo(punti[a]).x} y1={aSchermo(punti[a]).y} x2={aSchermo(punti[c]).x} y2={aSchermo(punti[c]).y} stroke="#6fa3d6" strokeWidth="3" />
         ))}
@@ -550,7 +555,9 @@ function PuntiSopra({ punti, etichette, linee, schermo, aSchermo }: {
       {punti.map((q, i) => (
         <span key={i} className="pointer-events-none absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center"
           style={{ left: aSchermo(q).x, top: aSchermo(q).y }}>
-          <span className="h-5 w-5 rounded-full border-2 border-white shadow-e1" />
+          <span className="relative h-7 w-7 rounded-full border-2 border-white bg-white/10 shadow-e1">
+            <span className="absolute left-1/2 top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white" />
+          </span>
           {etichette?.[i] && <span className="mt-1 rounded bg-black/70 px-1 text-caption font-bold text-white">{etichette[i]}</span>}
         </span>
       ))}
@@ -569,7 +576,7 @@ function FotogrammaConPunti({ url, t, punti }: { url: string; t: number; punti: 
           setDim({ W: v.videoWidth, H: v.videoHeight, durata: v.duration });
           v.play().then(() => { v.pause(); v.currentTime = t; }).catch(() => { v.currentTime = t; });
         }} />
-      {b && schermo && <PuntiSopra punti={punti} linee={LINEE_CAVIGLIA} schermo={schermo} aSchermo={aSchermo} />}
+      {b && schermo && <PuntiSopra punti={punti} linee={LINEE_CAVIGLIA} assi={0} schermo={schermo} aSchermo={aSchermo} />}
     </div>
   );
 }
@@ -577,8 +584,8 @@ function FotogrammaConPunti({ url, t, punti }: { url: string; t: number; punti: 
 /** I punti su un fotogramma (i cinesini della corsa, i punti della caviglia): il cursore sceglie il fotogramma, i
  *  tocchi mettono i punti in ordine e un punto già messo si trascina. Con `iniziali` si parte dai punti trovati
  *  dall'analisi, da sistemare. Le coordinate tornano in pixel del video */
-function PuntiSulFotogramma({ url, istruzioni, etichette, spiegazione, linee = [], iniziali, valida, bottone, onFatto, onAnnulla }: {
-  url: string; istruzioni: readonly string[]; etichette: string[]; spiegazione: string; linee?: [number, number][];
+function PuntiSulFotogramma({ url, istruzioni, etichette, spiegazione, linee = [], assi, iniziali, valida, bottone, onFatto, onAnnulla }: {
+  url: string; istruzioni: readonly string[]; etichette: string[]; spiegazione: string; linee?: [number, number][]; assi?: number;
   iniziali?: { t: number; punti: Xy[] };
   /** null = va bene, altrimenti cosa non torna */
   valida: (punti: Xy[], larghezza: number) => string | null;
@@ -589,27 +596,61 @@ function PuntiSulFotogramma({ url, istruzioni, etichette, spiegazione, linee = [
   const [t, setT] = useState(iniziali?.t ?? 0);
   const [punti, setPunti] = useState<Xy[]>(iniziali?.punti ?? []);
   const trascino = useRef<number | null>(null);
+  // la lente: il fotogramma ingrandito attorno al punto che si sta spostando, sopra il dito che lo copre
+  const lente = useRef<HTMLCanvasElement>(null);
+  const [lentePos, setLentePos] = useState<{ x: number; y: number } | null>(null);
+  const LENTE = 120, ZOOM = 3;
+  const disegnaLente = (q: Xy) => {
+    const c = lente.current, v = ref.current;
+    if (!c || !v || !b) return;
+    const ctx = c.getContext('2d');
+    if (!ctx) return;
+    const r = LENTE / 2 / (ZOOM * b.k); // mezzo lato in pixel del video
+    ctx.clearRect(0, 0, LENTE, LENTE);
+    try { ctx.drawImage(v, q.x - r, q.y - r, 2 * r, 2 * r, 0, 0, LENTE, LENTE); } catch { /* fotogramma non pronto */ }
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(LENTE / 2, LENTE / 2 - 14); ctx.lineTo(LENTE / 2, LENTE / 2 + 14); ctx.moveTo(LENTE / 2 - 14, LENTE / 2); ctx.lineTo(LENTE / 2 + 14, LENTE / 2); ctx.stroke();
+  };
   const giu = (e: React.PointerEvent<HTMLDivElement>) => {
     const q = daTocco(e);
     if (!q || !b) return;
-    // un punto vicino al dito (40 px sullo schermo) si trascina
-    let vicino = -1, d = 40 / b.k;
+    // un punto vicino al dito (44 px sullo schermo) si trascina; se sono già tutti messi, il più vicino
+    let vicino = -1, d = 44 / b.k;
     punti.forEach((p, i) => { const x = Math.hypot(p.x - q.x, p.y - q.y); if (x < d) { d = x; vicino = i; } });
-    if (vicino >= 0) { trascino.current = vicino; e.currentTarget.setPointerCapture(e.pointerId); return; }
-    if (punti.length < istruzioni.length) setPunti([...punti, q]);
+    if (vicino < 0 && punti.length === istruzioni.length) {
+      d = Infinity;
+      punti.forEach((p, i) => { const x = Math.hypot(p.x - q.x, p.y - q.y); if (x < d) { d = x; vicino = i; } });
+    }
+    if (vicino >= 0) {
+      trascino.current = vicino;
+      e.currentTarget.setPointerCapture(e.pointerId);
+      setLentePos(aSchermo(punti[vicino]));
+      requestAnimationFrame(() => disegnaLente(punti[vicino]));
+      return;
+    }
+    setPunti([...punti, q]);
   };
+  // il punto si sposta di quanto si sposta il dito (non salta sotto il dito, così si vede dove va)
+  const ultimo = useRef<Xy | null>(null);
   const muovi = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (trascino.current == null) return;
+    if (trascino.current == null || !b) return;
     const q = daTocco(e);
-    if (q) setPunti((v) => v.map((p, i) => (i === trascino.current ? q : p)));
+    if (!q) return;
+    const prima = ultimo.current ?? q;
+    ultimo.current = q;
+    const i = trascino.current;
+    const nuovo = { x: punti[i].x + (q.x - prima.x), y: punti[i].y + (q.y - prima.y) };
+    setPunti((v) => v.map((p, k) => (k === i ? nuovo : p)));
+    setLentePos(aSchermo(nuovo));
+    disegnaLente(nuovo);
   };
-  const su = () => { trascino.current = null; };
+  const su = () => { trascino.current = null; ultimo.current = null; setLentePos(null); };
   const pronti = punti.length === istruzioni.length;
   const errore = pronti && dim ? valida(punti, dim.W) : null;
   return (
     <>
       <Card>
-        <p className="text-body text-app">{pronti ? (errore ?? (iniziali ? 'Trascina i punti sbagliati, poi misura di nuovo.' : 'Fatto. Se i punti sono al posto giusto, vai avanti.')) : istruzioni[punti.length]}</p>
+        <p className="text-body text-app">{pronti ? (errore ?? (iniziali ? 'Trascina i punti al posto giusto, poi misura di nuovo.' : 'Fatto. Se i punti sono al posto giusto, vai avanti.')) : istruzioni[punti.length]}</p>
         <p className="mt-1 text-caption text-muted">{spiegazione}</p>
       </Card>
       <div ref={riquadro} className="relative touch-none select-none overflow-hidden rounded-card bg-black"
@@ -624,7 +665,10 @@ function PuntiSulFotogramma({ url, istruzioni, etichette, spiegazione, linee = [
             // iPhone mostra il fotogramma solo dopo un play
             v.play().then(() => { v.pause(); v.currentTime = t0; }).catch(() => { v.currentTime = t0; });
           }} />
-        {b && schermo && <PuntiSopra punti={punti} etichette={etichette} linee={linee} schermo={schermo} aSchermo={aSchermo} />}
+        {b && schermo && <PuntiSopra punti={punti} etichette={etichette} linee={linee} assi={assi} schermo={schermo} aSchermo={aSchermo} />}
+        <canvas ref={lente} width={LENTE} height={LENTE}
+          className={`pointer-events-none absolute rounded-full border-2 border-white shadow-e3 ${lentePos ? '' : 'hidden'}`}
+          style={lentePos ? { left: Math.max(4, Math.min((schermo?.w ?? 0) - LENTE - 4, lentePos.x - LENTE / 2)), top: lentePos.y - LENTE - 36 < 4 ? lentePos.y + 36 : lentePos.y - LENTE - 36 } : undefined} />
       </div>
       {dim && (
         <input type="range" min={0} max={dim.durata || 0} step={1 / 30} value={t} aria-label="Fotogramma"

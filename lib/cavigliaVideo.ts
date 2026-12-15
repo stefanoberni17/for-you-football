@@ -25,47 +25,30 @@ import { mediana, type Fotogramma, type Punto } from './analisiSalti';
 
 type Xy = Pick<Punto, 'x' | 'y'>;
 
-/** I punti da toccare, in ordine */
-export const PUNTI_CAVIGLIA = ['tallone', 'punta', 'caviglia', 'ginocchio'] as const;
+/** I punti da toccare, in ordine (15/12 sera, Ste: «per calcolare l'angolo non deve basarsi su tallone e punta,
+ *  dovrebbe considerare il piano del pavimento come asse orizzontale, altrimenti se si posiziona male ruba dei gradi»):
+ *  con il telefono appoggiato a terra l'orizzontale dell'immagine è il pavimento, quindi bastano caviglia e ginocchio */
+export const PUNTI_CAVIGLIA = ['caviglia', 'ginocchio'] as const;
 export const ISTRUZIONI_CAVIGLIA = [
-  'Tocca il tallone, dove appoggia a terra.',
-  'Tocca la punta del piede, a terra.',
-  'Tocca l\'osso della caviglia, la sporgenza di lato.',
-  'Tocca il centro del ginocchio, di lato.',
+  'Trascina il punto sull\'osso della caviglia, la sporgenza di lato.',
+  'Trascina il punto sul centro del ginocchio, di lato.',
 ];
-/** Il pavimento storto di più di così (gradi): si dice, l'angolo è già corretto */
-export const CAV_PAVIMENTO_STORTO = 5;
 
 export interface MisuraCaviglia {
-  /** l'inclinazione della tibia in avanti, verso la punta, rispetto alla perpendicolare al pavimento (gradi) */
+  /** l'inclinazione della tibia (caviglia → ginocchio) rispetto alla verticale dell'immagine, cioè alla
+   *  perpendicolare al pavimento con il telefono appoggiato a terra (gradi) */
   angolo: number;
-  /** quanto il pavimento (tallone → punta) è storto nell'immagine (gradi, + = la punta più in alto) */
-  pavimento: number;
 }
 
-/**
- * La tibia (caviglia → ginocchio) rispetto al pavimento (tallone → punta): + = il ginocchio va verso la punta.
- * Null se i punti non hanno senso (piede di lunghezza zero, ginocchio sotto la caviglia).
- */
-export function angoloDaPunti(tallone: Xy, punta: Xy, caviglia: Xy, ginocchio: Xy): MisuraCaviglia | null {
-  const fx = punta.x - tallone.x, fy = punta.y - tallone.y;
-  const lf = Math.hypot(fx, fy);
-  if (lf < 1) return null;
-  const ax = fx / lf, ay = fy / lf; // avanti, lungo il pavimento
-  // la perpendicolare al pavimento verso l'alto (nell'immagine la y cresce verso il basso)
-  let ux = ay, uy = -ax;
-  if (uy > 0) { ux = -ux; uy = -uy; }
-  const vx = ginocchio.x - caviglia.x, vy = ginocchio.y - caviglia.y;
-  const su = vx * ux + vy * uy, avanti = vx * ax + vy * ay;
+/** La tibia rispetto alla verticale, da qualunque lato guardino le punte. Null se il ginocchio non sta sopra */
+export function angoloDaPunti(caviglia: Xy, ginocchio: Xy): MisuraCaviglia | null {
+  const su = caviglia.y - ginocchio.y;
   if (su <= 0) return null;
-  const pavimento = (Math.atan2(-fy, Math.abs(fx)) * 180) / Math.PI;
-  return { angolo: (Math.atan2(avanti, su) * 180) / Math.PI, pavimento };
+  return { angolo: (Math.atan2(Math.abs(ginocchio.x - caviglia.x), su) * 180) / Math.PI };
 }
 
 export function righeCaviglia(m: MisuraCaviglia): string[] {
-  const righe = [`Tibia in avanti con il tallone a terra: ${Math.round(m.angolo)}°`];
-  if (Math.abs(m.pavimento) > CAV_PAVIMENTO_STORTO) righe.push(`Il telefono era storto di ${Math.round(Math.abs(m.pavimento))}°: l'angolo è misurato dal pavimento, quindi va bene lo stesso.`);
-  return righe;
+  return [`Tibia in avanti con il ginocchio al muro: ${Math.round(m.angolo)}°`, 'Misurata dal pavimento: il telefono deve stare appoggiato a terra, non inclinato.'];
 }
 
 // ---------------------------------------------------------------- l'analisi automatica
@@ -84,9 +67,12 @@ export const CAV_TORNA_INDIETRO = 8;
 export const CAV_VICINO_AL_MAX = 10;
 /** …e più avanti di così (gradi) della posizione tipica del video (la mediana) */
 export const CAV_SOPRA_IL_SOLITO = 5;
+/** Il tallone è su se nel momento al muro sta più in alto del solito di così (frazione della tibia). Il solito è la
+ *  mediana del video, non il punto più basso: da vicino MediaPipe sbaglia tanti fotogrammi, e il più basso è un errore */
+export const CAV_TALLONE_SU = 0.08;
 
-export interface PuntiCaviglia { tallone: Xy; punta: Xy; caviglia: Xy; ginocchio: Xy }
-export interface MomentoAlMuro { da: number; a: number; angolo: number }
+export interface PuntiCaviglia { caviglia: Xy; ginocchio: Xy }
+export interface MomentoAlMuro { da: number; a: number; angolo: number; talloneSu: boolean }
 export interface RisultatoCaviglia {
   /** la gamba davanti (quella che si misura), come la chiama MediaPipe */
   gamba: 'dx' | 'sx' | null;
@@ -120,7 +106,10 @@ export function versoAvanti(P: Punto[][]): number {
 
 const medio = (q: Xy[]): Xy => ({ x: mediana(q.map((p) => p.x)), y: mediana(q.map((p) => p.y)) });
 
-export function analizzaCaviglia(fotogrammi: Fotogramma[]): RisultatoCaviglia {
+export function analizzaCaviglia(fotogrammi: Fotogramma[], dim?: { larghezza: number; altezza: number }): RisultatoCaviglia {
+  // un punto fuori dall'immagine è inventato: da vicino la gamba dietro esce e MediaPipe la mette lo stesso (15/12, il
+  // video di Ste girato dall'altro lato: la caviglia dietro a x −60 passava per la gamba davanti)
+  const dentro = (q: Punto | undefined) => ok(q) && (!dim || ((q as Punto).x >= 0 && (q as Punto).y >= 0 && (q as Punto).x <= dim.larghezza && (q as Punto).y <= dim.altezza));
   const avvisi: string[] = [];
   const vuoto = (): RisultatoCaviglia => ({ gamba: null, angolo: null, momenti: [], migliore: null, avvisi });
   const F = fotogrammi.filter((f) => f.punti);
@@ -130,15 +119,16 @@ export function analizzaCaviglia(fotogrammi: Fotogramma[]): RisultatoCaviglia {
   const verso = versoAvanti(P);
   // fotogramma per fotogramma la gamba davanti è quella con la tibia più in avanti: MediaPipe di lato scambia spesso
   // destra e sinistra, e la gamba dietro ha la tibia inclinata indietro
+  // fotogramma per fotogramma la gamba davanti è quella con la caviglia più avanti, verso le punte (MediaPipe di lato
+  // scambia spesso destra e sinistra); a pari piede, quella con la tibia più avanti
   const scelte = P.map((p) => {
-    let meglio: { g: 'dx' | 'sx'; a: number } | null = null;
-    for (const g of ['dx', 'sx'] as const) {
-      const k = GAMBE[g];
-      if (!ok(p[k.gin]) || !ok(p[k.cav])) continue;
-      const a = angoloTibiaAvanti(p[k.gin], p[k.cav], verso);
-      if (!meglio || a > meglio.a) meglio = { g, a };
-    }
-    return meglio;
+    const c = (['dx', 'sx'] as const).filter((g) => dentro(p[GAMBE[g].gin]) && dentro(p[GAMBE[g].cav]))
+      .map((g) => ({ g, a: angoloTibiaAvanti(p[GAMBE[g].gin], p[GAMBE[g].cav], verso), piede: verso * p[GAMBE[g].cav].x, tibia: Math.hypot(p[GAMBE[g].gin].x - p[GAMBE[g].cav].x, p[GAMBE[g].gin].y - p[GAMBE[g].cav].y) }));
+    if (!c.length) return null;
+    if (c.length === 1) return c[0];
+    const [x, y] = c;
+    const pari = Math.abs(x.piede - y.piede) < 0.15 * Math.max(x.tibia, y.tibia);
+    return pari ? (x.a >= y.a ? x : y) : (x.piede > y.piede ? x : y);
   });
   // la mediana su tre fotogrammi: un fotogramma sbagliato non fa il record
   const grezzo = scelte.map((x) => x?.a ?? null);
@@ -178,35 +168,42 @@ export function analizzaCaviglia(fotogrammi: Fotogramma[]): RisultatoCaviglia {
   const tipico = mediana(ang.filter((a): a is number => a != null));
   const piuAvanti = momenti.length ? Math.max(...momenti.map((m) => m.angolo)) : 0;
   const alMuro = momenti.filter((m) => m.angolo > 0 && m.angolo >= tipico + CAV_SOPRA_IL_SOLITO && m.angolo >= piuAvanti - CAV_VICINO_AL_MAX).sort((a, b) => a.da - b.da);
-  const migliore = alMuro.length ? alMuro.reduce((a, b) => (b.angolo > a.angolo ? b : a)) : null;
+  const indici = (m: { da: number; a: number }) => Array.from({ length: m.a - m.da + 1 }, (_, k) => m.da + k);
+  // il tallone: nel momento al muro rispetto a dove sta di solito nel video (mediana), in tibie
+  const yTallone = (i: number) => { const g = scelte[i]?.g; const q = g ? P[i][GAMBE[g].tall] : undefined; return ok(q) ? (q as Punto).y : null; };
+  const tibia = mediana(P.flatMap((p, i) => { const g = scelte[i]?.g; if (!g) return []; const k = GAMBE[g]; return [Math.hypot(p[k.gin].x - p[k.cav].x, p[k.gin].y - p[k.cav].y)]; }));
+  const yTutti = P.map((_, i) => yTallone(i)).filter((y): y is number => y != null);
+  const ySolito = yTutti.length >= 10 ? mediana(yTutti) : null;
+  const talloneSu = (m: { da: number; a: number }) => {
+    const y = indici(m).map(yTallone).filter((v): v is number => v != null);
+    return ySolito != null && tibia > 0 && y.length > 0 && (ySolito - mediana(y)) / tibia > CAV_TALLONE_SU;
+  };
+  const conTallone = alMuro.map((m) => ({ ...m, talloneSu: talloneSu(m) }));
+  // la volta migliore: tallone a terra e tibia più avanti (con il ginocchio al muro, la tibia più avanti è la volta
+  // con il piede più indietro dal muro). Se il tallone sembra su in tutte, la migliore lo stesso, da controllare
+  const giu = conTallone.filter((m) => !m.talloneSu);
+  const tra = giu.length ? giu : conTallone;
+  const migliore = tra.length ? tra.reduce((a, b) => (b.angolo > a.angolo ? b : a)) : null;
+  if (migliore && !giu.length) avvisi.push('Mi sembra che il tallone si alzi: guarda il fotogramma qui sotto. Se era giù va bene, se no rifallo con il piede un po\' più vicino al muro.');
   const punti = (idx: number[]): PuntiCaviglia | null => {
     const sel = (k: keyof typeof GAMBE.dx) => {
       const q = idx.map((i) => scelte[i] && P[i][GAMBE[scelte[i]!.g][k]]).filter((p): p is Punto => ok(p as Punto));
       return q.length ? medio(q) : null;
     };
     const caviglia = sel('cav'), ginocchio = sel('gin');
-    if (!caviglia || !ginocchio) return null;
-    let tallone = sel('tall'), punta = sel('punta');
-    if (!tallone || !punta || Math.hypot(punta.x - tallone.x, punta.y - tallone.y) < 1) {
-      // senza i piedi: un piede sul pavimento che serve solo a disegnare e a spostare i punti
-      const lp = Math.hypot(ginocchio.x - caviglia.x, ginocchio.y - caviglia.y) * 0.6;
-      tallone = { x: caviglia.x - verso * lp * 0.25, y: caviglia.y + lp * 0.15 };
-      punta = { x: caviglia.x + verso * lp * 0.75, y: caviglia.y + lp * 0.15 };
-    }
-    return { tallone, punta, caviglia, ginocchio };
+    return caviglia && ginocchio ? { caviglia, ginocchio } : null;
   };
-  const nomi = (migliore ? Array.from({ length: migliore.a - migliore.da + 1 }, (_, k) => migliore.da + k) : ang.map((_, i) => i))
-    .map((i) => scelte[i]?.g).filter((g): g is 'dx' | 'sx' => !!g);
+  const nomi = (migliore ? indici(migliore) : ang.map((_, i) => i)).map((i) => scelte[i]?.g).filter((g): g is 'dx' | 'sx' => !!g);
   const gamba: 'dx' | 'sx' | null = nomi.length ? (nomi.filter((g) => g === 'dx').length >= nomi.length / 2 ? 'dx' : 'sx') : null;
 
   let fotogramma: RisultatoCaviglia['migliore'] = null;
   if (migliore) {
-    const idx = Array.from({ length: migliore.a - migliore.da + 1 }, (_, k) => migliore.da + k);
+    // il fotogramma da mostrare: quello di mezzo della volta migliore; i punti sono la mediana di tutta la volta
+    const idx = indici(migliore);
     const p = punti(idx);
-    if (p) fotogramma = { t: t[idx[Math.floor(idx.length / 2)]], punti: p, daControllare: false };
+    if (p) fotogramma = { t: t[idx[Math.floor(idx.length / 2)]], punti: p, daControllare: migliore.talloneSu };
   } else {
     avvisi.push('Non trovo il momento con il ginocchio fermo al muro: quando tocchi il muro resta fermo 2 secondi. Controlla i punti qui sotto o rifallo.');
-    // il fotogramma più avanti, da controllare
     let k = -1;
     ang.forEach((a, i) => { if (a != null && (k < 0 || a > (ang[k] as number))) k = i; });
     const p = k >= 0 ? punti([k]) : null;
@@ -215,7 +212,7 @@ export function analizzaCaviglia(fotogrammi: Fotogramma[]): RisultatoCaviglia {
   const r1 = (x: number) => Math.round(x * 10) / 10;
   return {
     gamba, angolo: migliore ? r1(migliore.angolo) : null,
-    momenti: alMuro.map((m) => ({ da: t[m.da], a: t[m.a], angolo: r1(m.angolo) })),
+    momenti: conTallone.map((m) => ({ da: t[m.da], a: t[m.a], angolo: r1(m.angolo), talloneSu: m.talloneSu })),
     migliore: fotogramma, avvisi,
   };
 }
@@ -223,6 +220,7 @@ export function analizzaCaviglia(fotogrammi: Fotogramma[]): RisultatoCaviglia {
 export function righeAutomatiche(r: RisultatoCaviglia): string[] {
   if (r.angolo == null) return [];
   const righe = [`Tibia in avanti con il ginocchio al muro: ${Math.round(r.angolo)}°`];
-  if (r.momenti.length > 1) righe.push(`Le volte al muro: ${r.momenti.map((m) => `${Math.round(m.angolo)}°`).join(', ')}. Conta la migliore.`);
+  if (r.momenti.length > 1) righe.push(`Le volte al muro: ${r.momenti.map((m) => `${Math.round(m.angolo)}°${m.talloneSu ? ' (tallone su)' : ''}`).join(', ')}. Conta la migliore con il tallone a terra.`);
+  righe.push('Misurata dal pavimento: il telefono deve stare appoggiato a terra, non inclinato.');
   return righe;
 }
