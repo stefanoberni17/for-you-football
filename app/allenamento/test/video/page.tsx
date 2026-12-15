@@ -277,17 +277,21 @@ function TestVideoPage() {
             </ol>
           </Card>
           {fase === 'errore' && <Banner tone="danger" title="Analisi non riuscita">{errore}</Banner>}
-          {test.fotocamera ? (
-            // corsa e tenute si girano con la fotocamera del telefono: anche in orizzontale (la corsa con lo 0,5× se c'è,
-            // a 60 o al Rallentatore); il tempo lo conta l'analisi, quindi si fa partire prima e si ferma dopo
+          {/* la registrazione dell'app c'è sempre tranne che per la corsa (orizzontale, 0,5×, 60 o Rallentatore: serve la
+              fotocamera del telefono); la guida a voce solo dove MediaPipe vede il corpo intero: non per la caviglia, girata
+              da vicino, e non per le tenute, che si girano anche in orizzontale (15/12, Ste: «perché non mi dà più registra con app?») */}
+          {!test.corsa && (
+            <RegistraVideo secondi={test.secondi} vista={test.fotocamera ? undefined : test.vista} spazio={test.spazio}
+              istruzioni={test.aMano ? 'Telefono fermo, appoggiato a terra di lato e vicino: si devono vedere bene il piede e il ginocchio della gamba davanti, la testa può restare fuori.' : test.tenuta ? 'Telefono fermo e appoggiato, di lato, anche in orizzontale: tutto il corpo dentro, dalla testa ai piedi.' : undefined}
+              etichetta="Registra con l'app" onVideo={(f) => usaVideo(f, true)} />
+          )}
+          {test.fotocamera && (
             <label className="block">
               <input type="file" accept="video/*" capture="environment" className="sr-only" onChange={(e) => { usaVideo(e.target.files?.[0], false); e.target.value = ''; }} />
-              <span className="flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-btn bg-gradient-to-br from-forest-500 to-forest-600 px-5 text-body font-semibold text-white">
-                <Video size={18} /> Registra con la fotocamera
+              <span className={`flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-btn px-5 text-body font-semibold ${test.corsa ? 'bg-gradient-to-br from-forest-500 to-forest-600 text-white' : 'bg-surface-2 text-app'}`}>
+                <Video size={18} /> {test.corsa ? 'Registra con la fotocamera' : 'Oppure con la fotocamera del telefono'}
               </span>
             </label>
-          ) : (
-            <RegistraVideo secondi={test.secondi} vista={test.vista} spazio={test.spazio} etichetta="Registra con l'app" onVideo={(f) => usaVideo(f, true)} />
           )}
           <label className="block">
             <input type="file" accept="video/*" className="sr-only" onChange={(e) => { usaVideo(e.target.files?.[0], false); e.target.value = ''; }} />

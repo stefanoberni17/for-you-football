@@ -41,7 +41,7 @@ function parla(testo: string, coda = false) {
   } catch { /* senza voce */ }
 }
 
-export default function RegistraVideo({ onVideo, secondi = 10, vista, spazio, prova = false, etichetta }: {
+export default function RegistraVideo({ onVideo, secondi = 10, vista, spazio, prova = false, etichetta, istruzioni }: {
   onVideo: (f: File, nota: string) => void;
   /** quanto dura la registrazione: si ferma da sola */
   secondi?: number;
@@ -49,6 +49,8 @@ export default function RegistraVideo({ onVideo, secondi = 10, vista, spazio, pr
   vista?: 'lato' | 'fronte';
   /** nei salti lo spazio da lasciare sopra la testa e sotto i piedi (`TestVideo.spazio`) */
   spazio?: SpazioSalto;
+  /** senza la guida: come mettere il telefono, al posto della frase sul corpo intero (la caviglia si gira da vicino) */
+  istruzioni?: string;
   /** la pagina di prova: fotogrammi, risoluzione e conteggi a vista */
   prova?: boolean;
   etichetta?: string;
@@ -326,9 +328,9 @@ export default function RegistraVideo({ onVideo, secondi = 10, vista, spazio, pr
       <p className="mt-1 text-caption text-muted">
         {vista
           ? <>Premi Avvia, appoggia il telefono e vai in posizione: ti dico a voce cosa sistemare (tieni la suoneria attiva e il volume alto). Quando ti vedo bene parte da solo, con {torcia ? 'un lampo' : 'un bip'} a ogni secondo e {torcia ? 'uno lungo' : 'uno lungo'} quando registra. Si ferma dopo {REGISTRAZIONE_SECONDI} secondi e il video va all&apos;analisi.</>
-          : <>Telefono fermo e appoggiato, tutto il corpo e i piedi dentro, tanta luce (con poca luce il telefono rallenta). Premi Avvia e
+          : <>{istruzioni ?? 'Telefono fermo e appoggiato, tutto il corpo e i piedi dentro, tanta luce (con poca luce il telefono rallenta).'} Premi Avvia e
             mettiti in posizione: {torcia ? 'il flash lampeggia' : 'un bip suona'} a ogni secondo, {torcia ? 'un lampo lungo' : 'un bip lungo'} quando parte.
-            Si ferma da sola dopo {REGISTRAZIONE_SECONDI} secondi e il video va all&apos;analisi.</>}
+            Si ferma da sola dopo {REGISTRAZIONE_SECONDI} secondi (o quando premi Ferma) e il video va all&apos;analisi.</>}
       </p>
       <div className="mt-3 flex gap-2">
         {stato === 'registro'
