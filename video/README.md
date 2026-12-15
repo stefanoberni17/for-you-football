@@ -38,6 +38,14 @@ Decisioni di Ste del 23/11/2026, valgono per tutti i prossimi:
 - **Commento da fissare:** una domanda semplice sull'esercizio, per far partire i commenti.
 - **Playlist:** una per serie.
 
+### Esercizi con l'avatar AI (dicembre 2026)
+
+Per gli esercizi di palestra senza girato di Ste (decisione dell'11/12/2026):
+- **Avatar FYF** approvato da Ste: stile 3D animato, baffi e pizzetto, niente tatuaggi, maglia verde scura con il logo nuovo dell'app, scarpe menta, studio scuro con faretto e pavimento lucido. Generazione `YpKsyDNkcoGyrKYlK0f0` sul flow ElevenLabs `pXauxuGLOpEs23neQTjS` (nodo `kqrZMteJW02DvJCXTgVo`).
+- **Pipeline:** posa di partenza 9:16 con `gemini-3-pro-image` dal nodo dell'avatar (~900 crediti) → voce "Stef" Eleven v4 col testo approvato (~150) → movimento con `kling-3-pro`, 8", 9:16, senza audio, la posa come `start_frame` (~2700) → montaggio: posa ferma mentre la voce descrive la posizione, poi il movimento rallentato, etichette verdi in alto, sottotitoli bruciati, `.srt`.
+- **Movimenti dinamici, mai segmentati** (Ste, 15/12/2026, vale per tutti): il movimento deve essere fluido e naturale, con il corpo che accompagna (es. nel Gorilla Row il busto ruota leggermente con la tirata), non a scatti con un pezzo alla volta. Vale per i prompt di Kling e per i testi della voce.
+- **Pubblicazione:** Metricool (piano Free, connettore in claude.ai): video compresso sotto ~7 MB → Drive → condiviso con il link → post programmato (YouTube Short) → dopo la pubblicazione il file su Drive va nel cestino. Si pubblica solo con l'ok di Ste per ogni video; il commento da fissare lo mette Ste da YouTube Studio.
+
 ## Comandi
 
 ```bash
