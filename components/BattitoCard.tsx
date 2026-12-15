@@ -6,8 +6,8 @@ import { authFetch } from '@/lib/authFetch';
 import { Button, Card, Riquadro, SectionTitle, Sheet } from '@/components/ui';
 import MisuraBattito from './MisuraBattito';
 import {
-  AVVISO_NON_MEDICO, fraseMisura, minutiItalia, misuraDaSalvare, momentoDi, oraTesto, orarioSolitoDi,
-  type MisuraDelGiorno, type Momento,
+  AVVISO_NON_MEDICO, fraseMisura, minutiItalia, misuraDaSalvare, misureDaRighe, momentoDi, oraTesto, orarioSolitoDi,
+  type MisuraDelGiorno, type Momento, type RigaBattito,
 } from '@/lib/battito';
 import { todayItaly } from '@/lib/dateItaly';
 
@@ -49,24 +49,8 @@ function giorno(date: string): string {
   return new Date(date + 'T12:00:00').toLocaleDateString('it-IT', { weekday: 'short', day: 'numeric', month: 'short' });
 }
 
-type RigaBattito = {
-  date: string;
-  battito_bpm?: number | null; battito_rmssd?: number | null; battito_qualita?: string | null; battito_ora?: string | null;
-  battito_sera_bpm?: number | null; battito_sera_rmssd?: number | null; battito_sera_qualita?: string | null; battito_sera_ora?: string | null;
-};
-
-/** Le righe dello storico → le misure del mattino o della sera (le misure scarse non contano). */
-export function misureDaRighe(righe: RigaBattito[], momento: Momento = 'mattino'): MisuraGiorno[] {
-  const sera = momento === 'sera';
-  return righe.flatMap((c) => {
-    const bpm = sera ? c.battito_sera_bpm : c.battito_bpm;
-    const rmssd = sera ? c.battito_sera_rmssd : c.battito_rmssd;
-    const qualita = sera ? c.battito_sera_qualita : c.battito_qualita;
-    const ora = sera ? c.battito_sera_ora : c.battito_ora;
-    if (typeof bpm !== 'number' || qualita === 'scarsa') return [];
-    return [{ date: c.date, bpm, rmssd: typeof rmssd === 'number' ? rmssd : null, minuti: ora ? minutiItalia(new Date(ora)) : null }];
-  });
-}
+export type { RigaBattito };
+export { misureDaRighe };
 
 const aggiungi = (prev: MisuraGiorno[], m: MisuraGiorno) =>
   [...prev.filter((x) => x.date !== m.date), m].sort((a, b) => a.date.localeCompare(b.date));

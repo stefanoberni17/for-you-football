@@ -343,6 +343,115 @@ export function orarioSolitoDi(storico: MisuraDelGiorno[]): number | null {
   return orarioSolito(storico.map((x) => x.minuti).filter((x): x is number => x != null));
 }
 
+/** Una riga di `daily_checkin` con le colonne del battito (mattino e sera, migration 044 e 045). */
+export interface RigaBattito {
+  date: string;
+  battito_bpm?: number | null; battito_rmssd?: number | null; battito_qualita?: string | null; battito_ora?: string | null;
+  battito_sera_bpm?: number | null; battito_sera_rmssd?: number | null; battito_sera_qualita?: string | null; battito_sera_ora?: string | null;
+}
+
+/** Le righe dello storico → le misure del mattino o della sera (le misure scarse non contano). */
+export function misureDaRighe(righe: RigaBattito[], momento: Momento = 'mattino'): MisuraDelGiorno[] {
+  const sera = momento === 'sera';
+  return righe.flatMap((c) => {
+    const bpm = sera ? c.battito_sera_bpm : c.battito_bpm;
+    const rmssd = sera ? c.battito_sera_rmssd : c.battito_rmssd;
+    const qualita = sera ? c.battito_sera_qualita : c.battito_qualita;
+    const ora = sera ? c.battito_sera_ora : c.battito_ora;
+    if (typeof bpm !== 'number' || qualita === 'scarsa') return [];
+    return [{ date: c.date, bpm, rmssd: typeof rmssd === 'number' ? rmssd : null, minuti: ora ? minutiItalia(new Date(ora)) : null }];
+  }).sort((a, b) => a.date.localeCompare(b.date));
+}
+
+// ─── L'andamento dei mattini, per il Coach e per il Corpo (15/12) ────────────
+// Ste, 15/12: «la hrv è anche un indice per la fatica… dovremmo usarlo per quello». Per ora solo da leggere:
+// il Coach la sa e il Corpo la mostra nel recupero. Il piano non cambia (Ste: «il cambio del piano vediamo dopo»).
+
+/** Oltre questi giorni dall'ultima misura del mattino l'andamento non è più «di adesso» e non si dice. */
+export const MATTINI_RECENTI_GIORNI = 3;
+
+export interface AndamentoMattini {
+  /** Il giorno dell'ultima misura del mattino */
+  ultima: string;
+  /** Com'era l'ultima contro il suo solito */
+  stato: Andamento['stato'];
+  /** Misure che mancano per conoscere il suo solito (solo `in_costruzione`) */
+  mancano: number;
+  /** Le ultime mattine misurate di fila (all'orario solito) sotto il suo solito, contando dall'ultima */
+  sottoDiFila: number;
+  /** L'ultima è lontana dall'orario solito: il confronto vale meno */
+  fuoriOrario: boolean;
+}
+
+const giorniTra = (da: string, a: string) => Math.round((Date.parse(a) - Date.parse(da)) / 86400000);
+
+/**
+ * L'andamento della variabilità del mattino: ogni mattina contro le mattine prima, con la stessa regola della frase
+ * sotto la misura (`fraseMisura`: il suo solito, alla stessa ora). Null senza una misura negli ultimi
+ * `MATTINI_RECENTI_GIORNI` giorni. `storico` = le misure del mattino (`misureDaRighe`), `oggi` = AAAA-MM-GG.
+ */
+export function andamentoMattini(storico: MisuraDelGiorno[], oggi: string): AndamentoMattini | null {
+  const misure = storico.filter((m) => m.rmssd != null && m.date <= oggi).sort((a, b) => a.date.localeCompare(b.date));
+  if (!misure.length) return null;
+  const ultima = misure[misure.length - 1];
+  if (giorniTra(ultima.date, oggi) > MATTINI_RECENTI_GIORNI) return null;
+  const valuta = (m: MisuraDelGiorno) => {
+    const prima = misure.filter((x) => x.date < m.date);
+    const solito = orarioSolito(prima.map((x) => x.minuti).filter((x): x is number => x != null));
+    const base = prima
+      .filter((x) => solito == null || x.minuti == null || !fuoriOrario(x.minuti, solito))
+      .map((x) => x.rmssd as number);
+    const fuori = solito != null && m.minuti != null && fuoriOrario(m.minuti, solito);
+    return { a: andamentoVariabilita(m.rmssd as number, base), fuori };
+  };
+  const { a, fuori } = valuta(ultima);
+  let sottoDiFila = 0;
+  for (let i = misure.length - 1; i >= 0; i--) {
+    const v = valuta(misure[i]);
+    if (v.fuori) continue; // una mattina fuori orario non spezza e non allunga la fila
+    if (v.a.stato !== 'sotto') break;
+    sottoDiFila++;
+  }
+  return { ultima: ultima.date, stato: a.stato, mancano: a.stato === 'in_costruzione' ? a.mancano : 0, sottoDiFila, fuoriOrario: fuori };
+}
+
+/** Da quante mattine di fila sotto il solito vale la pena parlarne (un giorno solo non dice niente). */
+export const SOTTO_DI_FILA_MIN = 2;
+
+/** La riga per il recupero del Corpo: descrive l'andamento, non giudica un numero. Null se non c'è niente di recente. */
+export function fraseMattiniCorpo(a: AndamentoMattini | null): string | null {
+  if (!a) return null;
+  const fuori = a.fuoriOrario ? ' L\'ultima l\'hai misurata lontano dal tuo orario solito: vale meno.' : '';
+  if (a.stato === 'in_costruzione') {
+    return `Variabilità del battito al mattino: ancora ${a.mancano === 1 ? 'una misura' : `${a.mancano} misure`} e l'app conosce il tuo solito.`;
+  }
+  if (a.sottoDiFila >= SOTTO_DI_FILA_MIN) {
+    return `Variabilità del battito al mattino sotto il tuo solito da ${a.sottoDiFila} mattine. Succede dopo giorni pesanti o dopo poco sonno: ascolta come ti senti e dormi bene.${fuori}`;
+  }
+  if (a.stato === 'sotto') return `Variabilità del battito al mattino sotto il tuo solito, per ora un giorno solo: conta se resta così per più giorni.${fuori}`;
+  if (a.stato === 'sopra') return `Variabilità del battito al mattino sopra il tuo solito.${fuori}`;
+  return `Variabilità del battito al mattino nel tuo solito.${fuori}`;
+}
+
+/**
+ * Il blocco per il Coach: l'andamento in parole, senza numeri, con come usarlo. Null se non misura il battito
+ * o l'ultima misura è vecchia.
+ */
+export function battitoPerCoach(a: AndamentoMattini | null): string | null {
+  if (!a) return null;
+  let riga: string;
+  if (a.stato === 'in_costruzione') riga = 'sta ancora costruendo il suo solito (pochi mattini misurati): niente da dire per ora';
+  else if (a.sottoDiFila >= SOTTO_DI_FILA_MIN) riga = `sotto il suo solito da ${a.sottoDiFila} mattine di fila`;
+  else if (a.stato === 'sotto') riga = 'sotto il suo solito, ma un giorno solo (non vuol dire niente da solo)';
+  else if (a.stato === 'sopra') riga = 'sopra il suo solito';
+  else riga = 'nel suo solito';
+  if (a.fuoriOrario && a.stato !== 'in_costruzione') riga += ' (l\'ultima misurata lontano dal suo orario solito: vale meno)';
+  return `\n## Variabilità del battito al mattino\nMisura con il dito sulla fotocamera, ultima il ${a.ultima}: ${riga}.\n`
+    + 'Come usarla: è un indizio di fatica e recupero, non una diagnosi e non uno strumento medico. Non citare numeri, '
+    + 'non allarmarlo, non tirarla fuori tu se non serve. Se è sotto il solito da più mattine e lui parla di stanchezza, '
+    + 'sonno o giornate pesanti, collegala con calma: chiedi come dorme e come si sente. Mai consigli medici.\n';
+}
+
 // ─── Il battito che scende dopo lo sforzo (prova del recupero, 13/12) ───────
 
 export interface PuntoBattito { t: number; bpm: number }

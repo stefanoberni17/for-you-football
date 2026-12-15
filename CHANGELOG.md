@@ -2,6 +2,15 @@
 
 Storico datato delle modifiche, spostato qui da `CLAUDE.md` il 25/9/2026 (review esterna: "changelog e architettura mescolati"). `CLAUDE.md` descrive com'è fatta l'app; qui c'è come ci si è arrivati. Le voci nuove vanno in cima, con la data e il numero di PR.
 
+## 2026-12-15 — La variabilità del mattino al Coach e nel Corpo (PR #196)
+
+Ste: «la hrv è anche un indice per la fatica… dovremmo usarlo per quello»; sul piano: «per ora sì, il cambio del piano vediamo come farlo dopo».
+- `andamentoMattini` in `lib/battito.ts`: ogni mattina contro le mattine prima (il suo solito, alla stessa ora), quante mattine di fila sotto il solito. `misureDaRighe` spostata da `components/BattitoCard.tsx` a `lib/battito.ts` (serve anche al server).
+- Coach: blocco «Variabilità del battito al mattino» nel contesto, senza numeri, con l'istruzione di non allarmare e di chiedere come dorme e come si sente solo se è sotto da 2 o più mattine e lui parla di stanchezza (`battitoPerCoach`, `loadBattitoPerCoach`).
+- Corpo › Stats: una riga nella card Recupero (`fraseMattiniCorpo`) con il link alle misure.
+- Il planner non la usa: si decide dopo il confronto con un orologio o una fascia.
+- Test in `tests/battitoOrario.test.ts`.
+
 ## 2026-12-15 — Il battito alla stessa ora, mattino e sera (PR #196)
 
 Ste: «in teoria non abbiamo tutto per usarlo, dovremmo fare in modo che gli utenti lo facciano allo stesso orario ogni mattina (e se vogliono anche alla sera) quando si mette quanto dormito».
