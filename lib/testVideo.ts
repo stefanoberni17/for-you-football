@@ -48,6 +48,8 @@ export interface TestVideo {
   tenuta?: Tenuta;
   /** si registra con la fotocamera del telefono (anche in orizzontale), non con la registrazione guidata dell'app */
   fotocamera?: boolean;
+  /** cosa deve stare nell'inquadratura: tutto il corpo (di solito) o solo gambe e piedi (la caviglia al muro) */
+  inquadra?: 'gambe';
   /** il gruppo nell'elenco */
   gruppo: GruppoTestVideo;
 }
@@ -96,9 +98,9 @@ export const TEST_VIDEO: TestVideo[] = [
     misura: { nome: 'secondi', unita: 'secondi', verso: 'max', decimali: 0, leggi: 'In equilibrio prima di appoggiare il piede, su 60.' },
   },
   {
-    id: 'caviglia', gruppo: 'Equilibrio e caviglia', distanza: '1,5-2 metri', nome: 'Mobilità della caviglia', cosa: 'Quanto la tibia va avanti con il tallone a terra: il ginocchio al muro.',
+    id: 'caviglia', gruppo: 'Equilibrio e caviglia', distanza: '1-1,5 metri', inquadra: 'gambe', nome: 'Mobilità della caviglia', cosa: 'Quanto la tibia va avanti con il tallone a terra: il ginocchio al muro.',
     vista: 'lato', perLato: true, secondi: 25, salto: null, tempiFini: false,
-    telefono: `${TELEFONO_A_TERRA}, di lato a 1,5-2 metri, all'altezza dei piedi. La gamba davanti deve essere quella più vicina al telefono.`,
+    telefono: `${TELEFONO_A_TERRA}, di lato a 1-1,5 metri. Bastano gambe e piedi: la testa può restare fuori. La gamba davanti deve essere quella più vicina al telefono.`,
     passi: ['Scalzo, in affondo davanti a un muro: piede davanti a una spanna dal muro.', 'Porta il ginocchio verso il muro senza alzare il tallone, poi torna indietro.', 'Fallo 5 volte, con calma, arrivando ogni volta il più avanti che puoi.', 'Poi un altro video con l\'altra gamba davanti.'],
     misura: { nome: 'angolo della tibia', unita: '°', verso: 'max', decimali: 0, leggi: 'Quanto va avanti la tibia con il tallone a terra: più alto è meglio.' },
   },
@@ -180,8 +182,9 @@ export const INQUADRATURA_ALTEZZA_MIN = 0.25;
 /** `frase` si legge sullo schermo, `voce` si dice ad alta voce: chi si mette in posizione è lontano e lo schermo non
  *  lo guarda (Ste, 14/12), quindi la voce parla dal suo punto di vista (si sposta lui, non il telefono) */
 export interface Inquadratura { ok: boolean; frase: string; voce: string }
-export function controlloInquadratura(p: Punto[] | null, W: number, H: number, vista: 'lato' | 'fronte', spazio?: SpazioSalto): Inquadratura {
+export function controlloInquadratura(p: Punto[] | null, W: number, H: number, vista: 'lato' | 'fronte', spazio?: SpazioSalto, soloGambe = false): Inquadratura {
   const no = (frase: string, voce: string): Inquadratura => ({ ok: false, frase, voce });
+  if (soloGambe) return inquadraturaGambe(p, W, H);
   if (!p) return no('Non ti vedo: mettiti davanti al telefono, tutto intero.', 'Non ti vedo. Mettiti davanti al telefono.');
   const testa = p[0], piedi = [p[27], p[28], p[29], p[30], p[31], p[32]];
   const visibili = piedi.filter((q) => q.v >= 0.5);
@@ -207,4 +210,29 @@ export function controlloInquadratura(p: Punto[] | null, W: number, H: number, v
   if (vista === 'lato' && v !== 'lato') return no('Girati di lato rispetto al telefono.', 'Girati di lato.');
   if (vista === 'fronte' && v !== 'fronte') return no('Mettiti di fronte al telefono.', 'Girati verso il telefono.');
   return { ok: true, frase: `Pronto: ti vedo tutto, ${vista === 'lato' ? 'di lato' : 'di fronte'}.`, voce: 'Ti vedo. Resta lì.' };
+}
+
+/** Solo gambe e piedi (la caviglia al muro, 15/12, Ste: «l'inquadratura è difficile da trovare»): il telefono a terra
+ *  vicino non vede la testa, e non serve. Ginocchia, caviglie, talloni e punte dentro; la tibia almeno
+ *  `TIBIA_MIN` dell'altezza; di lato = i piedi lunghi rispetto alla tibia (di fronte si vedono di punta, corti) */
+export const TIBIA_MIN = 0.1;
+export const PIEDE_DI_LATO = 0.3;
+export function inquadraturaGambe(p: Punto[] | null, W: number, H: number): Inquadratura {
+  const no = (frase: string, voce: string): Inquadratura => ({ ok: false, frase, voce });
+  if (!p) return no('Non ti vedo: gambe e piedi davanti al telefono.', 'Non ti vedo. Mettiti davanti al telefono.');
+  const punti = [25, 26, 27, 28, 29, 30, 31, 32].map((i) => p[i]);
+  const visti = punti.filter((q) => q && q.v >= 0.5);
+  if (visti.length < 6) return no('Non vedo bene gambe e piedi: allontana un po\' il telefono o inclinalo più giù.', 'Non vedo i piedi. Allontana un po\' il telefono.');
+  if (Math.max(...visti.map((q) => q.y)) > H * (1 - INQUADRATURA_MARGINE)) return no('I piedi escono in basso: inclina il telefono più giù.', 'I piedi escono. Inclina il telefono più giù.');
+  const xs = visti.map((q) => q.x);
+  if (Math.min(...xs) < W * INQUADRATURA_MARGINE || Math.max(...xs) > W * (1 - INQUADRATURA_MARGINE)) {
+    const aSinistraNellImmagine = (Math.min(...xs) + Math.max(...xs)) / 2 < W / 2;
+    return no('I piedi escono di lato: sposta il telefono, piedi al centro.', `Esci dall'inquadratura. Spostati alla tua ${aSinistraNellImmagine ? 'sinistra' : 'destra'}.`);
+  }
+  const tibie = [[25, 27], [26, 28]].filter(([k, a]) => p[k]?.v >= 0.5 && p[a]?.v >= 0.5).map(([k, a]) => Math.hypot(p[k].x - p[a].x, p[k].y - p[a].y));
+  const piedi = [[29, 31], [30, 32]].filter(([t, q]) => p[t]?.v >= 0.5 && p[q]?.v >= 0.5).map(([t, q]) => Math.hypot(p[t].x - p[q].x, p[t].y - p[q].y));
+  const tibia = tibie.length ? Math.max(...tibie) : 0;
+  if (tibia / H < TIBIA_MIN) return no('Sei lontano: avvicina il telefono.', 'Sei lontano. Avvicina il telefono.');
+  if (piedi.length && tibia > 0 && Math.max(...piedi) / tibia < PIEDE_DI_LATO) return no('Metti il telefono di lato rispetto ai piedi.', 'Metti il telefono di lato.');
+  return { ok: true, frase: 'Pronto: vedo gambe e piedi, di lato.', voce: 'Ti vedo. Resta lì.' };
 }

@@ -156,7 +156,8 @@ function TestVideoPage() {
           if (!vivo) return;
           const fotogrammi = alTempoVero(a.tracciato.fotogrammi, a.fattore);
           const m = analizzaMovimento(fotogrammi, a.risultato);
-          const pieghe = m.vista === 'lato' ? m.salti.map((x) => (x.ginocchio ? 180 - x.ginocchio.minimo : NaN)).filter(Number.isFinite) : [];
+          // il primo saltello parte da fermo, con un piegamento: non è un contatto del pogo
+          const pieghe = m.vista === 'lato' ? m.salti.filter((x) => x.conArrivo).map((x) => (x.ginocchio ? 180 - x.ginocchio.minimo : NaN)).filter(Number.isFinite) : [];
           info.fps = Math.round(a.tracciato.fps * a.fattore);
           info.vista = m.vista;
           e = esitoSalto(test, a.risultato, righeMovimento(m), { pesoKg, pieghe }, info);
@@ -289,7 +290,7 @@ function TestVideoPage() {
               </span>
             </label>
           ) : (
-            <RegistraVideo secondi={test.secondi} vista={test.vista} spazio={test.spazio} etichetta="Registra con l'app" onVideo={(f) => usaVideo(f, true)} />
+            <RegistraVideo secondi={test.secondi} vista={test.vista} spazio={test.spazio} soloGambe={test.inquadra === 'gambe'} etichetta="Registra con l'app" onVideo={(f) => usaVideo(f, true)} />
           )}
           <label className="block">
             <input type="file" accept="video/*" className="sr-only" onChange={(e) => { usaVideo(e.target.files?.[0], false); e.target.value = ''; }} />

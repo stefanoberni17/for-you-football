@@ -2,6 +2,13 @@
 
 Storico datato delle modifiche, spostato qui da `CLAUDE.md` il 25/9/2026 (review esterna: "changelog e architettura mescolati"). `CLAUDE.md` descrive com'è fatta l'app; qui c'è come ci si è arrivati. Le voci nuove vanno in cima, con la data e il numero di PR.
 
+## 2026-12-15 — Test dal video: pogo e caviglia dopo la prima prova di Ste (PR #196)
+
+Ste: «pogo e drop funzionano mi sa. Test della caviglia non funziona bene e anche l'inquadratura è difficile da trovare».
+- **Pogo:** la tenuta confronta gli ultimi tre saltelli con i tre migliori di fila (prima con i primi tre, e usciva «dagli ultimi ai primi l'RSI sale del 50 %»: nei primi si prende il ritmo); il primo saltello, che parte da fermo, non entra nella piega del ginocchio; numeri con la virgola.
+- **Caviglia, inquadratura:** bastano gambe e piedi, la testa può restare fuori (prima la guida a voce voleva tutto il corpo, con il telefono a terra vicino non partiva mai); telefono a 1-1,5 metri; di lato si riconosce dai piedi lunghi rispetto alla tibia.
+- **Caviglia, analisi:** per ogni fotogramma la tibia più in avanti verso le punte, con il segno (la gamba dietro va indietro e non conta più; MediaPipe di lato scambia spesso destra e sinistra, prima si prendeva una gamba per tutto il video); avviso se il telefono è storto o di fronte.
+
 ## 2026-12-14 (sera) — Le tenute dal video: «fatto bene?» (PR #196)
 
 Ste: «il 6 teniamolo per ultimo… potremmo usarlo per esercizi che devono andare a tempo, o tenute, o isometrie».

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Fotogramma, Punto, Salto } from '@/lib/analisiSalti';
 import { analizzaEquilibrio, righeEquilibrio } from '@/lib/equilibrioVideo';
 import { analizzaCaviglia } from '@/lib/cavigliaVideo';
-import { elasticitaPogo, rigiditaDalleau } from '@/lib/pogoVideo';
+import { elasticitaPogo, righePogo, rigiditaDalleau } from '@/lib/pogoVideo';
 import { idSalvataggio, testDaIdSalvato, TEST_VIDEO, valoreTesto } from '@/lib/testVideo';
 
 const vuoti = (): Punto[] => Array.from({ length: 33 }, () => ({ x: 0, y: 0, v: 1 }));
@@ -76,9 +76,9 @@ describe('mobilità della caviglia al muro, di lato', () => {
     set(0, 220, 40); set(11, 200, 100); set(12, 202, 100);
     set(23, 200, 300); set(24, 202, 300);
     const r = (ang * Math.PI) / 180;
-    set(28, 300, 600); set(26, 300 + 150 * Math.sin(r), 600 - 150 * Math.cos(r)); set(30, 285, 610 - talloneSu * 300);
+    set(28, 300, 600); set(26, 300 + 150 * Math.sin(r), 600 - 150 * Math.cos(r)); set(30, 285, 610 - talloneSu * 300); set(32, 345, 612);
     // la gamba sinistra dietro, tibia inclinata indietro di 15°
-    set(27, 120, 600); set(25, 120 + 150 * Math.sin(0.26), 600 - 150 * Math.cos(0.26)); set(29, 105, 605);
+    set(27, 120, 600); set(25, 120 + 150 * Math.sin(0.26), 600 - 150 * Math.cos(0.26)); set(29, 105, 605); set(31, 165, 607);
     return p;
   }
   it('trova le ripetizioni e il migliore con il tallone giù', () => {
@@ -97,6 +97,41 @@ describe('mobilità della caviglia al muro, di lato', () => {
     expect(r.angolo).toBeLessThan(43);
     expect(r.avvisi).toHaveLength(0);
   });
+
+  it('MediaPipe scambia destra e sinistra, la gamba dietro inclinata indietro: conta sempre la tibia davanti', () => {
+    const fps = 30;
+    const f: Fotogramma[] = Array.from({ length: 12 * fps }, (_, i) => {
+      const t = i / fps;
+      const a = 15 + 25 * Math.abs(Math.sin((t / 3) * Math.PI)); // 4 ripetizioni fino a 40°
+      const p = lato(a);
+      // la gamba dietro con la tibia indietro (ginocchio dietro la caviglia), e destra/sinistra scambiate un fotogramma su due
+      p[25] = { x: 120 - 150 * Math.sin(0.4), y: 600 - 150 * Math.cos(0.4), v: 1 };
+      if (i % 2) for (const [x, y] of [[25, 26], [27, 28], [29, 30], [31, 32]]) [p[x], p[y]] = [p[y], p[x]];
+      return { t, punti: p };
+    });
+    const r = analizzaCaviglia(f);
+    expect(r.ripetizioni.length).toBeGreaterThanOrEqual(3);
+    expect(Math.abs((r.angolo as number) - 40)).toBeLessThan(1.5);
+  });
+});
+
+describe('inquadratura della caviglia: solo gambe e piedi', () => {
+  it('basta vedere le gambe; di fronte o troppo lontano no', async () => {
+    const { controlloInquadratura } = await import('@/lib/testVideo');
+    const p = vuoti();
+    const set = (i: number, x: number, y: number) => { p[i] = { x, y, v: 1 }; };
+    set(0, 200, -400); // la testa fuori, sopra
+    set(25, 300, 300); set(27, 300, 500); set(29, 280, 515); set(31, 380, 520);
+    set(26, 150, 300); set(28, 150, 500); set(30, 130, 515); set(32, 230, 520);
+    expect(controlloInquadratura(p, 600, 800, 'lato', undefined, true).ok).toBe(true);
+    // la stessa posa con tutto il corpo richiesto: no
+    expect(controlloInquadratura(p, 600, 800, 'lato').ok).toBe(false);
+    // piedi di punta (di fronte)
+    const fronte = p.map((q, i) => (i === 31 ? { ...q, x: 290 } : i === 32 ? { ...q, x: 140 } : q));
+    expect(controlloInquadratura(fronte, 600, 800, 'lato', undefined, true).voce).toContain('di lato');
+    // lontano: tibia piccola
+    expect(controlloInquadratura(p, 600, 3000, 'lato', undefined, true).voce).toContain('Avvicina');
+  });
 });
 
 describe('pogo: rigidità ed elasticità', () => {
@@ -112,7 +147,12 @@ describe('pogo: rigidità ed elasticità', () => {
     const e = elasticitaPogo(salti, { pesoKg: 70, piegheGinocchio: [20, 24] });
     expect(e.contatti).toBe(7);
     expect(e.veloci).toBe(86);
-    expect(e.tenuta).toBeLessThan(-20);
+    expect(e.tenuta).toBeLessThan(80);
+    // i primi saltelli prendono il ritmo: la tenuta si misura dal meglio, non dai primi (15/12)
+    const rampa = [s(0.26, 0.24), s(0.22, 0.28), s(0.18, 0.32), s(0.18, 0.32), s(0.18, 0.32), s(0.18, 0.32), s(0.18, 0.32)];
+    expect(elasticitaPogo(rampa).tenuta).toBe(100);
+    expect(righePogo(elasticitaPogo(rampa)).join(' ')).toContain('tieni fino in fondo');
+    expect(righePogo(e)[1]).toContain('0,21 s');
     expect(e.rigidita).toBeGreaterThan(20);
     expect(e.ginocchio).toBe(22);
     expect(elasticitaPogo(salti).rigidita).toBeNull();

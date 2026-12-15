@@ -41,7 +41,7 @@ function parla(testo: string, coda = false) {
   } catch { /* senza voce */ }
 }
 
-export default function RegistraVideo({ onVideo, secondi = 10, vista, spazio, prova = false, etichetta }: {
+export default function RegistraVideo({ onVideo, secondi = 10, vista, spazio, soloGambe = false, prova = false, etichetta }: {
   onVideo: (f: File, nota: string) => void;
   /** quanto dura la registrazione: si ferma da sola */
   secondi?: number;
@@ -49,6 +49,8 @@ export default function RegistraVideo({ onVideo, secondi = 10, vista, spazio, pr
   vista?: 'lato' | 'fronte';
   /** nei salti lo spazio da lasciare sopra la testa e sotto i piedi (`TestVideo.spazio`) */
   spazio?: SpazioSalto;
+  /** basta vedere gambe e piedi (la caviglia al muro) */
+  soloGambe?: boolean;
   /** la pagina di prova: fotogrammi, risoluzione e conteggi a vista */
   prova?: boolean;
   etichetta?: string;
@@ -90,13 +92,13 @@ export default function RegistraVideo({ onVideo, secondi = 10, vista, spazio, pr
         const mod = await import('@/lib/tracciamentoVideo');
         if (!vivo || !v) return;
         const p = await mod.posaDalVivo(v);
-        if (vivo && v.videoWidth) setInquadratura(controlloInquadratura(p, v.videoWidth, v.videoHeight, vista, spazio));
+        if (vivo && v.videoWidth) setInquadratura(controlloInquadratura(p, v.videoWidth, v.videoHeight, vista, spazio, soloGambe));
       } catch { /* senza controllo */ }
       if (vivo) giro = setTimeout(controlla, CONTROLLO_OGNI_MS);
     };
     controlla();
     return () => { vivo = false; if (giro) clearTimeout(giro); };
-  }, [stato, vista, spazio]);
+  }, [stato, vista, spazio, soloGambe]);
 
   // La guida a voce: dice cosa sistemare (dal punto di vista di chi è lontano), accende la luce del flash quando ti
   // vede bene (la fotocamera dietro guarda te, quindi la luce la vedi) e dopo 2 secondi buoni parte da sola
