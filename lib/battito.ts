@@ -267,6 +267,82 @@ export function fraseAndamento(a: Andamento): string {
   return `Variabilità nel tuo solito (${a.solito}).`;
 }
 
+// ─── Mattino e sera, sempre alla stessa ora (15/12) ──────────────────────────
+// Ste, 15/12: «non abbiamo tutto per usarlo: dovremmo fare in modo che gli utenti lo facciano allo stesso orario
+// ogni mattina (e se vogliono anche alla sera), quando si mette quanto dormito». La variabilità cambia con l'ora del
+// giorno: il confronto vale tra mattine misurate più o meno alla stessa ora. Si salva l'ora della misura, la sera
+// sta in colonne sue (migration 045) e non entra nel confronto del mattino.
+
+/** Dalle 13 (ora italiana) la misura è quella della sera. */
+export const ORA_SERA_DA = 13;
+/** Quante mattine con l'ora servono per dire «di solito verso le…». */
+export const ORARIO_MISURE_MIN = 5;
+/** Su quante mattine (le più recenti) si calcola l'orario solito. */
+export const ORARIO_MISURE_BASE = 14;
+/** Oltre questo scarto dall'orario solito (minuti) la mattina non entra nel confronto e la frase lo dice. */
+export const ORARIO_SCARTO_MIN = 90;
+
+export type Momento = 'mattino' | 'sera';
+
+const ORA_MINUTI = new Intl.DateTimeFormat('it-IT', { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Europe/Rome' });
+
+/** Minuti dalla mezzanotte, in ora italiana. */
+export function minutiItalia(d: Date): number {
+  const parti = ORA_MINUTI.formatToParts(d);
+  const h = Number(parti.find((p) => p.type === 'hour')?.value ?? 0);
+  const m = Number(parti.find((p) => p.type === 'minute')?.value ?? 0);
+  return (h % 24) * 60 + m;
+}
+
+export function momentoDi(d: Date): Momento {
+  return minutiItalia(d) < ORA_SERA_DA * 60 ? 'mattino' : 'sera';
+}
+
+/** "7:30" */
+export function oraTesto(minuti: number): string {
+  const m = Math.round(minuti) % 1440;
+  return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
+}
+
+/** L'orario solito: la mediana delle ultime mattine con l'ora (null sotto `ORARIO_MISURE_MIN`). */
+export function orarioSolito(minuti: number[]): number | null {
+  const v = minuti.filter((x) => Number.isFinite(x)).slice(-ORARIO_MISURE_BASE);
+  if (v.length < ORARIO_MISURE_MIN) return null;
+  const s = [...v].sort((a, b) => a - b);
+  const k = Math.floor(s.length / 2);
+  return Math.round(s.length % 2 ? s[k] : (s[k - 1] + s[k]) / 2);
+}
+
+export function fuoriOrario(minuti: number, solito: number): boolean {
+  return Math.abs(minuti - solito) > ORARIO_SCARTO_MIN;
+}
+
+/** Una misura salvata: `minuti` = l'ora in cui è stata presa (null per quelle di prima della migration 045). */
+export interface MisuraDelGiorno { date: string; bpm: number; rmssd: number | null; minuti: number | null }
+
+/**
+ * La frase sotto una misura: l'andamento contro il SUO solito, misurato alla stessa ora. Le misure dei giorni prima
+ * lontane dall'orario solito non entrano nella base; se è lontana quella di oggi, la frase lo dice.
+ */
+export function fraseMisura(m: MisuraDelGiorno, storico: MisuraDelGiorno[]): string | null {
+  if (m.rmssd == null) return null;
+  const prima = storico.filter((x) => x.date < m.date);
+  const solito = orarioSolito(prima.map((x) => x.minuti).filter((x): x is number => x != null));
+  const base = prima
+    .filter((x) => x.rmssd != null && (solito == null || x.minuti == null || !fuoriOrario(x.minuti, solito)))
+    .map((x) => x.rmssd as number);
+  let frase = fraseAndamento(andamentoVariabilita(m.rmssd, base));
+  if (solito != null && m.minuti != null && fuoriOrario(m.minuti, solito)) {
+    frase += ` Misurata alle ${oraTesto(m.minuti)}, di solito verso le ${oraTesto(solito)}: oggi il confronto vale meno.`;
+  }
+  return frase;
+}
+
+/** L'orario solito di uno storico (per «di solito misuri verso le…»). */
+export function orarioSolitoDi(storico: MisuraDelGiorno[]): number | null {
+  return orarioSolito(storico.map((x) => x.minuti).filter((x): x is number => x != null));
+}
+
 // ─── Il battito che scende dopo lo sforzo (prova del recupero, 13/12) ───────
 
 export interface PuntoBattito { t: number; bpm: number }

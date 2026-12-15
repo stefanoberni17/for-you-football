@@ -2,6 +2,16 @@
 
 Storico datato delle modifiche, spostato qui da `CLAUDE.md` il 25/9/2026 (review esterna: "changelog e architettura mescolati"). `CLAUDE.md` descrive com'è fatta l'app; qui c'è come ci si è arrivati. Le voci nuove vanno in cima, con la data e il numero di PR.
 
+## 2026-12-15 — Il battito alla stessa ora, mattino e sera (PR #196)
+
+Ste: «in teoria non abbiamo tutto per usarlo, dovremmo fare in modo che gli utenti lo facciano allo stesso orario ogni mattina (e se vogliono anche alla sera) quando si mette quanto dormito».
+- Migration 045 (da applicare): `battito_ora` per la misura del mattino, `battito_sera_bpm/_rmssd/_qualita/_ora` per la sera.
+- Dalle 13 ora italiana la misura è della sera (`momentoDi` in `lib/battito.ts`, la decide il server), in colonne sue: non entra nel confronto del mattino. Il riquadro in Home dalle 13 mostra la sera, la card di I tuoi dati tutte e due.
+- Nel check-in il battito sta in cima («prima degli altri») e solo al mattino.
+- La frase dell'andamento confronta solo le mattine vicine all'orario solito (`fraseMisura`: mediana delle ultime mattine, dalla quinta; oltre 90' di scarto la mattina esce dalla base e la frase dice «Misurata alle 11:05, di solito verso le 7:30: oggi il confronto vale meno»).
+- La card dice «Di solito misuri verso le…» e invita a mettere una sveglia o un promemoria sul telefono. Niente notifica all'ora scelta: i cron di Vercel partono a un'ora fissa per tutti.
+- Test in `tests/battitoOrario.test.ts`.
+
 ## 2026-12-15 — «Respiro e cuore» (PR #196)
 
 Ste: «come il respiro modifica anche il battito e la variabilità… un effetto wow»; «facciamo solo 1 per ora; mettiamo come esempio che controllando respiro e pensieri si controlla anche il battito in maniera indiretta».

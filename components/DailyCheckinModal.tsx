@@ -5,7 +5,8 @@ import { authFetch } from '@/lib/authFetch';
 import SaveErrorBanner from './SaveErrorBanner';
 import { Button, Card, Sheet } from '@/components/ui';
 import MisuraBattito from './MisuraBattito';
-import { andamentoVariabilita, fraseAndamento, misuraDaSalvare } from '@/lib/battito';
+import { fraseMisura, minutiItalia, misuraDaSalvare, momentoDi } from '@/lib/battito';
+import { misureDaRighe } from './BattitoCard';
 import { todayItaly } from '@/lib/dateItaly';
 
 type BattitoOggi = { bpm: number; rmssd: number | null; qualita: 'buona' | 'media' | 'scarsa' };
@@ -65,7 +66,8 @@ export default function DailyCheckinModal({ userId, onComplete, onSkip, battitoI
   const [andamento, setAndamento] = useState<string | null>(null);
   const [fotocameraOk, setFotocameraOk] = useState(false);
   useEffect(() => {
-    setFotocameraOk(typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia);
+    // Il battito nel check-in è la misura del mattino (15/12): dalle 13 non si propone, la sera c'è il riquadro in Home
+    setFotocameraOk(typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia && momentoDi(new Date()) === 'mattino');
   }, []);
   // Consenso esplicito ai dati sulla salute (migration 021): chi si è registrato prima lo dà qui, una volta
   const [needsHealthConsent, setNeedsHealthConsent] = useState(false);
@@ -114,17 +116,15 @@ export default function DailyCheckinModal({ userId, onComplete, onSkip, battitoI
     }
   };
 
-  // La variabilità di oggi contro il SUO solito: le misure dei mattini prima di oggi (ultimi 30 giorni)
-  const calcolaAndamento = async (rmssd: number) => {
+  // La variabilità di oggi contro il SUO solito: le mattine prima di oggi alla stessa ora (ultimi 30 giorni)
+  const calcolaAndamento = async (bpm: number, rmssd: number) => {
     try {
       const r = await authFetch('/api/checkin/history?days=30&conBattito=1');
       if (!r.ok) return;
-      const { checkins } = await r.json() as { checkins: { date: string; battito_rmssd?: number | null }[] };
+      const { checkins } = await r.json();
       const oggi = todayItaly();
-      const precedenti = (checkins ?? [])
-        .filter((c) => c.date < oggi && typeof c.battito_rmssd === 'number')
-        .map((c) => c.battito_rmssd as number);
-      setAndamento(fraseAndamento(andamentoVariabilita(rmssd, precedenti)));
+      const storico = misureDaRighe(checkins ?? [], 'mattino').filter((m) => m.date < oggi);
+      setAndamento(fraseMisura({ date: oggi, bpm, rmssd, minuti: minutiItalia(new Date()) }, storico));
     } catch { /* senza storico niente frase */ }
   };
 
@@ -200,10 +200,30 @@ export default function DailyCheckinModal({ userId, onComplete, onSkip, battitoI
             setBattito(m);
             setBattitoDebole(!m);
             setAndamento(null);
-            if (m?.rmssd != null) calcolaAndamento(m.rmssd);
+            if (m?.rmssd != null) calcolaAndamento(m.bpm, m.rmssd);
           }} />
       ) : (
       <div className="space-y-2">
+        {fotocameraOk && (
+          <Card variant="raised" padding="none" className="px-4 py-3">
+            <div className="flex items-center gap-3">
+              <div className="flex-1 min-w-0">
+                <p className="text-label font-semibold text-muted uppercase tracking-wide">Battito <span className="normal-case font-normal">· facoltativo, prima degli altri</span></p>
+                {battito ? (
+                  <p className="text-body text-app">
+                    <span className="font-display font-bold tabular-nums">{battito.bpm}</span> al minuto
+                    {battito.rmssd != null && <> · variabilità <span className="font-display font-bold tabular-nums">{battito.rmssd}</span></>}
+                  </p>
+                ) : (
+                  <p className="text-body-sm text-app">{battitoDebole ? 'Segnale troppo debole: riprova tenendo il dito più fermo.' : '1 minuto con il dito sulla fotocamera dietro, respiro normale.'}</p>
+                )}
+              </div>
+              <Button variant="secondary" size="sm" onClick={() => setMisuraAperta(true)}>{battito || battitoDebole ? 'Rifai' : 'Misura'}</Button>
+            </div>
+            {battito && andamento && <p className="mt-1 text-body-sm text-muted">{andamento}</p>}
+          </Card>
+        )}
+
         {sliderCard(
           'checkin-fisico', 'Fisico',
           <>{physicalState}<span className="text-caption font-semibold text-muted">/10</span></>,
@@ -247,26 +267,6 @@ export default function DailyCheckinModal({ userId, onComplete, onSkip, battitoI
           <>{presenceYesterday}<span className="text-caption font-semibold text-muted">/10</span></>,
           getSliderLabel(presenceYesterday, PRESENCE_LABELS), getSliderColor(presenceYesterday),
           slider('checkin-presenza', presenceYesterday, setPresenceYesterday),
-        )}
-
-        {fotocameraOk && (
-          <Card variant="raised" padding="none" className="px-4 py-3">
-            <div className="flex items-center gap-3">
-              <div className="flex-1 min-w-0">
-                <p className="text-label font-semibold text-muted uppercase tracking-wide">Battito <span className="normal-case font-normal">· facoltativo</span></p>
-                {battito ? (
-                  <p className="text-body text-app">
-                    <span className="font-display font-bold tabular-nums">{battito.bpm}</span> al minuto
-                    {battito.rmssd != null && <> · variabilità <span className="font-display font-bold tabular-nums">{battito.rmssd}</span></>}
-                  </p>
-                ) : (
-                  <p className="text-body-sm text-app">{battitoDebole ? 'Segnale troppo debole: riprova tenendo il dito più fermo.' : '1 minuto con il dito sulla fotocamera dietro, respiro normale.'}</p>
-                )}
-              </div>
-              <Button variant="secondary" size="sm" onClick={() => setMisuraAperta(true)}>{battito || battitoDebole ? 'Rifai' : 'Misura'}</Button>
-            </div>
-            {battito && andamento && <p className="mt-1 text-body-sm text-muted">{andamento}</p>}
-          </Card>
         )}
 
         {needsHealthConsent && (

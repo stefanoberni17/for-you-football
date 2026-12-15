@@ -42,6 +42,11 @@ interface Checkin {
   battito_bpm?: number | null;
   battito_rmssd?: number | null;
   battito_qualita?: string | null;
+  battito_ora?: string | null;
+  battito_sera_bpm?: number | null;
+  battito_sera_rmssd?: number | null;
+  battito_sera_qualita?: string | null;
+  battito_sera_ora?: string | null;
 }
 
 interface ActionsHistory {
@@ -177,6 +182,7 @@ export default function StatistichePage() {
   const [actionsHistory, setActionsHistory] = useState<ActionsHistory | null>(null);
   // Il battito (15/12): anche le righe con la sola misura, che non sono check-in
   const [misure, setMisure] = useState<MisuraGiorno[]>([]);
+  const [sere, setSere] = useState<MisuraGiorno[]>([]);
   const [apriBattito, setApriBattito] = useState(false);
 
   const loadData = async (uid: string, days: number) => {
@@ -187,7 +193,8 @@ export default function StatistichePage() {
     const data = await checkinsRes.json();
     const righe: Checkin[] = data.checkins || [];
     setCheckins(righe.filter(checkinFatto));
-    setMisure(misureDaRighe(righe));
+    setMisure(misureDaRighe(righe, 'mattino'));
+    setSere(misureDaRighe(righe, 'sera'));
     if (actionsRes.ok) {
       const a = await actionsRes.json();
       setActionsHistory(a);
@@ -265,8 +272,8 @@ export default function StatistichePage() {
         </div>
 
         {/* ─── Il battito, anche fuori dal check-in (15/12) ──────────────── */}
-        <BattitoCard misure={misure} apriSubito={apriBattito}
-          onSalvata={(m) => setMisure((prev) => [...prev.filter((x) => x.date !== m.date), m].sort((a, b) => a.date.localeCompare(b.date)))} />
+        <BattitoCard misure={misure} sere={sere} apriSubito={apriBattito}
+          onSalvata={(m, momento) => (momento === 'sera' ? setSere : setMisure)((prev) => [...prev.filter((x) => x.date !== m.date), m].sort((a, b) => a.date.localeCompare(b.date)))} />
 
         {/* ─── Blocco 1: Costanza ──────────────────────────────────────── */}
         {hasActions && actionsHistory ? (
