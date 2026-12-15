@@ -310,6 +310,13 @@ export default function StrumentiPage() {
           })}
         </GrigliaRiquadri>
 
+        {/* Prova sul tuo corpo (15/12): come il respiro muove il battito, con il dito sulla fotocamera */}
+        <TitoloGruppo className="pt-3">Prova sul tuo corpo</TitoloGruppo>
+        <Elenco>
+          <RigaElenco href="/esperimenti/respiro-cuore" funzione="battito" titolo="Respiro e cuore"
+            valore={<span className="text-body-sm font-semibold text-muted">3&apos;</span>} />
+        </Elenco>
+
         {/* Per chi non ha il Mente: la parte bloccata (la Carta è nel Profilo dall'8/11) */}
         {!mentaleAttivo && provaFino && (
           <Elenco className="mt-3">

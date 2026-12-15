@@ -259,6 +259,8 @@ export default function BattitoCard({ misure, onSalvata, apriSubito = false }: {
         </ul>
       )}
 
+      <Button variant="ghost" fullWidth href="/esperimenti/respiro-cuore" className="mt-2">Prova: come il respiro cambia il battito</Button>
+
       <MisuraBattitoSheet open={aperto} onClose={() => setAperto(false)} misure={misure} onSalvata={onSalvata} />
     </Card>
   );

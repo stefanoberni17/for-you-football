@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { HeartPulse } from 'lucide-react';
 import { ampiezzaSegnale, CANALI, ditoSullaCamera, migliorCanale, ricampiona, type Campione, type Canale } from '@/lib/battito';
 import { Banner, Button, Card, Chip } from '@/components/ui';
@@ -64,7 +64,7 @@ export interface EsitoBattito {
   diagnosi: string;
 }
 
-export default function MisuraBattito({ durata = 60, onFine, onAnnulla, mostraDiagnosi = false, compatto = false, assestamento = ASSESTAMENTO_S, avvioAutomatico = false }: {
+export default function MisuraBattito({ durata = 60, onFine, onAnnulla, mostraDiagnosi = false, compatto = false, assestamento = ASSESTAMENTO_S, avvioAutomatico = false, onAvvio, sopra }: {
   durata?: number;
   /** Secondi iniziali che non contano (il dito si assesta, la fotocamera regola la luce) */
   assestamento?: number;
@@ -76,6 +76,10 @@ export default function MisuraBattito({ durata = 60, onFine, onAnnulla, mostraDi
   mostraDiagnosi?: boolean;
   /** Il consiglio su dove mettere il dito chiuso (check-in) */
   compatto?: boolean;
+  /** Quando parte la misura (ora di `performance.now()`): l'esperimento «Respiro e cuore» ci aggancia la guida del respiro */
+  onAvvio?: (ora: number) => void;
+  /** Mostrato sopra il battito durante la misura (la guida del respiro) */
+  sopra?: ReactNode;
 }) {
   const [fase, setFase] = useState<Fase>('avvio');
   const [errore, setErrore] = useState('');
@@ -106,6 +110,8 @@ export default function MisuraBattito({ durata = 60, onFine, onAnnulla, mostraDi
   const ditoDaRef = useRef<number | null>(null); // da quando vede il dito, per l'avvio automatico
   const onFineRef = useRef(onFine);
   onFineRef.current = onFine;
+  const onAvvioRef = useRef(onAvvio);
+  onAvvioRef.current = onAvvio;
 
   // Ogni apertura ha il suo numero: se nel frattempo ne parte un'altra (o si chiude), quella vecchia si ritira
   const giroRef = useRef(0);
@@ -321,6 +327,7 @@ export default function MisuraBattito({ durata = 60, onFine, onAnnulla, mostraDi
     misuraRef.current = true;
     ritardoRef.current = Math.round((performance.now() - apertaRef.current) / 1000);
     setFase('misura');
+    onAvvioRef.current?.(performance.now());
   };
   const avviaMisuraRef = useRef(avviaMisura);
   avviaMisuraRef.current = avviaMisura;
@@ -380,6 +387,7 @@ export default function MisuraBattito({ durata = 60, onFine, onAnnulla, mostraDi
 
       {fase === 'misura' && (
         <>
+          {sopra}
           <Card variant="accent">
             <div className="flex items-end justify-between">
               <div>
