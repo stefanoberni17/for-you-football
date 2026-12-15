@@ -12,7 +12,7 @@ import { CONI_METRI, coniValidi, righeCorsa, type Cono } from '@/lib/corsaVideo'
 import { fpsDalFile } from '@/lib/fpsDalFile';
 import { analizzaMovimento, righeMovimento } from '@/lib/movimentoSalti';
 import { analizzaEquilibrio, righeEquilibrio } from '@/lib/equilibrioVideo';
-import { analizzaCaviglia, righeCaviglia } from '@/lib/cavigliaVideo';
+import { angoloDaPunti, ISTRUZIONI_CAVIGLIA, righeCaviglia } from '@/lib/cavigliaVideo';
 import { elasticitaPogo, righePogo } from '@/lib/pogoVideo';
 import { GRUPPI_TEST_VIDEO, idSalvataggio, inTestEsistente, latoTesto, TEST_VIDEO, testVideoById, valoreTesto, type IdTestVideo, type Lato, type TestVideo } from '@/lib/testVideo';
 import { analizzaTenuta, righeTenuta } from '@/lib/tenuteVideo';
@@ -26,7 +26,7 @@ import { Banner, Button, Card, Chip, Elenco, RigaElenco, Testata, TitoloGruppo }
  * l'equilibrio a occhi chiusi va nel test che c'era già.
  */
 
-type Fase = 'lista' | 'test' | 'coni' | 'analisi' | 'risultato' | 'errore';
+type Fase = 'lista' | 'test' | 'coni' | 'punti' | 'analisi' | 'risultato' | 'errore';
 interface Riga { test_id: string; valore: number; created_at: string; dettaglio?: Record<string, unknown> | null }
 interface Esito { valore: number | null; righe: string[]; movimento?: string[]; avvisi: string[]; dettaglio: Record<string, unknown> }
 
@@ -124,7 +124,7 @@ function TestVideoPage() {
     setUrl(URL.createObjectURL(f));
     setEsito(null); setErrore(''); setProgresso(0); setRilettura(false); setServeTocco(false); setSalvato('no');
     // la corsa: prima si toccano i cinesini sul fotogramma
-    setFase(test.corsa ? 'coni' : 'analisi');
+    setFase(test.corsa ? 'coni' : test.aMano ? 'punti' : 'analisi');
   };
 
   // l'analisi parte quando il video è nel DOM
@@ -164,7 +164,7 @@ function TestVideoPage() {
           if (test.tempiFini && (info.fps as number) < 50) e.avvisi.push(`Il video ha ${info.fps} fotogrammi al secondo: i tempi a terra sono indicativi. Con la fotocamera a 60 o con il Rallentatore sono più precisi.`);
         } else {
           // le tenute durano minuti: 6 letture al secondo bastano per i secondi e la forma
-          const tr = await leggiMovimentoLento({ video: v, fps: test.tenuta ? 6 : test.id === 'equilibrio' ? 10 : 15, ...richiami });
+          const tr = await leggiMovimentoLento({ video: v, fps: test.tenuta ? 6 : 10, ...richiami });
           if (!vivo) return;
           if (test.tenuta) {
             const r = analizzaTenuta(test.tenuta, tr.fotogrammi);
@@ -172,13 +172,10 @@ function TestVideoPage() {
               ...info, inizio: r.inizio == null ? null : r2(r.inizio), ceduta: r.ceduta, motivo: r.motivo,
               partenza: r.partenza == null ? null : Math.round(r.partenza), fine: r.fine == null ? null : Math.round(r.fine),
             } };
-          } else if (test.id === 'equilibrio') {
+          } else {
             const r = analizzaEquilibrio(tr.fotogrammi);
             const { avvisi, ...resto } = r;
             e = { valore: r.inizio == null ? null : Math.round(r.secondi), righe: righeEquilibrio(r), avvisi, dettaglio: { ...info, ...resto } };
-          } else {
-            const r = analizzaCaviglia(tr.fotogrammi);
-            e = { valore: r.angolo == null ? null : Math.round(r.angolo), righe: righeCaviglia(r), avvisi: r.avvisi, dettaglio: { ...info, ripetizioni: r.ripetizioni } };
           }
         }
         setEsito(e);
@@ -290,7 +287,7 @@ function TestVideoPage() {
               </span>
             </label>
           ) : (
-            <RegistraVideo secondi={test.secondi} vista={test.vista} spazio={test.spazio} soloGambe={test.inquadra === 'gambe'} etichetta="Registra con l'app" onVideo={(f) => usaVideo(f, true)} />
+            <RegistraVideo secondi={test.secondi} vista={test.vista} spazio={test.spazio} etichetta="Registra con l'app" onVideo={(f) => usaVideo(f, true)} />
           )}
           <label className="block">
             <input type="file" accept="video/*" className="sr-only" onChange={(e) => { usaVideo(e.target.files?.[0], false); e.target.value = ''; }} />
@@ -313,7 +310,29 @@ function TestVideoPage() {
       )}
 
       {fase === 'coni' && url && (
-        <ScegliConi url={url} onFatto={(c) => { setConi(c); setFase('analisi'); }} onAnnulla={() => setFase('test')} />
+        <PuntiSulFotogramma url={url} istruzioni={['Tocca la base del cinesino della partenza (0 m).', 'Tocca la base del cinesino dei 5 m.', 'Tocca la base del cinesino dei 10 m.']}
+          etichette={CONI_METRI.map((m) => `${m} m`)} spiegazione="In ordine: partenza, 5 m, 10 m. Se in questo fotogramma non si vedono bene, sposta il cursore."
+          valida={(p, W) => (coniValidi(p.map((q, i) => ({ ...q, m: CONI_METRI[i] })), W) ? null : 'I tre punti non sono in fila: ricomincia.')}
+          bottone="Analizza la corsa" onAnnulla={() => setFase('test')}
+          onFatto={(p) => { setConi(p.map((q, i) => ({ ...q, m: CONI_METRI[i] }))); setFase('analisi'); }} />
+      )}
+
+      {fase === 'punti' && url && (
+        // la caviglia al muro: quattro punti sul fotogramma con il ginocchio più avanti (15/12, MediaPipe non regge il
+        // primo piano delle gambe)
+        <PuntiSulFotogramma url={url} istruzioni={ISTRUZIONI_CAVIGLIA} etichette={['tallone', 'punta', 'caviglia', 'ginocchio']} linee={[[0, 1], [2, 3]]}
+          spiegazione="Prima sposta il cursore sul momento con il ginocchio più avanti e il tallone ancora giù. Se il tallone si alza, prendi un'altra ripetizione."
+          valida={(p) => (angoloDaPunti(p[0], p[1], p[2], p[3]) ? null : 'I punti non tornano: il ginocchio deve stare sopra la caviglia. Ricomincia.')}
+          bottone="Misura l'angolo" onAnnulla={() => setFase('test')}
+          onFatto={(p, t) => {
+            const m = angoloDaPunti(p[0], p[1], p[2], p[3]);
+            if (!m) return;
+            setEsito({ valore: Math.round(m.angolo), righe: righeCaviglia(m), avvisi: [], dettaglio: {
+              lato: test.perLato ? lato : null, t: r2(t), metodo: 'punti', angolo: Math.round(m.angolo * 10) / 10, pavimento: Math.round(m.pavimento * 10) / 10,
+              punti: p.map((q) => ({ x: Math.round(q.x), y: Math.round(q.y) })),
+            } });
+            setSalvato('no'); setFase('risultato');
+          }} />
       )}
 
       {fase === 'analisi' && url && (
@@ -461,14 +480,21 @@ function SchemaTelefono({ vista, distanza, sdraiato = false }: { vista: 'lato' |
   );
 }
 
-/** I cinesini sul fotogramma: si toccano in ordine (partenza, 5 m, 10 m), il cursore sceglie un fotogramma dove si
- *  vedono bene. Le coordinate tornano in pixel del video (il video è contenuto nel riquadro, con le bande) */
-function ScegliConi({ url, onFatto, onAnnulla }: { url: string; onFatto: (c: Cono[]) => void; onAnnulla: () => void }) {
+/** I punti toccati su un fotogramma (i cinesini della corsa, i punti della caviglia): il cursore sceglie il
+ *  fotogramma, i tocchi vanno in ordine. Le coordinate tornano in pixel del video (il video è contenuto nel riquadro,
+ *  con le bande) */
+function PuntiSulFotogramma({ url, istruzioni, etichette, spiegazione, linee = [], valida, bottone, onFatto, onAnnulla }: {
+  url: string; istruzioni: readonly string[]; etichette: string[]; spiegazione: string; linee?: [number, number][];
+  /** null = va bene, altrimenti cosa non torna */
+  valida: (punti: { x: number; y: number }[], larghezza: number) => string | null;
+  bottone: string; onFatto: (punti: { x: number; y: number }[], t: number) => void; onAnnulla: () => void;
+}) {
   const ref = useRef<HTMLVideoElement>(null);
+  const riquadro = useRef<HTMLDivElement>(null);
   const [dim, setDim] = useState<{ W: number; H: number; durata: number } | null>(null);
   const [t, setT] = useState(0);
   const [punti, setPunti] = useState<{ x: number; y: number }[]>([]);
-  // la misura del video sullo schermo, per mettere i punti sopra i cinesini
+  // la misura del video sullo schermo, per mettere i punti al loro posto
   const [schermo, setSchermo] = useState<{ w: number; h: number } | null>(null);
   useEffect(() => {
     const v = ref.current;
@@ -485,47 +511,53 @@ function ScegliConi({ url, onFatto, onAnnulla }: { url: string; onFatto: (c: Con
   const tocca = (e: React.PointerEvent<HTMLVideoElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
     const b = scala(r.width, r.height);
-    if (!b || !dim || punti.length >= CONI_METRI.length) return;
+    if (!b || !dim || punti.length >= istruzioni.length) return;
     const x = (e.clientX - r.left - b.ox) / b.k, y = (e.clientY - r.top - b.oy) / b.k;
     if (x < 0 || y < 0 || x > dim.W || y > dim.H) return;
     setPunti([...punti, { x, y }]);
   };
-  const coni: Cono[] = punti.map((p, i) => ({ ...p, m: CONI_METRI[i] }));
-  const pronti = punti.length === CONI_METRI.length;
-  const validi = pronti && !!dim && coniValidi(coni, dim.W);
+  const pronti = punti.length === istruzioni.length;
+  const errore = pronti && dim ? valida(punti, dim.W) : null;
   const b = schermo ? scala(schermo.w, schermo.h) : null;
+  const sx = (q: { x: number; y: number }) => ({ x: (b?.ox ?? 0) + q.x * (b?.k ?? 1), y: (b?.oy ?? 0) + q.y * (b?.k ?? 1) });
   return (
     <>
       <Card>
-        <p className="text-body text-app">
-          {pronti ? (validi ? 'Fatto. Se i punti sono sui cinesini, analizza.' : 'I tre punti non sono in fila: ricomincia.')
-            : `Tocca la base del cinesino ${punti.length === 0 ? 'della partenza (0 m)' : `dei ${CONI_METRI[punti.length]} m`}.`}
-        </p>
-        <p className="mt-1 text-caption text-muted">In ordine: partenza, 5 m, 10 m. Se in questo fotogramma non si vedono bene, sposta il cursore.</p>
+        <p className="text-body text-app">{pronti ? (errore ?? 'Fatto. Se i punti sono al posto giusto, vai avanti.') : istruzioni[punti.length]}</p>
+        <p className="mt-1 text-caption text-muted">{spiegazione}</p>
       </Card>
-      <div className="relative touch-none select-none overflow-hidden rounded-card bg-black">
-        <video ref={ref} src={url} playsInline muted preload="auto" onPointerUp={tocca} className="block max-h-[60vh] w-full object-contain"
+      <div ref={riquadro} className="relative touch-none select-none overflow-hidden rounded-card bg-black">
+        <video ref={ref} src={url} playsInline muted preload="auto" onPointerUp={tocca} className="block max-h-[55vh] w-full object-contain"
           onLoadedMetadata={(e) => {
             const v = e.currentTarget;
             setDim({ W: v.videoWidth, H: v.videoHeight, durata: v.duration });
+            // il fotogramma tutto sopra la barra in basso: i piedi stanno in fondo
+            riquadro.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
             // iPhone mostra il fotogramma solo dopo un play
             v.play().then(() => { v.pause(); v.currentTime = 0.1; }).catch(() => { v.currentTime = 0.1; });
           }} />
-        {b && coni.map((c) => (
-          <span key={c.m} className="pointer-events-none absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center"
-            style={{ left: b.ox + c.x * b.k, top: b.oy + c.y * b.k }}>
+        {b && schermo && (
+          <svg className="pointer-events-none absolute inset-0" width={schermo.w} height={schermo.h}>
+            {linee.filter(([a, c]) => punti[a] && punti[c]).map(([a, c]) => (
+              <line key={`${a}-${c}`} x1={sx(punti[a]).x} y1={sx(punti[a]).y} x2={sx(punti[c]).x} y2={sx(punti[c]).y} stroke="#6fa3d6" strokeWidth="3" />
+            ))}
+          </svg>
+        )}
+        {b && punti.map((q, i) => (
+          <span key={i} className="pointer-events-none absolute flex -translate-x-1/2 -translate-y-1/2 flex-col items-center"
+            style={{ left: sx(q).x, top: sx(q).y }}>
             <span className="h-5 w-5 rounded-full border-2 border-white shadow-e1" />
-            <span className="mt-1 rounded bg-black/70 px-1 text-caption font-bold text-white">{c.m} m</span>
+            <span className="mt-1 rounded bg-black/70 px-1 text-caption font-bold text-white">{etichette[i]}</span>
           </span>
         ))}
       </div>
       {dim && (
-        <input type="range" min={0} max={dim.durata || 0} step={0.05} value={t} aria-label="Fotogramma"
+        <input type="range" min={0} max={dim.durata || 0} step={1 / 30} value={t} aria-label="Fotogramma"
           className="w-full" onChange={(e) => { const x = Number(e.target.value); setT(x); if (ref.current) ref.current.currentTime = x; }} />
       )}
-      <Button variant="primary" fullWidth disabled={!validi} onClick={() => onFatto(coni)}>Analizza la corsa</Button>
+      <Button variant="primary" fullWidth disabled={!pronti || !!errore} onClick={() => onFatto(punti, t)}>{bottone}</Button>
       <div className="flex gap-2">
-        <Button variant="secondary" fullWidth icon={<RotateCcw size={18} />} onClick={() => setPunti([])}>Ricomincia</Button>
+        <Button variant="secondary" fullWidth icon={<RotateCcw size={18} />} disabled={!punti.length} onClick={() => setPunti(punti.slice(0, -1))}>Togli l&apos;ultimo</Button>
         <Button variant="ghost" fullWidth onClick={onAnnulla}>Annulla</Button>
       </div>
     </>

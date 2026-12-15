@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Fotogramma, Punto, Salto } from '@/lib/analisiSalti';
 import { analizzaEquilibrio, righeEquilibrio } from '@/lib/equilibrioVideo';
-import { analizzaCaviglia } from '@/lib/cavigliaVideo';
+import { angoloDaPunti, righeCaviglia } from '@/lib/cavigliaVideo';
 import { elasticitaPogo, righePogo, rigiditaDalleau } from '@/lib/pogoVideo';
 import { idSalvataggio, testDaIdSalvato, TEST_VIDEO, valoreTesto } from '@/lib/testVideo';
 
@@ -68,69 +68,27 @@ describe('equilibrio a occhi chiusi dal video', () => {
   });
 });
 
-describe('mobilità della caviglia al muro, di lato', () => {
-  /** Di lato: spalle sovrapposte. La gamba destra davanti, tibia di 150 px inclinata di `ang` gradi */
-  function lato(ang: number, talloneSu = 0): Punto[] {
-    const p = vuoti();
-    const set = (i: number, x: number, y: number) => { p[i] = { x, y, v: 1 }; };
-    set(0, 220, 40); set(11, 200, 100); set(12, 202, 100);
-    set(23, 200, 300); set(24, 202, 300);
-    const r = (ang * Math.PI) / 180;
-    set(28, 300, 600); set(26, 300 + 150 * Math.sin(r), 600 - 150 * Math.cos(r)); set(30, 285, 610 - talloneSu * 300); set(32, 345, 612);
-    // la gamba sinistra dietro, tibia inclinata indietro di 15°
-    set(27, 120, 600); set(25, 120 + 150 * Math.sin(0.26), 600 - 150 * Math.cos(0.26)); set(29, 105, 605); set(31, 165, 607);
-    return p;
-  }
-  it('trova le ripetizioni e il migliore con il tallone giù', () => {
-    const fps = 30, picchi = [{ t: 3, a: 40 }, { t: 6, a: 42 }, { t: 9, a: 50, su: 0.1 }, { t: 12, a: 38 }];
-    const f: Fotogramma[] = Array.from({ length: 15 * fps }, (_, i) => {
-      const t = i / fps;
-      const p = picchi.find((x) => Math.abs(t - x.t) < 1);
-      const a = p ? 20 + (p.a - 20) * Math.max(0, 1 - Math.abs(t - p.t)) : 20;
-      return { t, punti: lato(a, p?.su && Math.abs(t - p.t) < 0.3 ? p.su : 0) };
-    });
-    const r = analizzaCaviglia(f);
-    expect(r.gamba).toBe('dx');
-    expect(r.ripetizioni).toHaveLength(4);
-    expect(r.ripetizioni[2].talloneSu).toBe(true);
-    expect(r.angolo).toBeGreaterThan(41);
-    expect(r.angolo).toBeLessThan(43);
-    expect(r.avvisi).toHaveLength(0);
-  });
-
-  it('MediaPipe scambia destra e sinistra, la gamba dietro inclinata indietro: conta sempre la tibia davanti', () => {
-    const fps = 30;
-    const f: Fotogramma[] = Array.from({ length: 12 * fps }, (_, i) => {
-      const t = i / fps;
-      const a = 15 + 25 * Math.abs(Math.sin((t / 3) * Math.PI)); // 4 ripetizioni fino a 40°
-      const p = lato(a);
-      // la gamba dietro con la tibia indietro (ginocchio dietro la caviglia), e destra/sinistra scambiate un fotogramma su due
-      p[25] = { x: 120 - 150 * Math.sin(0.4), y: 600 - 150 * Math.cos(0.4), v: 1 };
-      if (i % 2) for (const [x, y] of [[25, 26], [27, 28], [29, 30], [31, 32]]) [p[x], p[y]] = [p[y], p[x]];
-      return { t, punti: p };
-    });
-    const r = analizzaCaviglia(f);
-    expect(r.ripetizioni.length).toBeGreaterThanOrEqual(3);
-    expect(Math.abs((r.angolo as number) - 40)).toBeLessThan(1.5);
-  });
-});
-
-describe('inquadratura della caviglia: solo gambe e piedi', () => {
-  it('basta vedere le gambe; di fronte o troppo lontano no', async () => {
-    const { controlloInquadratura } = await import('@/lib/testVideo');
-    const p = vuoti();
-    const set = (i: number, x: number, y: number) => { p[i] = { x, y, v: 1 }; };
-    set(0, 200, -400); // la testa fuori, sopra
-    set(25, 300, 300); set(27, 300, 500); set(29, 280, 515); set(31, 380, 520);
-    set(26, 150, 300); set(28, 150, 500); set(30, 130, 515); set(32, 230, 520);
-    expect(controlloInquadratura(p, 600, 800, 'lato', undefined, true).ok).toBe(true);
-    // la stessa posa con tutto il corpo richiesto: no
-    expect(controlloInquadratura(p, 600, 800, 'lato').ok).toBe(false);
-    // piedi di punta (di fronte)
-    const fronte = p.map((q, i) => (i === 31 ? { ...q, x: 290 } : i === 32 ? { ...q, x: 140 } : q));
-    expect(controlloInquadratura(fronte, 600, 800, 'lato', undefined, true).voce).toContain('di lato');
-    // lontano: tibia piccola
-    expect(controlloInquadratura(p, 600, 3000, 'lato', undefined, true).voce).toContain('Avvicina');
+describe('mobilità della caviglia al muro: i punti toccati', () => {
+  it('l\'angolo della tibia dal pavimento, anche con il telefono storto', () => {
+    // tibia di 300 px inclinata di 35° verso la punta (la punta a sinistra), pavimento dritto
+    const r = (35 * Math.PI) / 180;
+    const cav = { x: 400, y: 800 }, gin = { x: 400 - 300 * Math.sin(r), y: 800 - 300 * Math.cos(r) };
+    const m = angoloDaPunti({ x: 430, y: 840 }, { x: 250, y: 840 }, cav, gin)!;
+    expect(m.angolo).toBeCloseTo(35, 5);
+    expect(Math.abs(m.pavimento)).toBeLessThan(0.01);
+    // tutto ruotato di 8°: l'angolo resta 35, il pavimento dice 8
+    const ruota = (q: { x: number; y: number }) => {
+      const a = (8 * Math.PI) / 180, c = { x: 400, y: 800 };
+      return { x: c.x + (q.x - c.x) * Math.cos(a) - (q.y - c.y) * Math.sin(a), y: c.y + (q.x - c.x) * Math.sin(a) + (q.y - c.y) * Math.cos(a) };
+    };
+    const m2 = angoloDaPunti(ruota({ x: 430, y: 840 }), ruota({ x: 250, y: 840 }), ruota(cav), ruota(gin))!;
+    expect(m2.angolo).toBeCloseTo(35, 5);
+    expect(Math.abs(m2.pavimento)).toBeCloseTo(8, 5);
+    expect(righeCaviglia(m2).join(' ')).toContain('storto di 8°');
+    // il ginocchio dietro la caviglia: angolo negativo; il ginocchio sotto la caviglia: niente
+    expect(angoloDaPunti({ x: 430, y: 840 }, { x: 250, y: 840 }, cav, { x: 450, y: 520 })!.angolo).toBeLessThan(0);
+    expect(angoloDaPunti({ x: 430, y: 840 }, { x: 250, y: 840 }, cav, { x: 380, y: 900 })).toBeNull();
+    expect(angoloDaPunti({ x: 430, y: 840 }, { x: 430, y: 840 }, cav, gin)).toBeNull();
   });
 });
 
