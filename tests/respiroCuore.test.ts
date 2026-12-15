@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Campione } from '@/lib/battito';
-import { analizzaRespiroCuore, battitiIstantanei, faseGuida, frasiRisultato, NORMALE_S, GUIDATO_S, type RisultatoRespiroCuore } from '@/lib/respiroCuore';
+import { analizzaNormale, analizzaRespiroCuore, battitiIstantanei, faseGuida, frasiRisultato, misuraBuona, NORMALE_S, GUIDATO_S, type RisultatoRespiroCuore } from '@/lib/respiroCuore';
 
 const ASS = 5;
 
@@ -33,57 +33,72 @@ function segnale(battiti: number[], fine: number, { fps = 30, rumore = 0.3, seme
   return out;
 }
 
-const FINE = ASS + NORMALE_S + GUIDATO_S;
-const INIZIO_GUIDATO = ASS + NORMALE_S;
+const FINE_N = ASS + NORMALE_S;
+const FINE_G = ASS + GUIDATO_S;
 
-/** Respiro normale: battito quasi fermo (piccola onda veloce); col 4-6 un'onda di ±7 ogni 10 secondi. */
-const hrTipico = (t: number) => (t < INIZIO_GUIDATO
-  ? 72 + 1.5 * Math.sin((2 * Math.PI * t) / 3.8)
-  : 68 + 7 * Math.sin((2 * Math.PI * (t - INIZIO_GUIDATO)) / 10 - Math.PI / 2 + 0.6));
+/** Due misure staccate. Respiro normale: battito quasi fermo (piccola onda veloce); col 4-6 un'onda di ±7 ogni 10". */
+const hrNormale = (t: number) => 72 + 1.5 * Math.sin((2 * Math.PI * t) / 3.8);
+const hrGuidato = (t: number) => 68 + 7 * Math.sin((2 * Math.PI * (t - ASS)) / 10 - Math.PI / 2 + 0.6);
+const misure = () => ({
+  normale: segnale(battitiDa(hrNormale, FINE_N), FINE_N),
+  guidato: segnale(battitiDa(hrGuidato, FINE_G, 23), FINE_G, { seme: 31 }),
+});
 
 describe('respiro e cuore', () => {
-  it('la guida: assestamento, normale, avviso, poi 4" di inspiro e 6" di espiro', () => {
-    expect(faseGuida(2, ASS).fase).toBe('assestamento');
-    expect(faseGuida(ASS + 10, ASS)).toMatchObject({ fase: 'normale', restano: 50 });
-    expect(faseGuida(INIZIO_GUIDATO - 3, ASS)).toMatchObject({ fase: 'avviso', restano: 3 });
-    expect(faseGuida(INIZIO_GUIDATO + 1, ASS)).toMatchObject({ fase: 'inspira', restano: 3 });
-    expect(faseGuida(INIZIO_GUIDATO + 2, ASS).progresso).toBeCloseTo(0.5);
-    expect(faseGuida(INIZIO_GUIDATO + 7, ASS)).toMatchObject({ fase: 'espira', restano: 3 });
-    expect(faseGuida(INIZIO_GUIDATO + 14, ASS).fase).toBe('espira');
-    expect(faseGuida(INIZIO_GUIDATO + 21, ASS).fase).toBe('inspira');
-    expect(faseGuida(FINE + 1, ASS).fase).toBe('fine');
+  it('la guida: due misure a parte, nel 4-6 il primo inspiro al primo secondo che conta', () => {
+    expect(faseGuida(2, ASS, 'normale').fase).toBe('assestamento');
+    expect(faseGuida(ASS + 10, ASS, 'normale')).toMatchObject({ fase: 'normale', restano: 50 });
+    expect(faseGuida(FINE_N + 1, ASS, 'normale').fase).toBe('fine');
+    expect(faseGuida(2, ASS, 'guidato')).toMatchObject({ fase: 'assestamento', restano: 3 });
+    expect(faseGuida(ASS + 1, ASS, 'guidato')).toMatchObject({ fase: 'inspira', restano: 3 });
+    expect(faseGuida(ASS + 2, ASS, 'guidato').progresso).toBeCloseTo(0.5);
+    expect(faseGuida(ASS + 7, ASS, 'guidato')).toMatchObject({ fase: 'espira', restano: 3 });
+    expect(faseGuida(ASS + 14, ASS, 'guidato').fase).toBe('espira');
+    expect(faseGuida(ASS + 21, ASS, 'guidato').fase).toBe('inspira');
+    expect(faseGuida(FINE_G + 1, ASS, 'guidato').fase).toBe('fine');
   });
 
   it('battito per battito: segue l\'onda del respiro', () => {
-    const c = segnale(battitiDa(hrTipico, FINE), FINE);
-    const punti = battitiIstantanei(c.filter((x) => x.t >= INIZIO_GUIDATO + 10));
+    const c = misure().guidato;
+    const punti = battitiIstantanei(c.filter((x) => x.t >= ASS + 10));
     expect(punti.length).toBeGreaterThan(80);
     expect(Math.max(...punti.map((p) => p.bpm))).toBeGreaterThan(72);
     expect(Math.min(...punti.map((p) => p.bpm))).toBeLessThan(64);
   });
 
+  it('la prima misura da sola, per la schermata tra le due', () => {
+    const n = analizzaNormale(misure().normale, ASS);
+    expect(misuraBuona(n)).toBe(true);
+    expect(Math.abs((n.bpm as number) - 72)).toBeLessThanOrEqual(2);
+  });
+
   it('il 4-6 fa crescere onda e variabilità, e le frasi lo dicono', () => {
-    const r = analizzaRespiroCuore(segnale(battitiDa(hrTipico, FINE), FINE), ASS);
+    const m = misure();
+    const r = analizzaRespiroCuore(m.normale, m.guidato, ASS);
     expect(r.confrontabile).toBe(true);
     expect(Math.abs((r.normale.bpm as number) - 72)).toBeLessThanOrEqual(2);
     expect(Math.abs((r.guidato.bpm as number) - 68)).toBeLessThanOrEqual(3);
     expect(r.guidato.rmssd as number).toBeGreaterThan(r.normale.rmssd as number);
     expect(r.onda.guidato as number).toBeGreaterThanOrEqual(10);
     expect(r.onda.guidato as number).toBeGreaterThan(r.onda.normale as number);
+    expect(r.punti.normale[0].t).toBeLessThan(2);
+    expect(r.punti.guidato[0].t).toBeLessThan(2);
+    expect(Math.max(...r.punti.guidato.map((p) => p.t))).toBeLessThanOrEqual(GUIDATO_S);
     const f = frasiRisultato(r);
     expect(f.titolo).toBe('Il respiro ha mosso il cuore');
     expect(f.righe.join(' ')).toMatch(/inspirando il cuore accelera/);
   });
 
   it('senza il dito (segnale piatto) non confronta e chiede di riprovare', () => {
-    const piatto: Campione[] = Array.from({ length: FINE * 30 }, (_, i) => ({ t: i / 30, v: 200 }));
-    const r = analizzaRespiroCuore(piatto, ASS);
+    const piatto: Campione[] = Array.from({ length: FINE_G * 30 }, (_, i) => ({ t: i / 30, v: 200 }));
+    const r = analizzaRespiroCuore(misure().normale, piatto, ASS);
     expect(r.confrontabile).toBe(false);
     expect(frasiRisultato(r).titolo).toBe('Il segnale non era abbastanza pulito');
   });
 
   it('se la variabilità non sale lo dice, senza dare la colpa a nessuno', () => {
-    const base = analizzaRespiroCuore(segnale(battitiDa(hrTipico, FINE), FINE), ASS);
+    const m = misure();
+    const base = analizzaRespiroCuore(m.normale, m.guidato, ASS);
     const r: RisultatoRespiroCuore = {
       ...base,
       normale: { ...base.normale, rmssd: 60 },
