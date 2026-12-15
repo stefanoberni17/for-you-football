@@ -3,8 +3,8 @@
  * pensieri si controlla anche il battito in maniera indiretta»).
  *
  * Il dito sulla fotocamera dietro (la stessa misura del check-in, `lib/battito.ts`), gli occhi sullo schermo:
- * un minuto di respiro normale, poi, in una misura a parte (Ste, 15/12: «li terrei staccati i 2 tipi di respiro»),
- * un minuto e mezzo con il respiro del Reset (naso 4", bocca 6", 6 respiri al minuto). Alla fine il confronto: battito e variabilità nelle due misure e l'onda del battito, che inspirando
+ * due misure che si fanno anche separate, in qualunque ordine (Ste, 15/12: «li terrei staccati i 2 tipi di respiro…
+ * che si possono anche fare separati»): un minuto di respiro normale e un minuto e mezzo con il respiro del Reset (naso 4", bocca 6", 6 respiri al minuto). Alla fine il confronto: battito e variabilità nelle due misure e l'onda del battito, che inspirando
  * sale ed espirando scende (aritmia sinusale respiratoria: normale e sana) e con il respiro lento diventa grande.
  * È l'effetto più solido sul respiro lento (Lehrer e Gevirtz 2014; Laborde 2022): quasi tutti lo vedono.
  *
@@ -102,26 +102,66 @@ export interface RisultatoRespiroCuore {
 const tra = (campioni: Campione[], da: number, a: number) => campioni.filter((c) => c.t >= da && c.t < a);
 const daZero = (punti: PuntoIstante[], da: number) => punti.map((p) => ({ t: Math.round((p.t - da) * 100) / 100, bpm: p.bpm }));
 
-/** La prima misura da sola (per la schermata tra le due): i secondi di assestamento non contano. */
-export function analizzaNormale(campioni: Campione[], assestamento: number): RisultatoBattito {
-  return analizzaBattito(tra(campioni, assestamento, assestamento + NORMALE_S));
-}
-
 export const misuraBuona = (r: RisultatoBattito) => r.bpm != null && r.rmssd != null && r.qualita !== 'scarsa';
 
-/** Il confronto tra le due misure, ognuna con i suoi campioni; `assestamento` = i secondi iniziali che non contano. */
+/** Una misura da sola: si possono fare anche separate, in qualunque ordine. */
+export interface MisuraTratto {
+  tratto: Tratto;
+  battito: RisultatoBattito;
+  /** Battito per battito, `t` dal primo secondo che conta */
+  punti: PuntoIstante[];
+  /** Escursione del battito in un respiro */
+  onda: number | null;
+  buona: boolean;
+}
+
+/** `assestamento` = i secondi iniziali che non contano; nel 4-6 non contano neanche i primi 10" (ci si sta mettendo). */
+export function analizzaTratto(campioni: Campione[], assestamento: number, tratto: Tratto): MisuraTratto {
+  const durata = tratto === 'normale' ? NORMALE_S : GUIDATO_S;
+  const entrata = tratto === 'guidato' ? ENTRATA_S : 0;
+  const battito = analizzaBattito(tra(campioni, assestamento + entrata, assestamento + durata));
+  const punti = daZero(battitiIstantanei(tra(campioni, assestamento, assestamento + durata)), assestamento);
+  return { tratto, battito, punti, onda: ondaBattito(punti, entrata, durata), buona: misuraBuona(battito) };
+}
+
+/** Il confronto tra le due misure. */
+export function confronta(n: MisuraTratto, g: MisuraTratto): RisultatoRespiroCuore {
+  return {
+    normale: n.battito, guidato: g.battito,
+    punti: { normale: n.punti, guidato: g.punti },
+    onda: { normale: n.onda, guidato: g.onda },
+    confrontabile: n.buona && g.buona,
+  };
+}
+
+/** Le due misure dai campioni (la stessa cosa di `confronta` su `analizzaTratto`). */
 export function analizzaRespiroCuore(normaleC: Campione[], guidatoC: Campione[], assestamento: number): RisultatoRespiroCuore {
-  const normale = analizzaNormale(normaleC, assestamento);
-  const guidato = analizzaBattito(tra(guidatoC, assestamento + ENTRATA_S, assestamento + GUIDATO_S));
-  const punti = {
-    normale: daZero(battitiIstantanei(tra(normaleC, assestamento, assestamento + NORMALE_S)), assestamento),
-    guidato: daZero(battitiIstantanei(tra(guidatoC, assestamento, assestamento + GUIDATO_S)), assestamento),
+  return confronta(analizzaTratto(normaleC, assestamento, 'normale'), analizzaTratto(guidatoC, assestamento, 'guidato'));
+}
+
+/** Le frasi di una misura da sola. */
+export function frasiTratto(m: MisuraTratto): { titolo: string; righe: string[] } {
+  if (!m.buona) {
+    return {
+      titolo: 'Il segnale non era abbastanza pulito',
+      righe: ['Riprova con il dito appoggiato senza premere e la mano ferma, magari con il gomito sul tavolo.'],
+    };
+  }
+  const onda = m.onda != null && m.onda >= ONDA_MIN ? m.onda : null;
+  if (m.tratto === 'normale') {
+    return {
+      titolo: 'Respiro normale',
+      righe: [onda != null
+        ? `Il battito saliva e scendeva di ${onda} a ogni respiro.`
+        : 'Da un respiro all\'altro il battito restava quasi fermo.'],
+    };
+  }
+  return {
+    titolo: 'Respiro del Reset, 4-6',
+    righe: [onda != null
+      ? `Il battito saliva e scendeva di ${onda} a ogni respiro: inspirando il cuore accelera, espirando rallenta.`
+      : 'Questa volta il battito non seguiva molto il respiro: succede se il ritmo non veniva comodo o se il dito si è mosso.'],
   };
-  const onda = {
-    normale: ondaBattito(punti.normale, 0, NORMALE_S),
-    guidato: ondaBattito(punti.guidato, ENTRATA_S, GUIDATO_S),
-  };
-  return { normale, guidato, punti, onda, confrontabile: misuraBuona(normale) && misuraBuona(guidato) };
 }
 
 /** Le frasi del risultato: dicono quello che si è visto, senza giudizi sulla persona. */

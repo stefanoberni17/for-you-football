@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Campione } from '@/lib/battito';
-import { analizzaNormale, analizzaRespiroCuore, battitiIstantanei, faseGuida, frasiRisultato, misuraBuona, NORMALE_S, GUIDATO_S, type RisultatoRespiroCuore } from '@/lib/respiroCuore';
+import { analizzaRespiroCuore, analizzaTratto, battitiIstantanei, faseGuida, frasiRisultato, frasiTratto, NORMALE_S, GUIDATO_S, type RisultatoRespiroCuore } from '@/lib/respiroCuore';
 
 const ASS = 5;
 
@@ -66,10 +66,17 @@ describe('respiro e cuore', () => {
     expect(Math.min(...punti.map((p) => p.bpm))).toBeLessThan(64);
   });
 
-  it('la prima misura da sola, per la schermata tra le due', () => {
-    const n = analizzaNormale(misure().normale, ASS);
-    expect(misuraBuona(n)).toBe(true);
-    expect(Math.abs((n.bpm as number) - 72)).toBeLessThanOrEqual(2);
+  it('ogni misura si legge anche da sola', () => {
+    const m = misure();
+    const n = analizzaTratto(m.normale, ASS, 'normale');
+    expect(n.buona).toBe(true);
+    expect(Math.abs((n.battito.bpm as number) - 72)).toBeLessThanOrEqual(2);
+    expect(frasiTratto(n).titolo).toBe('Respiro normale');
+    const g = analizzaTratto(m.guidato, ASS, 'guidato');
+    expect(g.onda as number).toBeGreaterThanOrEqual(10);
+    expect(frasiTratto(g).righe.join(' ')).toMatch(/saliva e scendeva di \d+ a ogni respiro: inspirando/);
+    const piatto: Campione[] = Array.from({ length: FINE_N * 30 }, (_, i) => ({ t: i / 30, v: 200 }));
+    expect(frasiTratto(analizzaTratto(piatto, ASS, 'normale')).titolo).toBe('Il segnale non era abbastanza pulito');
   });
 
   it('il 4-6 fa crescere onda e variabilità, e le frasi lo dicono', () => {

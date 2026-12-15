@@ -7,40 +7,42 @@ import { supabase } from '@/lib/supabase';
 import MisuraBattito from '@/components/MisuraBattito';
 import { ASSESTAMENTO_S } from '@/components/MisuraBattito';
 import { Banner, Button, Card, Testata, TitoloGruppo } from '@/components/ui';
-import type { Campione, RisultatoBattito } from '@/lib/battito';
 import {
-  analizzaNormale, analizzaRespiroCuore, ESPIRO_S, faseGuida, frasiRisultato, GUIDATO_S, INSPIRO_S, misuraBuona, NORMALE_S,
-  RESPIRO_S, type PuntoIstante, type RisultatoRespiroCuore, type StatoGuida, type Tratto,
+  analizzaTratto, confronta, ESPIRO_S, faseGuida, frasiRisultato, frasiTratto, GUIDATO_S, INSPIRO_S, NORMALE_S, RESPIRO_S,
+  type MisuraTratto, type PuntoIstante, type RisultatoRespiroCuore, type StatoGuida, type Tratto,
 } from '@/lib/respiroCuore';
 
 /**
  * «Respiro e cuore» (15/12, Ste: «facciamo solo 1 per ora; mettiamo come esempio che controllando respiro e pensieri
- * si controlla anche il battito in maniera indiretta»). Due misure staccate (Ste: «li terrei staccati i 2 tipi di
- * respiro»): un minuto di respiro normale, una pausa con il primo numero, poi un minuto e mezzo con il respiro del
- * Reset seguendo il cerchio; alla fine il confronto e due grafici battito per battito, sulla stessa scala. Calcoli in `lib/respiroCuore.ts`. Niente si salva.
+ * si controlla anche il battito in maniera indiretta»). Due misure staccate, che si fanno anche separate e in
+ * qualunque ordine (Ste: «li terrei staccati i 2 tipi di respiro… che si possono anche fare separati»): un minuto di
+ * respiro normale, un minuto e mezzo con il respiro del Reset seguendo il cerchio. Ogni misura ha il suo risultato;
+ * con tutte e due il confronto e due grafici battito per battito, sulla stessa scala. Restano solo nella pagina. Calcoli in `lib/respiroCuore.ts`. Niente si salva.
  */
 
 const nessunCambio = () => () => {};
 const conFotocamera = () => typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia;
 
-type Passo = 'intro' | 'normale' | 'pausa' | 'guidato' | 'risultato';
+const MISURE: { tratto: Tratto; titolo: string; durata: string; testo: string }[] = [
+  { tratto: 'normale', titolo: 'Respiro normale', durata: '1 minuto', testo: 'Respira come viene: non contare, non rallentare.' },
+  { tratto: 'guidato', titolo: 'Respiro del Reset', durata: '1 minuto e mezzo', testo: `Naso ${INSPIRO_S} secondi, bocca ${ESPIRO_S}, seguendo il cerchio.` },
+];
 
 export default function RespiroCuorePage() {
   const router = useRouter();
   const fotocamera = useSyncExternalStore(nessunCambio, conFotocamera, () => true);
-  const [passo, setPasso] = useState<Passo>('intro');
+  const [inMisura, setInMisura] = useState<Tratto | null>(null);
   const [inizio, setInizio] = useState<number | null>(null);
-  const [campioniNormale, setCampioniNormale] = useState<Campione[] | null>(null);
-  const [primo, setPrimo] = useState<RisultatoBattito | null>(null);
-  const [risultato, setRisultato] = useState<RisultatoRespiroCuore | null>(null);
+  const [fatte, setFatte] = useState<Partial<Record<Tratto, MisuraTratto>>>({});
   const [giro, setGiro] = useState(0);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => { if (!session) router.push('/login'); });
   }, [router]);
 
-  const vaiA = (p: Passo) => { setInizio(null); setGiro((g) => g + 1); setPasso(p); };
-  const ricomincia = () => { setRisultato(null); setPrimo(null); setCampioniNormale(null); vaiA('normale'); };
+  const misura = (t: Tratto) => { setInizio(null); setGiro((g) => g + 1); setInMisura(t); window.scrollTo(0, 0); };
+  const n = fatte.normale, g = fatte.guidato;
+  const confronto = n && g ? confronta(n, g) : null;
 
   return (
     <main className="min-h-screen bg-app pt-safe px-4 pb-tabbar-lg">
@@ -48,91 +50,91 @@ export default function RespiroCuorePage() {
         <Testata indietro={{ back: '/strumenti', label: 'Palestra' }} sopra="Prova sul tuo corpo" titolo="Respiro e cuore"
           sotto="Il cuore non lo comandi. Il respiro sì." />
 
-        {passo === 'intro' && (
+        {inMisura ? (
+          <MisuraBattito key={giro} durata={inMisura === 'normale' ? NORMALE_S : GUIDATO_S} compatto
+            onAvvio={(ora) => setInizio(ora)}
+            sopra={inizio != null ? <GuidaRespiro inizio={inizio} tratto={inMisura} /> : null}
+            onAnnulla={() => { setInizio(null); setInMisura(null); }}
+            onFine={(esito) => {
+              const m = analizzaTratto(esito.campioni, ASSESTAMENTO_S, inMisura);
+              setFatte((f) => ({ ...f, [inMisura]: m }));
+              setInMisura(null);
+              window.scrollTo(0, 0);
+            }} />
+        ) : (
           <>
-            <Card>
-              <p className="text-body text-app">
-                Al cuore non puoi dire «rallenta». Al respiro sì: e il battito gli va dietro. Adesso lo vedi sul tuo cuore.
-              </p>
-              <ol className="mt-4 space-y-3">
-                {[
-                  'Siediti, il gomito appoggiato. Il polpastrello sulla fotocamera dietro, senza premere: la torcia si accende da sola.',
-                  'Prima misura, un minuto: respira normale, come viene.',
-                  `Poi una pausa. Quando sei pronto, seconda misura: un minuto e mezzo con il respiro del Reset, naso ${INSPIRO_S} secondi e bocca ${ESPIRO_S}. Segui il cerchio.`,
-                  'Alla fine vedi la differenza.',
-                ].map((x, i) => (
-                  <li key={i} className="flex gap-3">
-                    <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-forest-500 text-label font-bold text-white tabular-nums" aria-hidden>{i + 1}</span>
-                    <p className="text-body text-app leading-relaxed">{x}</p>
-                  </li>
-                ))}
-              </ol>
-              <p className="mt-4 text-caption text-muted">Due misure, una alla volta. Non salviamo niente: l&apos;immagine resta sul telefono.</p>
-            </Card>
-            {fotocamera ? (
-              <Button variant="primary" size="lg" fullWidth icon={<HeartPulse size={20} />} onClick={() => vaiA('normale')}>Inizia la prima misura</Button>
-            ) : (
+            {!n && !g && (
+              <Card>
+                <p className="text-body text-app">
+                  Al cuore non puoi dire «rallenta». Al respiro sì: e il battito gli va dietro. Adesso lo vedi sul tuo cuore.
+                </p>
+                <p className="mt-3 text-body text-app">
+                  Siediti, il gomito appoggiato, il polpastrello sulla fotocamera dietro senza premere: la torcia si accende da sola.
+                  Le due misure le fai quando vuoi, anche una sola.
+                </p>
+                <p className="mt-3 text-caption text-muted">Per vedere la differenza fanne una dopo l&apos;altra, prima il respiro normale. Non salviamo niente: l&apos;immagine resta sul telefono.</p>
+              </Card>
+            )}
+
+            {confronto && <Confronto r={confronto} />}
+
+            {!fotocamera && (
               <Banner tone="warn" title="Serve la fotocamera">Questo browser non dà accesso alla fotocamera. Prova dal telefono, con l&apos;app aperta.</Banner>
             )}
+
+            {MISURE.map((x) => (
+              <SchedaMisura key={x.tratto} {...x} fatta={fatte[x.tratto]} conConfronto={!!confronto}
+                primaria={!fatte[x.tratto] && (x.tratto === 'normale' || !!n)}
+                disabilitata={!fotocamera} onMisura={() => misura(x.tratto)} />
+            ))}
+
+            {(n || g) && <CosaVuolDire />}
+            {(n || g) && <Button variant="ghost" fullWidth href="/strumenti">Torna alla Palestra</Button>}
           </>
         )}
-
-        {passo === 'normale' && (
-          <MisuraBattito key={giro} durata={NORMALE_S} compatto
-            onAvvio={(ora) => setInizio(ora)}
-            sopra={inizio != null ? <GuidaRespiro inizio={inizio} tratto="normale" /> : null}
-            onAnnulla={() => vaiA('intro')}
-            onFine={(esito) => {
-              setCampioniNormale(esito.campioni);
-              setPrimo(analizzaNormale(esito.campioni, ASSESTAMENTO_S));
-              setPasso('pausa');
-            }} />
-        )}
-
-        {passo === 'pausa' && primo && (
-          misuraBuona(primo) ? (
-            <>
-              <Card variant="accent">
-                <p className="text-caption text-muted">Prima misura · respiro normale</p>
-                <div className="mt-2 flex items-baseline gap-6">
-                  <p><span className="font-display text-display font-bold tabular-nums text-app">{primo.bpm}</span> <span className="text-body-sm text-muted">al minuto</span></p>
-                  <p><span className="font-display text-title-1 font-bold tabular-nums text-app">{primo.rmssd}</span> <span className="text-body-sm text-muted">variabilità</span></p>
-                </div>
-              </Card>
-              <Card>
-                <p className="text-title-3 font-semibold text-app">Adesso il respiro del Reset</p>
-                <p className="mt-2 text-body text-app">
-                  Un minuto e mezzo: naso {INSPIRO_S} secondi, bocca {ESPIRO_S}. Il cerchio si gonfia quando inspiri e si sgonfia quando espiri: vai con lui, senza forzare.
-                </p>
-                <p className="mt-2 text-body-sm text-muted">Rimetti il dito sulla fotocamera e parti quando sei pronto.</p>
-              </Card>
-              <Button variant="primary" size="lg" fullWidth icon={<HeartPulse size={20} />} onClick={() => vaiA('guidato')}>Inizia il respiro del Reset</Button>
-              <Button variant="ghost" fullWidth onClick={() => vaiA('normale')}>Rifai la prima misura</Button>
-            </>
-          ) : (
-            <>
-              <Banner tone="warn" title="Il segnale non era abbastanza pulito">
-                Per il confronto serve una prima misura pulita. Appoggia il dito senza premere e tieni la mano ferma, magari con il gomito sul tavolo.
-              </Banner>
-              <Button variant="primary" size="lg" fullWidth onClick={() => vaiA('normale')}>Rifai la prima misura</Button>
-            </>
-          )
-        )}
-
-        {passo === 'guidato' && (
-          <MisuraBattito key={giro} durata={GUIDATO_S} compatto
-            onAvvio={(ora) => setInizio(ora)}
-            sopra={inizio != null ? <GuidaRespiro inizio={inizio} tratto="guidato" /> : null}
-            onAnnulla={() => { setInizio(null); setPasso('pausa'); }}
-            onFine={(esito) => {
-              setRisultato(analizzaRespiroCuore(campioniNormale ?? [], esito.campioni, ASSESTAMENTO_S));
-              setPasso('risultato');
-            }} />
-        )}
-
-        {passo === 'risultato' && risultato && <Risultato r={risultato} onRifai={ricomincia} />}
       </div>
     </main>
+  );
+}
+
+/** Una misura: cosa fare, il bottone, e quando è fatta il suo risultato (con il grafico se non c'è il confronto). */
+function SchedaMisura({ tratto, titolo, durata, testo, fatta, conConfronto, primaria, disabilitata, onMisura }: {
+  tratto: Tratto; titolo: string; durata: string; testo: string; fatta?: MisuraTratto; conConfronto: boolean; primaria: boolean;
+  disabilitata: boolean; onMisura: () => void;
+}) {
+  const f = fatta ? frasiTratto(fatta) : null;
+  return (
+    <Card variant={fatta && !fatta.buona ? 'warn' : 'default'}>
+      <div className="flex items-baseline justify-between gap-3">
+        <p className="text-title-3 font-semibold text-app">{titolo}</p>
+        <p className="text-caption text-muted">{durata}</p>
+      </div>
+      {!fatta && <p className="mt-1 text-body-sm text-muted">{testo}</p>}
+      {fatta && f && (
+        <>
+          {fatta.buona ? (
+            <div className="mt-2 flex items-baseline gap-6">
+              <p><span className="font-display text-title-1 font-bold tabular-nums text-app">{fatta.battito.bpm}</span> <span className="text-body-sm text-muted">al minuto</span></p>
+              <p><span className="font-display text-title-1 font-bold tabular-nums text-app">{fatta.battito.rmssd}</span> <span className="text-body-sm text-muted">variabilità</span></p>
+            </div>
+          ) : (
+            <p className="mt-1 text-body-sm font-semibold text-app">{f.titolo}</p>
+          )}
+          {!conConfronto && f.righe.map((x) => <p key={x} className="mt-2 text-body-sm text-app">{x}</p>)}
+          {!conConfronto && fatta.buona && fatta.punti.length > 20 && (
+            <GraficoBattito punti={fatta.punti} durata={tratto === 'normale' ? NORMALE_S : GUIDATO_S}
+              min={Math.floor(Math.min(...fatta.punti.map((p) => p.bpm)) - 2)} max={Math.ceil(Math.max(...fatta.punti.map((p) => p.bpm)) + 2)}
+              colore={tratto === 'normale' ? 'var(--color-text-muted)' : 'var(--color-mente)'} inspiri={tratto === 'guidato'} pieno
+              etichetta={`Il battito battito per battito: ${titolo.toLowerCase()}`} />
+          )}
+        </>
+      )}
+      <div className="mt-3">
+        <Button variant={primaria ? 'primary' : 'secondary'} fullWidth icon={<HeartPulse size={18} />} disabled={disabilitata} onClick={onMisura}>
+          {fatta ? 'Rifalla' : 'Misura'}
+        </Button>
+      </div>
+    </Card>
   );
 }
 
@@ -180,7 +182,8 @@ function GuidaRespiro({ inizio, tratto }: { inizio: number; tratto: Tratto }) {
   );
 }
 
-function Risultato({ r, onRifai }: { r: RisultatoRespiroCuore; onRifai: () => void }) {
+/** Con tutte e due le misure: il confronto e i due grafici sulla stessa scala. */
+function Confronto({ r }: { r: RisultatoRespiroCuore }) {
   const f = frasiRisultato(r);
   return (
     <>
@@ -203,9 +206,14 @@ function Risultato({ r, onRifai }: { r: RisultatoRespiroCuore; onRifai: () => vo
           {f.righe.map((x) => <p key={x} className="text-body text-app">{x}</p>)}
         </div>
       </Card>
+      {r.confrontabile && r.punti.normale.length > 20 && r.punti.guidato.length > 20 && <Grafici r={r} />}
+    </>
+  );
+}
 
-      {r.punti.normale.length > 20 && r.punti.guidato.length > 20 && <Grafici r={r} />}
-
+function CosaVuolDire() {
+  return (
+    <>
       <TitoloGruppo className="pt-2">Cosa vuol dire</TitoloGruppo>
       <Card>
         <div className="space-y-3 text-body text-app">
@@ -214,9 +222,6 @@ function Risultato({ r, onRifai }: { r: RisultatoRespiroCuore; onRifai: () => vo
           <p>Con i pensieri succede lo stesso: un pensiero sotto pressione alza il battito anche da fermo, e tornare al respiro aiuta a riportarlo giù. È per questo che il Reset funziona anche in campo.</p>
         </div>
       </Card>
-
-      <Button variant="secondary" fullWidth onClick={onRifai}>Rifallo</Button>
-      <Button variant="ghost" fullWidth href="/strumenti">Torna alla Palestra</Button>
     </>
   );
 }
@@ -240,8 +245,8 @@ function Grafici({ r }: { r: RisultatoRespiroCuore }) {
 }
 
 /** Un grafico in SVG: battito per battito di una misura, con le fasce degli inspiri se è il 4-6. La larghezza segue la durata. */
-function GraficoBattito({ punti, durata, min, max, colore, inspiri, etichetta }: {
-  punti: PuntoIstante[]; durata: number; min: number; max: number; colore: string; inspiri?: boolean; etichetta: string;
+function GraficoBattito({ punti, durata, min, max, colore, inspiri, pieno, etichetta }: {
+  punti: PuntoIstante[]; durata: number; min: number; max: number; colore: string; inspiri?: boolean; pieno?: boolean; etichetta: string;
 }) {
   const H = 160, P = 8, PX_S = 6;
   const W = durata * PX_S + 2 * P;
@@ -251,7 +256,7 @@ function GraficoBattito({ punti, durata, min, max, colore, inspiri, etichetta }:
   const fasce: number[] = [];
   if (inspiri) for (let t = 0; t < durata; t += RESPIRO_S) fasce.push(t);
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="mt-1 h-auto" style={{ width: `${(W / (GUIDATO_S * PX_S + 2 * P)) * 100}%` }} role="img" aria-label={etichetta}>
+    <svg viewBox={`0 0 ${W} ${H}`} className="mt-1 h-auto" style={{ width: pieno ? '100%' : `${(W / (GUIDATO_S * PX_S + 2 * P)) * 100}%` }} role="img" aria-label={etichetta}>
       {fasce.map((t) => (
         <rect key={t} x={x(t)} y={P} width={INSPIRO_S * PX_S} height={H - 2 * P} fill="var(--color-mente)" opacity={0.12} />
       ))}
