@@ -85,9 +85,11 @@ export async function analizzaSalto(o: {
  *  caviglia); il video scorre al doppio, così 70 secondi di equilibrio non diventano minuti di attesa */
 export const FPS_LENTI = 15;
 export const VELOCITA_LENTI = 2;
-export async function leggiMovimentoLento(o: { video: HTMLVideoElement; fps?: number } & Richiami): Promise<VideoTracciato> {
+export async function leggiMovimentoLento(o: { video: HTMLVideoElement; fps?: number; preciso?: boolean } & Richiami): Promise<VideoTracciato> {
   const mod = await import('./tracciamentoVideo');
-  return mod.tracciaVideo(o.video, o.progresso, o.annulla, o.serveTocco, { rallenta: false, fpsMax: o.fps ?? FPS_LENTI, velocita: VELOCITA_LENTI });
+  // `preciso` = il modello grande sul fotogramma intero: la caviglia (15/12, sul video di Ste da vicino il modello
+  // normale metteva la tibia a 13°, quello grande a 36° come a occhio)
+  return mod.tracciaVideo(o.video, o.progresso, o.annulla, o.serveTocco, { rallenta: false, fpsMax: o.fps ?? FPS_LENTI, velocita: VELOCITA_LENTI, preciso: o.preciso });
 }
 
 /** La corsa (14/12): una lettura veloce di tutto il video (8 fotogrammi al secondo, video al doppio) per trovare dove

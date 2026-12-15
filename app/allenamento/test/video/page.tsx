@@ -169,14 +169,14 @@ function TestVideoPage() {
           if (test.tempiFini && (info.fps as number) < 50) e.avvisi.push(`Il video ha ${info.fps} fotogrammi al secondo: i tempi a terra sono indicativi. Con la fotocamera a 60 o con il Rallentatore sono più precisi.`);
         } else {
           // le tenute durano minuti: 6 letture al secondo bastano per i secondi e la forma; la caviglia 10, come l'equilibrio
-          const tr = await leggiMovimentoLento({ video: v, fps: test.tenuta ? 6 : 10, ...richiami });
+          const tr = await leggiMovimentoLento({ video: v, fps: test.tenuta ? 6 : 10, preciso: test.id === 'caviglia', ...richiami });
           if (!vivo) return;
           if (test.id === 'caviglia') {
             const r = analizzaCaviglia(tr.fotogrammi);
             e = { valore: r.angolo == null ? null : Math.round(r.angolo), righe: righeAutomatiche(r), avvisi: r.avvisi,
               fotogramma: r.migliore ? { t: r.migliore.t, punti: r.migliore.punti } : undefined, dettaglio: {
-                ...info, metodo: 'automatico', angolo: r.angolo, pavimento: Math.round(r.pavimento * 10) / 10, gamba: r.gamba,
-                ripetizioni: r.ripetizioni.map((x) => ({ t: r2(x.t), angolo: x.angolo, talloneSu: x.talloneSu })),
+                ...info, metodo: 'automatico', angolo: r.angolo, gamba: r.gamba,
+                momenti: r.momenti.map((m) => ({ da: r2(m.da), a: r2(m.a), angolo: m.angolo })),
                 t: r.migliore ? r2(r.migliore.t) : null,
               } };
           } else if (test.tenuta) {
@@ -292,10 +292,10 @@ function TestVideoPage() {
           {fase === 'errore' && <Banner tone="danger" title="Analisi non riuscita">{errore}</Banner>}
           {/* la registrazione dell'app c'è sempre tranne che per la corsa (orizzontale, 0,5×, 60 o Rallentatore: serve la
               fotocamera del telefono); la guida a voce dove serve il corpo intero, non per le tenute, che si girano anche in
-              orizzontale (15/12, Ste: «perché non mi dà più registra con app?») */}
+              orizzontale, e non per la caviglia, che si può girare da vicino (15/12, Ste: «perché non mi dà più registra con app?») */}
           {!test.corsa && (
-            <RegistraVideo secondi={test.secondi} vista={test.fotocamera ? undefined : test.vista} spazio={test.spazio}
-              istruzioni={test.tenuta ? 'Telefono fermo e appoggiato, di lato, anche in orizzontale: tutto il corpo dentro, dalla testa ai piedi.' : undefined}
+            <RegistraVideo secondi={test.secondi} vista={test.fotocamera || test.id === 'caviglia' ? undefined : test.vista} spazio={test.spazio}
+              istruzioni={test.id === 'caviglia' ? 'Telefono fermo, a terra di lato: dentro il piede e il ginocchio della gamba davanti.' : test.tenuta ? 'Telefono fermo e appoggiato, di lato, anche in orizzontale: tutto il corpo dentro, dalla testa ai piedi.' : undefined}
               etichetta="Registra con l'app" onVideo={(f) => usaVideo(f, true)} />
           )}
           {test.fotocamera && (

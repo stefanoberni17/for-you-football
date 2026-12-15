@@ -96,12 +96,12 @@ export const TEST_VIDEO: TestVideo[] = [
     misura: { nome: 'secondi', unita: 'secondi', verso: 'max', decimali: 0, leggi: 'In equilibrio prima di appoggiare il piede, su 60.' },
   },
   {
-    id: 'caviglia', gruppo: 'Equilibrio e caviglia', distanza: '1,5-2 metri', nome: 'Mobilità della caviglia', cosa: 'Quanto la tibia va avanti con il tallone a terra: il ginocchio al muro.',
+    id: 'caviglia', gruppo: 'Equilibrio e caviglia', distanza: '1-2 metri', nome: 'Mobilità della caviglia', cosa: 'Quanto la tibia va avanti con il tallone a terra: il ginocchio al muro.',
     vista: 'lato', perLato: true, secondi: 25, salto: null, tempiFini: false,
-    // 15/12: torna automatica, con il corpo intero dentro (da vicino il riconoscimento della posa non regge)
-    telefono: `${TELEFONO_A_TERRA}, di lato a 1,5-2 metri, all'altezza dei piedi: tutto il corpo dentro, dalla testa ai piedi. La gamba davanti è quella più vicina al telefono.`,
-    passi: ['Scalzo, in affondo davanti a un muro: piede davanti a una spanna dal muro.', 'Porta il ginocchio verso il muro senza alzare il tallone, poi torna indietro.', 'Fallo 3-5 volte, con calma, e fermati 2 secondi ogni volta che sei più avanti.', 'Poi un altro video con l\'altra gamba davanti.'],
-    misura: { nome: 'angolo della tibia', unita: '°', verso: 'max', decimali: 0, leggi: 'Quanto va avanti la tibia con il tallone a terra: più alto è meglio.' },
+    // 15/12: si misura il momento con il ginocchio fermo al muro (Ste)
+    telefono: `${TELEFONO_A_TERRA}, di lato, all'altezza dei piedi: dentro devono esserci bene il piede e il ginocchio della gamba davanti, che è quella più vicina al telefono. Meglio se si vede tutto il corpo.`,
+    passi: ['Scalzo, in affondo davanti a un muro: piede davanti a una spanna dal muro.', 'Porta il ginocchio al muro senza alzare il tallone e resta fermo 2 secondi con il ginocchio appoggiato.', 'Torna indietro e rifallo, 3 volte. Se il ginocchio arriva facile, allontana un po\' il piede.', 'Poi un altro video con l\'altra gamba davanti.'],
+    misura: { nome: 'angolo della tibia', unita: '°', verso: 'max', decimali: 0, leggi: 'Quanto va avanti la tibia con il ginocchio al muro: più alto è meglio.' },
   },
   {
     id: 'accelerazione', gruppo: 'Corsa', distanza: '8-10 metri', nome: 'Accelerazione sui 10 metri', cosa: 'Quanto ci metti a 5 e 10 metri partendo da fermo.',
