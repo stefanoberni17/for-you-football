@@ -25,6 +25,8 @@ export const RESPIRO_S = INSPIRO_S + ESPIRO_S;
 export const ENTRATA_S = 10;
 /** Prima del cambio la pagina avvisa. */
 export const AVVISO_S = 5;
+/** Sotto così (battiti al minuto) l'onda del respiro non si racconta: è rumore della misura. */
+export const ONDA_MIN = 3;
 /** Durata della misura (senza l'assestamento della fotocamera). */
 export const DURATA_S = NORMALE_S + GUIDATO_S;
 
@@ -126,9 +128,9 @@ export function frasiRisultato(r: RisultatoRespiroCuore): { titolo: string; righ
   const rN = r.normale.rmssd as number, rG = r.guidato.rmssd as number;
   const oN = r.onda.normale, oG = r.onda.guidato;
   const righe: string[] = [];
-  if (oN != null && oG != null && oG > oN) {
+  if (oN != null && oG != null && oG >= ONDA_MIN && oG > oN) {
     righe.push(`Con il respiro normale il battito saliva e scendeva di ${oN} a ogni respiro. Con il 4-6 di ${oG}: inspirando il cuore accelera, espirando rallenta.`);
-  } else if (oG != null) {
+  } else if (oG != null && oG >= ONDA_MIN) {
     righe.push(`Con il 4-6 il battito saliva e scendeva di ${oG} a ogni respiro: inspirando accelera, espirando rallenta.`);
   }
   if (rG >= rN * 1.5) {

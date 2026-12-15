@@ -88,10 +88,11 @@ describe('respiro e cuore', () => {
       ...base,
       normale: { ...base.normale, rmssd: 60 },
       guidato: { ...base.guidato, rmssd: 55 },
-      onda: { normale: 6, guidato: 5 },
+      onda: { normale: 1, guidato: 0 },
     };
     const f = frasiRisultato(r);
     expect(f.titolo).toBe('Questa volta la differenza è piccola');
     expect(f.righe.join(' ')).toMatch(/riprova/);
+    expect(f.righe.join(' ')).not.toMatch(/saliva e scendeva di/);
   });
 });
