@@ -2882,14 +2882,14 @@
   "peso_per": "bilanciere"
  },
  {
-  "nome": "Kettlebell Dead Clean",
+  "nome": "Kettlebell Clean",
   "qualita": "forza-esplosiva",
   "attrezzatura": "kettlebell",
   "difficolta": 3,
   "livello_min": "B",
   "unita": "reps",
   "per_lato": true,
-  "video": "https://www.youtube.com/watch?v=zZwe3IYJT2w&list=PLSgoNQKJMucKqD1C-F1_q0LjNJtKVmRWt&index=19",
+  "video": "https://youtube.com/shorts/dNhClQ0c3LA",
   "fonte": "Everfit",
   "tags": [],
   "azione": "importa",
@@ -2904,19 +2904,19 @@
   "id": "fesp-kettlebell-dead-clean",
   "scheda": {
    "esecuzione": [
-    "Kettlebell a terra tra i piedi, piedi poco più larghi delle anche, una mano sulla maniglia, schiena neutra.",
-    "Spingi le anche in avanti e tira il kettlebell su vicino al corpo, gomito che si piega mentre sale.",
-    "Ricevilo al petto in posizione di rack: avambraccio verticale, kettlebell appoggiato sul braccio, polso dritto.",
-    "Riportalo a terra in controllo e ripeti da fermo. Fai le ripetizioni indicate, poi cambia mano."
+    "Piedi poco più larghi delle anche, kettlebell in una mano che parte tra le gambe, come nello swing.",
+    "Spinta delle anche, come nello swing: il kettlebell sale grazie alle anche, non al braccio.",
+    "Tiralo vicino al corpo e portalo in rack: gomito stretto, polso dritto, kettlebell appoggiato sul braccio.",
+    "Torna giù con controllo, di nuovo tra le gambe, e riparti. Fai le ripetizioni indicate, poi cambia mano."
    ],
    "errori": [
-    "Kettlebell che sbatte sull'avambraccio: si ruota la mano intorno alla maniglia.",
+    "Kettlebell che sbatte sull'avambraccio: gomito stretto e polso dritto, la mano ruota intorno alla maniglia.",
     "Tirare con il braccio invece che spingere con le anche.",
-    "Schiena che si curva: il movimento parte dalle anche."
+    "Kettlebell che si allontana dal corpo mentre sale."
    ],
-   "piu_facile": "Kettlebell più leggero.",
-   "piu_difficile": "Kettlebell più pesante, o senza appoggiarlo a terra tra una ripetizione e l'altra.",
-   "sicurezza": "Spazio libero intorno. Fastidio alla schiena bassa: fermati e riduci il peso."
+   "piu_facile": "Kettlebell più leggero, o una ripetizione alla volta ripartendo da fermo.",
+   "piu_difficile": "Kettlebell più pesante.",
+   "sicurezza": "Spazio libero intorno. Fastidio alla schiena bassa o al polso: fermati e riduci il peso."
   },
   "peso_per": "kettlebell"
  },
@@ -11364,7 +11364,7 @@
   "livello_min": "B",
   "unita": "reps",
   "per_lato": true,
-  "video": "https://youtu.be/52rtCEWNbPc",
+  "video": "https://youtube.com/shorts/31nX6RPOAA4",
   "fonte": "Everfit library",
   "tags": [],
   "azione": "importa (libreria Everfit usata nei workout di Ste)",
@@ -12948,6 +12948,45 @@
    "piu_difficile": "Muovi la mano con la pallina e allontanala dal campo visivo in cui vedi il pallone.",
    "sicurezza": "Muro liscio e spazio libero intorno: una palla che torna storta non deve finire in strada.",
    "piu_facile": "Più vicino al muro (3-4 m), un controllo prima di ogni passaggio, e la pallina la guardi solo quando il pallone parte."
+  }
+ },
+ {
+  "nome": "FYF Kettlebell Push-Up",
+  "qualita": "forza-parte-alta",
+  "attrezzatura": "kettlebell",
+  "difficolta": 4,
+  "livello_min": "A",
+  "unita": "reps",
+  "per_lato": true,
+  "video": "https://youtube.com/shorts/Y3escO8keAg",
+  "fonte": "Ste",
+  "tags": [
+   "push"
+  ],
+  "azione": "importa",
+  "nome_everfit": "Piegamenti FYF su kettlebell",
+  "note": "Variante avanzata dei piegamenti (Ste, 13/12: migliore, più naturale e fluida, con la torsione del corpo).",
+  "in_coppia": false,
+  "attivo": true,
+  "qualita_secondaria": null,
+  "sottogruppo": null,
+  "id": "fpa-piegamenti-fyf-kettlebell",
+  "peso_kg": null,
+  "scheda": {
+   "esecuzione": [
+    "Una mano sul kettlebell, l'altra a terra. Le mani non sono sulla stessa linea: quella sul kettlebell più avanti, verso la testa, l'altra più indietro, verso il bacino.",
+    "Gambe larghe, con il piede dal lato della mano a terra più avanti.",
+    "Scendi: il corpo ruota, un movimento naturale con una torsione. Poi risali spingendo.",
+    "Alleggerisci la mano a terra: solo le dita, quanto basta per restare in equilibrio. Fai le ripetizioni, poi cambia lato."
+   ],
+   "errori": [
+    "Mani sulla stessa linea: il corpo non ruota e diventa un piegamento normale.",
+    "Caricare la mano a terra invece del braccio sul kettlebell.",
+    "Bacino che cede mentre scendi."
+   ],
+   "piu_facile": "Mano a terra appoggiata tutta, o meno profondità.",
+   "piu_difficile": "Più lento in discesa, o mano a terra solo con la punta delle dita.",
+   "sicurezza": "Kettlebell stabile e appoggiato bene, maniglia dritta. Fastidio al polso o alla spalla: fermati."
   }
  }
 ]

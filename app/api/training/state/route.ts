@@ -1,4 +1,5 @@
 import { calendarioDellaSettimana } from '@/lib/settimanaServer';
+import { FILTRO_CHECKIN_FATTO } from '@/lib/checkinRighe';
 import { NextRequest, NextResponse } from 'next/server';
 import { loadResoconti, loadSquadraPerSettimana } from '@/lib/trainingResocontoServer';
 import { resocontiDaChiedere, squadraMisurata } from '@/lib/trainingResoconto';
@@ -96,10 +97,10 @@ export async function GET(request: NextRequest) {
       supabaseAdmin.from('profiles').select(SETUP_SELECT).eq('user_id', userId).maybeSingle(),
       // Check-in di oggi → flag fatica alta (la seduta del giorno propone lo scarico)
       supabaseAdmin.from('daily_checkin').select('physical_state, sleep_hours, recovery_quality, mental_state')
-        .eq('user_id', userId).eq('date', todayRome()).maybeSingle(),
+        .eq('user_id', userId).eq('date', todayRome()).or(FILTRO_CHECKIN_FATTO).maybeSingle(),
       // Gli ultimi 14 check-in: la condizione dell'atleta per il tetto personale (M11, 26/10)
       supabaseAdmin.from('daily_checkin').select('date, physical_state, recovery_quality')
-        .eq('user_id', userId).order('date', { ascending: false }).limit(14),
+        .eq('user_id', userId).or(FILTRO_CHECKIN_FATTO).order('date', { ascending: false }).limit(14),
       calendarioDellaSettimana(userId).then((c) => ({ data: c })),
       getConsents(userId),
       loadSquadraCompleta(userId),

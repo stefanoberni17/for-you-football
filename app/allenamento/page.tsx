@@ -31,6 +31,8 @@ import { dataConGiorno, isRigaSpostamento, origineSpostamento, riepilogoSpostame
 import { CONSIGLIO_VISITA, PRESA_RESPONSABILITA, ZONE_DOLORE } from '@/lib/trainingDolore';
 import { AppLoader, Badge, Banner, Button, Card, CardPlay, Chip, Elenco, Field, Input, RigaElenco, SectionTitle, Sheet, Textarea, TitoloGruppo } from '@/components/ui';
 import SetupCampo from '@/components/SetupCampo';
+import { checkinFatto } from '@/lib/checkinRighe';
+import { andamentoMattini, fraseMattiniCorpo, misureDaRighe, type RigaBattito } from '@/lib/battito';
 
 export interface RomboPoint { key: string; label: string; gruppo?: string; score: number | null; scoreIniziale?: number | null; delta?: number | null; fatti: number; totali: number; nonValutabili?: number; punte?: string[] }
 export interface PlanItem { esercizio_id: string; serie: number; quantita: number; recupero_sec: number; schema?: string; nota?: string }
@@ -120,7 +122,7 @@ const CARICO_TESTO: Record<'success' | 'warn' | 'info' | 'danger' | 'neutral', s
 const CARICO_TONE: Record<StatoCarico, 'success' | 'warn' | 'info' | 'danger' | 'neutral'> = { ok: 'success', alto: 'warn', poco: 'info', rischio: 'danger', insufficiente: 'neutral' };
 
 /** Un check-in per il recupero (dal /api/checkin/history). */
-interface CheckinRecupero { date: string; recovery_quality: number | null; sleep_hours: number | null }
+interface CheckinRecupero { date: string; recovery_quality: number | null; sleep_hours: number | null; physical_state?: number | null; mental_state?: number | null }
 const media = (xs: number[]) => (xs.length ? Math.round((xs.reduce((a, b) => a + b, 0) / xs.length) * 10) / 10 : null);
 /**
  * Il recupero nella scheda Stats (9/11): oggi, media degli ultimi 7 e 30 giorni, il verso contro i 7 giorni prima,
@@ -169,6 +171,7 @@ export default function AllenamentoHub() {
   const [msgAperto, setMsgAperto] = useState(false); // il messaggio del preparatore: tre righe, poi «Leggi tutto»
   const [fasciaDaAggiungere, setFasciaDaAggiungere] = useState(false); // «Aggiungi la fascia agli obiettivi» → Setup con la fascia scelta
   const [checkins, setCheckins] = useState<CheckinRecupero[] | null>(null); // per il recupero nella scheda Stats
+  const [mattini, setMattini] = useState<string | null>(null); // la variabilità del battito al mattino, in una frase (15/12)
   // "Prima di iniziare" (migration 021): autodichiarazione di idoneità + consenso dati salute, una volta
   const [okIdoneita, setOkIdoneita] = useState(false);
   const [okSalute, setOkSalute] = useState(false);
@@ -224,8 +227,13 @@ export default function AllenamentoHub() {
   // I check-in del recupero si chiedono solo aprendo Stats
   useEffect(() => {
     if (vista !== 'stats' || checkins !== null) return;
-    authFetch('/api/checkin/history?days=35').then((r) => (r.ok ? r.json() : { checkins: [] }))
-      .then((d) => setCheckins(d.checkins ?? [])).catch(() => setCheckins([]));
+    // Con le righe del solo battito (15/12): il recupero conta solo i check-in veri, la variabilità del mattino tutte
+    authFetch('/api/checkin/history?days=45&conBattito=1').then((r) => (r.ok ? r.json() : { checkins: [] }))
+      .then((d) => {
+        const righe: (CheckinRecupero & RigaBattito)[] = d.checkins ?? [];
+        setCheckins(righe.filter((c) => checkinFatto(c)));
+        setMattini(fraseMattiniCorpo(andamentoMattini(misureDaRighe(righe), new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Rome' }))));
+      }).catch(() => setCheckins([]));
   }, [vista, checkins]);
   const cambiaVista = (v: Vista) => {
     setVista(v);
@@ -1003,6 +1011,12 @@ export default function AllenamentoHub() {
             </>
           ) : (
             <p className="text-body-sm text-muted">{checkins === null ? 'Carico i check-in…' : 'Ancora nessun check-in: ogni mattina 20 secondi, e qui vedi come recuperi giorno per giorno.'}</p>
+          )}
+          {/* La variabilità del battito al mattino (15/12): l'andamento contro il suo solito, solo da leggere (il piano non cambia) */}
+          {mattini && (
+            <p className="mt-2 text-body-sm text-muted leading-relaxed">
+              {mattini} <Link href="/statistiche" className="font-semibold text-forest-400">Le tue misure</Link>
+            </p>
           )}
           {carico?.condizioneRiga && <p className="mt-2 text-body-sm text-muted leading-relaxed">{carico.condizioneRiga}</p>}
         </Card>

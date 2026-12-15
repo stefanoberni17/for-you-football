@@ -1,9 +1,9 @@
 # Schede esercizi: Forza parte alta
 
-Generato da `scripts/build-schede-md.py` da `docs/training-catalogo-v2.json`. 46 schede su 46 esercizi attivi del gruppo.
+Generato da `scripts/build-schede-md.py` da `docs/training-catalogo-v2.json`. 47 schede su 47 esercizi attivi del gruppo.
 Per correggere: scrivi qui sotto nella PR o in chat il nome dell'esercizio e la riga da cambiare; il JSON lo aggiorno io.
 
-## forza-parte-alta (46)
+## forza-parte-alta (47)
 
 ### Knee Raises on Dip Bars
 `fpa-knee-raises-con-barra-dip` · bilaterale · reps · sbarra · senza video
@@ -555,7 +555,7 @@ Per correggere: scrivi qui sotto nella PR o in chat il nome dell'esercizio e la 
 **Sicurezza:** Fastidio alla spalla o alla schiena: riduci il carico o l'escursione.
 
 ### Kettlebell Bent-Over Row with Rotation
-`fpa-kettlebell-bent-over-row-with-rotation` · per lato · reps · kettlebell · [video](https://youtu.be/52rtCEWNbPc)
+`fpa-kettlebell-bent-over-row-with-rotation` · per lato · reps · kettlebell · [video](https://youtube.com/shorts/31nX6RPOAA4)
 
 **Esecuzione**
 1. In piedi, kettlebell in una mano, ginocchia piegate e busto inclinato in avanti con la schiena neutra, mano libera appoggiata sulla coscia o libera.
@@ -651,3 +651,17 @@ Per correggere: scrivi qui sotto nella PR o in chat il nome dell'esercizio e la 
 **Più facile:** Rialzo più alto, piedi più larghi.
 **Più difficile:** Rialzo più basso, fino a terra (One-Arm Push-Up).
 **Sicurezza:** Rialzo stabile. Fastidio al polso o al gomito: fermati.
+
+### FYF Kettlebell Push-Up
+`fpa-piegamenti-fyf-kettlebell` · per lato · reps · kettlebell · [video](https://youtube.com/shorts/Y3escO8keAg)
+
+**Esecuzione**
+1. Una mano sul kettlebell, l'altra a terra. Le mani non sono sulla stessa linea: quella sul kettlebell più avanti, verso la testa, l'altra più indietro, verso il bacino.
+2. Gambe larghe, con il piede dal lato della mano a terra più avanti.
+3. Scendi: il corpo ruota, un movimento naturale con una torsione. Poi risali spingendo.
+4. Alleggerisci la mano a terra: solo le dita, quanto basta per restare in equilibrio. Fai le ripetizioni, poi cambia lato.
+
+**Errori comuni:** Mani sulla stessa linea: il corpo non ruota e diventa un piegamento normale. Caricare la mano a terra invece del braccio sul kettlebell. Bacino che cede mentre scendi.
+**Più facile:** Mano a terra appoggiata tutta, o meno profondità.
+**Più difficile:** Più lento in discesa, o mano a terra solo con la punta delle dita.
+**Sicurezza:** Kettlebell stabile e appoggiato bene, maniglia dritta. Fastidio al polso o alla spalla: fermati.

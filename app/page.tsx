@@ -26,6 +26,7 @@ import { useCheckin } from '@/components/CheckinContext';
 import type { PropostaSettimana } from '@/lib/settimanaCalendario';
 import SettimanaVista, { GiornoSegno, riassuntoSettimana, type GiornoSettimana, type StatoSedutaVista } from '@/components/SettimanaVista';
 import PushPermission from '@/components/PushPermission';
+import { BattitoRiquadro } from '@/components/BattitoCard';
 import EsercizioSettimanaCard from '@/components/EsercizioSettimanaCard';
 import PrePartitaCard from '@/components/PrePartitaCard';
 import InstallBanner from '@/components/InstallBanner';
@@ -591,6 +592,8 @@ export default function HomePage() {
           valore={actionsTotal > 0 ? <>{actionsTodayCount}<span className="text-body text-muted">/{actionsTotal}</span></> : <span className="text-body-sm font-semibold text-forest-300">Scegli</span>} />
       )}
       <EsercizioSettimanaCard variante="riquadro" />
+      {/* Il battito (15/12, Ste: «lo metterei nella home con un quadratino nuovo») */}
+      {!primiGiorni && <BattitoRiquadro />}
       {riquadroSettimana}
     </GrigliaRiquadri>
   );

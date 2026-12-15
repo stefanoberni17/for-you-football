@@ -4,6 +4,7 @@
  * l'allenamento nell'app. Solo letture, tutto fail-soft: se una tabella manca o Supabase non
  * risponde, il Coach lavora senza.
  */
+import { FILTRO_CHECKIN_FATTO } from '@/lib/checkinRighe';
 import { calendarioDellaSettimana } from '@/lib/settimanaServer';
 import { createClient } from '@supabase/supabase-js';
 import { loadResoconti } from './trainingResocontoServer';
@@ -61,7 +62,7 @@ export async function loadIncroci(userId: string, opts: { campo?: boolean; oggi?
     const da = addDays(oggi, -(INCROCI_FINESTRA_GIORNI - 1));
     const campo = opts.campo ?? await hasTrainingAccess(userId);
     const [{ data: checkins }, { data: progress }, { data: attive }, { data: tick }, feedback, carico] = await Promise.all([
-      supabaseAdmin.from('daily_checkin').select('date, physical_state, sleep_hours, recovery_quality, mental_state').eq('user_id', userId).gte('date', da),
+      supabaseAdmin.from('daily_checkin').select('date, physical_state, sleep_hours, recovery_quality, mental_state').eq('user_id', userId).or(FILTRO_CHECKIN_FATTO).gte('date', da),
       supabaseAdmin.from('user_day_progress').select('completed, completed_at, created_at').eq('user_id', userId),
       supabaseAdmin.from('user_actions').select('id').eq('user_id', userId).is('archived_at', null),
       supabaseAdmin.from('user_action_completions').select('date').eq('user_id', userId).gte('date', da),

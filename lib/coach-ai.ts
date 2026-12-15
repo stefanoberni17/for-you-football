@@ -1,4 +1,6 @@
 import { loadSesso } from './sessoServer';
+import { FILTRO_CHECKIN_FATTO } from '@/lib/checkinRighe';
+import { andamentoMattini, battitoPerCoach, misureDaRighe, type RigaBattito } from '@/lib/battito';
 import { sessoPerCoach } from './sesso';
 import { calendarioDellaSettimana } from '@/lib/settimanaServer';
 import Anthropic from '@anthropic-ai/sdk';
@@ -940,6 +942,27 @@ async function loadSettimanaInCorso(userId: string, week: number): Promise<strin
   }
 }
 
+/**
+ * La variabilità del battito al mattino per il Coach (15/12, Ste: «la hrv è anche un indice per la fatica»):
+ * le misure del mattino degli ultimi 45 giorni (anche le righe con il solo battito) → `battitoPerCoach`.
+ * Fail-soft: '' se le colonne mancano o la lettura fallisce.
+ */
+async function loadBattitoPerCoach(userId: string, oggi: string): Promise<string> {
+  try {
+    const { data, error } = await supabaseAdmin
+      .from('daily_checkin')
+      .select('date, battito_bpm, battito_rmssd, battito_qualita, battito_ora')
+      .eq('user_id', userId)
+      .gte('date', daysAgoItaly(45))
+      .not('battito_bpm', 'is', null)
+      .order('date', { ascending: true });
+    if (error || !data?.length) return '';
+    return battitoPerCoach(andamentoMattini(misureDaRighe(data as RigaBattito[]), oggi)) ?? '';
+  } catch {
+    return '';
+  }
+}
+
 export async function buildUserContext(userId: string): Promise<string> {
   // Tutte le letture che non dipendono l'una dall'altra partono insieme (review 25/9:
   // prima erano ~10 query in fila, con il profilo letto tre volte lungo la richiesta).
@@ -1002,12 +1025,14 @@ export async function buildUserContext(userId: string): Promise<string> {
       .from('daily_checkin')
       .select('physical_state, sleep_hours, recovery_quality, mental_state')
       .eq('user_id', userId)
+      .or(FILTRO_CHECKIN_FATTO)
       .eq('date', todayStr)
       .maybeSingle(),
     supabaseAdmin
       .from('daily_checkin')
       .select('physical_state, sleep_hours, recovery_quality, mental_state')
       .eq('user_id', userId)
+      .or(FILTRO_CHECKIN_FATTO)
       .gte('date', sevenDaysAgo)
       .order('date', { ascending: false }),
     // "Le tue azioni durante il giorno"
@@ -1024,7 +1049,7 @@ export async function buildUserContext(userId: string): Promise<string> {
 
   // Calendario settimanale (dipende da current_week: parte dopo il profilo); insieme il Campo e
   // gli incroci della Carta (29/9: prima il Coach non sapeva niente dell'allenamento nell'app)
-  const [{ data: calendar }, campoBlock, incrociRighe, risposteChiaveRows, versioniPrecedenti, settimanaRaw, esercizio] = await Promise.all([
+  const [{ data: calendar }, campoBlock, incrociRighe, risposteChiaveRows, versioniPrecedenti, settimanaRaw, esercizio, battitoBlock] = await Promise.all([
     // La settimana di calendario confermata dal ragazzo (10/11): prima il numero della settimana del percorso, che a
     // metà settimana, passato il Gate, non trovava più i giorni salvati
     calendarioDellaSettimana(userId).then((c) => ({ data: c.confermata ? c : null })),
@@ -1040,6 +1065,8 @@ export async function buildUserContext(userId: string): Promise<string> {
     loadSettimanaInCorso(userId, currentWeek),
     // L'esercizio della settimana (31/10): il testo che vede in home e quanti giorni ha spuntato «Fatto oggi»
     loadEsercizio(userId).catch(() => null),
+    // La variabilità del battito al mattino (15/12): l'andamento in parole, senza numeri
+    loadBattitoPerCoach(userId, todayStr),
   ]);
   const settimanaBlock = sanitizeUntrustedText(settimanaRaw)
     + (esercizio ? esercizioPerCoach({ week: esercizio.week, testo: esercizio.testo, g1Fatto: !!esercizio.g1FattoIl, giorni: esercizio.giorni, fattoOggi: esercizio.fattoOggi }) : '');
@@ -1202,7 +1229,7 @@ ${todayCheckin ? `**OGGI:**
 - Sonno: ${todayCheckin.sleep_hours !== null ? `${todayCheckin.sleep_hours}h` : 'non registrato'}
 - Recupero muscolare: ${todayCheckin.recovery_quality !== null ? `${todayCheckin.recovery_quality}/10` : 'non registrato'}
 - Stato mentale: ${todayCheckin.mental_state !== null ? `${todayCheckin.mental_state}/10` : 'non registrato'}` : 'Nessun check-in registrato oggi.'}
-${weekCheckinSummary}${incrociTesto(incrociRighe)}
+${weekCheckinSummary}${incrociTesto(incrociRighe)}${battitoBlock}
 ${weeklyActionsSummary}${campoBlock}
 
 ## Riflessioni dal campo

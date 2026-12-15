@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { FILTRO_CHECKIN_FATTO } from '@/lib/checkinRighe';
 import { createClient } from '@supabase/supabase-js';
 import { getAuthUser } from '@/lib/auth';
 import { daysAgoItaly } from '@/lib/dateItaly';
@@ -25,12 +26,15 @@ export async function GET(request: NextRequest) {
     const fromDate = daysAgoItaly(days);
 
     // `*`: così `presence_yesterday` (migration 029) arriva quando c'è, senza rompere prima
-    const { data, error } = await supabaseAdmin
+    // Le righe con il solo battito (misurato fuori dal check-in, 15/12) arrivano solo con `conBattito=1`:
+    // chi legge i check-in (statistiche, stato recente, recupero del Corpo) non le conta.
+    let q = supabaseAdmin
       .from('daily_checkin')
       .select('*')
       .eq('user_id', userId)
-      .gte('date', fromDate)
-      .order('date', { ascending: true });
+      .gte('date', fromDate);
+    if (searchParams.get('conBattito') !== '1') q = q.or(FILTRO_CHECKIN_FATTO);
+    const { data, error } = await q.order('date', { ascending: true });
 
     if (error) throw error;
 

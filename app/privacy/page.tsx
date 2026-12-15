@@ -81,7 +81,9 @@ export default function PrivacyPage() {
               il calendario di allenamenti e partite, il mantra che scegli, le pratiche fatte.
             </Voce>
             <Voce title="Dati sulla salute (con il tuo consenso esplicito)">
-              Il check-in del mattino (come stai, ore di sonno, recupero, lucidità, presenza), i dolori o fastidi che segnali, dove senti un esercizio,
+              Il check-in del mattino (come stai, ore di sonno, recupero, lucidità, presenza; il battito e la sua variabilità se scegli di misurarli
+              con il dito sulla fotocamera: le immagini restano sul telefono, che calcola i numeri, e al server arrivano solo battito, variabilità e qualità della misura),
+              i dolori o fastidi che segnali, dove senti un esercizio,
               i risultati dei test fisici, le serie fatte e quanto sono state dure, il peso corporeo se lo inserisci. Sono «dati relativi alla salute»
               per il GDPR (art. 9): li salviamo solo con un consenso a parte che chiediamo in registrazione o al primo check-in, e servono soltanto
               a regolare percorso e allenamento. Mai pubblicità, mai vendita, mai condivisione con società sportive o terzi.

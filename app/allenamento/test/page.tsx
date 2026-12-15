@@ -2,10 +2,11 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { authFetch } from '@/lib/authFetch';
 import { useWakeLock } from '@/lib/useWakeLock';
-import { AlertTriangle, Check, ChevronDown, ChevronRight, Lock, Plus, Timer, TrendingUp } from 'lucide-react';
+import { AlertTriangle, Check, ChevronDown, ChevronRight, Lock, Plus, Timer, TrendingUp, Video } from 'lucide-react';
 import { DAY_NAMES } from '@/lib/constants';
 import { gruppoLontano } from '@/lib/trainingRitest';
 import TestIstruzioni from '@/components/TestIstruzioni';
@@ -356,6 +357,16 @@ export default function BatteriaTest() {
           </Card>
         )}
         <p className="mb-5 px-1 text-body-sm text-muted">Uno alla volta, anche in giorni diversi.</p>
+
+        {/* I test dal video (14/12): drop jump, pogo, una gamba, equilibrio, caviglia */}
+        <Link href="/allenamento/test/video" className="mb-6 flex min-h-[56px] items-center gap-3 rounded-[20px] bg-surface px-4 py-3">
+          <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-2 text-forest-400"><Video size={22} /></span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-body font-semibold text-app">Test dal video</span>
+            <span className="block text-caption text-muted">Salti, equilibrio e caviglia misurati dal telefono</span>
+          </span>
+          <ChevronRight size={18} className="text-muted shrink-0" aria-hidden />
+        </Link>
 
         {/* I test per i suoi obiettivi (11/11): i primi da fare; gli altri restano tutti sotto */}
         {perObiettivi.length > 0 && (

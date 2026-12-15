@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { FILTRO_CHECKIN_FATTO } from '@/lib/checkinRighe';
 import { createClient } from '@supabase/supabase-js';
 import { getAuthUser } from '@/lib/auth';
 import { dateItaly, todayItaly } from '@/lib/dateItaly';
@@ -43,7 +44,7 @@ export async function GET(request: NextRequest) {
     const inizio = primo ? dateItaly(primo) : null;
 
     const [{ data: checkins }, { data: resets }, { data: attive }, { data: tick }] = await Promise.all([
-      inizio ? supabaseAdmin.from('daily_checkin').select('*').eq('user_id', userId).gte('date', inizio).order('date', { ascending: true }) : Promise.resolve({ data: [] }),
+      inizio ? supabaseAdmin.from('daily_checkin').select('*').eq('user_id', userId).or(FILTRO_CHECKIN_FATTO).gte('date', inizio).order('date', { ascending: true }) : Promise.resolve({ data: [] }),
       inizio ? supabaseAdmin.from('onboarding_events').select('occurred_at').eq('user_id', userId).eq('event', 'reset_completed').gte('occurred_at', `${inizio}T00:00:00Z`) : Promise.resolve({ data: [] }),
       supabaseAdmin.from('user_actions').select('id', { count: 'exact', head: false }).eq('user_id', userId).is('archived_at', null),
       inizio ? supabaseAdmin.from('user_action_completions').select('date').eq('user_id', userId).gte('date', inizio) : Promise.resolve({ data: [] }),

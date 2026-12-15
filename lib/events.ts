@@ -11,6 +11,7 @@ import { createClient } from '@supabase/supabase-js';
 export const SERVER_EVENTS = [
   'signup_completed',
   'checkin_saved',
+  'battito_misurato',         // check-in (13/12): battito dal dito salvato con il check-in (meta.qualita)
   'day_completed',
   'gate_completed',
   'coach_message_sent',

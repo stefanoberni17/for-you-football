@@ -2,6 +2,187 @@
 
 Storico datato delle modifiche, spostato qui da `CLAUDE.md` il 25/9/2026 (review esterna: "changelog e architettura mescolati"). `CLAUDE.md` descrive com'è fatta l'app; qui c'è come ci si è arrivati. Le voci nuove vanno in cima, con la data e il numero di PR.
 
+## 2026-12-15 — La variabilità del mattino al Coach e nel Corpo (PR #196)
+
+Ste: «la hrv è anche un indice per la fatica… dovremmo usarlo per quello»; sul piano: «per ora sì, il cambio del piano vediamo come farlo dopo».
+- `andamentoMattini` in `lib/battito.ts`: ogni mattina contro le mattine prima (il suo solito, alla stessa ora), quante mattine di fila sotto il solito. `misureDaRighe` spostata da `components/BattitoCard.tsx` a `lib/battito.ts` (serve anche al server).
+- Coach: blocco «Variabilità del battito al mattino» nel contesto, senza numeri, con l'istruzione di non allarmare e di chiedere come dorme e come si sente solo se è sotto da 2 o più mattine e lui parla di stanchezza (`battitoPerCoach`, `loadBattitoPerCoach`).
+- Corpo › Stats: una riga nella card Recupero (`fraseMattiniCorpo`) con il link alle misure.
+- Il planner non la usa: si decide dopo il confronto con un orologio o una fascia.
+- Test in `tests/battitoOrario.test.ts`.
+
+## 2026-12-15 — Il battito alla stessa ora, mattino e sera (PR #196)
+
+Ste: «in teoria non abbiamo tutto per usarlo, dovremmo fare in modo che gli utenti lo facciano allo stesso orario ogni mattina (e se vogliono anche alla sera) quando si mette quanto dormito».
+- Migration 045 (applicata il 15/12): `battito_ora` per la misura del mattino, `battito_sera_bpm/_rmssd/_qualita/_ora` per la sera.
+- Dalle 13 ora italiana la misura è della sera (`momentoDi` in `lib/battito.ts`, la decide il server), in colonne sue: non entra nel confronto del mattino. Il riquadro in Home dalle 13 mostra la sera, la card di I tuoi dati tutte e due.
+- Nel check-in il battito sta in cima («prima degli altri») e solo al mattino.
+- La frase dell'andamento confronta solo le mattine vicine all'orario solito (`fraseMisura`: mediana delle ultime mattine, dalla quinta; oltre 90' di scarto la mattina esce dalla base e la frase dice «Misurata alle 11:05, di solito verso le 7:30: oggi il confronto vale meno»).
+- La card dice «Di solito misuri verso le…» e invita a mettere una sveglia o un promemoria sul telefono. Niente notifica all'ora scelta: i cron di Vercel partono a un'ora fissa per tutti.
+- Test in `tests/battitoOrario.test.ts`.
+
+## 2026-12-15 — «Respiro e cuore» (PR #196)
+
+Ste: «come il respiro modifica anche il battito e la variabilità… un effetto wow»; «facciamo solo 1 per ora; mettiamo come esempio che controllando respiro e pensieri si controlla anche il battito in maniera indiretta».
+- Niente ansia (Ste, 15/12): «è solo un esempio», «non c'è un numero giusto», l'avviso che non è uno strumento medico, non fa diagnosi e non sostituisce nessun controllo (`AVVISO_NON_MEDICO`, anche nella card e nel foglio del battito); il battito medio diverso tra i due respiri detto come normale; la variabilità del mattino come andamento del recupero; tolto «quando stai covando qualcosa» dalla frase dell'andamento.
+- Pagina `/esperimenti/respiro-cuore`: due misure con il dito sulla fotocamera dietro che si fanno anche separate, in qualunque ordine (Ste: «li terrei staccati i 2 tipi di respiro… che si possono anche fare separati»): 1' di respiro normale e 1'30" con il respiro del Reset (4" naso, 6" bocca) con il cerchio da seguire, ognuna con il suo risultato e il suo grafico; con tutte e due il confronto (battito, variabilità, quanto sale e scende il battito a ogni respiro) e due grafici sulla stessa scala con le fasce degli inspiri, poi la spiegazione. Niente si salva.
+- Entrate: Palestra › Mente («Prova sul tuo corpo») e la card del battito in I tuoi dati. Calcoli in `lib/respiroCuore.ts` con 5 test.
+
+## 2026-12-15 — Il battito fuori dal check-in (PR #196)
+
+Ste: «non lo vedo attivo nel check-in» (era solo sul Preview), «aggiungilo fuori check in», «lo metterei nella home con un quadratino nuovo», «dovrebbe essere una respirazione naturale non forzata vero?».
+- Riquadro «Battito» in Home (bpm di oggi o «Misura»), card in cima a I tuoi dati con le ultime misure, riga «Misura il battito» nel Profilo (`components/BattitoCard.tsx`).
+- Il foglio dice di respirare normale (non contare, non rallentare, non trattenere), al mattino, fermo, sempre nello stesso momento e prima del Reset; anche la riga del check-in dice «respiro normale».
+- `PATCH /api/checkin { battito }`: aggiorna la riga di oggi o ne crea una con il solo battito, che non conta come check-in (`lib/checkinRighe.ts`, filtro nelle letture di Coach, Corpo, Carta e storico); il foglio del mattino si apre lo stesso con il battito già misurato.
+
+## 2026-12-15 — Test dal video: pogo e caviglia dopo la prima prova di Ste (PR #196)
+
+Ste: «pogo e drop funzionano mi sa. Test della caviglia non funziona bene e anche l'inquadratura è difficile da trovare».
+- **Pogo:** la tenuta confronta gli ultimi tre saltelli con i tre migliori di fila (prima con i primi tre, e usciva «dagli ultimi ai primi l'RSI sale del 50 %»: nei primi si prende il ritmo); il primo saltello, che parte da fermo, non entra nella piega del ginocchio; numeri con la virgola.
+- **Caviglia, a punti** (dal video di Ste, IMG_1879: telefono a terra a mezzo metro, testa e piede dietro fuori): MediaPipe è fatto per il corpo intero e sul primo piano delle gambe sbagliava (la tibia saltava da −27° a 41° tra un fotogramma e l'altro, il tallone sempre «su»). Ora niente analisi automatica né guida a voce: si gira con la fotocamera del telefono, vicino, e si toccano quattro punti sul fotogramma con il ginocchio più avanti e il tallone giù (tallone, punta, osso della caviglia, ginocchio). L'angolo della tibia è misurato dal pavimento tra tallone e punta, così un telefono storto non conta (`angoloDaPunti`). Sul video di Ste: 41° (46° rispetto al bordo dell'immagine, telefono storto di 5°). Lo stesso componente (`PuntiSulFotogramma`, con «Togli l'ultimo» e il riquadro che scorre sopra la barra in basso) tocca i cinesini della corsa. Tolta l'inquadratura delle «sole gambe» provata la mattina.
+- **«Registra con l'app» anche per caviglia e tenute** (Ste: «perché non mi dà più registra con app?»): torna la registrazione dell'app con il conto alla rovescia e «Ferma e analizza», senza la guida a voce (da vicino, o in orizzontale, non vede il corpo intero); la fotocamera del telefono resta sotto, «Oppure con la fotocamera del telefono». La corsa resta solo con la fotocamera del telefono (orizzontale, 0,5×, 60 o Rallentatore).
+- **Caviglia di nuovo automatica, dal ginocchio al muro** (Ste: «non funziona, devi fare tutto manualmente… voglio che sia automatico», poi «devi prendere il fotogramma dove il ginocchio appoggia al muro e calcolare da lì»): l'app cerca i momenti in cui la tibia sta ferma più avanti (il ginocchio al muro, con la sosta di 2 secondi dei passi) e misura lì, con il modello grande; niente più «ripetizioni» da un fotogramma solo (i 142° e i 9° dello screenshot di Ste) né il controllo del tallone che le scartava tutte. Mostra il fotogramma misurato con i punti; «Sistemali» per trascinarli solo se sono sbagliati. Sul video di Ste girato da vicino: 35°, ginocchio al muro tra 7,8 e 8,8 secondi (il modello normale dava 13°). Il telefono può restare vicino come nel suo video, purché ginocchio e piede davanti siano dentro.
+- **Caviglia, dopo la seconda prova di Ste** («nel video a sx dove ho spostato inquadratura dall'altro lato ha fatto casino… deve trovare il fotogramma dove è più indietro il piede, il tallone a terra e ginocchio al muro… non deve basarsi su tallone e punta, il piano del pavimento come asse orizzontale»): girato dall'altro lato la gamba dietro esce dall'inquadratura e il riconoscimento le metteva la caviglia fuori dall'immagine, che passava per la gamba davanti (riprodotto specchiando IMG_1879: niente misura); ora i punti fuori dall'immagine non contano e la gamba davanti è quella con il piede più avanti (specchiato: 37° nel browser). Torna il tallone, ma dalla sua posizione solita nel video e non dal punto più basso: vince la volta con il tallone giù e la tibia più avanti. L'angolo è dalla verticale dell'immagine (il pavimento con il telefono a terra), non più da tallone e punta; a mano si spostano solo caviglia e ginocchio, trascinando con la lente ingrandita e la linea tratteggiata del pavimento.
+
+## 2026-12-14 (sera) — Le tenute dal video: «fatto bene?» (PR #196)
+
+Ste: «il 6 teniamolo per ultimo… potremmo usarlo per esercizi che devono andare a tempo, o tenute, o isometrie».
+- **Plank, wall sit, affondo isometrico** (per gamba) in `/allenamento/test/video`, gruppo «Tenute: fatto bene?». Si fa partire il video con la fotocamera del telefono, si tiene più che si può, si ferma il video: il tempo lo conta l'analisi.
+- `lib/tenuteVideo.ts`: per ogni fotogramma se la posizione è giusta e la misura chiave (plank: il bacino rispetto alla linea spalla-caviglia; wall sit e affondo: l'angolo del ginocchio). Comincia quando sei giù e fermo, finisce quando esci di posizione o la misura si sposta oltre la tolleranza da come avevi cominciato (plank 10°, ginocchio 15°), e dice perché («il bacino è sceso», «ti sei alzato», «la schiena si è staccata dal muro»).
+- Si salvano nei test del Campo con lo stesso protocollo (`test-core`, `t2-wall-sit`, `t2-affondo-iso-dx/sx`), come l'equilibrio: contano per livelli e Carta come quelli col cronometro.
+- L'elenco dei test dal video ora è a gruppi: Salti, Equilibrio e caviglia, Corsa, Tenute.
+- Provato su pose finte (5 test); manca la prova su un video vero.
+
+## 2026-12-14 (sera) — La corsa dal video (PR #196)
+
+Ste: «su quelli di corsa lo farei per analizzare l'accelerazione e la velocità». Due test nuovi in `/allenamento/test/video`.
+- **Accelerazione sui 10 metri** e **velocità lanciata** (10 m dopo 20 di rincorsa). Telefono fermo di lato, in orizzontale, davanti al cinesino dei 5 m a 8-10 m dalla linea; tre cinesini piatti a 0, 5 e 10 m. Si gira con la fotocamera del telefono (anche 0,5×, 60 o Rallentatore), poi si toccano i tre cinesini sul fotogramma.
+- `lib/corsaVideo.ts`: il bacino seguito e trasformato in metri tra i cinesini, i passaggi letti tra un fotogramma e l'altro; il primo movimento dalla curva della partenza (Samozino), tempi a 5 e 10 m da lì (non confrontabili con le fotocellule); la lanciata con tempo e velocità media; con tutte e due il profilo forza-velocità stimato (forza e potenza per kg). Salvati come `video:accelerazione` (secondi) e `video:lanciata` (km/h), fuori da rombo e planner come gli altri.
+- `analizzaCorsaVideo`: una lettura veloce del video per trovare la corsa, poi solo quel tratto con il modello grande a risoluzione piena (la persona è lontana).
+- Provato con un video finto costruito dal video di lato di Ste fatto scorrere sulla curva di una partenza vera: tempi giusti entro 5 millesimi a 30 e 60 fotogrammi. Manca la prova su una corsa vera.
+
+## 2026-12-14 (pomeriggio) — I test dal video nel Corpo (PR #196)
+
+- **`/allenamento/test/video`** (Ste: «andiamo avanti con tutto»; link «Test dal video» nella pagina Test del Corpo): sei test, ognuno con il disegno di dove mettere il telefono (a terra, di lato o di fronte, a che distanza), i passi, «Registra con l'app» o «Scegli un video dalla galleria» (con il Rallentatore per drop jump e pogo), l'analisi sul telefono, il numero con come leggerlo, le righe, il movimento nel dettaglio richiudibile, «Salva il risultato», le volte prima, destra contro sinistra. Il video resta sul telefono.
+  - Drop jump (RSI), pogo (RSI medio), salto su una gamba (cm, per lato), atterraggio su una gamba (oscillazione, per lato): righe `video:<test>[-dx|-sx]`, livello `video`, fuori da rombo, livelli e planner finché Ste non decide le soglie. Il dettaglio dell'analisi in `training_test_results.dettaglio` (al massimo 8000 caratteri, niente punti della posa).
+  - **Equilibrio a occhi chiusi, 60 secondi** (Ste: «vedere quanto movimento di compensazione viene fatto»; `lib/equilibrioVideo.ts`): secondi prima del primo appoggio, appoggi, braccia che compensano, busto che si piega, oscillazione del bacino. Si salva nel test che c'era già (`test-fascia-eq-dx/sx`, i secondi) con il dettaglio.
+  - **Mobilità della caviglia, di lato** (Ste: «ripresa laterale facendo il test di mobilità per la caviglia»; `lib/cavigliaVideo.ts`): il ginocchio al muro, l'angolo della tibia nel punto più avanti di ogni ripetizione, con il tallone a terra (le ripetizioni con il tallone su non contano).
+  - **Pogo: rigidità ed elasticità** (Ste: «pogo farei anche elasticità, quindi non solo stiffness»; `lib/pogoVideo.ts`): rigidità di Dalleau dai tempi (kN/m con il peso del setup, o per kg), RSI medio, contatti sotto 250 ms, tenuta dagli ultimi saltelli ai primi, piega del ginocchio nel contatto (di lato).
+- **Registrare facile** (`components/RegistraVideo.tsx`, la registrazione della pagina di prova spostata in un componente): prima di partire e durante il conto alla rovescia l'anteprima controlla il corpo ogni 0,6 s (`posaDalVivo`, `controlloInquadratura`) e dice cosa sistemare: «I piedi escono in basso», «Sei lontano», «Girati di lato», «Pronto: ti vedo tutto, di lato». Si ferma da sola (15 secondi per i salti, 70 per l'equilibrio, 25 per la caviglia).
+- **La guida a voce** (Ste: «uno mentre posiziona il telefono non guarda lo schermo, quindi non capisce se sei lontano, girati ecc.»): «Avvia, ti guido a voce» sblocca suono e voce (iPhone vuole un tocco), poi la voce dice cosa sistemare dal punto di vista di chi è lontano («I piedi escono. Fai un passo indietro.», «Esci dall'inquadratura. Spostati alla tua sinistra.», «Girati di lato.»), solo se il controllo lo vede due volte di fila e ripetendolo ogni 4,5 secondi; quando ti vede bene due bip, la luce del flash accesa (la fotocamera dietro guarda chi fa il test) e «Ti vedo. Resta lì.»; dopo 2 secondi buoni «Perfetto. Parto tra 5.», il conto alla rovescia, «Via.», e alla fine «Fatto. Puoi tornare al telefono.». Dopo 90 secondi senza vederlo si ferma; se il controllo non risponde parte lo stesso dopo 12. La soglia di «Sei lontano» scende al 25 % dell'altezza dell'immagine (nei video del 13/12 l'analisi andava già al 24 %). Provato nel browser del server con la fotocamera finta: con un fotogramma fermo di IMG_1822 parte da solo in 3 secondi.
+- **`lib/analisiVideoClient.ts`**: l'analisi dei salti (lettura veloce, rilettura con il modello grande, tempi al vero) tolta dalla pagina di prova e condivisa; equilibrio e caviglia con una lettura sola a 10-15 fotogrammi al secondo e il video al doppio (`fpsMax`, `velocita` in `tracciaVideo`).
+- `GET /api/training/test?video=1` (i propri risultati dal video), lo storico del Campo che li chiama per nome («Mobilità della caviglia (dal video, destra)»).
+- Provato nel browser del server con i video di Ste convertiti in H.264: IMG_1822 (drop jump) RSI 1,82, 0,23 s a terra, 42 cm (dal suo iPhone 1,70 / 0,237 / 40), 4' 21" di analisi senza GPU; caviglia ed equilibrio girano dall'inizio alla fine su video di salti (senza video veri di quei test i numeri non dicono niente). 8 test nuovi in `tests/testVideo.test.ts`.
+- **Spazio per i salti** (Ste: «nei salti di fronte dalla partenza uno cade in avanti e salta in alto, quindi prende più inquadratura»): nei test di salto il controllo vuole spazio libero sopra la testa e sotto i piedi nella posizione di partenza (drop jump 0,3 e 0,25 altezze del corpo, atterraggio 0,2 e 0,25, salto su una gamba 0,25 e 0,1, pogo 0,15 e 0,05); se manca la voce dice «Per il salto serve più spazio. Fai un passo indietro.» Il drop jump di Ste (IMG_1822) partiva con 0,62 sopra e 0,88 sotto.
+
+## 2026-12-14 — Il movimento nei test di salto (PR #196)
+
+- **`lib/movimentoSalti.ts`** (Ste: «analizzare il movimento del ginocchio, oscillazione delle braccia per spingere su»): sui salti trovati da `analizzaTest`, di lato piega di ginocchio e anca, busto, braccia (dietro la spalla, allo stacco, quando passano le spalle davanti al corpo), ginocchio all'atterraggio; di fronte il ginocchio verso l'interno o l'esterno per gamba (destra e sinistra dalla posizione nell'immagine, su una gamba solo quella d'appoggio, trovata da sola); braccia e discesa del bacino in tutte e due. Di tre quarti niente angoli. Solo numeri nella pagina di prova (card «Il movimento», righe «Movimento ·» in «Copia i numeri»), niente consigli finché non ci sono le soglie. 5 test in `tests/movimentoSalti.test.ts`.
+- Provato sui video di Ste del 13/12 (13 video più IMG_1822), controllando lo scheletro disegnato sui fotogrammi: la gamba d'appoggio esce giusta in tutti e quattro i video su una gamba; drop jump con il bacino che scende 0,08-0,09 gambe e le braccia sopra le spalle 0,05-0,10" prima dello stacco; nell'atterraggio su una gamba la destra va verso l'interno (+6°), la sinistra no, come la destra meno stabile già vista. Tabella in `docs/analisi-video-proposta.md`.
+- **La ricerca su app e metodi** (`docs/ricerca-atterraggio-caviglia-2026-12.md`, note in `docs/ricerca-atterraggio-caviglia-2026-12/note/`, Ste: «fai una ricerca di app che lo fanno già e trova il modo migliore»): nessuna app misura la caviglia in atterraggio da un telefono con prove pubblicate; il ginocchio sì. Proposta: dorsiflessione al muro senza video, di fronte il ginocchio come rapporto ginocchia/caviglie e variazione dal tocco, di lato scalzi con i bollini sul piede; tutto contro sé stessi, mai rischio di infortunio.
+- **I passi 1-4 della ricerca** (Ste: «vai»): rilettura dei salti con il modello grande sul fotogramma intero per ogni video scelto dal file (prova sui video di lato di Ste: tremolio della caviglia da 1,7-4,9° a 1,3-2,1°); ritaglio delle sole gambe provato e scartato (peggiora: senza busto il modello si confonde); filtro dei punti `lib/filtroPose.ts` (Butterworth a fase zero a 12 Hz, a 30 fps il tremolio scende ancora di un terzo); di fronte le coppie destra/sinistra rimesse in ordine prima del filtro; `rapporto` ginocchia/caviglie e `valgoDalTocco`. La rilettura copre anche i 0,45 s dopo l'atterraggio.
+- La seconda prova di Ste su IMG_1822 dal file: 0,237 / 0,573 / 40 cm, come la prima (0,238): stabile.
+
+## 2026-12-13 (notte) — I test di salto al rallentatore, e la ricerca sui test e la fascia (PR #196)
+
+- **Ricerca** (`docs/ricerca-test-salto-2026-12.md`, appunti in `docs/ricerca-test-salto-2026-12/note/`): drop jump e RSI, salto da fermo e pogo, una gamba e destra/sinistra, fascia e ritorno elastico, Secret of Athleticism e Weck Method, catena posteriore. Il punto per l'app: a 30 fotogrammi al secondo un fotogramma vale un sesto di un contatto da 0,2 s; le app validate riprendono a 120-240.
+- **Il rallentatore nella pagina di prova** (Ste: «riusciamo a farlo ad alto frame rate da app direttamente?»). Dal browser la fotocamera dà 30-60 fotogrammi; i 120 e i 240 solo dal Rallentatore del telefono, scelto dalla galleria. Nuova scelta «Come l'hai girato»: velocità normale, Rallentatore 120 o 240. Il fattore è rallentatore / fotogrammi letti (1 se il file arriva con i fotogrammi veri), i tempi si rimettono al vero (`alTempoVero`) e la fisica controlla: in volo il bacino cade con g, nel tempo del video con g / k² (`stimaRallentamento`); se la scelta non torna c'è l'avviso. Provato con il drop jump al rallentatore del 2024: contatto 0,31 s, 52 cm, indice 1,68 come a mano; scelto «velocità normale» dice «sembra al rallentatore, circa 4 volte». Cambia la regola dell'11/12 «solo video a velocità normale»: da provare sull'iPhone di Ste (se il browser passa il file com'è o «stirato»).
+- **«Registra qui, con la fotocamera dell'app»** (Ste: «per l'app non è meglio registrare direttamente in app?»): apre la fotocamera chiedendo più fotogrammi possibile, dice quanti ne dà davvero il telefono (e il massimo), registra e analizza. Serve a sapere sull'iPhone se registrare in app basta per i tempi a terra. Provato con la fotocamera finta di Chromium.
+- **I primi due drop jump registrati in app sull'iPhone** (720×1280; contatto 0,23 e 0,23 s, 34 e 32 cm, indice 1,48 e 1,38: la misura si ripete). Il primo sembrava 60 al secondo con tanti fotogrammi persi nell'analisi; il secondo, con il video rallentato fino a 0,07, ha mostrato che era il video: dal browser l'iPhone registra a 30 con tratti a 60 (con poca luce allunga l'esposizione). Tolti il rallentamento automatico e il conto dei decodificati di Safari (senza senso); i fotogrammi al secondo sono la mediana dei passi con «frequenza variabile» e la frequenza dei tratti veloci (`frequenza`, 3 test); nella registrazione in app si chiedono almeno 60 al secondo e si consiglia tanta luce.
+- **Conto alla rovescia nella registrazione in app** (Ste: «il timer che parte dopo 5 secondi, con il flash che dà il conteggio e l'inizio»): Avvia → 5 secondi con un lampo corto del flash e un bip a ogni secondo, lampo e bip lunghi quando parte; si ferma da sola dopo 10 secondi (chi fa il test è lontano dal telefono). Senza flash restano i bip.
+- **Terzo drop jump in app** (8,3 s, 292 fotogrammi, frequenza variabile: nel volo passi di 13-20 ms, nel contatto 33-50): contatto 0,24 s, 41 cm, indice 1,73. Sui tre: contatto 0,23-0,24 s sempre uguale, altezza 32-41 cm, indice 1,38-1,73. I tratti veloci si leggono «60» e non «67» (tolleranza del 15 % sui passi irregolari).
+- **Ste: «massimo 60 e con più luce»**, eppure il video registrato in app resta variabile. Dal browser l'iPhone non dà il Rallentatore (serve un'app nativa). Nella registrazione in app: risoluzione bassa (640×480) da provare, e i fotogrammi dell'anteprima contati per 2 secondi prima di registrare, per capire se l'irregolarità è della fotocamera o della registrazione.
+- **Quarta prova, risoluzione bassa (480×640):** 257 fotogrammi in 8,1 s, nel salto passi di 33-50 ms come in alta. Contatto 0,24 s, 37 cm, indice 1,55. Sui quattro drop jump registrati in app: contatto 0,23-0,24 s, altezza 32-41 cm (media 36), indice 1,38-1,73 (media 1,54). Conclusione: dal browser l'iPhone registra di fatto a 30 al secondo nei momenti che contano, con qualsiasi risoluzione e luce.
+- **Anteprima «regolare» a 60** (Ste): la fotocamera li dà, è la registrazione del browser a perderli. Qualità del video registrato da 8 a 2,5 Mbit/s, e «Copia i numeri» dice quanti fotogrammi al secondo dava la fotocamera durante la registrazione (contati sull'anteprima), il formato e il peso del file. Se non basta, la strada dopo è salvare i fotogrammi dell'anteprima senza la registrazione del browser.
+- **Il Rallentatore di Ste (IMG_1822, iPhone 17 Pro):** il file originale è HEVC a 10 bit in HDR (Dolby Vision), 1080p, 120 fotogrammi al secondo in tempo vero (il rallentamento è solo nei metadati di riproduzione): nel browser l'analisi non è riuscita. Ora ogni fotogramma si copia in un'immagine normale di al massimo 960 pixel prima di MediaPipe (`LATO_MAX`), e l'errore dice il motivo. Analizzato qui: contatto 0,228 s, 41 cm, indice 1,79; sfoltito a 30 al secondo contatto 0,22-0,25 s, 42-45 cm: il contatto dei drop jump registrati in app (0,23-0,24) torna, l'altezza a 30 esce fino a 4-5 cm più alta.
+- **IMG_1822 nel browser:** con la copia in un'immagine normale l'analisi sull'iPhone riesce (contatto 0,247 s, 40 cm, indice 1,62), ma Safari leggeva 266 fotogrammi su 529. Ora l'analisi scorre più lenta per i video con tanti fotogrammi al secondo (velocità 0,25 × passo × 30, minimo 0,07). Provato qui con lo stesso video convertito a 120: 528 fotogrammi su 529, contatto 0,236 s, 41 cm, indice 1,73.
+- **«Not allowed» a metà analisi** (Ste, IMG_1822 sul Preview: era tornato su un'altra app durante il minuto di analisi): con la pagina in secondo piano l'iPhone non fa ripartire il video. Ora l'analisi aspetta che la pagina torni visibile e riprende da dove era (un rifiuto con la pagina visibile si riprova fino a 20 volte), e la schermata dice di tenerla aperta.
+- **Ancora «not allowed» con la pagina aperta:** la batteria gialla nello screenshot di Ste = Risparmio energetico, in cui Safari non fa partire i video da soli (nemmeno muti). Dopo 5 rifiuti la pagina mostra «Tocca per continuare l'analisi»: il tocco fa partire il video e l'analisi va avanti da sola. Provato in Chromium con il `play` bloccato fino al primo tocco.
+- **IMG_1822 è un video normale a 120** (Ste: «non ho fatto rallentatore»): l'iPhone 17 Pro registra video normali a 120 con i tempi veri, la strada più semplice. Il browser non dice i fotogrammi al secondo e Safari riproducendo ne consegnava 60, poi 30 con il Risparmio energetico (contatto 0,21 s, 45 cm, indice 2,16: altezza gonfiata come a 30). Ora la pagina legge i fotogrammi al secondo dal file (`lib/fpsDalFile.ts`: IMG_1822 = 120, gli altri video di Ste = 30) e con più di 60 legge un fotogramma alla volta al ritmo del file; il fattore del rallentatore usa i fotogrammi del file, o il passo più corto.
+- **«Troppo lento»** (Ste: 30 % dopo 5 minuti sull'iPhone, circa 2 secondi a fotogramma saltando in un HEVC a 120): niente più lettura a passi di tutto il video. Prima la lettura veloce (30-60 su Safari), poi si rileggono al ritmo del file solo i fotogrammi attorno all'arrivo a terra, allo stacco e all'atterraggio, ±35 ms (`fotogrammiDaRileggere`, `unisciFotogrammi` in `lib/analisiSalti.ts`; test: un drop jump a 120 letto a 30 e riletto in 10-40 fotogrammi torna ai tempi veri entro 12 ms).
+- **Rilettura sistemata:** i tempi dati a MediaPipe ora crescono anche tra un'analisi e l'altra (la rilettura, e anche «Un altro video», fallivano con «timestamp mismatch»), e i fotogrammi veloci e riletti si rimettono su una griglia regolare a 120 (in mezzo la posa stimata, `BUCO_INTERPOLABILE_S` 0,1 s): mescolati e basta, l'arrivo a terra si sfasava di 20 ms. Su IMG_1822 letto 1 su 4, 2 su 5 o 1 su 2 e riletto in 15-21 fotogrammi: contatto 0,228 s, volo 0,576 s, 41 cm, uguale a 120 pieno.
+- **La rilettura nel browser ripeteva la posa di prima:** MediaPipe ammorbidisce la posa con il tempo tra un fotogramma e l'altro, e la rilettura gli dava tempi a un millesimo l'uno dall'altro. Ora riceve le distanze vere, e quando il tempo torna indietro riparte un secondo dopo; i fotogrammi riletti prendono il tempo mostrato dal browser. Nel browser simulato (Safari che consegna 2 fotogrammi su 5): 18 riletti, contatto 0,233 s, volo 0,575 s, 41 cm (a 120 pieno 0,228 / 0,576 / 41).
+- **Prima prova sull'iPhone della rilettura:** contatto 0,207 s, volo 0,616, 47 cm (vero 0,228 / 0,576 / 41): due fotogrammi riletti con la posa sbagliata, come se Safari mostrasse ancora il fotogramma vecchio, spostavano il pavimento. Ora ogni fotogramma riletto deve avere il tempo chiesto (riprova una volta, poi si scarta), con più di metà sbagliati resta la sola lettura veloce, e «Copia i numeri» dice quanti sono stati ripetuti, scartati, senza tempo. Nel browser simulato: 1 ripetuto, contatto 0,225 s, volo 0,575, 41 cm.
+- **14/12, seconda prova sull'iPhone della rilettura** (IMG_1822, con il controllo dei tempi: 0 fotogrammi segnalati sbagliati): contatto 0,211, volo 0,628, 48 cm. Confrontata con la curva di riferimento (tutti i 120 fotogrammi letti al computer), la curva di Ste coincide quasi al centesimo fuori dai salti, cioè nei fotogrammi letti riproducendo. Sbaglia di uno o due fotogrammi solo in quelli riletti saltando da un fotogramma all'altro: allo stacco avanti, all'atterraggio indietro, con Safari che dice il tempo giusto. Il controllo sul tempo non poteva vederlo. Tolta la rilettura a salti: ora il tratto attorno a ogni salto (dall'arrivo meno 0,15 s all'atterraggio più 0,1 s, `trattiDaRileggere`) si riproduce di nuovo alla velocità più bassa (0,07), partendo 0,25 s prima senza tenere quei fotogrammi perché MediaPipe ritrovi la posa (senza, la discesa dal box usciva sporca e il drop jump spariva). Nel browser simulato, con 3 fotogrammi su 5 persi: contatto 0,236, volo 0,572, 40 cm, contro 0,237 / 0,576 / 41 della lettura completa nello stesso browser. In «Copia i numeri»: quanti fotogrammi ha dato la rilettura lenta su quanti attesi, e a che passo. Da provare sull'iPhone.
+- **14/12, terza strada: i fotogrammi dal file** (Ste: «dev'essere applicabile a tutti… vediamo se riusciamo, altrimenti teniamo così»). Sull'iPhone la rilettura lenta ha dato «33 fotogrammi su 129, passo 30»: anche a un quattordicesimo della velocità Safari consegna un fotogramma su quattro (due prove: 0,234 / 0,582 e 0,213 / 0,596; vero 0,228 / 0,576). Ora i tratti attorno ai salti si leggono dal file: mp4box apre l'MP4/MOV e WebCodecs (`VideoDecoder`) decodifica ogni fotogramma con il suo tempo esatto, senza il lettore del browser (`tracciaDalFile` in `lib/tracciamentoVideo.ts`; nuova dipendenza `mp4box` 2.6.0). La rotazione scritta nel file si applica a mano (IMG_1822 è salvato 1920×1080 con −90°), il Dolby Vision 8.4 si legge come HEVC (`hvc1.2.4.L150.b0`). Se il browser non ha WebCodecs o non sa quel codec, o le misure non tornano, la pagina torna alla rilettura lenta e lo scrive in «Copia i numeri». Nel browser simulato: 125 fotogrammi su 125, contatto 0,237 e volo 0,574 (lettura completa 0,237 / 0,576); con il file salvato orizzontale e ruotato come quello dell'iPhone 0,220 / 0,587 (lettura completa dello stesso file 0,227 / 0,590). Provato sull'iPhone di Ste (IMG_1822): «dal file (avc1.640033): 130 fotogrammi su 130», contatto 0,238, volo 0,573, 40 cm, indice 1,69, come la lettura completa nel browser (0,237 / 0,576). Safari, scegliendo il video dalla galleria, lo passa già convertito in H.264 a 120 fotogrammi.
+- **Il reel con «RSI 4,52»** (Ste: «secondo te davvero è così alta?»), contato fotogramma per fotogramma (reel a 30 al secondo): contatto circa 0,20 s (0,17-0,23), volo circa 0,57 s (circa 40 cm). Altezza / contatto circa 2,0, volo / contatto circa 2,8: il 4,52 non torna con nessuna delle due formule (servirebbero 0,13 s a terra). Il volo è quasi uguale a quello di Ste in IMG_1822.
+- **Da fare:** più esercizi per la catena posteriore (in `CLAUDE.md`).
+
+## 2026-12-13 (notte) — I test di salto sui video nuovi di Ste
+
+13 video nuovi a 30 fps con il telefono a terra (salti da fermo di fronte e di lato, salti su una gamba, drop jump a
+due e a una gamba, atterraggi su una gamba, saltelli). Correzioni a `lib/analisiSalti.ts`:
+- un volo deve essere coerente con quanto sale il bacino (`coerente`): nei saltelli un errore del tracciamento dava
+  0,86" di volo, 90 cm, con il bacino salito di 12 cm;
+- fuori dal pogo un salto vola almeno 0,25" (`VOLO_MIN_SALTO_S`): i passi verso il telefono non contano;
+- le discese dal box e gli atterraggi si cercano dentro il video (non mentre si prende il telefono), la tenuta su una
+  gamba vale solo se il bacino oscilla meno del 20 % della gamba;
+- l'avviso «esci dall'inquadratura» guarda solo intorno ai salti.
+- lo stacco e l'atterraggio si cercano partendo da metà salita: nei salti su una gamba di lato (1811, 1813) il piede
+  dietro che si stacca dall'affondo faceva partire il volo 0,23" prima (59 cm invece di 28). Ora 1812 e 1813, la
+  stessa gamba sinistra di fronte e di lato, danno 27 e 28 cm.
+Controllato a occhio fotogramma per fotogramma un drop jump: contatto 0,2", come calcolato. I saltelli bassi
+(pogo, saltelli su una gamba) con il telefono a terra di fronte non si leggono ancora: il piede sale 2-3 cm.
+
+## 2026-12-13 (notte) — Il recupero del battito dalla fine dello sforzo
+
+Dalla prima prova di Ste dopo uno sforzo (iPhone, 90", 149 → 106 al minuto, rosso e verde d'accordo, 118 e 119): il
+valore a 60" restava vuoto perché mancava un punto, e i secondi contavano dall'inizio della misura, non dalla fine dello
+sforzo. Ora `/prova/battito` conta dal tocco su «Apri la fotocamera» e mostra il primo valore, quello a 1' e a 1'30";
+`battitoA` interpola tra due punti vicini (al massimo 12" di buco), `spostaPunti`.
+
+## 2026-12-13 (notte) — I test di salto dal video, pagina di prova; Kettlebell Clean e piegamenti FYF
+
+Ste: «dobbiamo fare in modo di usarli anche a 30 fps e dal basso a terra. Prova a fare un'interfaccia di prova con i
+test e il tracciamento».
+- `/prova/test-video` (non linkata, `noindex`): si sceglie il test (drop jump, salto da fermo, pogo, salto su una gamba
+  e atterraggio su una gamba con destra e sinistra), si registra o si sceglie il video, il telefono legge la posa e
+  mostra lo scheletro sul video, il grafico del piede sopra il pavimento con voli e contatti, i salti trovati (si
+  escludono con la spunta, un tocco porta al punto del video), i numeri del test, la differenza tra i lati e «Copia i
+  numeri». Il video resta sul telefono.
+- `lib/tracciamentoVideo.ts`: MediaPipe Pose Landmarker nel browser (`@mediapipe/tasks-vision` 1.2.3, motore da
+  jsDelivr, modello da Google); il video si ferma su ogni fotogramma finché la posa non è letta, così anche un telefono
+  lento non ne perde (all'inizio, a riproduzione lenta, ne perdeva metà). L'analisi dura almeno 4 volte il video.
+- `lib/analisiSalti.ts` (puro, 14 test con salti finti dai tempi noti a 30 e 60 fps): il piede più basso senza destra
+  e sinistra, il pavimento di prima (telefono a terra), stacco e atterraggio dentro i fotogrammi, filtri per chi cammina
+  verso il telefono, avvisi per pochi fotogrammi, persona che manca, uscita dall'inquadratura. Sul drop jump al
+  rallentatore di Ste (riferimento a 120 fps: contatto 0,31 s, 52 cm) sfoltito a 30 fps: contatto 0,30-0,32 s, 52-55
+  cm; nella pagina, con lo stesso video a 30 fps, 0,31 s e 52 cm.
+- Catalogo (decisioni di Ste): il Kettlebell Clean al posto del Dead Clean (stesso id, video e scheda nuovi); nuovo
+  «FYF Kettlebell Push-Up», livello A, variante avanzata dei piegamenti.
+
+## 2026-12-13 (sera) — Il battito nel check-in del mattino
+
+Provato sull'iPhone 17 Pro di Ste: il browser accende la torcia, 57 fotogrammi al secondo, tre misure tra 46 e 51 al
+minuto, uguali al polso contato nello stesso minuto (Ste è bradicardico). Correzioni dalle prove: con la torcia il
+battito può stare in un colore diverso dal rosso, quindi si leggono rosso, verde e blu e vince quello che pulsa di più
+tra i più puliti (`migliorCanale`); si legge tutta l'immagine; l'ora dei fotogrammi della fotocamera solo se scorre come
+quella del telefono; prima si sistema il dito guardando immagine e onda, poi parte la misura; si sceglie l'obiettivo.
+- `components/MisuraBattito.tsx`: la misura, condivisa tra check-in e pagina di prova.
+- Check-in: riga «Battito · facoltativo», un minuto, battito e variabilità con la frase dell'andamento contro il suo
+  solito dal 7° mattino (`andamentoVariabilita`, `fraseAndamento`). Migration 044 (`daily_checkin.battito_*`), da
+  applicare; senza, il check-in si salva senza battito.
+- Privacy: il battito tra i dati sulla salute del check-in, le immagini restano sul telefono (versione non cambiata).
+- `/prova/battito` resta per provare altri telefoni, con il segnale grezzo nei numeri copiati.
+- `/prova/battito`, modalità «Recupero dopo lo sforzo»: la misura parte da sola appena vede il dito, il battito ogni 5
+  secondi e quanto scende a 30 e 60 secondi (`battitoNelTempo`, `recuperoBattito`). Con una fotocamera finta da 150
+  a 100 al minuto: 141 → 106 misurati contro 141 → 105 veri. Migration 044 applicata.
+
+## 2026-12-13 — Analisi video: la proposta, e la pagina di prova del battito
+
+Dopo le prove dell'11-13/12 sui video di Ste (swing, clean, rematore, piegamenti, burpee, sprint, drop jump, corsa):
+- `docs/analisi-video-proposta.md`: dove usare l'analisi video (controllo dell'esecuzione dagli errori delle schede,
+  sessione di controllo del corpo per lato con la filosofia del piede, tempi dei test di corsa, salto e drop jump con
+  l'indice di forza reattiva), pacchetti e ordine di costruzione, e la ricerca sugli altri strumenti del telefono.
+  Decisioni di Ste: solo video a velocità normale, si parte dagli esercizi, il primo strumento in più è il battito al
+  mattino.
+- `docs/training-video-da-registrare.md` rifatto: 197 esercizi senza un video del canale (autore controllato su YouTube),
+  per uso nei piani veri; collegati il rematore con rotazione e i gradini 5 e 6 della scala bridge ai video di Ste.
+- **Pagina di prova del battito** (`/prova/battito`, non linkata, niente scritture): il dito sulla fotocamera e la
+  torcia, battito e variabilità (RMSSD) da `lib/battito.ts` (6 test con segnali finti a 30 e 60 fotogrammi). Provata in
+  Chromium con una fotocamera finta che batte ogni 0,8 s: 75 al minuto, variabilità zero. Da provare sull'iPhone di Ste
+  contro un orologio o una fascia.
+
 ## 2026-11-25 — Corpo: le sedute fatte restano, un test per catena
 
 Ste, 25/11: «lunedì avevo fatto l'allenamento, martedì ho rigenerato la settimana e mi ha cancellato l'allenamento

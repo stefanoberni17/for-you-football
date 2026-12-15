@@ -8,11 +8,13 @@ import type { WeekPlan } from './trainingEngine';
 import { esercizioAny } from './trainingExercise';
 import { TESTS } from './trainingCatalog';
 import { TESTS_V2 } from './trainingTestsV2';
+import { latoTesto, testDaIdSalvato } from './testVideo';
 import { durataRealeMin, giorniDiRitardo, romeDate, type CompletionRow } from './trainingLoad';
 import { nomeBloccoAtleta } from './trainingLabels';
 import { riassuntoResoconti, type Resoconto, type RiassuntoResoconti } from './trainingResoconto';
 import type { SetLogRow } from './trainingAdapt';
 import { esecuzioneSeduta, type Esecuzione } from './trainingEsecuzione';
+
 
 export interface CompletionStorico extends CompletionRow {
   note?: string | null;
@@ -57,6 +59,9 @@ export function testInfo(id: string): { nome: string; unita: string; verso: 'max
     const ex = esercizioAny(id.slice('skill:'.length));
     if (ex) return { nome: `Scala: ${ex.nome}`, unita: ex.unita === 'secondi' ? 'secondi' : 'reps', verso: 'max' };
   }
+  // Test dal video (14/12): "video:caviglia-dx" → "Mobilità della caviglia (dal video, destra)"
+  const video = testDaIdSalvato(id);
+  if (video) return { nome: `${video.test.nome} (dal video${video.lato ? `, ${latoTesto(video.lato)}` : ''})`, unita: video.test.misura.unita, verso: video.test.misura.verso };
   // Prima l'id esatto (i test per lato hanno la loro riga nel catalogo: "t2-ankle-jump-dx"), poi la base + il lato
   const esatto2 = TESTS_V2.find((t) => t.id === id);
   if (esatto2) return { nome: esatto2.nome, unita: esatto2.unita, verso: esatto2.verso };

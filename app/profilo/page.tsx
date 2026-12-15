@@ -74,6 +74,7 @@ export default function ProfiloPage() {
           <Elenco>
             <RigaElenco href="/risposte" funzione="risposte" titolo="Le tue risposte" />
             <RigaElenco href="/statistiche" funzione="dati" titolo="I tuoi dati" />
+            <RigaElenco href="/statistiche?battito=1" funzione="battito" titolo="Misura il battito" valore="1 minuto" />
           </Elenco>
 
           <TitoloGruppo grande parte="corpo" className="pt-4">Corpo</TitoloGruppo>
