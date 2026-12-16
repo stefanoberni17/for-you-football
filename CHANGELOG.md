@@ -2,6 +2,11 @@
 
 Storico datato delle modifiche, spostato qui da `CLAUDE.md` il 25/9/2026 (review esterna: "changelog e architettura mescolati"). `CLAUDE.md` descrive com'è fatta l'app; qui c'è come ci si è arrivati. Le voci nuove vanno in cima, con la data e il numero di PR.
 
+## 2026-12-16 — «Ho meno tempo» su una seduta sola (Ste, 9/11)
+
+- Nella pagina della seduta, prima di iniziare: «Hai meno tempo oggi?» Tutta · 30' · 45' · 60' (solo le durate sotto quella della seduta). Via gli esercizi facoltativi, poi i blocchi dall'ultimo (il principale e il riscaldamento della velocità restano), poi le serie in proporzione, mai sotto 1 (`lib/sedutaCorta.ts`, test in `tests/sedutaCorta.test.ts`).
+- Vale solo per oggi e solo sul telefono (`seduta.corta:<piano>#<giorno>`, tolto alla fine della seduta): il piano salvato non cambia e non conta come rigenerazione. I blocchi tolti non chiedono il giudizio a fine seduta.
+
 ## 2026-12-16 — I pesi che hai, «Non hai questo peso?» e le tre strade per i test (decisioni di Ste dell'11/11)
 
 - Setup del Corpo, «Dove e con cosa»: il manubrio, il kettlebell e il bilanciere (con tutti i dischi) più pesanti che hai, facoltativi. Migration 046 `profiles.training_pesi` (applicata il 16/12). Un esercizio che chiede di più esce con il tuo peso più alto e le ripetizioni dello stesso lavoro (`applicaPesiMax`, ultimo strato di `pianoPerLettura`, `PlanItem.peso_max`); le sedute fatte e le serie test non cambiano.

@@ -15,6 +15,7 @@ import { AlertTriangle, Calendar, CalendarClock, Check, Info, Pause, Play, Shiel
 import { useMeditation } from '@/components/MeditationContext';
 import { hasActiveAccess } from '@/lib/checkAccess';
 import { notaSpostamento, type Spostamento } from '@/lib/spostamenti';
+import { accorciaSeduta, minutiPossibili } from '@/lib/sedutaCorta';
 import { AppLoader, Badge, Button, Card, Chip, Field, RpeScale, SectionTitle, Testata, Textarea } from '@/components/ui';
 
 interface PlanItem { esercizio_id: string; serie: number; quantita: number; recupero_sec: number; schema?: string; nota?: string; carico_kg?: number; blocco_id?: string; adattamento?: 'sali' | 'scendi' | 'gradino' | 'lato' | 'leggero' | 'ripasso' | 'esecuzione' | 'dolore' | 'limitazione'; lato_extra?: 'dx' | 'sx'; facoltativo?: 'togli' | 'aggiungi'; facoltativo_motivo?: string
@@ -31,6 +32,7 @@ type Phase = 'preview' | 'playing' | 'feedback' | 'done';
  */
 const FINE_MAX_MS = 3 * 24 * 3600 * 1000;
 const fineKey = (planId: string, giorno: number) => `trainingSessionFine:${planId}#${giorno}`;
+const cortaKey = (planId: string, giorno: number) => `seduta.corta:${planId}#${giorno}`;
 interface FineSospesa { blocchiSaltati: string[]; durataSec: number | null; at: number }
 
 // Etichetta italiana del tipo di seduta (l'enum del planner non si mostra all'atleta)
@@ -56,6 +58,7 @@ export default function SessionePage() {
   const [faticaAlta, setFaticaAlta] = useState(false); // dal check-in di oggi
   const [scarico, setScarico] = useState(false); // alleggerisci: −1 serie sugli esercizi
   const [alreadyDone, setAlreadyDone] = useState(false);
+  const [minutiOggi, setMinutiOggi] = useState<number | null>(null); // «Ho meno tempo» (Ste, 9/11): solo oggi, sul telefono
   const [saltata, setSaltata] = useState(false); // passata da 2+ giorni senza farla: il calendario è andato avanti
   const [conflittoCal, setConflittoCal] = useState<string | null>(null); // M8: questa seduta non ci sta più con il calendario di adesso
   const [adattaBusy, setAdattaBusy] = useState(false);
@@ -100,6 +103,10 @@ export default function SessionePage() {
       const fatta = (data.completions || []).some((c: { session_key: string }) => Number(c.session_key.split('#')[1]) === giorno);
       setAlreadyDone(fatta);
       setSaltata(!fatta && typeof data.oggiDow === 'number' && giorno < data.oggiDow - 1);
+      // «Ho meno tempo» scelto prima: resta finché la seduta non è chiusa (così la ripresa ritrova gli stessi esercizi)
+      if (data.plan?.id) {
+        try { const m = Number(localStorage.getItem(cortaKey(data.plan.id, giorno))); setMinutiOggi(m > 0 && !fatta ? m : null); } catch { /* no-op */ }
+      }
       // Fine seduta lasciata a metà: si riapre il voto, non il player
       if (data.plan?.id && s) {
         try {
@@ -145,7 +152,7 @@ export default function SessionePage() {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ plan_id: planId, giorno, rpe: rpeSeduta ?? undefined, blocchi, note: note.trim() || undefined, durata_reale_sec: durataSec ?? undefined }),
       });
-      if (res.ok) { try { localStorage.removeItem(fineKey(planId, giorno)); } catch { /* no-op */ } }
+      if (res.ok) { try { localStorage.removeItem(fineKey(planId, giorno)); localStorage.removeItem(cortaKey(planId, giorno)); } catch { /* no-op */ } }
       setPhase('done');
     } finally { setSending(false); }
   };
@@ -181,10 +188,13 @@ export default function SessionePage() {
 
   // Player full-screen
   const storageKey = planId ? `trainingSession:${planId}#${giorno}` : undefined;
+  // «Ho meno tempo» (Ste, 9/11, lib/sedutaCorta): via i facoltativi, poi i blocchi dall'ultimo, poi le serie
+  const corta = minutiOggi ? accorciaSeduta(sessione, minutiOggi, nomeBloccoAtleta) : null;
+  const itemsBase = corta?.items ?? sessione.items;
   // Modalità scarico: −1 serie su tutto tranne gli EMOM (mai sotto 1)
   const itemsEffettivi = scarico
-    ? sessione.items.map((it) => (it.schema === 'emom' ? it : { ...it, serie: Math.max(1, it.serie - 1) }))
-    : sessione.items;
+    ? itemsBase.map((it) => (it.schema === 'emom' ? it : { ...it, serie: Math.max(1, it.serie - 1) }))
+    : itemsBase;
 
   if (phase === 'playing') {
     // Layer FISSO a schermo intero sopra la tab bar (z-[60] > z-50): niente 100vh/100dvh da azzeccare,
@@ -215,8 +225,8 @@ export default function SessionePage() {
               .catch(() => { /* fire-and-forget: la seduta non si ferma */ });
           }}
           onComplete={(esito) => {
-            setSavedProgress(null); setResume(false); setBlocchiSaltati(esito?.blocchiSaltati ?? []); setDurataSec(esito?.durataSec ?? null); setPhase('feedback');
-            if (planId) { try { localStorage.setItem(fineKey(planId, giorno), JSON.stringify({ blocchiSaltati: esito?.blocchiSaltati ?? [], durataSec: esito?.durataSec ?? null, at: Date.now() } satisfies FineSospesa)); } catch { /* no-op */ } }
+            setSavedProgress(null); setResume(false); setBlocchiSaltati([...(esito?.blocchiSaltati ?? []), ...(corta?.blocchiTolti ?? [])]); setDurataSec(esito?.durataSec ?? null); setPhase('feedback');
+            if (planId) { try { localStorage.setItem(fineKey(planId, giorno), JSON.stringify({ blocchiSaltati: [...(esito?.blocchiSaltati ?? []), ...(corta?.blocchiTolti ?? [])], durataSec: esito?.durataSec ?? null, at: Date.now() } satisfies FineSospesa)); } catch { /* no-op */ } }
           }}
           onExit={() => {
             // Il progresso resta salvato: al rientro si può riprendere da qui
@@ -311,7 +321,7 @@ export default function SessionePage() {
     && !a.test_in_seduta && !b.test_in_seduta && !a.lato_extra && !b.lato_extra && a.facoltativo === b.facoltativo
     && a.adattamento === b.adattamento && (a.nota ?? '') === (b.nota ?? '') && !isPausaTraSerie(a.esercizio_id);
   const gruppi: { id: string; nome: string; durataMin?: number; items: { it: PlanItem; i: number; serie?: number; recDopo?: number }[] }[] = [];
-  sessione.items.forEach((it, i) => {
+  itemsBase.forEach((it, i) => {
     const last = gruppi[gruppi.length - 1];
     const prima = last?.items[last.items.length - 1];
     if (last && last.id === (it.blocco_id ?? '') && prima && stessaRiga(prima.it, it)) {
@@ -345,7 +355,7 @@ export default function SessionePage() {
       <div className="max-w-md mx-auto">
         <Testata indietro={{ onClick: () => router.push('/allenamento'), label: 'Allenamento' }}
           sopra={`${DAY_NAMES[giorno]} · ${TIPO_LABEL[sessione.tipo] ?? 'Seduta'}`} titolo={sessione.titolo} className="mb-1" />
-        <p className="text-body-sm text-muted tabular-nums mb-3">~{durataLabel(sessione.durata_min)} · {righeVisibili} esercizi{sessione.apertura_min ? ` · +${sessione.apertura_min}' di apertura, se hai tempo` : ''}</p>
+        <p className="text-body-sm text-muted tabular-nums mb-3">~{durataLabel(corta?.durataMin ?? sessione.durata_min)} · {righeVisibili} esercizi{sessione.apertura_min ? ` · +${sessione.apertura_min}' di apertura, se hai tempo` : ''}</p>
         {/* 23/11: ripartenza dopo uno stop, la seduta oltre la seconda è facoltativa */}
         {sessione.facoltativa && <p className="text-body-sm text-muted leading-relaxed mb-3">Facoltativa: si riparte dopo una pausa. Falla se ti senti bene, altrimenti va bene anche saltarla.</p>}
         {!!sessione.proposte?.length && (
@@ -445,6 +455,19 @@ export default function SessionePage() {
           </Card>
         )}
 
+        {/* «Ho meno tempo» (Ste, 9/11): solo per oggi, senza rifare la settimana */}
+        {!alreadyDone && !bloccata && !savedProgress && (minutiPossibili(sessione).length > 0 || minutiOggi) && (
+          <Card padding="sm" className="mb-4">
+            <p className="text-body-sm font-semibold text-app mb-2">Hai meno tempo oggi?</p>
+            <div className="flex flex-wrap gap-2">
+              <Chip selected={!minutiOggi} onClick={() => { setMinutiOggi(null); if (planId) { try { localStorage.removeItem(cortaKey(planId, giorno)); } catch { /* no-op */ } } }}>Tutta</Chip>
+              {minutiPossibili(sessione).map((m) => (
+                <Chip key={m} selected={minutiOggi === m} onClick={() => { setMinutiOggi(m); if (planId) { try { localStorage.setItem(cortaKey(planId, giorno), String(m)); } catch { /* no-op */ } } }}>{m}&apos;</Chip>
+              ))}
+            </div>
+            {corta && <ul className="mt-2 text-body-sm text-muted leading-snug space-y-0.5">{corta.righe.map((r) => <li key={r}>{r}</li>)}<li>Vale solo per oggi: il piano della settimana non cambia.</li></ul>}
+          </Card>
+        )}
         {facoltativiComuni.length > 0 && !sessione.proposte?.length && (
           <Card variant="accent" padding="sm" className="mb-3">
             {facoltativiComuni.map((f) => (
@@ -531,7 +554,7 @@ export default function SessionePage() {
           <Card variant="warn" padding="sm" className="mt-4">
             <p className="text-body-sm text-warning flex items-center gap-2">
               <Pause size={16} className="shrink-0" aria-hidden />
-              <span>Ti eri fermato all&apos;esercizio {Math.min(savedProgress.itemIdx + 1, sessione.items.length)} di {sessione.items.length}.</span>
+              <span>Ti eri fermato all&apos;esercizio {Math.min(savedProgress.itemIdx + 1, itemsBase.length)} di {itemsBase.length}.</span>
             </p>
           </Card>
         )}
