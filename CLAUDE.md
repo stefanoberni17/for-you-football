@@ -1336,7 +1336,7 @@ import { BETA_MAX_WEEK, WEEK_RECORD_IDS, GATE_DAY } from '@/lib/constants';
 
 Lista rifatta il 15/12/2026 dopo un controllo di documenti, database di produzione e Notion (Ste: «facciamo la lista delle cose da fare: quelle che puoi fare tu e quelle che devo fare io»). Le voci chiuse sono state tolte: lo storico è in `CHANGELOG.md`, le migration applicate in «Stato in produzione».
 
-**Stato al 15/12:** 31 profili (27 beta, 1 abbonato attivo, 2 disdette), nessuna iscrizione dal 12/11; `app_settings` ancora sul lancio (`mentale_prezzo = 'fondatori'`, `tetto_iscritti = 25`), iscrizioni al Corpo chiuse, pausa e cambio spenti. Corpo: 3 account con l'accesso, 1 solo con sedute nelle ultime 4 settimane → la condizione per scongelare il Campo (tre atleti con quattro settimane di log) non c'è. Battito: 0 misure salvate (online dal 15/12).
+**Stato al 15/12:** 31 profili (27 beta, 1 abbonato attivo, 2 disdette), nessuna iscrizione dal 12/11; `app_settings` ancora sul lancio (`mentale_prezzo = 'fondatori'`; `tetto_iscritti` portato a 50 il 16/12), iscrizioni al Corpo chiuse, pausa e cambio spenti. Corpo: 3 account con l'accesso, 1 solo con sedute nelle ultime 4 settimane → la condizione per scongelare il Campo (tre atleti con quattro settimane di log) non c'è. Battito: 0 misure salvate (online dal 15/12).
 
 ### Le fa Claude (codice e strumenti collegati)
 - [x] **Audio rigenerati dopo l'audit del 22/11** (15-16/12): frasi cambiate di W1-W8, W9/W10/W12 rifatti sui testi nuovi, file `-1512` su Supabase e collegati su Notion (`content/audio-scripts/README.md`). Resta a Ste ascoltarli
@@ -1348,7 +1348,7 @@ Lista rifatta il 15/12/2026 dopo un controllo di documenti, database di produzio
 
 ### Le fa Ste
 **Decisioni**
-- [ ] **Prezzo del Mentale:** il mese di lancio è finito; passare a `mentale_prezzo = 'listino'` (39 €) e `tetto_iscritti = 50`, o tenere il lancio
+- [ ] **Prezzo del Mentale:** il mese di lancio è finito; passare a `mentale_prezzo = 'listino'` (39 €) o tenere il lancio (il tetto è già a 50; su Stripe il prezzo di lancio di dicembre da 24 € va controllato da Ste)
 - [ ] **Dopo la settimana 12:** cosa vede e cosa paga il ragazzo (`docs/revisione-esperienza-2026-11-09.md` §11)
 - [ ] **Vendita del Fisico:** quando aprire Base / Medio / Pro / Completo e i prezzi (regola dei tre prezzi, Ste 27/10: economica, media «esca» poco sotto la top, top); piano annuale e storico in sola lettura dopo la scadenza (`docs/campo-da-fare.md` 13-14) sì o no
 - [ ] **Soglie dei test dal video:** equilibrio, tenute, destra/sinistra (`letturaLati`), movimento nei salti (oggi numeri a tavolino); cosa entra in quale pacchetto (`docs/analisi-video-proposta.md` §5)
