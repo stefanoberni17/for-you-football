@@ -1,6 +1,6 @@
 # Audio delle pratiche: copioni, pipeline, stato
 
-Documento di passaggio: una sessione nuova deve poter ripartire da qui senza altro contesto. Aggiornato il 26/10/2026.
+Documento di passaggio: una sessione nuova deve poter ripartire da qui senza altro contesto. Aggiornato il 16/12/2026.
 
 ## Decisioni prese con Ste (non rimetterle in discussione)
 
@@ -14,6 +14,16 @@ Documento di passaggio: una sessione nuova deve poter ripartire da qui senza alt
 - **W1**: gli MP3 vecchi (`W1-G1.mp3`…`W1-G6.mp3`, voce vecchia, testi superati) restano nello storage finché Ste non approva; i nuovi si chiamano `W1-G<n>-v2.mp3`. W1-G5 resta senza audio.
 - **Giorni con audio (46)**: W1 G1 G2 G3 G4 G6(breve) · W2 G1 G2 G3 G4 G6 · W3 G1 G2 G3 G4 G6(breve) · W4 G1 G2 G3 G4 G5 · W5 G1 G2 G3 G4 G6 · W6 G1 G2 G3 G4 · W7 G3 G4 G6(breve) · W8 G1 G2(breve) G3 G4 · W9 G1 G2 · W10 G1 G2 G3 G4 · W11 nessuno · W12 G1 G2 G3 G4. Nessun altro. "Breve" = 1-2 minuti, solo il cuore della pratica. Poi, a parte, 16 audio della Palestra (vedi `docs/audio/revisione-pratiche-audio.md`, che ha anche il perché di ogni sì/no).
 - **Chiavi**: solo variabili d'ambiente, mai in chat, repo o log.
+
+## Stato al 16/12
+
+**Rigenerati il 15-16/12 dopo l'audit del 22/11** (Ste: «fai tutto quello che c'è da fare da parte tua»):
+- **W1-W8, solo le frasi cambiate** su Notion (31 segmenti nuovi, il resto dalla cache): W1-G2 («Già al prossimo allenamento»), W1-G3 (il mantra «la chiamiamo anche la tua parola», «Da domani lo provi»), W1-G6 («la tua parola»), W2-G1 («Questo è l'Observer»), W3-G4 (la versione base in cinque passi, poi «Se vuoi andare oltre» con i tre giri, che erano già in cache; apertura «circa un quarto d'ora»), W4-G3 (apertura «Se ti sembra di non averne», «Nomina»), W6-G1 (la missione della settimana scorsa), W6-G4 (via «dodici minuti», i quattro nomi del pensiero, «Fermati un momento»), W7-G4 (l'Anticipo come su Notion, «fai una pausa e rifallo»), W8-G2 («sposta lo sguardo»), W8-G4 («Adesso il Rilascio»). W7-G6 aveva già «parlane con il Coach».
+- **W9-G1, W9-G2, W10-G1…G4, W12-G1…G4 riscritti da capo** sui testi nuovi di Notion (erano stati quasi del tutto riscritti dopo il 27/10): copioni in `_build/b2.py` (prima non erano nel repo), 168 segmenti nuovi. W10 con la palla: solo il ritmo («Via.», «Fermo.», silenzi di 25-30"). W12-G4 dice «la trovi scritta nell'app, sotto la pratica» al posto di «qui sotto».
+- Circa 11.000 crediti in tutto (sconto MCP del 50 %). Flow ElevenLabs nuovo `EIhO6bT07sOcCoiEjMvD` (il vecchio è pieno: massimo 1000 nodi).
+- **Nomi nuovi, niente sovrascritto:** i file stanno su Supabase come `W<w>-G<g>-apertura-1512.mp3` / `-pratica-1512.mp3` (35 file); su Notion `Audio Apertura` / `Audio Pratica` puntano ai nuovi solo dove il file è cambiato. I file di prima restano nello storage, da cancellare dal Dashboard quando Ste vuole.
+- `Durata Minuti` riallineata dove è cambiata: W9-G1 6→5, W10-G1 9→10, W10-G2 8→7, W10-G4 13→15, W12-G1 3→4, W12-G2 5→6, W12-G3 5→6, W12-G4 5→6.
+- **Ste non li ha ancora ascoltati.**
 
 ## Stato al 26/10
 
