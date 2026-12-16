@@ -48,7 +48,7 @@ export function accorciaSeduta<T extends ItemCorto>(s: Seduta<T>, minuti: number
       if (b) durata -= b.durataMin / nelBlocco;
     }
     items = items.filter((it) => !facoltativi.includes(it));
-    righe.push(`Tolti gli esercizi facoltativi (${facoltativi.length}).`);
+    righe.push(facoltativi.length === 1 ? 'Via l\'esercizio facoltativo.' : `Via i ${facoltativi.length} esercizi facoltativi.`);
   }
 
   // 2. via i blocchi dall'ultimo; il principale (il primo che non è apertura né riscaldamento) resta
@@ -71,7 +71,7 @@ export function accorciaSeduta<T extends ItemCorto>(s: Seduta<T>, minuti: number
   if (durata > minuti) {
     const scala = minuti / durata;
     items = items.map((it) => (isApertura(it.blocco_id) || it.test_in_seduta || it.blocco_id === RISC_VELOCITA_ID ? it : { ...it, serie: Math.max(1, Math.round(it.serie * scala)) }));
-    righe.push(`Serie ridotte a circa ${Math.round(scala * 100)} %.`);
+    righe.push(`Meno serie: circa il ${Math.round(scala * 100)} % di quelle previste.`);
     durata = minuti;
   }
   return { items, blocchiTolti: tolti, durataMin: Math.max(1, Math.round(durata)), righe };

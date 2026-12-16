@@ -91,8 +91,8 @@ export function itemConPesoMax(it: PlanItem, pesi: PesiMax): PlanItem | null {
   const aReps = (it.unita ?? esercizioV2ById(it.esercizio_id)?.unita ?? 'reps') === 'reps';
   const r = aReps ? ricalcolaRipetizioni(it.carico_kg, it.quantita, max) : null;
   const nota = r
-    ? `Hai al massimo ${max} kg: ${r.ripetizioni} ripetizioni invece di ${it.quantita} con ${it.carico_kg} kg (stesso lavoro).`
-    : `Hai al massimo ${max} kg (il piano diceva ${it.carico_kg} kg).`;
+    ? `Il tuo peso più alto è ${max} kg: fai ${r.ripetizioni} ripetizioni invece di ${it.quantita}, il lavoro è lo stesso.`
+    : `Il tuo peso più alto è ${max} kg: usa quello, stesso tempo.`;
   return { ...it, carico_kg: max, quantita: r ? r.ripetizioni : it.quantita, peso_max: { da: it.carico_kg }, nota: it.nota ? `${it.nota} ${nota}` : nota };
 }
 

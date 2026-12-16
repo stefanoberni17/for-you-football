@@ -216,7 +216,7 @@ export default function SetupCampo({ state, ricarica, conFascia = false }: {
               </div>
               {/* I pesi più pesanti che hai (Ste, 11/11; migration 046): un esercizio che chiede di più esce con il tuo peso e più ripetizioni */}
               <div>
-                <GroupLabel hint="Facoltativo. Se un esercizio chiede di più, l'app usa il tuo peso e rifà le ripetizioni (stesso lavoro). Vuoto = hai tutto quello che serve.">I pesi più pesanti che hai</GroupLabel>
+                <GroupLabel hint="Facoltativo. Se un esercizio chiede più chili, usi il tuo peso e fai più ripetizioni: il lavoro è lo stesso. Se lasci vuoto, vuol dire che hai i pesi che servono.">I pesi più pesanti che hai</GroupLabel>
                 <div className="grid grid-cols-3 gap-2">
                   {ATTREZZI_PESO.map((a) => (
                     <Field key={a} label={ATTREZZO_PESO_BREVE[a]} htmlFor={`setup-pesi-${a}`}>
