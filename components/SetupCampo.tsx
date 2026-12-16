@@ -10,6 +10,8 @@ import { DURATE, FOCUS_OPZIONI, FOCUS_TUTTO, toggleFocus, type FocusId } from '@
 import { Banner, Button, Card, Chip, Field, Input, RpeScale, SectionTitle, Textarea } from '@/components/ui';
 import { LIMITAZIONI_NOTA_MAX, LIMITAZIONI_ZONE_MAX, ZONE_DOLORE, type ZonaDolore } from '@/lib/trainingDolore';
 import { AVVISO_RESISTENZA_IN_SEASON } from '@/lib/trainingResistenza';
+import { ATTREZZI_PESO, type AttrezzoPeso } from '@/lib/pesoDisponibile';
+
 import FattibilitaBanner from '@/components/FattibilitaBanner';
 import { Scale } from 'lucide-react';
 import type { TrainingState } from '@/app/allenamento/page';
@@ -28,6 +30,7 @@ function GroupLabel({ children, hint }: { children: React.ReactNode; hint?: Reac
 }
 
 const NON_ATTIVA = 'Questa parte non è ancora attiva.';
+const ATTREZZO_PESO_BREVE: Record<AttrezzoPeso, string> = { manubrio: 'Manubrio', kettlebell: 'Kettlebell', bilanciere: 'Bilanciere' };
 const siNo = ([true, false] as const);
 /** I luoghi tra gli attrezzi (11/11): «Dove ti alleni?» separato da «Che attrezzi hai?», stessi valori salvati. */
 const LUOGHI: readonly (typeof ATTREZZATURA_OPZIONI)[number][] = ['palestra', 'campo'];
@@ -51,7 +54,7 @@ export default function SetupCampo({ state, ricarica, conFascia = false }: {
   const [saved, setSaved] = useState(false);
   const [errore, setErrore] = useState<string | null>(null);
   // Parti che dipendono da colonne non ancora presenti (migration mancante): si dice solo "non ancora attiva"
-  const [nonAttive, setNonAttive] = useState<{ setup?: boolean; obiettivi?: boolean; quando?: boolean; squadra?: boolean; limitazioni?: boolean }>({});
+  const [nonAttive, setNonAttive] = useState<{ setup?: boolean; obiettivi?: boolean; quando?: boolean; squadra?: boolean; limitazioni?: boolean; pesi?: boolean }>({});
 
   // Dopo un salvataggio lo stato torna dall'hub: le bozze ripartono da lì
   const [visto, setVisto] = useState(state);
@@ -84,12 +87,14 @@ export default function SetupCampo({ state, ricarica, conFascia = false }: {
           if (d.focusSalvato === false) avvisi.obiettivi = true;
           if (d.preferenzeSalvate === false) avvisi.quando = true;
           if (d.limitazioniSalvate === false) avvisi.limitazioni = true;
+          if (d.pesiSalvati === false) avvisi.pesi = true;
         } else {
           const msg: string = d.error || '';
           // "manca la migration 024/025" → quella parte non è ancora attiva (il resto del setup è passato)
           if (/migration 024/.test(msg)) avvisi.obiettivi = true;
           else if (/migration 025/.test(msg)) avvisi.quando = true;
           else if (/migration 036/.test(msg)) avvisi.limitazioni = true;
+          else if (/migration 046/.test(msg)) avvisi.pesi = true;
           else if (/migration/.test(msg)) avvisi.setup = true;
           else { ok = false; setErrore(msg || 'Non sono riuscito a salvare. Riprova.'); }
         }
@@ -208,6 +213,25 @@ export default function SetupCampo({ state, ricarica, conFascia = false }: {
                     ))}
                   </div>
                 </div>
+              </div>
+              {/* I pesi più pesanti che hai (Ste, 11/11; migration 046): un esercizio che chiede di più esce con il tuo peso e più ripetizioni */}
+              <div>
+                <GroupLabel hint="Facoltativo. Se un esercizio chiede più chili, usi il tuo peso e fai più ripetizioni: il lavoro è lo stesso. Se lasci vuoto, vuol dire che hai i pesi che servono.">I pesi più pesanti che hai</GroupLabel>
+                <div className="grid grid-cols-3 gap-2">
+                  {ATTREZZI_PESO.map((a) => (
+                    <Field key={a} label={ATTREZZO_PESO_BREVE[a]} htmlFor={`setup-pesi-${a}`}>
+                      <Input id={`setup-pesi-${a}`} type="text" inputMode="decimal" placeholder="kg" className="tabular-nums"
+                        value={setupDraft.pesi?.[a] ?? ''}
+                        onChange={(e) => {
+                          const v = e.target.value.replace(',', '.').replace(/[^0-9.]/g, '');
+                          const pesi = { ...(setupDraft.pesi ?? {}) };
+                          if (v === '' || !(Number(v) > 0)) delete pesi[a]; else pesi[a] = Number(v);
+                          setSetupDraft({ ...setupDraft, pesi });
+                        }} />
+                    </Field>
+                  ))}
+                </div>
+                {nonAttive.pesi && <p className="mt-2 text-body-sm text-warning">{NON_ATTIVA}</p>}
               </div>
               <p className="text-body-sm text-muted leading-relaxed">
                 Servono per scegliere solo esercizi che puoi fare davvero e per dosare i carichi in sicurezza (fino ai 18 anni o senza esperienza in palestra: massimo il 60% del tuo massimale).

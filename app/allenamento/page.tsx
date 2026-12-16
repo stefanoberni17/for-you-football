@@ -64,7 +64,7 @@ export interface TrainingState {
   livelli?: { qualita: string; label?: string; livello: string }[];
   ritestMirato?: { qualita: string; label: string; famiglie: string[]; tests: { id: string; nome: string }[] }[];
   // Ri-test integrato (26/10): le serie test dentro le sedute della settimana, quelle in attesa, resistenza e velocità (guardrail), proposte off season
-  ritest?: { settimanaRitest: boolean; inSeduta: { giorno: number; id: string; nome: string; gruppo: string; tipo: string }[]; inAttesa: { id: string; nome: string; gruppo: string }[]; lontano: Record<string, { ok: boolean; motivi: string[] }>; proposte: { giorno: number; gruppo: string; tests: { id: string; nome: string }[] }[] };
+  ritest?: { settimanaRitest: boolean; partenza?: boolean; inSeduta: { giorno: number; id: string; nome: string; gruppo: string; tipo: string }[]; inAttesa: { id: string; nome: string; gruppo: string }[]; lontano: Record<string, { ok: boolean; motivi: string[] }>; proposte: { giorno: number; gruppo: string; tests: { id: string; nome: string }[] }[] };
   setup: TrainingSetup;
   setupDisponibile: boolean;
   calendario?: { trainingDays: number[]; matchDays: number[] };
@@ -787,9 +787,10 @@ export default function AllenamentoHub() {
           </Card>
         )}
         {/* Ri-test integrato (26/10): i test stanno dentro le sedute, una serie test per seduta; resistenza e velocità a parte */}
-        {!batteriaVuota && state.ritest?.settimanaRitest && (state.ritest.inSeduta.length > 0 || state.ritest.inAttesa.length > 0 || state.ritest.proposte.length > 0) && (
+        {((!batteriaVuota && state.ritest?.settimanaRitest) || state.ritest?.partenza) && state.ritest && (state.ritest.inSeduta.length > 0 || state.ritest.inAttesa.length > 0 || state.ritest.proposte.length > 0) && (
           <Card variant="warn" padding="sm" className="mb-4">
-            <p className="text-body font-semibold text-warning mb-0.5 flex items-center gap-2"><ClipboardList size={18} aria-hidden /> Settimana di ri-test: i test sono dentro le sedute</p>
+            <p className="text-body font-semibold text-warning mb-0.5 flex items-center gap-2"><ClipboardList size={18} aria-hidden /> {state.ritest.partenza ? 'I test per partire sono dentro le sedute' : 'Settimana di ri-test: i test sono dentro le sedute'}</p>
+            {state.ritest.partenza && <p className="text-body-sm text-muted leading-relaxed mb-1">Quelli che non hai ancora fatto, al posto dello stesso esercizio: la seduta non si allunga. Se li sai già o li vuoi fare adesso, vai ai test.</p>}
             <div className="text-body-sm text-muted leading-relaxed mb-3">
               {state.ritest.inSeduta.length > 0 ? (
                 <ul className="list-disc pl-5">

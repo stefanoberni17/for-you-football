@@ -1,12 +1,10 @@
 [sincere]
-Una cosa prima di partire: se durante la fase due qualcosa pesa più del previsto, fermati, fai un Reset, e riparti quando vuoi.
+Una cosa prima di partire: se durante la scena qualcosa pesa più del previsto, fermati, fai un Reset, e riparti quando vuoi.
 [SILENZIO 3]
 [meditative]
 Siediti. Occhi aperti, lo sguardo su un punto, attenzione al punto sotto lo sterno.
 [SILENZIO 3]
-Fase uno: come stai adesso. Due minuti.
-[SILENZIO 2]
-Tre Reset: naso, pancia, bocca.
+Tre Reset per arrivare qui: respiro, gesto, parola.
 [SILENZIO 2]
 Inspira dal naso. Gonfia la pancia. E mentre l'aria entra unisci pollice e indice.
 [SILENZIO 4]
@@ -26,7 +24,7 @@ Espira, e lascia andare.
 [SILENZIO 6]
 Rilascia.
 [SILENZIO 3]
-Poi il Body Check. Com'è il corpo adesso, a riposo?
+Uno. Body Check, adesso. Piedi, stomaco, petto, spalle: una parola per ognuno.
 [SILENZIO 2]
 Piedi.
 [SILENZIO 10]
@@ -36,15 +34,13 @@ Petto.
 [SILENZIO 10]
 Spalle.
 [SILENZIO 10]
-Bene. Questo è il tuo punto di partenza.
-[SILENZIO 3]
-Fase due: sotto pressione. Quattro minuti.
-[SILENZIO 2]
-Pensa a una situazione che ti mette sotto pressione in campo. Non per forza la peggiore: una vera, tua, che riesci a guardare. Decidi tu quanto forte, e quanto restarci, fino a un minuto.
+Cosa noti? Questo è il tuo punto di partenza.
+[SILENZIO 4]
+Due. La scena. Pensa a una situazione che ti mette sotto pressione in campo. Non per forza la peggiore: una vera, tua, che riesci a guardare. Restaci fino a un minuto, decidi tu quanto forte.
 [SILENZIO 30]
 Se non riesci a vedere la scena, raccontala a te stesso a parole, o prendi un episodio più leggero. Va bene lo stesso.
 [SILENZIO 25]
-Poi il Body Check: cosa è cambiato rispetto a prima? Dove? Solo guardare, senza sistemare niente.
+Tre. Body Check, mentre sei nella scena. Cosa noti adesso? Solo guardare, senza sistemare niente.
 [SILENZIO 2]
 Piedi.
 [SILENZIO 8]
@@ -54,7 +50,7 @@ Petto.
 [SILENZIO 8]
 Spalle.
 [SILENZIO 8]
-Ora un Reset completo.
+Quattro. Un Reset completo.
 [SILENZIO 2]
 Inspira dal naso. Gonfia la pancia. E mentre l'aria entra unisci pollice e indice.
 [SILENZIO 4]
@@ -74,7 +70,7 @@ Espira, e lascia andare.
 [SILENZIO 6]
 Rilascia.
 [SILENZIO 3]
-E di nuovo il Body Check: confrontalo con quello di prima del Reset. Cosa è cambiato, e cosa è rimasto uguale?
+Cinque. L'ultimo Body Check. Cosa noti adesso?
 [SILENZIO 2]
 Piedi.
 [SILENZIO 8]
@@ -84,8 +80,17 @@ Petto.
 [SILENZIO 8]
 Spalle.
 [SILENZIO 8]
-Fase tre: la sequenza. Sei minuti.
+E solo ora, guardando i tre Body Check: è cambiato qualcosa, o è rimasto uguale? Tutte e due le cose sono informazioni.
+[SILENZIO 8]
+[sincere]
+Non stiamo cercando di sentirci sempre calmi: il Body Check legge, non corregge.
 [SILENZIO 2]
+Se in un Body Check non hai sentito niente di chiaro, va bene: scrivi «niente di chiaro». Se ti dice che sei spento, scarico, è un dato anche quello: scrivilo. E se ti capita spesso, parlane con il Coach.
+[SILENZIO 2]
+[relaxed]
+Questa è la versione base. Se vuoi andare oltre, resta con me ancora qualche minuto. Se no, metti in pausa e scrivi.
+[SILENZIO 4]
+[meditative]
 Ripeti tre volte: torni un attimo sulla scena, Body Check per leggere dove sei, un Reset, di nuovo Body Check. Ogni volta nota se cambia qualcosa, o se resta uguale. Tutte e due le cose sono informazioni.
 [SILENZIO 3]
 Primo giro. Torna un attimo sulla scena.
@@ -208,10 +213,10 @@ Spalle.
 [SILENZIO 5]
 È cambiato qualcosa, o è rimasto uguale? Tutte e due le cose sono informazioni.
 [SILENZIO 3]
-Bene. Torna qui.
-[SILENZIO 3]
+Bene. Torna qui. Nota se qualcosa è cambiato da un giro all'altro.
+[SILENZIO 4]
 [sincere]
-Se in un Body Check non hai sentito niente di chiaro, va bene: scrivi «niente di chiaro». Se ti dice che sei spento, scarico, è un dato anche quello: scrivilo. E se ti capita spesso, parlane con il Coach.
+La prima volta può essere difficile: ti consiglio di riprovare la pratica più volte, prendendoti il tuo tempo.
 [SILENZIO 2]
 [relaxed]
-Adesso metti in pausa e scrivi nell'app: confronta il Body Check prima e dopo il Reset, cosa hai notato? Cosa è cambiato e cosa è rimasto uguale? Se non è cambiato niente, scrivilo così: è un dato utile, non un errore.
+Adesso metti in pausa e scrivi nell'app: confronta i tre Body Check, prima della scena, dentro la scena e dopo il Reset. Cosa hai notato? Cosa è cambiato e cosa è rimasto uguale? Se non è cambiato niente, scrivilo così: è un dato utile, non un errore.

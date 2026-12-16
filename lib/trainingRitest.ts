@@ -137,6 +137,35 @@ export function candidatiCampo(results: readonly RisultatoConData[], qualitaAlTe
   });
 }
 
+/**
+ * I test per partire che mancano (Ste, 11/11: «Li faccio negli allenamenti»; «quelli lasciati "non lo so" finiscono nelle
+ * sedute»). Dagli id di `testPerObiettivi` quelli mai fatti, che si possono fare dentro una seduta: la forza a corpo libero
+ * (al posto dello stesso esercizio, `area` → la catena) e i test da campo con il campo. I questionari, l'equilibrio, la
+ * tecnica e il towel curl restano nella pagina dei test (si fanno a casa, «Li faccio adesso»).
+ */
+export const PARTENZA_TEST_PER_SEDUTA = 2; // Ste, 11/11: «anche 2 serie test per seduta»
+const PARTENZA_FORZA = new Set(['test-push', 'test-pull', 'test-core', 'test-squat', 'test-affondi', 'test-bridge']);
+const PARTENZA_CAMPO = new Set(['t2-broad-jump', 't2-50m', 't2-1km', 't2-navetta-30']);
+export function candidatiPartenza(results: readonly RisultatoConData[], ids: readonly string[], opt: { campo: boolean }): { forza: SerieTest[]; campo: SerieTest[] } {
+  const fatti = new Set(results.map((r) => r.test_id));
+  const forza: SerieTest[] = [];
+  const campo: SerieTest[] = [];
+  ids.forEach((id, i) => {
+    if (fatti.has(id)) return;
+    if (PARTENZA_FORZA.has(id)) {
+      const t = testById(id);
+      if (!t) return;
+      forza.push({ tipo: 'test', id, esercizio_id: t.esercizioId ?? id, nome: t.nome, unita: t.unita as SerieTest['unita'], gruppo: 'forza', prep: null, priorita: i, area: t.area as AreaForza,
+        perche: 'il test per partire: il massimo che riesci, pulito' });
+    } else if (PARTENZA_CAMPO.has(id) && opt.campo) {
+      const t = testV2ById(id);
+      if (!t) return;
+      campo.push({ tipo: 'test', id, esercizio_id: id, nome: t.nome, unita: t.unita as SerieTest['unita'], gruppo: 'campo', prep: null, priorita: i });
+    }
+  });
+  return { forza, campo };
+}
+
 const isAperturaItem = (it: PlanItem) => (!!it.blocco_id && APERTURA_IDS.has(it.blocco_id)) || /^risc-/.test(it.esercizio_id) || it.blocco_id === 'risc-velocita';
 const isFisicaSession = (s: PlanSession) => s.tipo === 'fisica' || s.tipo === 'mix' || s.tipo === 'skill';
 
@@ -162,6 +191,8 @@ export function inserisciSerieTest(plan: WeekPlan, opt: {
   candidati: { forza: SerieTest[]; palestra: SerieTest[]; campo: SerieTest[] };
   /** Giorni dove non mettere serie test (27/10: quelli alleggeriti dal resoconto, `giornoAlleggerito` in lib/trainingLettura). */
   giorniEsclusi?: ReadonlySet<number>;
+  /** Serie test per seduta: 1 nel ri-test, 2 per i test per partire (Ste, 11/11). */
+  perSeduta?: number;
 }): { plan: WeekPlan; assegnate: SerieTestAssegnata[]; inAttesa: SerieTest[]; aggiustamenti: string[] } {
   const vuoto = { plan, assegnate: [], inAttesa: [], aggiustamenti: [] };
   if (!plan.sedute?.length) return vuoto;
@@ -169,17 +200,18 @@ export function inserisciSerieTest(plan: WeekPlan, opt: {
   const ok = (s: PlanSession) => !opt.fatteGiorni.has(s.giorno) && !opt.giorniEsclusi?.has(s.giorno) && addDays(opt.weekStart, s.giorno - 1) >= opt.oggi && s.tipo !== 'recupero' && !!s.items?.length
     && giorniAllaPartita(s.giorno, md) !== 1 && giorniDallaPartita(s.giorno, md) !== 1 && giorniAllaPartita(s.giorno, md) !== 0;
   const sedute: PlanSession[] = plan.sedute.map((s) => ({ ...s, items: (s.items ?? []).map((it) => ({ ...it })) })).sort((a, b) => a.giorno - b.giorno);
-  const occupate = new Set<number>(sedute.filter((s) => s.items.some((it) => it.test_in_seduta)).map((s) => s.giorno));
+  const perSeduta = opt.perSeduta ?? SERIE_TEST_PER_SEDUTA;
+  const occupate = new Map<number, number>(sedute.map((s) => [s.giorno, s.items.filter((it) => it.test_in_seduta).length]));
   const assegnate: SerieTestAssegnata[] = [];
   const inAttesa: SerieTest[] = [];
   const aggiustamenti: string[] = [];
-  const libera = (s: PlanSession) => ok(s) && !occupate.has(s.giorno);
+  const libera = (s: PlanSession) => ok(s) && (occupate.get(s.giorno) ?? 0) < perSeduta;
   const metti = (s: PlanSession, t: SerieTest, idx: number | null) => {
     const base = idx !== null ? s.items[idx] : undefined;
     const it = itemTest(t, base);
     if (idx !== null) s.items.splice(idx, 1, it);
     else { const dopoApertura = s.items.findIndex((x) => !isAperturaItem(x)); s.items.splice(dopoApertura < 0 ? s.items.length : dopoApertura, 0, it); }
-    occupate.add(s.giorno);
+    occupate.set(s.giorno, (occupate.get(s.giorno) ?? 0) + 1);
     assegnate.push({ giorno: s.giorno, test: t });
     aggiustamenti.push(`${DAY_NAMES[s.giorno]}: serie test su ${t.nome}${t.tipo === 'skill' ? ' (il gradino da sbloccare)' : t.tipo === 'lift' ? ' (massimale)' : ''}`);
   };

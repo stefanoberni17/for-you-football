@@ -2,6 +2,18 @@
 
 Storico datato delle modifiche, spostato qui da `CLAUDE.md` il 25/9/2026 (review esterna: "changelog e architettura mescolati"). `CLAUDE.md` descrive com'è fatta l'app; qui c'è come ci si è arrivati. Le voci nuove vanno in cima, con la data e il numero di PR.
 
+## 2026-12-16 — «Ho meno tempo» su una seduta sola (Ste, 9/11)
+
+- Nella pagina della seduta, prima di iniziare: «Hai meno tempo oggi?» Tutta · 30' · 45' · 60' (solo le durate sotto quella della seduta). Via gli esercizi facoltativi, poi i blocchi dall'ultimo (il principale e il riscaldamento della velocità restano), poi le serie in proporzione, mai sotto 1 (`lib/sedutaCorta.ts`, test in `tests/sedutaCorta.test.ts`).
+- Vale solo per oggi e solo sul telefono (`seduta.corta:<piano>#<giorno>`, tolto alla fine della seduta): il piano salvato non cambia e non conta come rigenerazione. I blocchi tolti non chiedono il giudizio a fine seduta.
+
+## 2026-12-16 — I pesi che hai, «Non hai questo peso?» e le tre strade per i test (decisioni di Ste dell'11/11)
+
+- Setup del Corpo, «Dove e con cosa»: il manubrio, il kettlebell e il bilanciere (con tutti i dischi) più pesanti che hai, facoltativi. Migration 046 `profiles.training_pesi` (applicata il 16/12). Un esercizio che chiede di più esce con il tuo peso più alto e le ripetizioni dello stesso lavoro (`applicaPesiMax`, ultimo strato di `pianoPerLettura`, `PlanItem.peso_max`); le sedute fatte e le serie test non cambiano.
+- Player: «Non hai questo peso?» sotto i parametri degli esercizi con i chili. Più leggero: stessi chili in tutto (16 × 10 → 12 × 13, al massimo 30 ripetizioni). Più pesante: formula del massimale (16 × 10 → 20 × 3); sotto 5 ripetizioni consiglia il più leggero. Sugli esercizi a tempo cambia solo il peso. Il peso scelto si ricorda sul telefono per esercizio e torna quando il piano chiede di nuovo gli stessi chili; «Torna a … kg» lo toglie. Le serie si segnano con il peso usato, quindi la dose della settimana dopo parte da lì.
+- Test in `tests/pesoDisponibile.test.ts`.
+- I test, tre strade: nella pagina Test «Li so già» (scrivi i risultati che sai, si salvano insieme), «Li faccio adesso», «Negli allenamenti». I test per partire di forza e da campo mai fatti entrano da soli nelle sedute al posto dello stesso esercizio, fino a 2 per seduta, mai a ±1 giorno dalla partita (`candidatiPartenza`, `PARTENZA_TEST_PER_SEDUTA`); card «I test per partire sono dentro le sedute» nell'hub e nella pagina Test. Test in `tests/trainingRitest.test.ts`.
+
 ## 2026-12-15 — La variabilità del mattino al Coach e nel Corpo (PR #196)
 
 Ste: «la hrv è anche un indice per la fatica… dovremmo usarlo per quello»; sul piano: «per ora sì, il cambio del piano vediamo come farlo dopo».

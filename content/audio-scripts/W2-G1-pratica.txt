@@ -1,7 +1,7 @@
 [meditative]
 Siediti. Occhi aperti, trova il tuo punto fisso davanti a te. Attenzione al punto sotto lo sterno.
 [SILENZIO 3]
-Reset completo: respiro, gesto, mantra. Tre respiri.
+Reset completo: respiro, gesto, parola. Tre respiri.
 [SILENZIO 2]
 Inspira dal naso. Gonfia la pancia. E mentre l'aria entra unisci pollice e indice.
 [SILENZIO 4]
@@ -34,6 +34,8 @@ Bene. Torna qui.
 [SILENZIO 2]
 [sincere]
 Non doveva sparire niente. Dovevi solo vederlo.
+[SILENZIO 2]
+Questo è l'Observer: il tuo secondo strumento.
 [SILENZIO 2]
 [relaxed]
 Adesso metti in pausa e scrivi nell'app: durante i due minuti di Observer, quale tipo di pensiero è arrivato di più? Passato, Futuro o Giudizio. Se non sei sicuro della categoria, descrivi il pensiero com'è arrivato.

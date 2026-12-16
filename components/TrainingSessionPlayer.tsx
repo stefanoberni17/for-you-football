@@ -15,6 +15,7 @@ import { Check, ChevronLeft, ChevronRight, Info, Pause, Play, X, Plus } from 'lu
 import { Badge, Button, Card, Chip, Input, RpeScale } from '@/components/ui';
 import { APERTURA_IDS, senzaVotoPerSerie } from '@/lib/trainingFascia';
 import { isPausaTraSerie } from '@/lib/trainingResistenza';
+import { chiaveRicordo, parseRicordo, ricalcolaRipetizioni, type RicordoPeso } from '@/lib/pesoDisponibile';
 
 const ADATTAMENTO_LABEL: Record<NonNullable<PlanItem['adattamento']>, string> = {
   sali: 'Un passo in più', scendi: 'Più leggera', gradino: 'Il tuo gradino', lato: 'Lato debole', leggero: 'Più leggero', ripasso: 'Ripasso', esecuzione: 'Più pulito', dolore: 'Zona dolorante', limitazione: 'Zona da proteggere' };
@@ -124,6 +125,10 @@ export default function TrainingSessionPlayer({
   // Video dei segnali (punto 20, 20/10): per gli esercizi di visione parte da solo con l'item, "Rifai da capo" lo riavvia
   const [schermoOn, setSchermoOn] = useState(true);
   const [schermoKey, setSchermoKey] = useState(0);
+  // «Non hai questo peso?» (Ste, 11/11, lib/pesoDisponibile): per esercizio il peso che usa davvero e le ripetizioni rifatte
+  const [pesoCambiato, setPesoCambiato] = useState<Record<number, { kg: number; quantita: number; frase: string; ricordato?: boolean }>>({});
+  const [pesoAperto, setPesoAperto] = useState(false);
+  const [pesoTxt, setPesoTxt] = useState('');
   const [resetHintItem, setResetHintItem] = useState<number | null>(null); // M12: il promemoria del Reset una volta per seduta (sull'esercizio del primo recupero)
   const [showDesc, setShowDesc] = useState(false);
   // Serie test (26/10): dopo la serie al massimo non parte il recupero, si chiede il risultato e si salva come test
@@ -157,7 +162,9 @@ export default function TrainingSessionPlayer({
     } catch { /* no-op */ }
   }, [storageKey, itemIdx, serieFatte, lato]);
 
-  const item = items[itemIdx];
+  const itemBase = items[itemIdx];
+  const cambio = pesoCambiato[itemIdx];
+  const item = itemBase && cambio ? { ...itemBase, carico_kg: cambio.kg, quantita: cambio.quantita } : itemBase;
   const ex = item ? esercizioAny(item.esercizio_id) : undefined;
   const unita = item ? unitaItem(item, ex) : 'reps'; // del blocco se diversa dal catalogo (EMOM a tempo)
   const isEmom = item?.schema === 'emom';
@@ -336,6 +343,19 @@ export default function TrainingSessionPlayer({
     setItemIdx(itemIdx - 1);
   };
   const nextItemRef = useRef(nextItem);
+  // Il peso scritto si ricorda (Ste, 11/11): se il piano chiede di nuovo gli stessi chili, si riparte dal peso che ha usato
+  useEffect(() => {
+    setPesoAperto(false);
+    const b = items[itemIdx];
+    if (!b?.carico_kg || b.test_in_seduta || b.schema === 'emom' || pesoCambiato[itemIdx]) return;
+    let ricordo: RicordoPeso | null = null;
+    try { ricordo = parseRicordo(localStorage.getItem(chiaveRicordo(b.esercizio_id))); } catch { /* no-op */ }
+    if (!ricordo || ricordo.da !== b.carico_kg || ricordo.a === b.carico_kg) return;
+    const aReps = unitaItem(b, esercizioAny(b.esercizio_id)) === 'reps';
+    const r = aReps ? ricalcolaRipetizioni(b.carico_kg, b.quantita, ricordo.a) : null;
+    setPesoCambiato((p) => ({ ...p, [itemIdx]: { kg: ricordo!.a, quantita: r ? r.ripetizioni : b.quantita, frase: r ? r.frase : `${ricordo!.a} kg, stesso tempo.`, ricordato: true } }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [itemIdx]);
   useEffect(() => { nextItemRef.current = nextItem; });
 
   const startExecTimer = () => {
@@ -436,6 +456,53 @@ export default function TrainingSessionPlayer({
           <h2 className="font-display text-title-1 font-bold text-app leading-tight">{ex.nome}</h2>
           <p className="text-body-lg font-semibold tabular-nums text-forest-400 mt-1">{parametri}</p>
           {parametriSotto && <p className="text-body-sm text-muted tabular-nums">{parametriSotto}</p>}
+          {/* «Non hai questo peso?» (Ste, 11/11): più leggero = stesso lavoro in chili, più pesante = formula del massimale */}
+          {!!itemBase?.carico_kg && !isEmom && !isPausa && !testInfo && (() => {
+            const base = itemBase.carico_kg!;
+            const aReps = unitaItem(itemBase, ex) === 'reps';
+            const kgNuovo = Number(pesoTxt.replace(',', '.'));
+            const anteprima = aReps && kgNuovo > 0 ? ricalcolaRipetizioni(base, itemBase.quantita, kgNuovo) : null;
+            const usa = () => {
+              if (!(kgNuovo > 0)) return;
+              const kg = Math.round(kgNuovo * 2) / 2;
+              if (kg === base) { annulla(); return; }
+              setPesoCambiato((p) => ({ ...p, [itemIdx]: { kg, quantita: anteprima ? anteprima.ripetizioni : itemBase.quantita, frase: anteprima ? anteprima.frase : `${kg} kg, stesso tempo.` } }));
+              try { localStorage.setItem(chiaveRicordo(itemBase.esercizio_id), JSON.stringify({ da: base, a: kg })); } catch { /* no-op */ }
+              setPesoAperto(false); setPesoTxt('');
+              if (pending) setCaricoTxt(String(kg));
+            };
+            function annulla() {
+              setPesoCambiato((p) => { const n = { ...p }; delete n[itemIdx]; return n; });
+              try { localStorage.removeItem(chiaveRicordo(itemBase.esercizio_id)); } catch { /* no-op */ }
+              setPesoAperto(false); setPesoTxt('');
+            }
+            return (
+              <div className="mt-2">
+                {cambio && (
+                  <p className="text-body-sm text-app leading-snug">
+                    {cambio.ricordato ? 'Il peso che hai usato l\'ultima volta. ' : ''}{cambio.frase}{' '}
+                    <button type="button" onClick={annulla} className="tap inline-flex items-center text-forest-400 font-semibold underline underline-offset-2">Torna a {base} kg</button>
+                  </p>
+                )}
+                {!cambio && !pesoAperto && (
+                  <button type="button" onClick={() => setPesoAperto(true)} className="tap inline-flex items-center text-body-sm text-forest-400 font-semibold">Non hai questo peso?</button>
+                )}
+                {pesoAperto && (
+                  <div className="mt-1 rounded-btn bg-surface-2 p-3">
+                    <label htmlFor="player-peso" className="text-body-sm text-muted">Che peso hai? (kg{base ? `, il piano dice ${base}` : ''})</label>
+                    <div className="mt-2 flex gap-2">
+                      <Input id="player-peso" type="text" inputMode="decimal" value={pesoTxt} placeholder="kg" className="tabular-nums w-24"
+                        onChange={(e) => setPesoTxt(e.target.value.replace(/[^0-9.,]/g, ''))} />
+                      <Button size="sm" onClick={usa} disabled={!(kgNuovo > 0)}>Usa questo peso</Button>
+                      <Button size="sm" variant="ghost" onClick={() => { setPesoAperto(false); setPesoTxt(''); }}>Annulla</Button>
+                    </div>
+                    {anteprima && <p className={`mt-2 text-body-sm leading-snug ${anteprima.consigliaLeggero || anteprima.troppoLeggero ? 'text-warning' : 'text-app'}`}>{anteprima.frase}</p>}
+                    {!aReps && kgNuovo > 0 && <p className="mt-2 text-body-sm text-app">Tieni lo stesso tempo con {kgNuovo} kg.</p>}
+                  </div>
+                )}
+              </div>
+            );
+          })()}
           {item.nota && (
             <div className="mt-3 flex flex-col items-start gap-1.5">
               <Badge tone={item.adattamento === 'scendi' || item.adattamento === 'leggero' || item.adattamento === 'esecuzione' || item.adattamento === 'dolore' || item.adattamento === 'limitazione' ? 'warn' : 'accent'} className="shrink-0 mt-0.5">
