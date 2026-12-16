@@ -1,7 +1,6 @@
-# For You Football — Stato MVP Beta
+# For You Football — Stato MVP Beta (marzo 2026, ARCHIVIO)
 
-> Documento di stato aggiornato al 21 marzo 2026.
-> Da importare come contesto nella chat del progetto.
+> **Documento storico, fermo al 21 marzo 2026: non descrive più l'app.** Tutte le voci aperte qui sotto sono state fatte tra giugno e settembre 2026. Com'è fatta l'app oggi: `CLAUDE.md`; come ci si è arrivati: `CHANGELOG.md`; cosa resta da fare: la sezione «Cose da Fare» di `CLAUDE.md` (aggiornata il 16/12/2026).
 
 ---
 

@@ -1343,7 +1343,7 @@ Lista rifatta il 15/12/2026 dopo un controllo di documenti, database di produzio
 - [x] **I pesi che hai e «Non hai questo peso?»** (16/12, `lib/pesoDisponibile.ts`, migration 046)
 - [x] **Le tre strade per i test** (16/12: «Li so già», «Li faccio adesso», «Negli allenamenti»; i mancanti nelle sedute, 2 per seduta)
 - [x] **Accorciare una seduta sola** (16/12: «Hai meno tempo oggi?» nella pagina della seduta, `lib/sedutaCorta.ts`; solo per oggi, sul telefono, non conta come rigenerazione; vale anche per la tecnica. Ste conferma o cambia)
-- [ ] **Pulizia documenti:** `docs/stato-mvp.md` fermo a ottobre (le voci aperte sono fatte da giugno-settembre), `docs/campo-da-fare.md` (punti 13-14 non segnati)
+- [x] **Pulizia documenti** (16/12: `docs/stato-mvp.md` segnato come archivio, `docs/campo-da-fare.md` con lo stato e i punti 13-14 da decidere)
 - [ ] Dopo le scelte di Ste qui sotto: le soglie dei test dal video, il passaggio al listino in `app_settings`, i pacchetti del Fisico, la pausa e il cambio di pacchetto accesi, il battito nel tetto di carico (`condizioneAtleta`)
 
 ### Le fa Ste
