@@ -101,7 +101,7 @@ export default function BatteriaTest() {
   const [ladders, setLadders] = useState<LadderInfo[]>([]);
   const [testsV2, setTestsV2] = useState<TestV2Info[]>([]);
   // Ri-test integrato (26/10): cosa sta dentro le sedute questa settimana, e perché resistenza e velocità sono chiuse
-  const [ritest, setRitest] = useState<{ settimanaRitest: boolean; inSeduta: { giorno: number; id: string; nome: string; tipo: string }[]; inAttesa: { id: string; nome: string }[]; lontano: Record<string, { ok: boolean; motivi: string[] }>; proposte: { giorno: number; tests: { id: string; nome: string }[] }[] } | null>(null);
+  const [ritest, setRitest] = useState<{ settimanaRitest: boolean; partenza?: boolean; inSeduta: { giorno: number; id: string; nome: string; tipo: string }[]; inAttesa: { id: string; nome: string }[]; lontano: Record<string, { ok: boolean; motivi: string[] }>; proposte: { giorno: number; tests: { id: string; nome: string }[] }[] } | null>(null);
   const [pesoCorporeo, setPesoCorporeo] = useState<number | null>(null);
   // I test per i suoi obiettivi (11/11): stanno in cima, il resto della batteria sotto «Tutti i test»
   const [profiloTest, setProfiloTest] = useState<{ focus: string[]; attrezzatura: string[]; fase: string | null }>({ focus: [], attrezzatura: [], fase: null });
@@ -113,6 +113,9 @@ export default function BatteriaTest() {
   const [valore, setValore] = useState(''); // input libero a testo, parse al salvataggio
   const [saving, setSaving] = useState(false);
   const [savedMsg, setSavedMsg] = useState<string | null>(null);
+  // Le tre strade per i test (Ste, 11/11): «Li so già», «Li faccio adesso», «Li faccio negli allenamenti»
+  const [strada, setStrada] = useState<'so' | 'allenamenti' | null>(null);
+  const [risultatiSo, setRisultatiSo] = useState<Record<string, string>>({});
   const [progressoMsg, setProgressoMsg] = useState<string | null>(null); // "+8 in Forza parte bassa" dopo un test
   const romboBaseRef = useRef<{ key: string; label: string; score: number | null }[]>([]);
   const [openBlocks, setOpenBlocks] = useState<Set<number>>(new Set()); // blocchi aperti (di default solo quello del prossimo test)
@@ -236,6 +239,25 @@ export default function BatteriaTest() {
         setValore('');
         await load();
       }
+    } finally { setSaving(false); }
+  };
+
+  // «Li so già»: un risultato per riga, salvati uno dopo l'altro; quelli lasciati vuoti finiscono nelle sedute
+  const salvaSo = async () => {
+    const voci = Object.entries(risultatiSo).map(([id, v]) => [id, parseFloat(v.replace(',', '.'))] as const).filter(([, v]) => Number.isFinite(v) && v >= 0);
+    if (!voci.length) return;
+    setSaving(true);
+    let ok = 0;
+    try {
+      for (const [id, v] of voci) {
+        const isV1 = tests.some((t) => t.id === id);
+        const res = await authFetch('/api/training/test', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ test_id: id, valore: isV1 ? Math.round(v) : v }) });
+        if (res.ok) ok++;
+      }
+      setSavedMsg(ok === voci.length ? `Salvati ${ok} risultati` : `Salvati ${ok} su ${voci.length}: riprova quelli che mancano`);
+      setTimeout(() => setSavedMsg(null), 3500);
+      setRisultatiSo({}); setStrada(null);
+      await ricaricaConProgresso();
     } finally { setSaving(false); }
   };
 
@@ -375,6 +397,47 @@ export default function BatteriaTest() {
               <h2 className="text-title-3 font-bold text-app">Per i tuoi obiettivi</h2>
               <span className="text-body-sm text-muted shrink-0">{obiettiviDaFare.length === 0 ? 'fatti' : minutiObiettivi}</span>
             </div>
+            {obiettiviDaFare.length > 0 && (() => {
+              // «Li so già»: solo i test con un numero (i questionari e i massimali dalla lista sotto)
+              const daScrivere = obiettiviDaFare.flatMap((c) => {
+                const v1 = c.kind === 'v1' ? tests.find((t) => t.id === c.id) : undefined;
+                const v2 = c.kind === 'v2' ? testsV2.find((t) => t.id === c.id) : undefined;
+                if (v1 && !v1.scelte) return [{ id: c.id, nome: c.nome, unita: v1.unita, decimal: false }];
+                if (v2 && !v2.lift) return [{ id: c.id, nome: c.nome, unita: v2.unita, decimal: true }];
+                return [];
+              });
+              return (
+                <div className="mb-3">
+                  <p className="px-1 mb-2 text-body-sm text-muted">Come vuoi farli?</p>
+                  <div className="grid grid-cols-3 gap-2">
+                    <Chip selected={strada === 'so'} onClick={() => setStrada(strada === 'so' ? null : 'so')} className="w-full">Li so già</Chip>
+                    <Chip selected={false} onClick={() => { setStrada(null); vaiAlTest(obiettiviDaFare[0]); }} className="w-full">Li faccio adesso</Chip>
+                    <Chip selected={strada === 'allenamenti'} onClick={() => setStrada(strada === 'allenamenti' ? null : 'allenamenti')} className="w-full">Negli allenamenti</Chip>
+                  </div>
+                  {strada === 'allenamenti' && (
+                    <p className="mt-3 px-1 text-body-sm text-muted leading-relaxed">Quelli di forza e da campo che non hai fatto entrano da soli nelle sedute, al posto dello stesso esercizio (al massimo 2 per seduta, mai vicino alla partita). Le domande sulla fascia, l&apos;equilibrio e la tecnica restano qui: falli quando vuoi.</p>
+                  )}
+                  {strada === 'so' && (
+                    <Card padding="sm" className="mt-3">
+                      {daScrivere.length === 0 ? <p className="text-body-sm text-muted">Questi test li trovi nella lista qui sotto.</p> : (
+                        <>
+                          <p className="text-body-sm text-muted mb-3">Scrivi quelli che sai. Lascia vuoti quelli che non sai: arrivano negli allenamenti.</p>
+                          <div className="space-y-3">
+                            {daScrivere.map((t) => (
+                              <div key={t.id}>
+                                <p className="text-body-sm font-semibold text-app mb-1">{t.nome}</p>
+                                <RisultatoInput value={risultatiSo[t.id] ?? ''} onChange={(v) => setRisultatiSo({ ...risultatiSo, [t.id]: v })} unita={t.unita} ariaLabel={`${t.nome}, risultato in ${t.unita}`} decimal={t.decimal} placeholder="" />
+                              </div>
+                            ))}
+                          </div>
+                          <Button className="mt-4" fullWidth loading={saving} disabled={!Object.values(risultatiSo).some((v) => v.trim() !== '')} onClick={salvaSo}>Salva quelli che sai</Button>
+                        </>
+                      )}
+                    </Card>
+                  )}
+                </div>
+              );
+            })()}
             <div className="rounded-[20px] bg-surface divide-y divide-divider">
               {perObiettivi.map((c) => (
                 <button key={c.id} type="button" onClick={() => vaiAlTest(c)} className="w-full min-h-[56px] flex items-center justify-between gap-3 px-4 py-2 text-left">
@@ -392,9 +455,10 @@ export default function BatteriaTest() {
         <h2 className="mb-2 px-1 text-title-3 font-bold text-app">Tutti i test</h2>
 
         {/* Ri-test integrato (26/10): le serie test della settimana stanno dentro le sedute */}
-        {ritest?.settimanaRitest && (ritest.inSeduta.length > 0 || ritest.proposte.length > 0) && (
+        {(ritest?.settimanaRitest || ritest?.partenza) && (ritest.inSeduta.length > 0 || ritest.proposte.length > 0) && (
           <Card variant="accent" padding="sm" className="mb-4">
             <p className="text-body font-semibold text-forest-300 mb-1">Questa settimana, dentro le sedute</p>
+            {ritest.partenza && <p className="text-body-sm text-muted mb-1">I test per partire che non hai ancora fatto: li fai negli allenamenti, oppure qui adesso.</p>}
             <ul className="text-body-sm text-muted list-disc pl-5 leading-relaxed">
               {ritest.inSeduta.map((t) => <li key={t.id}><span className="text-app">{DAY_NAMES[t.giorno]}</span>: {t.nome}</li>)}
               {ritest.proposte.map((p) => <li key={p.giorno}><span className="text-app">{DAY_NAMES[p.giorno]}</span>: {p.tests.map((t) => t.nome).join(' e ')} (off season, a parte)</li>)}

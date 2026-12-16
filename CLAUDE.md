@@ -1341,7 +1341,7 @@ Lista rifatta il 15/12/2026 dopo un controllo di documenti, database di produzio
 ### Le fa Claude (codice e strumenti collegati)
 - [x] **Audio rigenerati dopo l'audit del 22/11** (15-16/12): frasi cambiate di W1-W8, W9/W10/W12 rifatti sui testi nuovi, file `-1512` su Supabase e collegati su Notion (`content/audio-scripts/README.md`). Resta a Ste ascoltarli
 - [x] **I pesi che hai e «Non hai questo peso?»** (16/12, `lib/pesoDisponibile.ts`, migration 046)
-- [ ] **I test come deciso da Ste l'11/11** (`docs/test-batteria-revisione-2026-11.md`, «non ancora nel codice»): le tre strade («Li so già», «Li faccio adesso», «Li faccio negli allenamenti», con i «non lo so» nelle sedute)
+- [x] **Le tre strade per i test** (16/12: «Li so già», «Li faccio adesso», «Negli allenamenti»; i mancanti nelle sedute, 2 per seduta)
 - [ ] **Accorciare una seduta sola** (Ste, 9/11): «Ho meno tempo» 30/45/60' su un giorno della scheda Settimana, via i facoltativi e poi la versione breve del principale (`riparaPiano`), senza rifare la settimana. Da decidere con Ste: se conta nel tetto delle rigenerazioni, se vale per la tecnica
 - [ ] **Pulizia documenti:** `docs/stato-mvp.md` fermo a ottobre (le voci aperte sono fatte da giugno-settembre), `docs/campo-da-fare.md` (punti 13-14 non segnati)
 - [ ] Dopo le scelte di Ste qui sotto: le soglie dei test dal video, il passaggio al listino in `app_settings`, i pacchetti del Fisico, la pausa e il cambio di pacchetto accesi, il battito nel tetto di carico (`condizioneAtleta`)

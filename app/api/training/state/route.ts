@@ -5,7 +5,8 @@ import { loadResoconti, loadSquadraPerSettimana } from '@/lib/trainingResocontoS
 import { resocontiDaChiedere, squadraMisurata } from '@/lib/trainingResoconto';
 import { pianoPerLettura } from '@/lib/trainingLettura';
 import { giorniAllaPartita, giorniDallaPartita } from '@/lib/trainingRulesV2';
-import { candidatiCampo, candidatiForza, candidatiPalestra, GRUPPI_LONTANO, guardrailResistenzaVelocita, inserisciSerieTest, propostaOffSeason, type Guardrail, type GruppoLontano, type RisultatoConData } from '@/lib/trainingRitest';
+import { candidatiCampo, candidatiForza, candidatiPartenza, PARTENZA_TEST_PER_SEDUTA, candidatiPalestra, GRUPPI_LONTANO, guardrailResistenzaVelocita, inserisciSerieTest, propostaOffSeason, type Guardrail, type GruppoLontano, type RisultatoConData } from '@/lib/trainingRitest';
+import { testPerObiettivi } from '@/lib/testPerObiettivi';
 import { cicloDaiDati, condizioneAtleta, condizioneRiga } from '@/lib/trainingCondizione';
 import { doloreRiga, limitazioniRiga } from '@/lib/trainingDolore';
 import { loadDolore, loadLimitazioni, loadStatoDolore } from '@/lib/trainingDoloreServer';
@@ -293,6 +294,7 @@ export async function GET(request: NextRequest) {
     const settimanaRitest = ciclo.ritestSettimana === true; // M11: dai dati (le due settimane dopo lo scarico, famiglie a fine codici, 8 settimane senza test)
     const campo = setup.attrezzatura.includes('campo');
     const storicoRiepilogo = logsRes.error ? [] : riepilogoEsercizi(logsSerie);
+    const partenza = candidatiPartenza(rowsConData, testPerObiettivi({ focus: focusSetup, attrezzatura: setup.attrezzatura, fase: setup.fase }), { campo });
     const dowOggi = oggiDowRome();
     const planStaleFlag = !!lastPlan && lastPlan.week_start < mondayOfThisWeekRome();
     // Il piano come lo vede il ragazzo (lib/trainingLettura, 27/10): resoconti → dolore e limitazioni (M9, punto 4) →
@@ -311,6 +313,10 @@ export async function GET(request: NextRequest) {
             palestra: candidatiPalestra(rowsConData, lastPlan.plan, oggi),
             campo: candidatiCampo(rowsConData, [...perQualita.keys()], oggi, { fase: setup.fase }),
           },
+        } : partenza.forza.length + partenza.campo.length > 0 ? {
+          // I test per partire che mancano (Ste, 11/11: «quelli lasciati "non lo so" finiscono nelle sedute»): fino a 2 per seduta
+          matchDays: matchDaysEff, perSeduta: PARTENZA_TEST_PER_SEDUTA,
+          candidati: { forza: partenza.forza, palestra: [], campo: partenza.campo },
         } : null,
       });
       planAdattato = { ...lastPlan, plan: letto.plan };
@@ -324,6 +330,7 @@ export async function GET(request: NextRequest) {
     })])) as Record<GruppoLontano, Guardrail>;
     const ritest = {
       settimanaRitest,
+      partenza: !settimanaRitest && ritestInSeduta.assegnate.length + ritestInSeduta.inAttesa.length > 0, // i test per partire dentro le sedute
       inSeduta: ritestInSeduta.assegnate.map((a) => ({ giorno: a.giorno, id: a.test.id, nome: a.test.nome, gruppo: a.test.gruppo, tipo: a.test.tipo })),
       inAttesa: ritestInSeduta.inAttesa.map((t) => ({ id: t.id, nome: t.nome, gruppo: t.gruppo })),
       lontano, // resistenza, velocità e navetta su richiesta: per gruppo, ok o i motivi del lucchetto

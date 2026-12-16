@@ -48,7 +48,7 @@ export interface OpzioniLettura {
    */
   feedback?: boolean;
   /** Solo nelle settimane di ri-test: le serie test candidate e i giorni partita. */
-  ritest?: { matchDays: readonly number[]; candidati: { forza: SerieTest[]; palestra: SerieTest[]; campo: SerieTest[] } } | null;
+  ritest?: { matchDays: readonly number[]; candidati: { forza: SerieTest[]; palestra: SerieTest[]; campo: SerieTest[] }; perSeduta?: number } | null;
   /** I pesi più pesanti che ha (setup, migration 046): gli esercizi che chiedono di più scendono al suo peso con le ripetizioni rifatte. */
   pesiMax?: PesiMax | null;
 }
@@ -95,6 +95,7 @@ export function pianoPerLettura(plan: WeekPlan, o: OpzioniLettura): EsitoLettura
       weekStart: o.weekStart, oggi: o.oggi, fatteGiorni: o.fatteGiorni, matchDays: o.ritest.matchDays,
       candidati: { forza: filtra(o.ritest.candidati.forza), palestra: filtra(o.ritest.candidati.palestra), campo: filtra(o.ritest.candidati.campo) },
       giorniEsclusi: new Set(p.sedute.filter(giornoAlleggerito).map((s) => s.giorno)),
+      perSeduta: o.ritest.perSeduta,
     });
     p = ritest.plan;
   }

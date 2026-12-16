@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { contextFinto, MARCO } from '@/lib/trainingSimulazione';
-import { candidatiCampo, candidatiForza, candidatiPalestra, gruppoLontano, guardrailResistenzaVelocita, inserisciSerieTest, propostaOffSeason, risultatiDallaSeduta, serieTestTesto, settimanaDiRitest, SERIE_TEST_PER_SEDUTA, type RisultatoConData } from '@/lib/trainingRitest';
+import { candidatiCampo, candidatiForza, candidatiPalestra, candidatiPartenza, gruppoLontano, guardrailResistenzaVelocita, inserisciSerieTest, propostaOffSeason, risultatiDallaSeduta, serieTestTesto, settimanaDiRitest, SERIE_TEST_PER_SEDUTA, PARTENZA_TEST_PER_SEDUTA, type RisultatoConData } from '@/lib/trainingRitest';
 import type { PlanItem, PlanSession, WeekPlan } from '@/lib/trainingEngine';
 import type { RiepilogoEsercizio, SetLogRow } from '@/lib/trainingAdapt';
 
@@ -137,5 +137,30 @@ describe('sedute fatte e piano rifatto (25/11)', () => {
     expect(unito.sedute.map((s) => s.giorno)).toEqual([1, 3]);
     expect(unito.sedute[0]).toBe(lun); // nel giorno della seduta fatta vince quella fatta
     expect(seduteFatteDellaSettimana(piani, [{ session_key: 'sconosciuto#2' }])).toEqual([]);
+  });
+});
+
+describe('i test per partire dentro le sedute (Ste, 11/11: «Li faccio negli allenamenti»)', () => {
+  const nessuno: RisultatoConData[] = [];
+  it('solo quelli mai fatti, forza a corpo libero e campo con il campo; questionari e tecnica restano fuori', () => {
+    const ids = ['test-push', 'test-squat', 'test-core', 'test-fascia-dolori', 'test-pall-forte', 't2-50m'];
+    const c = candidatiPartenza(nessuno, ids, { campo: true });
+    expect(c.forza.map((t) => t.id)).toEqual(['test-push', 'test-squat', 'test-core']);
+    expect(c.forza[0]).toMatchObject({ tipo: 'test', esercizio_id: 'push-2', area: 'spinta', gruppo: 'forza' });
+    expect(c.campo.map((t) => t.id)).toEqual(['t2-50m']);
+    expect(candidatiPartenza(nessuno, ids, { campo: false }).campo).toEqual([]);
+    const fatto: RisultatoConData[] = [{ test_id: 'test-push', valore: 20, livello_calcolato: 'B', punteggio_calcolato: 40 }];
+    expect(candidatiPartenza(fatto, ids, { campo: true }).forza.map((t) => t.id)).toEqual(['test-squat', 'test-core']);
+  });
+  it('fino a 2 per seduta, al posto dello stesso esercizio', () => {
+    const c = candidatiPartenza(nessuno, ['test-push', 'test-squat', 'test-affondi', 'test-bridge'], { campo: false });
+    const r = inserisciSerieTest(piano(), { weekStart: W, oggi: OGGI, fatteGiorni: new Set(), matchDays: [], candidati: { forza: c.forza, palestra: [], campo: [] }, perSeduta: PARTENZA_TEST_PER_SEDUTA });
+    const perGiorno = new Map<number, number>();
+    r.assegnate.forEach((a) => perGiorno.set(a.giorno, (perGiorno.get(a.giorno) ?? 0) + 1));
+    expect(Math.max(...perGiorno.values())).toBeLessThanOrEqual(2);
+    expect(r.assegnate.length).toBe(4);
+    const lun = r.plan.sedute.find((s) => s.giorno === 1)!;
+    expect(lun.items.filter((it) => it.test_in_seduta).map((it) => it.test_in_seduta!.id)).toEqual(['test-squat', 'test-affondi']); // squat-1 e aff-1 diventano i test
+    expect(lun.items.length).toBe(4); // la seduta non si allunga
   });
 });
