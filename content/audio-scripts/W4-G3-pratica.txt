@@ -39,7 +39,7 @@ Spalle.
 [SILENZIO 8]
 Se non senti niente di chiaro, va bene.
 [SILENZIO 3]
-Nota: c'è una frase che arriva insieme alla paura? Tipo «e se sbaglio», «non ce la faccio».
+Nomina: c'è una frase che arriva insieme alla paura? Tipo «e se sbaglio», «non ce la faccio».
 [SILENZIO 8]
 Se c'è, dagli un nome: Passato, Futuro, Giudizio, o «pensiero».
 [SILENZIO 8]

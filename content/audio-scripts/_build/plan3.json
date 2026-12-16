@@ -14331,9 +14331,9 @@
   {
    "type": "text",
    "tag": "sincere",
-   "text": "Pollice e indice uniti: un gesto piccolo che nessuno vede. Più avanti lo userai nelle pause in campo: prima di un corner, durante una rimessa, mentre aspetti il fischio.",
-   "key": "[sincere] Pollice e indice uniti: un gesto piccolo che nessuno vede. Più avanti lo userai nelle pause in campo: prima di un corner, durante una rimessa, mentre aspetti il fischio.",
-   "id": "df35a1ec7208"
+   "text": "Pollice e indice uniti: un gesto piccolo che nessuno vede. Già al prossimo allenamento puoi usarlo nelle pause in campo: prima di un corner, durante una rimessa, mentre aspetti il fischio.",
+   "key": "[sincere] Pollice e indice uniti: un gesto piccolo che nessuno vede. Già al prossimo allenamento puoi usarlo nelle pause in campo: prima di un corner, durante una rimessa, mentre aspetti il fischio.",
+   "id": "99e238295d86"
   },
   {
    "type": "sil",
@@ -14395,9 +14395,9 @@
   {
    "type": "text",
    "tag": "sincere",
-   "text": "Hai il respiro. Hai il gesto. Oggi aggiungi l'ultimo pezzo: il mantra, cioè una parola che ti dici dentro. Da qui in avanti la chiamiamo semplicemente la tua parola.",
-   "key": "[sincere] Hai il respiro. Hai il gesto. Oggi aggiungi l'ultimo pezzo: il mantra, cioè una parola che ti dici dentro. Da qui in avanti la chiamiamo semplicemente la tua parola.",
-   "id": "b0384da27e83"
+   "text": "Hai il respiro. Hai il gesto. Oggi aggiungi l'ultimo pezzo, il mantra: una parola breve che ti dici dentro. La chiamiamo anche la tua parola.",
+   "key": "[sincere] Hai il respiro. Hai il gesto. Oggi aggiungi l'ultimo pezzo, il mantra: una parola breve che ti dici dentro. La chiamiamo anche la tua parola.",
+   "id": "df82398ccb1c"
   },
   {
    "type": "sil",
@@ -14723,9 +14723,9 @@
   {
    "type": "text",
    "tag": "sincere",
-   "text": "Domani, durante la giornata, prova il Reset una volta. Anche fuori dal campo, anche solo per provare la sensazione.",
-   "key": "[sincere] Domani, durante la giornata, prova il Reset una volta. Anche fuori dal campo, anche solo per provare la sensazione.",
-   "id": "e75e59a4a304"
+   "text": "Da domani lo provi in situazioni diverse, prima qui e poi nella giornata.",
+   "key": "[sincere] Da domani lo provi in situazioni diverse, prima qui e poi nella giornata.",
+   "id": "6c30521f02e5"
   },
   {
    "type": "sil",
@@ -15320,9 +15320,9 @@
   {
    "type": "text",
    "tag": "meditative",
-   "text": "Espira dalla bocca, lentamente. Tieni il gesto. E ripeti dentro di te il tuo mantra.",
-   "key": "[meditative] Espira dalla bocca, lentamente. Tieni il gesto. E ripeti dentro di te il tuo mantra.",
-   "id": "9fa4d943b47f"
+   "text": "Espira dalla bocca, lentamente. Tieni il gesto. E ripeti dentro di te la tua parola.",
+   "key": "[meditative] Espira dalla bocca, lentamente. Tieni il gesto. E ripeti dentro di te la tua parola.",
+   "id": "9469f7f20b5a"
   },
   {
    "type": "sil",
@@ -15558,9 +15558,9 @@
   {
    "type": "text",
    "tag": "meditative",
-   "text": "Reset completo: respiro, gesto, mantra. Tre respiri.",
-   "key": "[meditative] Reset completo: respiro, gesto, mantra. Tre respiri.",
-   "id": "e51e198c0ae7"
+   "text": "Reset completo: respiro, gesto, parola. Tre respiri.",
+   "key": "[meditative] Reset completo: respiro, gesto, parola. Tre respiri.",
+   "id": "7d313dbe0290"
   },
   {
    "type": "sil",
@@ -15715,6 +15715,17 @@
    "text": "Non doveva sparire niente. Dovevi solo vederlo.",
    "key": "[sincere] Non doveva sparire niente. Dovevi solo vederlo.",
    "id": "381b618d99df"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "sincere",
+   "text": "Questo è l'Observer: il tuo secondo strumento.",
+   "key": "[sincere] Questo è l'Observer: il tuo secondo strumento.",
+   "id": "a5f92a8a900f"
   },
   {
    "type": "sil",
@@ -18168,18 +18179,18 @@
   {
    "type": "text",
    "tag": "sincere",
-   "text": "Prima leggi, poi agisci. Oggi lo metti alla prova, in tre fasi.",
-   "key": "[sincere] Prima leggi, poi agisci. Oggi lo metti alla prova, in tre fasi.",
-   "id": "8866dc277d0f"
+   "text": "Prima leggi, poi agisci. Oggi lo metti alla prova. La pratica è lunga, circa un quarto d'ora.",
+   "key": "[sincere] Prima leggi, poi agisci. Oggi lo metti alla prova. La pratica è lunga, circa un quarto d'ora.",
+   "id": "fdf484b48921"
   }
  ],
  "W3-G4-pratica": [
   {
    "type": "text",
    "tag": "sincere",
-   "text": "Una cosa prima di partire: se durante la fase due qualcosa pesa più del previsto, fermati, fai un Reset, e riparti quando vuoi.",
-   "key": "[sincere] Una cosa prima di partire: se durante la fase due qualcosa pesa più del previsto, fermati, fai un Reset, e riparti quando vuoi.",
-   "id": "b90c1888f7ed"
+   "text": "Una cosa prima di partire: se durante la scena qualcosa pesa più del previsto, fermati, fai un Reset, e riparti quando vuoi.",
+   "key": "[sincere] Una cosa prima di partire: se durante la scena qualcosa pesa più del previsto, fermati, fai un Reset, e riparti quando vuoi.",
+   "id": "00e3481639dd"
   },
   {
    "type": "sil",
@@ -18199,20 +18210,9 @@
   {
    "type": "text",
    "tag": "meditative",
-   "text": "Fase uno: come stai adesso. Due minuti.",
-   "key": "[meditative] Fase uno: come stai adesso. Due minuti.",
-   "id": "1911bf4088c6"
-  },
-  {
-   "type": "sil",
-   "sec": 2.0
-  },
-  {
-   "type": "text",
-   "tag": "meditative",
-   "text": "Tre Reset: naso, pancia, bocca.",
-   "key": "[meditative] Tre Reset: naso, pancia, bocca.",
-   "id": "3d9d3b9b2c86"
+   "text": "Tre Reset per arrivare qui: respiro, gesto, parola.",
+   "key": "[meditative] Tre Reset per arrivare qui: respiro, gesto, parola.",
+   "id": "e8aea94cd28f"
   },
   {
    "type": "sil",
@@ -18320,9 +18320,9 @@
   {
    "type": "text",
    "tag": "meditative",
-   "text": "Poi il Body Check. Com'è il corpo adesso, a riposo?",
-   "key": "[meditative] Poi il Body Check. Com'è il corpo adesso, a riposo?",
-   "id": "f6da339bf43c"
+   "text": "Uno. Body Check, adesso. Piedi, stomaco, petto, spalle: una parola per ognuno.",
+   "key": "[meditative] Uno. Body Check, adesso. Piedi, stomaco, petto, spalle: una parola per ognuno.",
+   "id": "467ee9d9ec67"
   },
   {
    "type": "sil",
@@ -18375,31 +18375,20 @@
   {
    "type": "text",
    "tag": "meditative",
-   "text": "Bene. Questo è il tuo punto di partenza.",
-   "key": "[meditative] Bene. Questo è il tuo punto di partenza.",
-   "id": "bdd7cdcfb408"
+   "text": "Cosa noti? Questo è il tuo punto di partenza.",
+   "key": "[meditative] Cosa noti? Questo è il tuo punto di partenza.",
+   "id": "9713faf4555e"
   },
   {
    "type": "sil",
-   "sec": 3.0
+   "sec": 4.0
   },
   {
    "type": "text",
    "tag": "meditative",
-   "text": "Fase due: sotto pressione. Quattro minuti.",
-   "key": "[meditative] Fase due: sotto pressione. Quattro minuti.",
-   "id": "da0a02f9e1c4"
-  },
-  {
-   "type": "sil",
-   "sec": 2.0
-  },
-  {
-   "type": "text",
-   "tag": "meditative",
-   "text": "Pensa a una situazione che ti mette sotto pressione in campo. Non per forza la peggiore: una vera, tua, che riesci a guardare. Decidi tu quanto forte, e quanto restarci, fino a un minuto.",
-   "key": "[meditative] Pensa a una situazione che ti mette sotto pressione in campo. Non per forza la peggiore: una vera, tua, che riesci a guardare. Decidi tu quanto forte, e quanto restarci, fino a un minuto.",
-   "id": "aa204424093f"
+   "text": "Due. La scena. Pensa a una situazione che ti mette sotto pressione in campo. Non per forza la peggiore: una vera, tua, che riesci a guardare. Restaci fino a un minuto, decidi tu quanto forte.",
+   "key": "[meditative] Due. La scena. Pensa a una situazione che ti mette sotto pressione in campo. Non per forza la peggiore: una vera, tua, che riesci a guardare. Restaci fino a un minuto, decidi tu quanto forte.",
+   "id": "97626f3c797c"
   },
   {
    "type": "sil",
@@ -18419,9 +18408,9 @@
   {
    "type": "text",
    "tag": "meditative",
-   "text": "Poi il Body Check: cosa è cambiato rispetto a prima? Dove? Solo guardare, senza sistemare niente.",
-   "key": "[meditative] Poi il Body Check: cosa è cambiato rispetto a prima? Dove? Solo guardare, senza sistemare niente.",
-   "id": "14d3a35f4599"
+   "text": "Tre. Body Check, mentre sei nella scena. Cosa noti adesso? Solo guardare, senza sistemare niente.",
+   "key": "[meditative] Tre. Body Check, mentre sei nella scena. Cosa noti adesso? Solo guardare, senza sistemare niente.",
+   "id": "396405bf614d"
   },
   {
    "type": "sil",
@@ -18474,9 +18463,9 @@
   {
    "type": "text",
    "tag": "meditative",
-   "text": "Ora un Reset completo.",
-   "key": "[meditative] Ora un Reset completo.",
-   "id": "00e86eec0116"
+   "text": "Quattro. Un Reset completo.",
+   "key": "[meditative] Quattro. Un Reset completo.",
+   "id": "cf2df96fe026"
   },
   {
    "type": "sil",
@@ -18584,9 +18573,9 @@
   {
    "type": "text",
    "tag": "meditative",
-   "text": "E di nuovo il Body Check: confrontalo con quello di prima del Reset. Cosa è cambiato, e cosa è rimasto uguale?",
-   "key": "[meditative] E di nuovo il Body Check: confrontalo con quello di prima del Reset. Cosa è cambiato, e cosa è rimasto uguale?",
-   "id": "05d18e749d5d"
+   "text": "Cinque. L'ultimo Body Check. Cosa noti adesso?",
+   "key": "[meditative] Cinque. L'ultimo Body Check. Cosa noti adesso?",
+   "id": "9712d0d1900a"
   },
   {
    "type": "sil",
@@ -18639,13 +18628,46 @@
   {
    "type": "text",
    "tag": "meditative",
-   "text": "Fase tre: la sequenza. Sei minuti.",
-   "key": "[meditative] Fase tre: la sequenza. Sei minuti.",
-   "id": "495570d0a3ca"
+   "text": "E solo ora, guardando i tre Body Check: è cambiato qualcosa, o è rimasto uguale? Tutte e due le cose sono informazioni.",
+   "key": "[meditative] E solo ora, guardando i tre Body Check: è cambiato qualcosa, o è rimasto uguale? Tutte e due le cose sono informazioni.",
+   "id": "8bd81856ff44"
+  },
+  {
+   "type": "sil",
+   "sec": 8.0
+  },
+  {
+   "type": "text",
+   "tag": "sincere",
+   "text": "Non stiamo cercando di sentirci sempre calmi: il Body Check legge, non corregge.",
+   "key": "[sincere] Non stiamo cercando di sentirci sempre calmi: il Body Check legge, non corregge.",
+   "id": "c60dbdcd8736"
   },
   {
    "type": "sil",
    "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "sincere",
+   "text": "Se in un Body Check non hai sentito niente di chiaro, va bene: scrivi «niente di chiaro». Se ti dice che sei spento, scarico, è un dato anche quello: scrivilo. E se ti capita spesso, parlane con il Coach.",
+   "key": "[sincere] Se in un Body Check non hai sentito niente di chiaro, va bene: scrivi «niente di chiaro». Se ti dice che sei spento, scarico, è un dato anche quello: scrivilo. E se ti capita spesso, parlane con il Coach.",
+   "id": "f4392b7645b1"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "relaxed",
+   "text": "Questa è la versione base. Se vuoi andare oltre, resta con me ancora qualche minuto. Se no, metti in pausa e scrivi.",
+   "key": "[relaxed] Questa è la versione base. Se vuoi andare oltre, resta con me ancora qualche minuto. Se no, metti in pausa e scrivi.",
+   "id": "2c37a63a98a4"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
   },
   {
    "type": "text",
@@ -19321,20 +19343,20 @@
   {
    "type": "text",
    "tag": "meditative",
-   "text": "Bene. Torna qui.",
-   "key": "[meditative] Bene. Torna qui.",
-   "id": "17bf48408620"
+   "text": "Bene. Torna qui. Nota se qualcosa è cambiato da un giro all'altro.",
+   "key": "[meditative] Bene. Torna qui. Nota se qualcosa è cambiato da un giro all'altro.",
+   "id": "eb8654964fba"
   },
   {
    "type": "sil",
-   "sec": 3.0
+   "sec": 4.0
   },
   {
    "type": "text",
    "tag": "sincere",
-   "text": "Se in un Body Check non hai sentito niente di chiaro, va bene: scrivi «niente di chiaro». Se ti dice che sei spento, scarico, è un dato anche quello: scrivilo. E se ti capita spesso, parlane con il Coach.",
-   "key": "[sincere] Se in un Body Check non hai sentito niente di chiaro, va bene: scrivi «niente di chiaro». Se ti dice che sei spento, scarico, è un dato anche quello: scrivilo. E se ti capita spesso, parlane con il Coach.",
-   "id": "f4392b7645b1"
+   "text": "La prima volta può essere difficile: ti consiglio di riprovare la pratica più volte, prendendoti il tuo tempo.",
+   "key": "[sincere] La prima volta può essere difficile: ti consiglio di riprovare la pratica più volte, prendendoti il tuo tempo.",
+   "id": "000301c9d19c"
   },
   {
    "type": "sil",
@@ -19343,9 +19365,9 @@
   {
    "type": "text",
    "tag": "relaxed",
-   "text": "Adesso metti in pausa e scrivi nell'app: confronta il Body Check prima e dopo il Reset, cosa hai notato? Cosa è cambiato e cosa è rimasto uguale? Se non è cambiato niente, scrivilo così: è un dato utile, non un errore.",
-   "key": "[relaxed] Adesso metti in pausa e scrivi nell'app: confronta il Body Check prima e dopo il Reset, cosa hai notato? Cosa è cambiato e cosa è rimasto uguale? Se non è cambiato niente, scrivilo così: è un dato utile, non un errore.",
-   "id": "282940bf1d83"
+   "text": "Adesso metti in pausa e scrivi nell'app: confronta i tre Body Check, prima della scena, dentro la scena e dopo il Reset. Cosa hai notato? Cosa è cambiato e cosa è rimasto uguale? Se non è cambiato niente, scrivilo così: è un dato utile, non un errore.",
+   "key": "[relaxed] Adesso metti in pausa e scrivi nell'app: confronta i tre Body Check, prima della scena, dentro la scena e dopo il Reset. Cosa hai notato? Cosa è cambiato e cosa è rimasto uguale? Se non è cambiato niente, scrivilo così: è un dato utile, non un errore.",
+   "id": "419c2706ac3b"
   }
  ],
  "W3-G6-apertura": [
@@ -20352,9 +20374,9 @@
   {
    "type": "text",
    "tag": "sincere",
-   "text": "Spesso, quando dici di no, può essere che la stai nascondendo, o che non la vuoi vedere. Non è una verità assoluta. Ma chi supera la paura prima deve vederla, sentirla e affrontarla. Nasconderla non risolve, anzi: continua a lavorare in silenzio, senza che tu te ne accorga. E così non la puoi mai affrontare.",
-   "key": "[sincere] Spesso, quando dici di no, può essere che la stai nascondendo, o che non la vuoi vedere. Non è una verità assoluta. Ma chi supera la paura prima deve vederla, sentirla e affrontarla. Nasconderla non risolve, anzi: continua a lavorare in silenzio, senza che tu te ne accorga. E così non la puoi mai affrontare.",
-   "id": "b8509b144bda"
+   "text": "Se ti sembra di non averne, va bene: a volte c'è e non la vediamo, a volte davvero non c'è. Ma chi supera la paura prima deve vederla, sentirla e affrontarla. Nasconderla non risolve, anzi: continua a lavorare in silenzio, senza che tu te ne accorga. E così non la puoi mai affrontare.",
+   "key": "[sincere] Se ti sembra di non averne, va bene: a volte c'è e non la vediamo, a volte davvero non c'è. Ma chi supera la paura prima deve vederla, sentirla e affrontarla. Nasconderla non risolve, anzi: continua a lavorare in silenzio, senza che tu te ne accorga. E così non la puoi mai affrontare.",
+   "id": "2bb7a7d40bd9"
   },
   {
    "type": "sil",
@@ -20407,9 +20429,9 @@
   {
    "type": "text",
    "tag": "sincere",
-   "text": "Il «andrà male», invece, spesso ce lo aggiungiamo noi.",
-   "key": "[sincere] Il «andrà male», invece, spesso ce lo aggiungiamo noi.",
-   "id": "e25a70ccf9da"
+   "text": "L'«andrà male», invece, spesso ce lo aggiungiamo noi.",
+   "key": "[sincere] L'«andrà male», invece, spesso ce lo aggiungiamo noi.",
+   "id": "6ec9ff8bc2dd"
   },
   {
    "type": "sil",
@@ -20647,9 +20669,9 @@
   {
    "type": "text",
    "tag": "meditative",
-   "text": "Nota: c'è una frase che arriva insieme alla paura? Tipo «e se sbaglio», «non ce la faccio».",
-   "key": "[meditative] Nota: c'è una frase che arriva insieme alla paura? Tipo «e se sbaglio», «non ce la faccio».",
-   "id": "041e4b2c8982"
+   "text": "Nomina: c'è una frase che arriva insieme alla paura? Tipo «e se sbaglio», «non ce la faccio».",
+   "key": "[meditative] Nomina: c'è una frase che arriva insieme alla paura? Tipo «e se sbaglio», «non ce la faccio».",
+   "id": "ea50cf4b3f2a"
   },
   {
    "type": "sil",
@@ -23532,6 +23554,17 @@
   {
    "type": "text",
    "tag": "sincere",
+   "text": "La missione della settimana scorsa era dare il nome «giudizio» ai pensieri su cosa pensano gli altri. Se ti è capitato, oggi ci torni sopra.",
+   "key": "[sincere] La missione della settimana scorsa era dare il nome «giudizio» ai pensieri su cosa pensano gli altri. Se ti è capitato, oggi ci torni sopra.",
+   "id": "d8f645b4980d"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "sincere",
    "text": "Oggi impariamo a separarle. Prima un minuto per arrivare qui davvero, poi guardiamo.",
    "key": "[sincere] Oggi impariamo a separarle. Prima un minuto per arrivare qui davvero, poi guardiamo.",
    "id": "08f834f0dca8"
@@ -24587,9 +24620,9 @@
   {
    "type": "text",
    "tag": "sincere",
-   "text": "È il giorno più lungo della settimana: dodici minuti. Prenditi il tempo che serve.",
-   "key": "[sincere] È il giorno più lungo della settimana: dodici minuti. Prenditi il tempo che serve.",
-   "id": "49ae9ededaab"
+   "text": "È il giorno più lungo della settimana. Prenditi il tempo che serve.",
+   "key": "[sincere] È il giorno più lungo della settimana. Prenditi il tempo che serve.",
+   "id": "381be20dd4f6"
   }
  ],
  "W6-G4-pratica": [
@@ -24849,9 +24882,9 @@
   {
    "type": "text",
    "tag": "meditative",
-   "text": "Poi dalle un nome: se riguarda cosa pensano gli altri di te, giudizio; se è altro, pensiero. Non mandarla via e non seguirla, solo l'etichetta.",
-   "key": "[meditative] Poi dalle un nome: se riguarda cosa pensano gli altri di te, giudizio; se è altro, pensiero. Non mandarla via e non seguirla, solo l'etichetta.",
-   "id": "23223c9b17b1"
+   "text": "Poi dalle un nome: se riguarda cosa pensano gli altri di te, giudizio; se torna su una cosa già successa, passato; se corre avanti, futuro; se non sei sicuro, «pensiero». Non mandarla via e non seguirla, solo l'etichetta.",
+   "key": "[meditative] Poi dalle un nome: se riguarda cosa pensano gli altri di te, giudizio; se torna su una cosa già successa, passato; se corre avanti, futuro; se non sei sicuro, «pensiero». Non mandarla via e non seguirla, solo l'etichetta.",
+   "id": "a403bbb83e4e"
   },
   {
    "type": "sil",
@@ -24948,9 +24981,9 @@
   {
    "type": "text",
    "tag": "meditative",
-   "text": "Stacca un momento. Piedi a terra, i suoni intorno.",
-   "key": "[meditative] Stacca un momento. Piedi a terra, i suoni intorno.",
-   "id": "ae2a98a66391"
+   "text": "Fermati un momento. Piedi a terra, i suoni intorno.",
+   "key": "[meditative] Fermati un momento. Piedi a terra, i suoni intorno.",
+   "id": "469674e45a64"
   },
   {
    "type": "sil",
@@ -25655,9 +25688,9 @@
   {
    "type": "text",
    "tag": "sincere",
-   "text": "Una cosa prima di iniziare. Oggi alleni l'Anticipo: senti la rabbia salire un secondo prima, e scegli tu invece di subirla. Il bersaglio è il segnale più piccolo, l'ingresso al gradino uno, non il fuoco.",
-   "key": "[sincere] Una cosa prima di iniziare. Oggi alleni l'Anticipo: senti la rabbia salire un secondo prima, e scegli tu invece di subirla. Il bersaglio è il segnale più piccolo, l'ingresso al gradino uno, non il fuoco.",
-   "id": "678dbd5f252f"
+   "text": "Una cosa prima di iniziare. Oggi alleni l'Anticipo: ti accorgi del tuo segnale al primo gradino e, alla prima pausa, un Reset breve e la prossima azione. Lo prepari con la tua frase «quando sento, allora». Il bersaglio è il segnale più piccolo, l'ingresso al gradino uno, non il fuoco.",
+   "key": "[sincere] Una cosa prima di iniziare. Oggi alleni l'Anticipo: ti accorgi del tuo segnale al primo gradino e, alla prima pausa, un Reset breve e la prossima azione. Lo prepari con la tua frase «quando sento, allora». Il bersaglio è il segnale più piccolo, l'ingresso al gradino uno, non il fuoco.",
+   "id": "de23961465b9"
   },
   {
    "type": "sil",
@@ -25831,9 +25864,9 @@
   {
    "type": "text",
    "tag": "meditative",
-   "text": "Se hai tempo e ti va, stacca e rifallo con un altro fastidio piccolo, diverso. Sempre la stessa sequenza.",
-   "key": "[meditative] Se hai tempo e ti va, stacca e rifallo con un altro fastidio piccolo, diverso. Sempre la stessa sequenza.",
-   "id": "a051e877c4ad"
+   "text": "Se hai tempo e ti va, fai una pausa e rifallo con un altro fastidio piccolo, diverso. Sempre la stessa sequenza.",
+   "key": "[meditative] Se hai tempo e ti va, fai una pausa e rifallo con un altro fastidio piccolo, diverso. Sempre la stessa sequenza.",
+   "id": "5f6bae71e417"
   },
   {
    "type": "sil",
@@ -26853,9 +26886,9 @@
   {
    "type": "text",
    "tag": "meditative",
-   "text": "Poi fai un respiro e stacca lo sguardo dal punto.",
-   "key": "[meditative] Poi fai un respiro e stacca lo sguardo dal punto.",
-   "id": "59064f030f02"
+   "text": "Poi fai un respiro e sposta lo sguardo dal punto.",
+   "key": "[meditative] Poi fai un respiro e sposta lo sguardo dal punto.",
+   "id": "c69cdd73daf7"
   },
   {
    "type": "sil",
@@ -27549,9 +27582,9 @@
   {
    "type": "text",
    "tag": "meditative",
-   "text": "Adesso il gesto, imparalo bene.",
-   "key": "[meditative] Adesso il gesto, imparalo bene.",
-   "id": "db1d63d5c3bb"
+   "text": "Adesso il Rilascio, imparalo bene.",
+   "key": "[meditative] Adesso il Rilascio, imparalo bene.",
+   "id": "53798b66116b"
   },
   {
    "type": "sil",
@@ -27772,6 +27805,4190 @@
    "text": "Adesso metti in pausa e scrivi nell'app: dopo il Rilascio, cosa hai notato? Nel corpo, spalle e respiro, e nel peso che sentivi: possono essere diversi. Una riga. Anche «uguale» o «non so» vanno bene.",
    "key": "[relaxed] Adesso metti in pausa e scrivi nell'app: dopo il Rilascio, cosa hai notato? Nel corpo, spalle e respiro, e nel peso che sentivi: possono essere diversi. Una riga. Anche «uguale» o «non so» vanno bene.",
    "id": "737a67355691"
+  }
+ ],
+ "W9-G1-apertura": [
+  {
+   "type": "text",
+   "tag": "sincere",
+   "text": "Il Blocco 2 si è chiuso con una domanda: giochi per paura di sbagliare, o per amore del gioco?",
+   "key": "[sincere] Il Blocco 2 si è chiuso con una domanda: giochi per paura di sbagliare, o per amore del gioco?",
+   "id": "11ed93e1d18b"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "sincere",
+   "text": "Non devi rispondere adesso. A quella domanda non si risponde a parole, si risponde giocando. Ed è quello che farai da qui alla fine.",
+   "key": "[sincere] Non devi rispondere adesso. A quella domanda non si risponde a parole, si risponde giocando. Ed è quello che farai da qui alla fine.",
+   "id": "efab4bf56278"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "sincere",
+   "text": "Oggi partiamo da una cosa più semplice. Adesso hai otto strumenti, e questa settimana impariamo a usarli insieme.",
+   "key": "[sincere] Oggi partiamo da una cosa più semplice. Adesso hai otto strumenti, e questa settimana impariamo a usarli insieme.",
+   "id": "7c6d7d2fbae6"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "sincere",
+   "text": "Una parola che userò spesso da qui in avanti: il centro. Non è niente di astratto, è solo come stai quando entri in campo e sei lì. Non nella partita di sabato scorso, non in quello che dirà il mister.",
+   "key": "[sincere] Una parola che userò spesso da qui in avanti: il centro. Non è niente di astratto, è solo come stai quando entri in campo e sei lì. Non nella partita di sabato scorso, non in quello che dirà il mister.",
+   "id": "3b06864eeb5d"
+  },
+  {
+   "type": "sil",
+   "sec": 1.0
+  },
+  {
+   "type": "text",
+   "tag": "sincere",
+   "text": "Essere al centro non vuol dire non avere pensieri, paura o distrazioni. Vuol dire essere presente su te stesso: accorgerti che la testa è andata altrove, e riportarla a quello che stai facendo.",
+   "key": "[sincere] Essere al centro non vuol dire non avere pensieri, paura o distrazioni. Vuol dire essere presente su te stesso: accorgerti che la testa è andata altrove, e riportarla a quello che stai facendo.",
+   "id": "91d7a5ef5e86"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "relaxed",
+   "text": "Ci sei già arrivato un sacco di volte, solo che non sapevi come si chiamava e ci sei finito per caso. Un po' come il gol di stinco: vale uguale, ma rifarlo apposta è un'altra cosa. Adesso impariamo come arrivarci quando serve.",
+   "key": "[relaxed] Ci sei già arrivato un sacco di volte, solo che non sapevi come si chiamava e ci sei finito per caso. Un po' come il gol di stinco: vale uguale, ma rifarlo apposta è un'altra cosa. Adesso impariamo come arrivarci quando serve.",
+   "id": "585013353ac8"
+  }
+ ],
+ "W9-G1-pratica": [
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Siediti. Occhi aperti, lo sguardo su un punto, attenzione al punto sotto lo sterno.",
+   "key": "[meditative] Siediti. Occhi aperti, lo sguardo su un punto, attenzione al punto sotto lo sterno.",
+   "id": "b76c08a56663"
+  },
+  {
+   "type": "sil",
+   "sec": 3.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Tre Reset per arrivare qui: respiro, gesto, parola.",
+   "key": "[meditative] Tre Reset per arrivare qui: respiro, gesto, parola.",
+   "id": "e8aea94cd28f"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Inspira dal naso. Gonfia la pancia. E mentre l'aria entra unisci pollice e indice.",
+   "key": "[meditative] Inspira dal naso. Gonfia la pancia. E mentre l'aria entra unisci pollice e indice.",
+   "id": "9d35ea1e8cf3"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Espira dalla bocca, lentamente. Tieni il gesto. E ripeti dentro di te la tua parola.",
+   "key": "[meditative] Espira dalla bocca, lentamente. Tieni il gesto. E ripeti dentro di te la tua parola.",
+   "id": "9469f7f20b5a"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Rilascia.",
+   "key": "[meditative] Rilascia.",
+   "id": "db1d36175be1"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Ancora. Inspira, gesto.",
+   "key": "[meditative] Ancora. Inspira, gesto.",
+   "id": "9f5aa06c6e6d"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Espira piano, la tua parola dentro di te.",
+   "key": "[meditative] Espira piano, la tua parola dentro di te.",
+   "id": "563d670b70c3"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Rilascia.",
+   "key": "[meditative] Rilascia.",
+   "id": "db1d36175be1"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Ultimo respiro. Inspira, gesto.",
+   "key": "[meditative] Ultimo respiro. Inspira, gesto.",
+   "id": "a9a2e3987a78"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Espira, e lascia andare.",
+   "key": "[meditative] Espira, e lascia andare.",
+   "id": "7fcd74b341a9"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Rilascia.",
+   "key": "[meditative] Rilascia.",
+   "id": "db1d36175be1"
+  },
+  {
+   "type": "sil",
+   "sec": 3.0
+  },
+  {
+   "type": "text",
+   "tag": "relaxed",
+   "text": "Adesso passiamo in rassegna quello che hai in mano. Come quando controlli la borsa prima di uscire: non per studiare niente, solo per vedere cosa c'è dentro.",
+   "key": "[relaxed] Adesso passiamo in rassegna quello che hai in mano. Come quando controlli la borsa prima di uscire: non per studiare niente, solo per vedere cosa c'è dentro.",
+   "id": "7f934c6c880a"
+  },
+  {
+   "type": "sil",
+   "sec": 3.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Il Reset. Respiro, gesto, mantra. Oggi com'è: ti viene da solo, o te lo devi ricordare? Va bene tutte e due.",
+   "key": "[meditative] Il Reset. Respiro, gesto, mantra. Oggi com'è: ti viene da solo, o te lo devi ricordare? Va bene tutte e due.",
+   "id": "a205b079de70"
+  },
+  {
+   "type": "sil",
+   "sec": 8.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "L'Observer. Nominare il pensiero: passato, futuro, giudizio. Lo usi ancora, o è finito in un cassetto?",
+   "key": "[meditative] L'Observer. Nominare il pensiero: passato, futuro, giudizio. Lo usi ancora, o è finito in un cassetto?",
+   "id": "7ec1a574e773"
+  },
+  {
+   "type": "sil",
+   "sec": 8.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Il Body Check. Piedi, stomaco, petto, spalle. Lo usi anche al campo, nelle pause, o te ne ricordi solo qui dentro?",
+   "key": "[meditative] Il Body Check. Piedi, stomaco, petto, spalle. Lo usi anche al campo, nelle pause, o te ne ricordi solo qui dentro?",
+   "id": "ffc8a1458e20"
+  },
+  {
+   "type": "sil",
+   "sec": 8.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Il Protocollo Pressione. Senti, nomina, torna. L'hai usato in un momento vero?",
+   "key": "[meditative] Il Protocollo Pressione. Senti, nomina, torna. L'hai usato in un momento vero?",
+   "id": "3c0a1f0bff84"
+  },
+  {
+   "type": "sil",
+   "sec": 8.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Lo Stacco. L'errore, «è successo», un Reset breve alla prima pausa se il gioco va, poi la prossima azione. Ti è capitato di usarlo dopo uno sbaglio?",
+   "key": "[meditative] Lo Stacco. L'errore, «è successo», un Reset breve alla prima pausa se il gioco va, poi la prossima azione. Ti è capitato di usarlo dopo uno sbaglio?",
+   "id": "dec56e934155"
+  },
+  {
+   "type": "sil",
+   "sec": 8.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "L'Anticipo. Il segnale che sale, e alla prima pausa un Reset breve. L'hai provato?",
+   "key": "[meditative] L'Anticipo. Il segnale che sale, e alla prima pausa un Reset breve. L'hai provato?",
+   "id": "d5993725ee87"
+  },
+  {
+   "type": "sil",
+   "sec": 8.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Il Rilascio. L'espirazione che posa il peso oltre la linea. L'hai usato prima di entrare o dopo una partita, o non ancora?",
+   "key": "[meditative] Il Rilascio. L'espirazione che posa il peso oltre la linea. L'hai usato prima di entrare o dopo una partita, o non ancora?",
+   "id": "12395bf76714"
+  },
+  {
+   "type": "sil",
+   "sec": 8.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "E Fatto o storia: quello non si usa in campo, lo tieni per rileggere a freddo, dopo.",
+   "key": "[meditative] E Fatto o storia: quello non si usa in campo, lo tieni per rileggere a freddo, dopo.",
+   "id": "c10d13ec1da4"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Per ognuno, una risposta onesta: è diventato mio, lo uso a volte, o è rimasto sulla carta? E se uno ti era proprio uscito di testa, segnalo come «da ricordare».",
+   "key": "[meditative] Per ognuno, una risposta onesta: è diventato mio, lo uso a volte, o è rimasto sulla carta? E se uno ti era proprio uscito di testa, segnalo come «da ricordare».",
+   "id": "062b2275f69f"
+  },
+  {
+   "type": "sil",
+   "sec": 10.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Bene. Torna qui.",
+   "key": "[meditative] Bene. Torna qui.",
+   "id": "17bf48408620"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "sincere",
+   "text": "Uno strumento è tuo anche se devi ancora ricordarti di usarlo. Senza darti voti, non è una pagella. È un inventario, e sapere cosa hai in mano è il primo passo per usarlo.",
+   "key": "[sincere] Uno strumento è tuo anche se devi ancora ricordarti di usarlo. Senza darti voti, non è una pagella. È un inventario, e sapere cosa hai in mano è il primo passo per usarlo.",
+   "id": "fb1881b90773"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "sincere",
+   "text": "E da oggi l'àncora della settimana: prima di iniziare qualsiasi cosa che conta, allenamento, partita, ma anche una riunione, un esame o un discorso che pesa, un Reset. Uno solo. Entra presente. Non capitarci per caso.",
+   "key": "[sincere] E da oggi l'àncora della settimana: prima di iniziare qualsiasi cosa che conta, allenamento, partita, ma anche una riunione, un esame o un discorso che pesa, un Reset. Uno solo. Entra presente. Non capitarci per caso.",
+   "id": "71fbe4aeebd6"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "relaxed",
+   "text": "Adesso metti in pausa e scrivi nell'app: quale senti più tuo? E quale è rimasto sulla carta? Due nomi bastano, e non c'è niente di male se sono rimasti lì in tanti.",
+   "key": "[relaxed] Adesso metti in pausa e scrivi nell'app: quale senti più tuo? E quale è rimasto sulla carta? Due nomi bastano, e non c'è niente di male se sono rimasti lì in tanti.",
+   "id": "a8204bdcee02"
+  }
+ ],
+ "W9-G2-apertura": [
+  {
+   "type": "text",
+   "tag": "sincere",
+   "text": "C'è un momento esatto in cui la partita inizia davvero, e non è il fischio d'inizio. Anzi, sono due.",
+   "key": "[sincere] C'è un momento esatto in cui la partita inizia davvero, e non è il fischio d'inizio. Anzi, sono due.",
+   "id": "542941ba394f"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "relaxed",
+   "text": "Il primo è quando entri nello spogliatoio. A volte arrivi e sei già lì: hai lasciato fuori la giornata, la discussione a casa, il messaggio che non ti va giù. Ti cambi, ascolti il mister, parli con i compagni, e vivi quel momento. La partita per te è già cominciata.",
+   "key": "[relaxed] Il primo è quando entri nello spogliatoio. A volte arrivi e sei già lì: hai lasciato fuori la giornata, la discussione a casa, il messaggio che non ti va giù. Ti cambi, ascolti il mister, parli con i compagni, e vivi quel momento. La partita per te è già cominciata.",
+   "id": "2256a92f3d62"
+  },
+  {
+   "type": "sil",
+   "sec": 1.0
+  },
+  {
+   "type": "text",
+   "tag": "relaxed",
+   "text": "A volte invece entri e la testa è ancora da un'altra parte. Ti cambi di fretta, ascolti il discorso del mister ma stai pensando ad altro.",
+   "key": "[relaxed] A volte invece entri e la testa è ancora da un'altra parte. Ti cambi di fretta, ascolti il discorso del mister ma stai pensando ad altro.",
+   "id": "068691526fb0"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "relaxed",
+   "text": "Il secondo momento è quando metti il piede in campo. A volte entri e ti senti scollegato: hai paura, hai pensieri in testa, a volte una canzone che va avanti in loop. Il tuo corpo è lì, ma tu sei da tutt'altra parte. A volte arrivi in ritardo sulle giocate.",
+   "key": "[relaxed] Il secondo momento è quando metti il piede in campo. A volte entri e ti senti scollegato: hai paura, hai pensieri in testa, a volte una canzone che va avanti in loop. Il tuo corpo è lì, ma tu sei da tutt'altra parte. A volte arrivi in ritardo sulle giocate.",
+   "id": "680d15b71c8c"
+  },
+  {
+   "type": "sil",
+   "sec": 1.0
+  },
+  {
+   "type": "text",
+   "tag": "relaxed",
+   "text": "Altre volte invece sei lì: senti il campo, vedi i compagni, segui il gioco. Con il corpo e con la testa.",
+   "key": "[relaxed] Altre volte invece sei lì: senti il campo, vedi i compagni, segui il gioco. Con il corpo e con la testa.",
+   "id": "a18c9ed459e6"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "sincere",
+   "text": "Non stiamo parlando di stare concentrati e rigidi su ogni dettaglio. Stiamo parlando di presenza.",
+   "key": "[sincere] Non stiamo parlando di stare concentrati e rigidi su ogni dettaglio. Stiamo parlando di presenza.",
+   "id": "91bb795dc328"
+  },
+  {
+   "type": "sil",
+   "sec": 1.0
+  },
+  {
+   "type": "text",
+   "tag": "sincere",
+   "text": "Con quello che hai in mano adesso, arrivare pronto a tutte e due è possibile. Questa settimana vediamo come.",
+   "key": "[sincere] Con quello che hai in mano adesso, arrivare pronto a tutte e due è possibile. Questa settimana vediamo come.",
+   "id": "511bf4e20b70"
+  }
+ ],
+ "W9-G2-pratica": [
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Siediti. Occhi aperti, lo sguardo su un punto, attenzione al punto sotto lo sterno.",
+   "key": "[meditative] Siediti. Occhi aperti, lo sguardo su un punto, attenzione al punto sotto lo sterno.",
+   "id": "b76c08a56663"
+  },
+  {
+   "type": "sil",
+   "sec": 3.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Tre Reset per arrivare qui: respiro, gesto, parola.",
+   "key": "[meditative] Tre Reset per arrivare qui: respiro, gesto, parola.",
+   "id": "e8aea94cd28f"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Inspira dal naso. Gonfia la pancia. E mentre l'aria entra unisci pollice e indice.",
+   "key": "[meditative] Inspira dal naso. Gonfia la pancia. E mentre l'aria entra unisci pollice e indice.",
+   "id": "9d35ea1e8cf3"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Espira dalla bocca, lentamente. Tieni il gesto. E ripeti dentro di te la tua parola.",
+   "key": "[meditative] Espira dalla bocca, lentamente. Tieni il gesto. E ripeti dentro di te la tua parola.",
+   "id": "9469f7f20b5a"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Rilascia.",
+   "key": "[meditative] Rilascia.",
+   "id": "db1d36175be1"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Ancora. Inspira, gesto.",
+   "key": "[meditative] Ancora. Inspira, gesto.",
+   "id": "9f5aa06c6e6d"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Espira piano, la tua parola dentro di te.",
+   "key": "[meditative] Espira piano, la tua parola dentro di te.",
+   "id": "563d670b70c3"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Rilascia.",
+   "key": "[meditative] Rilascia.",
+   "id": "db1d36175be1"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Ultimo respiro. Inspira, gesto.",
+   "key": "[meditative] Ultimo respiro. Inspira, gesto.",
+   "id": "a9a2e3987a78"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Espira, e lascia andare.",
+   "key": "[meditative] Espira, e lascia andare.",
+   "id": "7fcd74b341a9"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Rilascia.",
+   "key": "[meditative] Rilascia.",
+   "id": "db1d36175be1"
+  },
+  {
+   "type": "sil",
+   "sec": 3.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Torna all'ultima volta che hai giocato. Non alla partita, al prima. Rivedi la sequenza com'è stata davvero, pezzo per pezzo.",
+   "key": "[meditative] Torna all'ultima volta che hai giocato. Non alla partita, al prima. Rivedi la sequenza com'è stata davvero, pezzo per pezzo.",
+   "id": "8aa23c9bcec6"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Se non riesci a vedere la scena, raccontala a te stesso a parole, o prendi un'altra volta che ricordi meglio. Va bene lo stesso.",
+   "key": "[meditative] Se non riesci a vedere la scena, raccontala a te stesso a parole, o prendi un'altra volta che ricordi meglio. Va bene lo stesso.",
+   "id": "d3691b77c46e"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Primo momento: l'ingresso nello spogliatoio. Com'eri, in quei minuti? Eri lì con la testa, oppure il corpo si cambiava e tu eri da un'altra parte?",
+   "key": "[meditative] Primo momento: l'ingresso nello spogliatoio. Com'eri, in quei minuti? Eri lì con la testa, oppure il corpo si cambiava e tu eri da un'altra parte?",
+   "id": "63cb8a56fbcb"
+  },
+  {
+   "type": "sil",
+   "sec": 10.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Non giudicare, è informazione.",
+   "key": "[meditative] Non giudicare, è informazione.",
+   "id": "075b45d551bf"
+  },
+  {
+   "type": "sil",
+   "sec": 3.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Secondo momento: il piede in campo. Il primo contatto con l'erba. Com'eri, presente o ancora sovrappensiero?",
+   "key": "[meditative] Secondo momento: il piede in campo. Il primo contatto con l'erba. Com'eri, presente o ancora sovrappensiero?",
+   "id": "3c53bc332547"
+  },
+  {
+   "type": "sil",
+   "sec": 10.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Adesso nota un'altra cosa: i gesti che fai sempre, prima. Le cuffie, l'ordine delle scarpe, il posto dove ti siedi. Molti ne hanno.",
+   "key": "[meditative] Adesso nota un'altra cosa: i gesti che fai sempre, prima. Le cuffie, l'ordine delle scarpe, il posto dove ti siedi. Molti ne hanno.",
+   "id": "d00f5b9e1e08"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Se ne hai, la domanda è cosa fanno per te. Se non ne hai nessuno, va bene: non serve inventarli.",
+   "key": "[meditative] Se ne hai, la domanda è cosa fanno per te. Se non ne hai nessuno, va bene: non serve inventarli.",
+   "id": "f118aea732ec"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
+  },
+  {
+   "type": "text",
+   "tag": "sincere",
+   "text": "Un gesto può aiutarti ad arrivare presente: lo faccio per essere qui. Quella è la routine.",
+   "key": "[sincere] Un gesto può aiutarti ad arrivare presente: lo faccio per essere qui. Quella è la routine.",
+   "id": "1b14d63c2457"
+  },
+  {
+   "type": "sil",
+   "sec": 1.0
+  },
+  {
+   "type": "text",
+   "tag": "sincere",
+   "text": "Oppure può mettere il potere fuori: le calze fortunate, il gesto che «se lo salto va male». Quella è scaramanzia, e a volte dietro c'è un po' di paura che si veste da rito.",
+   "key": "[sincere] Oppure può mettere il potere fuori: le calze fortunate, il gesto che «se lo salto va male». Quella è scaramanzia, e a volte dietro c'è un po' di paura che si veste da rito.",
+   "id": "178eca5d08b7"
+  },
+  {
+   "type": "sil",
+   "sec": 1.0
+  },
+  {
+   "type": "text",
+   "tag": "sincere",
+   "text": "Spesso lo stesso gesto fa tutte e due le cose. Un modo semplice per capirlo: se un giorno devi cambiarlo o saltarlo, ti aiuta lo stesso, o senti che andrà male?",
+   "key": "[sincere] Spesso lo stesso gesto fa tutte e due le cose. Un modo semplice per capirlo: se un giorno devi cambiarlo o saltarlo, ti aiuta lo stesso, o senti che andrà male?",
+   "id": "aefc3cff5522"
+  },
+  {
+   "type": "sil",
+   "sec": 8.0
+  },
+  {
+   "type": "text",
+   "tag": "sincere",
+   "text": "Se ti accorgi che un po' di scaramanzia c'è, non giudicarti: spesso è solo il bisogno di sentire le cose sotto controllo. Questa settimana a quel bisogno diamo un posto vero.",
+   "key": "[sincere] Se ti accorgi che un po' di scaramanzia c'è, non giudicarti: spesso è solo il bisogno di sentire le cose sotto controllo. Questa settimana a quel bisogno diamo un posto vero.",
+   "id": "de7e1c2ae710"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "sincere",
+   "text": "Ricorda l'àncora: ogni volta che entri in qualcosa che conta, un Reset.",
+   "key": "[sincere] Ricorda l'àncora: ogni volta che entri in qualcosa che conta, un Reset.",
+   "id": "e56b70960512"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "relaxed",
+   "text": "Adesso metti in pausa e scrivi nell'app: in quei due momenti, lo spogliatoio e il piede in campo, di solito sei presente o sovrappensiero? E il gesto che non salteresti mai: ti aiuta anche quando devi cambiarlo o saltarlo? Se non hai nessun gesto fisso, scrivi «nessuno»: va bene.",
+   "key": "[relaxed] Adesso metti in pausa e scrivi nell'app: in quei due momenti, lo spogliatoio e il piede in campo, di solito sei presente o sovrappensiero? E il gesto che non salteresti mai: ti aiuta anche quando devi cambiarlo o saltarlo? Se non hai nessun gesto fisso, scrivi «nessuno»: va bene.",
+   "id": "b57fbedf6044"
+  }
+ ],
+ "W10-G1-apertura": [
+  {
+   "type": "text",
+   "tag": "relaxed",
+   "text": "A me capitava così: la palla arriva, e la testa è piena. Paura, ansia, «e adesso cosa faccio?». E intorno non esiste più niente, come se ci fosse buio attorno a te.",
+   "key": "[relaxed] A me capitava così: la palla arriva, e la testa è piena. Paura, ansia, «e adesso cosa faccio?». E intorno non esiste più niente, come se ci fosse buio attorno a te.",
+   "id": "453f9a5a56f4"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "relaxed",
+   "text": "Ti è mai successo?",
+   "key": "[relaxed] Ti è mai successo?",
+   "id": "6ecf3dc4a5af"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "relaxed",
+   "text": "Poi ci sono le partite in cui giochi bene. Lì è il contrario: vedi tutto, e la testa sta zitta. Non sei sparito tu. È sparito il rumore.",
+   "key": "[relaxed] Poi ci sono le partite in cui giochi bene. Lì è il contrario: vedi tutto, e la testa sta zitta. Non sei sparito tu. È sparito il rumore.",
+   "id": "76c65cbaac35"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "sincere",
+   "text": "La settimana scorsa hai visto che quando metti il piede in campo fai un Reset. Questa settimana lo usi per tutta la partita.",
+   "key": "[sincere] La settimana scorsa hai visto che quando metti il piede in campo fai un Reset. Questa settimana lo usi per tutta la partita.",
+   "id": "bb83ee4c21d7"
+  },
+  {
+   "type": "sil",
+   "sec": 1.0
+  },
+  {
+   "type": "text",
+   "tag": "sincere",
+   "text": "Sono due cose, e non vanno confuse.",
+   "key": "[sincere] Sono due cose, e non vanno confuse.",
+   "id": "0aab3f4b3dd5"
+  },
+  {
+   "type": "sil",
+   "sec": 1.0
+  },
+  {
+   "type": "text",
+   "tag": "sincere",
+   "text": "Quando il gioco è fermo. Una rimessa, un fallo, mentre aspetti il tuo turno: un Reset breve, un respiro con gesto e mantra, e torni presente su di te.",
+   "key": "[sincere] Quando il gioco è fermo. Una rimessa, un fallo, mentre aspetti il tuo turno: un Reset breve, un respiro con gesto e mantra, e torni presente su di te.",
+   "id": "a96626bd9590"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "sincere",
+   "text": "Quando giochi. L'attenzione va fuori: palla, spazio, compagni. Non smetti di essere presente: lo sei stando sul gioco.",
+   "key": "[sincere] Quando giochi. L'attenzione va fuori: palla, spazio, compagni. Non smetti di essere presente: lo sei stando sul gioco.",
+   "id": "ad2a92078142"
+  },
+  {
+   "type": "sil",
+   "sec": 1.0
+  },
+  {
+   "type": "text",
+   "tag": "sincere",
+   "text": "Il gesto tecnico, il passaggio, il controllo, lo sai fare: va da solo. E se ti metti a guardarlo mentre lo fai, lo peggiori.",
+   "key": "[sincere] Il gesto tecnico, il passaggio, il controllo, lo sai fare: va da solo. E se ti metti a guardarlo mentre lo fai, lo peggiori.",
+   "id": "0b37e4b70f35"
+  }
+ ],
+ "W10-G1-pratica": [
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Siediti. Occhi aperti, lo sguardo su un punto, attenzione al punto sotto lo sterno.",
+   "key": "[meditative] Siediti. Occhi aperti, lo sguardo su un punto, attenzione al punto sotto lo sterno.",
+   "id": "b76c08a56663"
+  },
+  {
+   "type": "sil",
+   "sec": 3.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Tre Reset per arrivare qui: respiro, gesto, parola.",
+   "key": "[meditative] Tre Reset per arrivare qui: respiro, gesto, parola.",
+   "id": "e8aea94cd28f"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Inspira dal naso. Gonfia la pancia. E mentre l'aria entra unisci pollice e indice.",
+   "key": "[meditative] Inspira dal naso. Gonfia la pancia. E mentre l'aria entra unisci pollice e indice.",
+   "id": "9d35ea1e8cf3"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Espira dalla bocca, lentamente. Tieni il gesto. E ripeti dentro di te la tua parola.",
+   "key": "[meditative] Espira dalla bocca, lentamente. Tieni il gesto. E ripeti dentro di te la tua parola.",
+   "id": "9469f7f20b5a"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Rilascia.",
+   "key": "[meditative] Rilascia.",
+   "id": "db1d36175be1"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Ancora. Inspira, gesto.",
+   "key": "[meditative] Ancora. Inspira, gesto.",
+   "id": "9f5aa06c6e6d"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Espira piano, la tua parola dentro di te.",
+   "key": "[meditative] Espira piano, la tua parola dentro di te.",
+   "id": "563d670b70c3"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Rilascia.",
+   "key": "[meditative] Rilascia.",
+   "id": "db1d36175be1"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Ultimo respiro. Inspira, gesto.",
+   "key": "[meditative] Ultimo respiro. Inspira, gesto.",
+   "id": "a9a2e3987a78"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Espira, e lascia andare.",
+   "key": "[meditative] Espira, e lascia andare.",
+   "id": "7fcd74b341a9"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Rilascia.",
+   "key": "[meditative] Rilascia.",
+   "id": "db1d36175be1"
+  },
+  {
+   "type": "sil",
+   "sec": 3.0
+  },
+  {
+   "type": "text",
+   "tag": "sincere",
+   "text": "Oggi niente palla. Proviamo il passaggio da fermo, così lo senti prima di portarlo in campo. Tre giri, e ogni giro è fatto così: trenta secondi presente, poi un minuto fuori.",
+   "key": "[sincere] Oggi niente palla. Proviamo il passaggio da fermo, così lo senti prima di portarlo in campo. Tre giri, e ogni giro è fatto così: trenta secondi presente, poi un minuto fuori.",
+   "id": "a5a04a81d836"
+  },
+  {
+   "type": "sil",
+   "sec": 3.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Primo giro. Trenta secondi presente.",
+   "key": "[meditative] Primo giro. Trenta secondi presente.",
+   "id": "f989d0e2cbc7"
+  },
+  {
+   "type": "sil",
+   "sec": 1.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Un Reset breve: un respiro comodo, con il gesto e il mantra.",
+   "key": "[meditative] Un Reset breve: un respiro comodo, con il gesto e il mantra.",
+   "id": "68094cb5656e"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Il peso sulla sedia.",
+   "key": "[meditative] Il peso sulla sedia.",
+   "id": "c3686c27bbfe"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "I piedi a terra.",
+   "key": "[meditative] I piedi a terra.",
+   "id": "3d6c90cb429c"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Il respiro.",
+   "key": "[meditative] Il respiro.",
+   "id": "657cf13bec2c"
+  },
+  {
+   "type": "sil",
+   "sec": 8.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Adesso un minuto fuori. Prima i suoni, uno alla volta: quello più vicino, poi uno più lontano.",
+   "key": "[meditative] Adesso un minuto fuori. Prima i suoni, uno alla volta: quello più vicino, poi uno più lontano.",
+   "id": "d3a2985b2dff"
+  },
+  {
+   "type": "sil",
+   "sec": 25.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Poi lo spazio davanti a te, senza girare la testa: cosa c'è a destra, cosa a sinistra.",
+   "key": "[meditative] Poi lo spazio davanti a te, senza girare la testa: cosa c'è a destra, cosa a sinistra.",
+   "id": "62c098a1cf8f"
+  },
+  {
+   "type": "sil",
+   "sec": 25.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Se è partito un pensiero, bene: te ne sei accorto. Riporta l'attenzione fuori.",
+   "key": "[meditative] Se è partito un pensiero, bene: te ne sei accorto. Riporta l'attenzione fuori.",
+   "id": "f028499e53c9"
+  },
+  {
+   "type": "sil",
+   "sec": 8.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Secondo giro. Trenta secondi presente.",
+   "key": "[meditative] Secondo giro. Trenta secondi presente.",
+   "id": "dcd5babdb3e1"
+  },
+  {
+   "type": "sil",
+   "sec": 1.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Un Reset breve: un respiro comodo, con il gesto e il mantra.",
+   "key": "[meditative] Un Reset breve: un respiro comodo, con il gesto e il mantra.",
+   "id": "68094cb5656e"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Il peso sulla sedia.",
+   "key": "[meditative] Il peso sulla sedia.",
+   "id": "c3686c27bbfe"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "I piedi a terra.",
+   "key": "[meditative] I piedi a terra.",
+   "id": "3d6c90cb429c"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Il respiro.",
+   "key": "[meditative] Il respiro.",
+   "id": "657cf13bec2c"
+  },
+  {
+   "type": "sil",
+   "sec": 8.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Adesso un minuto fuori. Prima i suoni, uno alla volta: quello più vicino, poi uno più lontano.",
+   "key": "[meditative] Adesso un minuto fuori. Prima i suoni, uno alla volta: quello più vicino, poi uno più lontano.",
+   "id": "d3a2985b2dff"
+  },
+  {
+   "type": "sil",
+   "sec": 25.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Poi lo spazio davanti a te, senza girare la testa: cosa c'è a destra, cosa a sinistra.",
+   "key": "[meditative] Poi lo spazio davanti a te, senza girare la testa: cosa c'è a destra, cosa a sinistra.",
+   "id": "62c098a1cf8f"
+  },
+  {
+   "type": "sil",
+   "sec": 25.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Se è partito un pensiero, bene: te ne sei accorto. Riporta l'attenzione fuori.",
+   "key": "[meditative] Se è partito un pensiero, bene: te ne sei accorto. Riporta l'attenzione fuori.",
+   "id": "f028499e53c9"
+  },
+  {
+   "type": "sil",
+   "sec": 8.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Terzo giro. Trenta secondi presente.",
+   "key": "[meditative] Terzo giro. Trenta secondi presente.",
+   "id": "1c4bdbc551cf"
+  },
+  {
+   "type": "sil",
+   "sec": 1.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Un Reset breve: un respiro comodo, con il gesto e il mantra.",
+   "key": "[meditative] Un Reset breve: un respiro comodo, con il gesto e il mantra.",
+   "id": "68094cb5656e"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Il peso sulla sedia.",
+   "key": "[meditative] Il peso sulla sedia.",
+   "id": "c3686c27bbfe"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "I piedi a terra.",
+   "key": "[meditative] I piedi a terra.",
+   "id": "3d6c90cb429c"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Il respiro.",
+   "key": "[meditative] Il respiro.",
+   "id": "657cf13bec2c"
+  },
+  {
+   "type": "sil",
+   "sec": 8.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Adesso un minuto fuori. Prima i suoni, uno alla volta: quello più vicino, poi uno più lontano.",
+   "key": "[meditative] Adesso un minuto fuori. Prima i suoni, uno alla volta: quello più vicino, poi uno più lontano.",
+   "id": "d3a2985b2dff"
+  },
+  {
+   "type": "sil",
+   "sec": 25.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Poi lo spazio davanti a te, senza girare la testa: cosa c'è a destra, cosa a sinistra.",
+   "key": "[meditative] Poi lo spazio davanti a te, senza girare la testa: cosa c'è a destra, cosa a sinistra.",
+   "id": "62c098a1cf8f"
+  },
+  {
+   "type": "sil",
+   "sec": 25.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Se è partito un pensiero, bene: te ne sei accorto. Riporta l'attenzione fuori.",
+   "key": "[meditative] Se è partito un pensiero, bene: te ne sei accorto. Riporta l'attenzione fuori.",
+   "id": "f028499e53c9"
+  },
+  {
+   "type": "sil",
+   "sec": 8.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Chiudi con un Reset.",
+   "key": "[meditative] Chiudi con un Reset.",
+   "id": "456478e7e2c9"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Inspira dal naso. Gonfia la pancia. E mentre l'aria entra unisci pollice e indice.",
+   "key": "[meditative] Inspira dal naso. Gonfia la pancia. E mentre l'aria entra unisci pollice e indice.",
+   "id": "9d35ea1e8cf3"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Espira dalla bocca, lentamente. Tieni il gesto. E ripeti dentro di te la tua parola.",
+   "key": "[meditative] Espira dalla bocca, lentamente. Tieni il gesto. E ripeti dentro di te la tua parola.",
+   "id": "9469f7f20b5a"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Rilascia.",
+   "key": "[meditative] Rilascia.",
+   "id": "db1d36175be1"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Ancora. Inspira, gesto.",
+   "key": "[meditative] Ancora. Inspira, gesto.",
+   "id": "9f5aa06c6e6d"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Espira piano, la tua parola dentro di te.",
+   "key": "[meditative] Espira piano, la tua parola dentro di te.",
+   "id": "563d670b70c3"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Rilascia.",
+   "key": "[meditative] Rilascia.",
+   "id": "db1d36175be1"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Ultimo respiro. Inspira, gesto.",
+   "key": "[meditative] Ultimo respiro. Inspira, gesto.",
+   "id": "a9a2e3987a78"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Espira, e lascia andare.",
+   "key": "[meditative] Espira, e lascia andare.",
+   "id": "7fcd74b341a9"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Rilascia.",
+   "key": "[meditative] Rilascia.",
+   "id": "db1d36175be1"
+  },
+  {
+   "type": "sil",
+   "sec": 3.0
+  },
+  {
+   "type": "text",
+   "tag": "sincere",
+   "text": "L'esercizio è tutto lì: accorgerti quando sei finito in un pensiero, e tornare.",
+   "key": "[sincere] L'esercizio è tutto lì: accorgerti quando sei finito in un pensiero, e tornare.",
+   "id": "3bd54aca3cc8"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "sincere",
+   "text": "Una cosa sola, perché è facile confondersi. Qui da seduto non c'è una partita, e allora «fuori» sono i suoni e lo spazio. In campo invece fuori vuol dire le cose che servono al gioco: la palla, i compagni, gli avversari, lo spazio. Non ogni rumore. E mentre giochi non smetti di essere presente: lo sei stando sul gioco.",
+   "key": "[sincere] Una cosa sola, perché è facile confondersi. Qui da seduto non c'è una partita, e allora «fuori» sono i suoni e lo spazio. In campo invece fuori vuol dire le cose che servono al gioco: la palla, i compagni, gli avversari, lo spazio. Non ogni rumore. E mentre giochi non smetti di essere presente: lo sei stando sul gioco.",
+   "id": "f98ac7507ec6"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "sincere",
+   "text": "Da oggi, l'àncora della settimana: nei momenti morti, in fila, in attesa, prima di entrare da qualche parte, un Reset breve. Torna presente.",
+   "key": "[sincere] Da oggi, l'àncora della settimana: nei momenti morti, in fila, in attesa, prima di entrare da qualche parte, un Reset breve. Torna presente.",
+   "id": "517f30eccbce"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "relaxed",
+   "text": "Adesso metti in pausa e scrivi nell'app: ti ricordi una volta, nel minuto fuori, in cui ti sei accorto di essere finito in un pensiero? A cosa hai riportato l'attenzione? Se non te ne sei mai accorto, scrivi anche quello: va bene.",
+   "key": "[relaxed] Adesso metti in pausa e scrivi nell'app: ti ricordi una volta, nel minuto fuori, in cui ti sei accorto di essere finito in un pensiero? A cosa hai riportato l'attenzione? Se non te ne sei mai accorto, scrivi anche quello: va bene.",
+   "id": "8d6f9fa1154a"
+  }
+ ],
+ "W10-G2-apertura": [
+  {
+   "type": "text",
+   "tag": "sincere",
+   "text": "Ieri da seduto, senza niente in mano. Oggi entra la palla, ma non si gioca ancora: la muovi piano, sotto il piede.",
+   "key": "[sincere] Ieri da seduto, senza niente in mano. Oggi entra la palla, ma non si gioca ancora: la muovi piano, sotto il piede.",
+   "id": "1bdb32ff007e"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "relaxed",
+   "text": "Sembra una sciocchezza, lo so. Ma spesso, appena c'è un pallone, la testa ci si butta sopra e si dimentica il resto.",
+   "key": "[relaxed] Sembra una sciocchezza, lo so. Ma spesso, appena c'è un pallone, la testa ci si butta sopra e si dimentica il resto.",
+   "id": "ea48ddf5c868"
+  },
+  {
+   "type": "sil",
+   "sec": 1.0
+  },
+  {
+   "type": "text",
+   "tag": "sincere",
+   "text": "Oggi alleni proprio questo. La palla si muove, il piede fa da solo, e tu continui a vedere cosa c'è intorno.",
+   "key": "[sincere] Oggi alleni proprio questo. La palla si muove, il piede fa da solo, e tu continui a vedere cosa c'è intorno.",
+   "id": "7adb4bd0eb81"
+  }
+ ],
+ "W10-G2-pratica": [
+  {
+   "type": "text",
+   "tag": "relaxed",
+   "text": "Prendi una palla. Se adesso non ce l'hai, fai questa pratica appena puoi, anche prima dell'allenamento, e poi torna qui.",
+   "key": "[relaxed] Prendi una palla. Se adesso non ce l'hai, fai questa pratica appena puoi, anche prima dell'allenamento, e poi torna qui.",
+   "id": "b02c27f7ac55"
+  },
+  {
+   "type": "sil",
+   "sec": 3.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "In piedi. Tre Reset per arrivare qui: respiro, gesto, parola.",
+   "key": "[meditative] In piedi. Tre Reset per arrivare qui: respiro, gesto, parola.",
+   "id": "a9e5f0232579"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Inspira dal naso. Gonfia la pancia. E mentre l'aria entra unisci pollice e indice.",
+   "key": "[meditative] Inspira dal naso. Gonfia la pancia. E mentre l'aria entra unisci pollice e indice.",
+   "id": "9d35ea1e8cf3"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Espira dalla bocca, lentamente. Tieni il gesto. E ripeti dentro di te la tua parola.",
+   "key": "[meditative] Espira dalla bocca, lentamente. Tieni il gesto. E ripeti dentro di te la tua parola.",
+   "id": "9469f7f20b5a"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Rilascia.",
+   "key": "[meditative] Rilascia.",
+   "id": "db1d36175be1"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Ancora. Inspira, gesto.",
+   "key": "[meditative] Ancora. Inspira, gesto.",
+   "id": "9f5aa06c6e6d"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Espira piano, la tua parola dentro di te.",
+   "key": "[meditative] Espira piano, la tua parola dentro di te.",
+   "id": "563d670b70c3"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Rilascia.",
+   "key": "[meditative] Rilascia.",
+   "id": "db1d36175be1"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Ultimo respiro. Inspira, gesto.",
+   "key": "[meditative] Ultimo respiro. Inspira, gesto.",
+   "id": "a9a2e3987a78"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Espira, e lascia andare.",
+   "key": "[meditative] Espira, e lascia andare.",
+   "id": "7fcd74b341a9"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Rilascia.",
+   "key": "[meditative] Rilascia.",
+   "id": "db1d36175be1"
+  },
+  {
+   "type": "sil",
+   "sec": 3.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Palla sotto la suola, ferma.",
+   "key": "[meditative] Palla sotto la suola, ferma.",
+   "id": "c3bf95be9f3e"
+  },
+  {
+   "type": "sil",
+   "sec": 3.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Un Reset breve: un respiro comodo, con il gesto e il mantra.",
+   "key": "[meditative] Un Reset breve: un respiro comodo, con il gesto e il mantra.",
+   "id": "68094cb5656e"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Sei qui.",
+   "key": "[meditative] Sei qui.",
+   "id": "997b1acc23b7"
+  },
+  {
+   "type": "sil",
+   "sec": 3.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Adesso muovi la palla sotto la suola, avanti e indietro, piano. Il piede lo sa fare, lascialo fare.",
+   "key": "[meditative] Adesso muovi la palla sotto la suola, avanti e indietro, piano. Il piede lo sa fare, lascialo fare.",
+   "id": "7a2529aea2cc"
+  },
+  {
+   "type": "sil",
+   "sec": 3.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "L'attenzione va fuori: quello che vedi davanti a te senza perdere la palla. Un compagno che passa, una porta, un cono, la linea del campo, un albero.",
+   "key": "[meditative] L'attenzione va fuori: quello che vedi davanti a te senza perdere la palla. Un compagno che passa, una porta, un cono, la linea del campo, un albero.",
+   "id": "0b253058dbdf"
+  },
+  {
+   "type": "sil",
+   "sec": 25.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Ogni tanto cambia cosa guardi.",
+   "key": "[meditative] Ogni tanto cambia cosa guardi.",
+   "id": "eb6088bc02dc"
+  },
+  {
+   "type": "sil",
+   "sec": 25.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Fermi la palla.",
+   "key": "[meditative] Fermi la palla.",
+   "id": "28957345d616"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Un Reset breve: un respiro comodo, con il gesto e il mantra.",
+   "key": "[meditative] Un Reset breve: un respiro comodo, con il gesto e il mantra.",
+   "id": "68094cb5656e"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Cambia piede. Un altro minuto, l'attenzione fuori.",
+   "key": "[meditative] Cambia piede. Un altro minuto, l'attenzione fuori.",
+   "id": "b0d2de3c727a"
+  },
+  {
+   "type": "sil",
+   "sec": 25.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Guardare la palla ogni tanto va bene, non è un errore. Se ti accorgi che guardavi solo quella, o che è partito un pensiero, bene: te ne sei accorto. Riporta l'attenzione fuori e continua.",
+   "key": "[meditative] Guardare la palla ogni tanto va bene, non è un errore. Se ti accorgi che guardavi solo quella, o che è partito un pensiero, bene: te ne sei accorto. Riporta l'attenzione fuori e continua.",
+   "id": "dcfb26301544"
+  },
+  {
+   "type": "sil",
+   "sec": 25.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Fermi la palla.",
+   "key": "[meditative] Fermi la palla.",
+   "id": "28957345d616"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Un Reset breve: un respiro comodo, con il gesto e il mantra.",
+   "key": "[meditative] Un Reset breve: un respiro comodo, con il gesto e il mantra.",
+   "id": "68094cb5656e"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Ultimo minuto: palla da un piede all'altro, interno-interno, da fermo. Attenzione fuori. Se l'interno-interno non ti viene facile, resta con la suola: il gesto deve essere semplice, così la testa resta libera.",
+   "key": "[meditative] Ultimo minuto: palla da un piede all'altro, interno-interno, da fermo. Attenzione fuori. Se l'interno-interno non ti viene facile, resta con la suola: il gesto deve essere semplice, così la testa resta libera.",
+   "id": "c925fc41337e"
+  },
+  {
+   "type": "sil",
+   "sec": 25.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Se la palla scappa: la recuperi, un Reset breve, riparti. Senza commenti.",
+   "key": "[meditative] Se la palla scappa: la recuperi, un Reset breve, riparti. Senza commenti.",
+   "id": "4d0017537609"
+  },
+  {
+   "type": "sil",
+   "sec": 25.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Ferma la palla. Bene.",
+   "key": "[meditative] Ferma la palla. Bene.",
+   "id": "bbdb0b9e461d"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Un Reset breve: un respiro comodo, con il gesto e il mantra.",
+   "key": "[meditative] Un Reset breve: un respiro comodo, con il gesto e il mantra.",
+   "id": "68094cb5656e"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "relaxed",
+   "text": "Adesso metti in pausa e scrivi nell'app: cosa hai notato, con la palla che si muoveva? Riuscivi a sentire cosa c'era intorno, o finivi a guardare solo la palla? Va bene qualsiasi risposta, anche «uguale a sempre» o «più difficile del previsto».",
+   "key": "[relaxed] Adesso metti in pausa e scrivi nell'app: cosa hai notato, con la palla che si muoveva? Riuscivi a sentire cosa c'era intorno, o finivi a guardare solo la palla? Va bene qualsiasi risposta, anche «uguale a sempre» o «più difficile del previsto».",
+   "id": "20dfc7a476a5"
+  }
+ ],
+ "W10-G3-apertura": [
+  {
+   "type": "text",
+   "tag": "sincere",
+   "text": "Ieri la palla si muoveva piano sotto il piede. Oggi la passi, e arriva la regola più importante della settimana.",
+   "key": "[sincere] Ieri la palla si muoveva piano sotto il piede. Oggi la passi, e arriva la regola più importante della settimana.",
+   "id": "1769b43936a5"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "relaxed",
+   "text": "Ti racconto due cose che mi sono successe.",
+   "key": "[relaxed] Ti racconto due cose che mi sono successe.",
+   "id": "ddbf27858b5c"
+  },
+  {
+   "type": "sil",
+   "sec": 1.0
+  },
+  {
+   "type": "text",
+   "tag": "relaxed",
+   "text": "La prima. Ero titubante ad andare a prendere palla di spalle, sbagliavo, e allora cosa facevo? Mi mettevo a concentrarmi a fondo per fare il gesto per bene. Sai cosa succedeva? Che intorno a me diventava tutto buio. E più mi concentravo sui dettagli, più ero bloccato, e peggio mi veniva.",
+   "key": "[relaxed] La prima. Ero titubante ad andare a prendere palla di spalle, sbagliavo, e allora cosa facevo? Mi mettevo a concentrarmi a fondo per fare il gesto per bene. Sai cosa succedeva? Che intorno a me diventava tutto buio. E più mi concentravo sui dettagli, più ero bloccato, e peggio mi veniva.",
+   "id": "8ab4b6b24659"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "relaxed",
+   "text": "La seconda. Campo bagnato, devo calciare un rigore. Invece di tirarlo e basta, come lo sapevo fare da sempre, mi metto a pensare a come eseguire il gesto per non scivolare. Tirato male. Parato. Il portiere, immagino, mi ringrazia ancora adesso.",
+   "key": "[relaxed] La seconda. Campo bagnato, devo calciare un rigore. Invece di tirarlo e basta, come lo sapevo fare da sempre, mi metto a pensare a come eseguire il gesto per non scivolare. Tirato male. Parato. Il portiere, immagino, mi ringrazia ancora adesso.",
+   "id": "ea4690d3d9f4"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "sincere",
+   "text": "Perché succede? Perché il calcio non è la palestra, dove sollevi un peso e controlli un muscolo. Anche un passaggio banale è tutto il corpo che lavora insieme. Se ti metti a controllare un pezzo, ti irrigidisci. E il movimento non ti viene più fluido.",
+   "key": "[sincere] Perché succede? Perché il calcio non è la palestra, dove sollevi un peso e controlli un muscolo. Anche un passaggio banale è tutto il corpo che lavora insieme. Se ti metti a controllare un pezzo, ti irrigidisci. E il movimento non ti viene più fluido.",
+   "id": "bb8f97092c30"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "sincere",
+   "text": "Attenzione però, che qui c'è una cosa che si confonde facilmente. Anche quando alleni la tecnica parti da fuori: da dove vuoi mandare la palla. Se il gesto non viene, ti fermi un attimo sul movimento per correggerlo, e poi torni subito a pensare a dove la mandi.",
+   "key": "[sincere] Attenzione però, che qui c'è una cosa che si confonde facilmente. Anche quando alleni la tecnica parti da fuori: da dove vuoi mandare la palla. Se il gesto non viene, ti fermi un attimo sul movimento per correggerlo, e poi torni subito a pensare a dove la mandi.",
+   "id": "2336e3b69b0f"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "sincere",
+   "text": "Quando giochi, solo dove la mandi. Il gesto deve uscire da solo, e la tua attenzione è su quello che ti accade intorno: la palla, il punto dove la mandi, lo spazio, i compagni e l'avversario. E il posto per tornare presente su di te è prima o dopo, nei momenti in cui il gioco è fermo.",
+   "key": "[sincere] Quando giochi, solo dove la mandi. Il gesto deve uscire da solo, e la tua attenzione è su quello che ti accade intorno: la palla, il punto dove la mandi, lo spazio, i compagni e l'avversario. E il posto per tornare presente su di te è prima o dopo, nei momenti in cui il gioco è fermo.",
+   "id": "ac13f921a514"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "relaxed",
+   "text": "L'errore che facevo io era quello: mi portavo la testa dell'allenamento dentro la partita.",
+   "key": "[relaxed] L'errore che facevo io era quello: mi portavo la testa dell'allenamento dentro la partita.",
+   "id": "14c20d0c986a"
+  },
+  {
+   "type": "sil",
+   "sec": 1.0
+  },
+  {
+   "type": "text",
+   "tag": "sincere",
+   "text": "Oggi lo proviamo al muro, a intervalli, come fai in allenamento: un minuto di gioco con l'attenzione fuori, venti secondi fermo per tornare presente.",
+   "key": "[sincere] Oggi lo proviamo al muro, a intervalli, come fai in allenamento: un minuto di gioco con l'attenzione fuori, venti secondi fermo per tornare presente.",
+   "id": "566e64b3737c"
+  }
+ ],
+ "W10-G3-pratica": [
+  {
+   "type": "text",
+   "tag": "relaxed",
+   "text": "Prendi una palla e trova un muro, o un compagno, o una panchina. Se adesso non ce l'hai, falla appena puoi e poi torna qui.",
+   "key": "[relaxed] Prendi una palla e trova un muro, o un compagno, o una panchina. Se adesso non ce l'hai, falla appena puoi e poi torna qui.",
+   "id": "e4554bd63eb0"
+  },
+  {
+   "type": "sil",
+   "sec": 3.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Tre Reset per arrivare qui: respiro, gesto, parola.",
+   "key": "[meditative] Tre Reset per arrivare qui: respiro, gesto, parola.",
+   "id": "e8aea94cd28f"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Inspira dal naso. Gonfia la pancia. E mentre l'aria entra unisci pollice e indice.",
+   "key": "[meditative] Inspira dal naso. Gonfia la pancia. E mentre l'aria entra unisci pollice e indice.",
+   "id": "9d35ea1e8cf3"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Espira dalla bocca, lentamente. Tieni il gesto. E ripeti dentro di te la tua parola.",
+   "key": "[meditative] Espira dalla bocca, lentamente. Tieni il gesto. E ripeti dentro di te la tua parola.",
+   "id": "9469f7f20b5a"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Rilascia.",
+   "key": "[meditative] Rilascia.",
+   "id": "db1d36175be1"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Ancora. Inspira, gesto.",
+   "key": "[meditative] Ancora. Inspira, gesto.",
+   "id": "9f5aa06c6e6d"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Espira piano, la tua parola dentro di te.",
+   "key": "[meditative] Espira piano, la tua parola dentro di te.",
+   "id": "563d670b70c3"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Rilascia.",
+   "key": "[meditative] Rilascia.",
+   "id": "db1d36175be1"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Ultimo respiro. Inspira, gesto.",
+   "key": "[meditative] Ultimo respiro. Inspira, gesto.",
+   "id": "a9a2e3987a78"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Espira, e lascia andare.",
+   "key": "[meditative] Espira, e lascia andare.",
+   "id": "7fcd74b341a9"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Rilascia.",
+   "key": "[meditative] Rilascia.",
+   "id": "db1d36175be1"
+  },
+  {
+   "type": "sil",
+   "sec": 3.0
+  },
+  {
+   "type": "text",
+   "tag": "sincere",
+   "text": "Adesso cinque giri, sempre uguali. Un minuto di passaggi al muro, al tuo ritmo: lo sguardo va dove mandi la palla e intorno, il punto del muro che vuoi colpire, lo spazio ai lati, chi ti passa vicino. Quello che ti servirebbe vedere se fosse una partita, non ogni rumore.",
+   "key": "[sincere] Adesso cinque giri, sempre uguali. Un minuto di passaggi al muro, al tuo ritmo: lo sguardo va dove mandi la palla e intorno, il punto del muro che vuoi colpire, lo spazio ai lati, chi ti passa vicino. Quello che ti servirebbe vedere se fosse una partita, non ogni rumore.",
+   "id": "fd4d9967835a"
+  },
+  {
+   "type": "sil",
+   "sec": 1.0
+  },
+  {
+   "type": "text",
+   "tag": "sincere",
+   "text": "Se ti accorgi che è partito un pensiero, «sto sbagliando», la partita del weekend, qualsiasi cosa, bene: te ne sei accorto. Riporta l'attenzione fuori e continua.",
+   "key": "[sincere] Se ti accorgi che è partito un pensiero, «sto sbagliando», la partita del weekend, qualsiasi cosa, bene: te ne sei accorto. Riporta l'attenzione fuori e continua.",
+   "id": "0a102aabe835"
+  },
+  {
+   "type": "sil",
+   "sec": 1.0
+  },
+  {
+   "type": "text",
+   "tag": "sincere",
+   "text": "Poi venti secondi fermo, palla sotto il piede: un Reset breve, e resti lì, i piedi e il respiro, finché riparti.",
+   "key": "[sincere] Poi venti secondi fermo, palla sotto il piede: un Reset breve, e resti lì, i piedi e il respiro, finché riparti.",
+   "id": "e129f0af0130"
+  },
+  {
+   "type": "sil",
+   "sec": 3.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Primo giro. Un minuto di passaggi. Via.",
+   "key": "[meditative] Primo giro. Un minuto di passaggi. Via.",
+   "id": "4cfc5887eafc"
+  },
+  {
+   "type": "sil",
+   "sec": 30.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Lo sguardo dove mandi la palla, e intorno.",
+   "key": "[meditative] Lo sguardo dove mandi la palla, e intorno.",
+   "id": "596ec8028be4"
+  },
+  {
+   "type": "sil",
+   "sec": 27.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Fermo. Palla sotto il piede.",
+   "key": "[meditative] Fermo. Palla sotto il piede.",
+   "id": "c4de27b7a65d"
+  },
+  {
+   "type": "sil",
+   "sec": 1.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Un Reset breve: un respiro comodo, con il gesto e il mantra.",
+   "key": "[meditative] Un Reset breve: un respiro comodo, con il gesto e il mantra.",
+   "id": "68094cb5656e"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "I piedi, il respiro.",
+   "key": "[meditative] I piedi, il respiro.",
+   "id": "63e0ee9a01dd"
+  },
+  {
+   "type": "sil",
+   "sec": 8.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Secondo giro. Un minuto di passaggi. Via.",
+   "key": "[meditative] Secondo giro. Un minuto di passaggi. Via.",
+   "id": "fc1f49541246"
+  },
+  {
+   "type": "sil",
+   "sec": 30.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Lo sguardo dove mandi la palla, e intorno.",
+   "key": "[meditative] Lo sguardo dove mandi la palla, e intorno.",
+   "id": "596ec8028be4"
+  },
+  {
+   "type": "sil",
+   "sec": 27.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Fermo. Palla sotto il piede.",
+   "key": "[meditative] Fermo. Palla sotto il piede.",
+   "id": "c4de27b7a65d"
+  },
+  {
+   "type": "sil",
+   "sec": 1.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Un Reset breve: un respiro comodo, con il gesto e il mantra.",
+   "key": "[meditative] Un Reset breve: un respiro comodo, con il gesto e il mantra.",
+   "id": "68094cb5656e"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "I piedi, il respiro.",
+   "key": "[meditative] I piedi, il respiro.",
+   "id": "63e0ee9a01dd"
+  },
+  {
+   "type": "sil",
+   "sec": 8.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Terzo giro. Un minuto di passaggi. Via.",
+   "key": "[meditative] Terzo giro. Un minuto di passaggi. Via.",
+   "id": "db5ecd0301f8"
+  },
+  {
+   "type": "sil",
+   "sec": 30.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Lo sguardo dove mandi la palla, e intorno.",
+   "key": "[meditative] Lo sguardo dove mandi la palla, e intorno.",
+   "id": "596ec8028be4"
+  },
+  {
+   "type": "sil",
+   "sec": 27.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Fermo. Palla sotto il piede.",
+   "key": "[meditative] Fermo. Palla sotto il piede.",
+   "id": "c4de27b7a65d"
+  },
+  {
+   "type": "sil",
+   "sec": 1.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Un Reset breve: un respiro comodo, con il gesto e il mantra.",
+   "key": "[meditative] Un Reset breve: un respiro comodo, con il gesto e il mantra.",
+   "id": "68094cb5656e"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "I piedi, il respiro.",
+   "key": "[meditative] I piedi, il respiro.",
+   "id": "63e0ee9a01dd"
+  },
+  {
+   "type": "sil",
+   "sec": 8.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Quarto giro. Un minuto di passaggi. Via.",
+   "key": "[meditative] Quarto giro. Un minuto di passaggi. Via.",
+   "id": "e1ba5674ec2a"
+  },
+  {
+   "type": "sil",
+   "sec": 30.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Lo sguardo dove mandi la palla, e intorno.",
+   "key": "[meditative] Lo sguardo dove mandi la palla, e intorno.",
+   "id": "596ec8028be4"
+  },
+  {
+   "type": "sil",
+   "sec": 27.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Fermo. Palla sotto il piede.",
+   "key": "[meditative] Fermo. Palla sotto il piede.",
+   "id": "c4de27b7a65d"
+  },
+  {
+   "type": "sil",
+   "sec": 1.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Un Reset breve: un respiro comodo, con il gesto e il mantra.",
+   "key": "[meditative] Un Reset breve: un respiro comodo, con il gesto e il mantra.",
+   "id": "68094cb5656e"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "I piedi, il respiro.",
+   "key": "[meditative] I piedi, il respiro.",
+   "id": "63e0ee9a01dd"
+  },
+  {
+   "type": "sil",
+   "sec": 8.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Quinto giro. Un minuto di passaggi. Via.",
+   "key": "[meditative] Quinto giro. Un minuto di passaggi. Via.",
+   "id": "f7762b60c854"
+  },
+  {
+   "type": "sil",
+   "sec": 30.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Lo sguardo dove mandi la palla, e intorno.",
+   "key": "[meditative] Lo sguardo dove mandi la palla, e intorno.",
+   "id": "596ec8028be4"
+  },
+  {
+   "type": "sil",
+   "sec": 27.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Fermo. Palla sotto il piede.",
+   "key": "[meditative] Fermo. Palla sotto il piede.",
+   "id": "c4de27b7a65d"
+  },
+  {
+   "type": "sil",
+   "sec": 1.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Un Reset breve: un respiro comodo, con il gesto e il mantra.",
+   "key": "[meditative] Un Reset breve: un respiro comodo, con il gesto e il mantra.",
+   "id": "68094cb5656e"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "I piedi, il respiro.",
+   "key": "[meditative] I piedi, il respiro.",
+   "id": "63e0ee9a01dd"
+  },
+  {
+   "type": "sil",
+   "sec": 8.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Cinque giri. Se ti va, continua da solo fino a dieci minuti.",
+   "key": "[meditative] Cinque giri. Se ti va, continua da solo fino a dieci minuti.",
+   "id": "29f3e4181b6b"
+  },
+  {
+   "type": "sil",
+   "sec": 3.0
+  },
+  {
+   "type": "text",
+   "tag": "sincere",
+   "text": "L'obiettivo non è non avere pensieri. È accorgersene il prima possibile quando arrivano, e riportare l'attenzione dove deve stare.",
+   "key": "[sincere] L'obiettivo non è non avere pensieri. È accorgersene il prima possibile quando arrivano, e riportare l'attenzione dove deve stare.",
+   "id": "5972525171fa"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "relaxed",
+   "text": "Adesso metti in pausa e scrivi nell'app: cosa hai notato durante i minuti di passaggi? Quando partiva un pensiero, te ne accorgevi presto, tardi, o a volte per niente? Un'impressione basta. Anche «uguale a sempre» o «più difficile del previsto» va bene: accorgersene è già l'esercizio.",
+   "key": "[relaxed] Adesso metti in pausa e scrivi nell'app: cosa hai notato durante i minuti di passaggi? Quando partiva un pensiero, te ne accorgevi presto, tardi, o a volte per niente? Un'impressione basta. Anche «uguale a sempre» o «più difficile del previsto» va bene: accorgersene è già l'esercizio.",
+   "id": "d60a347868b6"
+  }
+ ],
+ "W10-G4-apertura": [
+  {
+   "type": "text",
+   "tag": "sincere",
+   "text": "Ieri un minuto di passaggi e venti secondi fermo. Oggi accorciamo, e ci avviciniamo a quello che succede in partita: pochi tocchi, e un Reset breve.",
+   "key": "[sincere] Ieri un minuto di passaggi e venti secondi fermo. Oggi accorciamo, e ci avviciniamo a quello che succede in partita: pochi tocchi, e un Reset breve.",
+   "id": "ba3e5d92d200"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "sincere",
+   "text": "Palleggi, sì. Ma non è una gara a chi ne fa di più. Conterai dieci tocchi, poi cinque: quel numero serve solo a sapere quando fermarti, non a dire quanto sei bravo. Se ti ritrovi a fare il conto del record, o a giudicare come stai toccando la palla, quello è già un pensiero: te ne accorgi e torni fuori.",
+   "key": "[sincere] Palleggi, sì. Ma non è una gara a chi ne fa di più. Conterai dieci tocchi, poi cinque: quel numero serve solo a sapere quando fermarti, non a dire quanto sei bravo. Se ti ritrovi a fare il conto del record, o a giudicare come stai toccando la palla, quello è già un pensiero: te ne accorgi e torni fuori.",
+   "id": "76a8e4a0d41e"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "relaxed",
+   "text": "La palla cadrà, tranquillo. A me capita ancora adesso, quando alleno la tecnica e mi concentro troppo su come tocco la palla: mi irrigidisco e il movimento non viene più fluido. È lo stesso motivo per cui l'attenzione va prima di tutto fuori, sulla palla e sullo spazio.",
+   "key": "[relaxed] La palla cadrà, tranquillo. A me capita ancora adesso, quando alleno la tecnica e mi concentro troppo su come tocco la palla: mi irrigidisco e il movimento non viene più fluido. È lo stesso motivo per cui l'attenzione va prima di tutto fuori, sulla palla e sullo spazio.",
+   "id": "3d65c51677a8"
+  }
+ ],
+ "W10-G4-pratica": [
+  {
+   "type": "text",
+   "tag": "relaxed",
+   "text": "Prendi una palla e trova uno spazio. Se adesso non ce l'hai, falla appena puoi e poi torna qui.",
+   "key": "[relaxed] Prendi una palla e trova uno spazio. Se adesso non ce l'hai, falla appena puoi e poi torna qui.",
+   "id": "34220c552435"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "relaxed",
+   "text": "Prima scegli il tuo livello, così parti da un gesto comodo. Se dieci palleggi di fila ti vengono facili, fai dieci e poi cinque. Se no, cinque e poi tre. Puoi anche lasciar rimbalzare la palla tra un tocco e l'altro. Qui conta l'attenzione, non la tecnica.",
+   "key": "[relaxed] Prima scegli il tuo livello, così parti da un gesto comodo. Se dieci palleggi di fila ti vengono facili, fai dieci e poi cinque. Se no, cinque e poi tre. Puoi anche lasciar rimbalzare la palla tra un tocco e l'altro. Qui conta l'attenzione, non la tecnica.",
+   "id": "6df879be30fe"
+  },
+  {
+   "type": "sil",
+   "sec": 3.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Tre Reset per arrivare qui: respiro, gesto, parola.",
+   "key": "[meditative] Tre Reset per arrivare qui: respiro, gesto, parola.",
+   "id": "e8aea94cd28f"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Inspira dal naso. Gonfia la pancia. E mentre l'aria entra unisci pollice e indice.",
+   "key": "[meditative] Inspira dal naso. Gonfia la pancia. E mentre l'aria entra unisci pollice e indice.",
+   "id": "9d35ea1e8cf3"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Espira dalla bocca, lentamente. Tieni il gesto. E ripeti dentro di te la tua parola.",
+   "key": "[meditative] Espira dalla bocca, lentamente. Tieni il gesto. E ripeti dentro di te la tua parola.",
+   "id": "9469f7f20b5a"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Rilascia.",
+   "key": "[meditative] Rilascia.",
+   "id": "db1d36175be1"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Ancora. Inspira, gesto.",
+   "key": "[meditative] Ancora. Inspira, gesto.",
+   "id": "9f5aa06c6e6d"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Espira piano, la tua parola dentro di te.",
+   "key": "[meditative] Espira piano, la tua parola dentro di te.",
+   "id": "563d670b70c3"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Rilascia.",
+   "key": "[meditative] Rilascia.",
+   "id": "db1d36175be1"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Ultimo respiro. Inspira, gesto.",
+   "key": "[meditative] Ultimo respiro. Inspira, gesto.",
+   "id": "a9a2e3987a78"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Espira, e lascia andare.",
+   "key": "[meditative] Espira, e lascia andare.",
+   "id": "7fcd74b341a9"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Rilascia.",
+   "key": "[meditative] Rilascia.",
+   "id": "db1d36175be1"
+  },
+  {
+   "type": "sil",
+   "sec": 3.0
+  },
+  {
+   "type": "text",
+   "tag": "sincere",
+   "text": "Tre blocchi, circa dieci minuti.",
+   "key": "[sincere] Tre blocchi, circa dieci minuti.",
+   "id": "8a4f65cc3c50"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Primo blocco, tre minuti. Palleggi come li fai sempre. L'attenzione fuori: la palla e lo spazio intorno a te, quello che ti servirebbe vedere in partita. Quando cade la raccogli, e con la palla in mano un Reset breve: un respiro con gesto e mantra. Poi riparti. Via.",
+   "key": "[meditative] Primo blocco, tre minuti. Palleggi come li fai sempre. L'attenzione fuori: la palla e lo spazio intorno a te, quello che ti servirebbe vedere in partita. Quando cade la raccogli, e con la palla in mano un Reset breve: un respiro con gesto e mantra. Poi riparti. Via.",
+   "id": "1c0211abbc42"
+  },
+  {
+   "type": "sil",
+   "sec": 30.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "La palla e lo spazio intorno.",
+   "key": "[meditative] La palla e lo spazio intorno.",
+   "id": "7f58c2d8ff50"
+  },
+  {
+   "type": "sil",
+   "sec": 30.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Quando cade: la raccogli, un Reset breve, riparti.",
+   "key": "[meditative] Quando cade: la raccogli, un Reset breve, riparti.",
+   "id": "df5250199a4b"
+  },
+  {
+   "type": "sil",
+   "sec": 30.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Se è partito un pensiero, bene: te ne sei accorto. Torna fuori.",
+   "key": "[meditative] Se è partito un pensiero, bene: te ne sei accorto. Torna fuori.",
+   "id": "4d7e6512eb08"
+  },
+  {
+   "type": "sil",
+   "sec": 30.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "L'attenzione fuori.",
+   "key": "[meditative] L'attenzione fuori.",
+   "id": "90f145f85b19"
+  },
+  {
+   "type": "sil",
+   "sec": 30.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Ancora un po'.",
+   "key": "[meditative] Ancora un po'.",
+   "id": "4e81d9512ae2"
+  },
+  {
+   "type": "sil",
+   "sec": 25.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Fine del primo blocco. Palla in mano.",
+   "key": "[meditative] Fine del primo blocco. Palla in mano.",
+   "id": "a5e57b1c2131"
+  },
+  {
+   "type": "sil",
+   "sec": 1.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Un Reset breve: un respiro comodo, con il gesto e il mantra.",
+   "key": "[meditative] Un Reset breve: un respiro comodo, con il gesto e il mantra.",
+   "id": "68094cb5656e"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Secondo blocco, tre minuti. Adesso decidi tu, non la caduta. Dieci tocchi, o cinque se è il tuo livello, poi la prendi in mano anche se non è caduta. Un Reset breve. Riparti. Via.",
+   "key": "[meditative] Secondo blocco, tre minuti. Adesso decidi tu, non la caduta. Dieci tocchi, o cinque se è il tuo livello, poi la prendi in mano anche se non è caduta. Un Reset breve. Riparti. Via.",
+   "id": "55cd45dc3e15"
+  },
+  {
+   "type": "sil",
+   "sec": 30.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Dieci tocchi, palla in mano, un Reset breve.",
+   "key": "[meditative] Dieci tocchi, palla in mano, un Reset breve.",
+   "id": "70874adabbbc"
+  },
+  {
+   "type": "sil",
+   "sec": 30.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Se mentre palleggi ti accorgi che è partito un pensiero, bene: te ne sei accorto. Riporta l'attenzione fuori e continua.",
+   "key": "[meditative] Se mentre palleggi ti accorgi che è partito un pensiero, bene: te ne sei accorto. Riporta l'attenzione fuori e continua.",
+   "id": "e1187f8c0c66"
+  },
+  {
+   "type": "sil",
+   "sec": 30.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Dieci tocchi, palla in mano, un Reset breve.",
+   "key": "[meditative] Dieci tocchi, palla in mano, un Reset breve.",
+   "id": "70874adabbbc"
+  },
+  {
+   "type": "sil",
+   "sec": 30.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "L'attenzione fuori.",
+   "key": "[meditative] L'attenzione fuori.",
+   "id": "90f145f85b19"
+  },
+  {
+   "type": "sil",
+   "sec": 30.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Ancora un po'.",
+   "key": "[meditative] Ancora un po'.",
+   "id": "4e81d9512ae2"
+  },
+  {
+   "type": "sil",
+   "sec": 25.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Fine del secondo blocco.",
+   "key": "[meditative] Fine del secondo blocco.",
+   "id": "ae79eb7fba00"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Terzo blocco, tre minuti. Uguale, ma più corto: cinque tocchi, o tre, e un Reset breve. Il Reset arriva più spesso, un po' come le pause in partita: lì la palla in mano non ce l'hai, ma hai una rimessa, un fallo, un cambio. Via.",
+   "key": "[meditative] Terzo blocco, tre minuti. Uguale, ma più corto: cinque tocchi, o tre, e un Reset breve. Il Reset arriva più spesso, un po' come le pause in partita: lì la palla in mano non ce l'hai, ma hai una rimessa, un fallo, un cambio. Via.",
+   "id": "c2b53cc5b3a5"
+  },
+  {
+   "type": "sil",
+   "sec": 30.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Cinque tocchi, un Reset breve.",
+   "key": "[meditative] Cinque tocchi, un Reset breve.",
+   "id": "5e8ab5ba63e1"
+  },
+  {
+   "type": "sil",
+   "sec": 30.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "L'attenzione fuori.",
+   "key": "[meditative] L'attenzione fuori.",
+   "id": "90f145f85b19"
+  },
+  {
+   "type": "sil",
+   "sec": 30.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Cinque tocchi, un Reset breve.",
+   "key": "[meditative] Cinque tocchi, un Reset breve.",
+   "id": "5e8ab5ba63e1"
+  },
+  {
+   "type": "sil",
+   "sec": 30.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Se è partito un pensiero, te ne sei accorto. Torna fuori.",
+   "key": "[meditative] Se è partito un pensiero, te ne sei accorto. Torna fuori.",
+   "id": "098896400031"
+  },
+  {
+   "type": "sil",
+   "sec": 30.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Ancora un po'.",
+   "key": "[meditative] Ancora un po'.",
+   "id": "4e81d9512ae2"
+  },
+  {
+   "type": "sil",
+   "sec": 25.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Finito. Un Reset, e chiudi.",
+   "key": "[meditative] Finito. Un Reset, e chiudi.",
+   "id": "805e90cee999"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Inspira dal naso. Gonfia la pancia. E mentre l'aria entra unisci pollice e indice.",
+   "key": "[meditative] Inspira dal naso. Gonfia la pancia. E mentre l'aria entra unisci pollice e indice.",
+   "id": "9d35ea1e8cf3"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Espira dalla bocca, lentamente. Tieni il gesto. E ripeti dentro di te la tua parola.",
+   "key": "[meditative] Espira dalla bocca, lentamente. Tieni il gesto. E ripeti dentro di te la tua parola.",
+   "id": "9469f7f20b5a"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Rilascia.",
+   "key": "[meditative] Rilascia.",
+   "id": "db1d36175be1"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Ancora. Inspira, gesto.",
+   "key": "[meditative] Ancora. Inspira, gesto.",
+   "id": "9f5aa06c6e6d"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Espira piano, la tua parola dentro di te.",
+   "key": "[meditative] Espira piano, la tua parola dentro di te.",
+   "id": "563d670b70c3"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Rilascia.",
+   "key": "[meditative] Rilascia.",
+   "id": "db1d36175be1"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Ultimo respiro. Inspira, gesto.",
+   "key": "[meditative] Ultimo respiro. Inspira, gesto.",
+   "id": "a9a2e3987a78"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Espira, e lascia andare.",
+   "key": "[meditative] Espira, e lascia andare.",
+   "id": "7fcd74b341a9"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Rilascia.",
+   "key": "[meditative] Rilascia.",
+   "id": "db1d36175be1"
+  },
+  {
+   "type": "sil",
+   "sec": 3.0
+  },
+  {
+   "type": "text",
+   "tag": "sincere",
+   "text": "Se ti è servito, puoi rifarlo quando vuoi: intero, o solo il secondo e il terzo blocco se hai cinque minuti e un pallone.",
+   "key": "[sincere] Se ti è servito, puoi rifarlo quando vuoi: intero, o solo il secondo e il terzo blocco se hai cinque minuti e un pallone.",
+   "id": "3c989ff169bb"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "relaxed",
+   "text": "Adesso metti in pausa e scrivi nell'app: mentre palleggiavi, ti sei accorto di qualche pensiero che partiva? Pochi, tanti, nessuno: va bene tutto. Il Reset breve tra una serie di tocchi e l'altra ti veniva, o lo saltavi? E cosa ti ha reso difficile l'esercizio, se qualcosa c'era?",
+   "key": "[relaxed] Adesso metti in pausa e scrivi nell'app: mentre palleggiavi, ti sei accorto di qualche pensiero che partiva? Pochi, tanti, nessuno: va bene tutto. Il Reset breve tra una serie di tocchi e l'altra ti veniva, o lo saltavi? E cosa ti ha reso difficile l'esercizio, se qualcosa c'era?",
+   "id": "915b03db7c6c"
+  }
+ ],
+ "W12-G1-apertura": [
+  {
+   "type": "text",
+   "tag": "sincere",
+   "text": "Ultima settimana. Non c'è niente di nuovo da imparare: questa settimana si pratica. Ogni giorno riprendi un pezzo di quello che hai costruito, lo rifai bene, e lo porti in campo.",
+   "key": "[sincere] Ultima settimana. Non c'è niente di nuovo da imparare: questa settimana si pratica. Ogni giorno riprendi un pezzo di quello che hai costruito, lo rifai bene, e lo porti in campo.",
+   "id": "2c6442815d81"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "relaxed",
+   "text": "Ti racconto una cosa. La prima volta che ho provato a meditare mi sentivo un po' uno stupido, quasi come se stessi perdendo tempo. Poi mi sono accorto che non riuscivo a stare nemmeno trenta secondi sul respiro senza che la testa mi portasse chissà dove. Trenta secondi. Io, che giocavo partite da novanta minuti.",
+   "key": "[relaxed] Ti racconto una cosa. La prima volta che ho provato a meditare mi sentivo un po' uno stupido, quasi come se stessi perdendo tempo. Poi mi sono accorto che non riuscivo a stare nemmeno trenta secondi sul respiro senza che la testa mi portasse chissà dove. Trenta secondi. Io, che giocavo partite da novanta minuti.",
+   "id": "423cfc025630"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "relaxed",
+   "text": "E lì mi sono fatto una domanda: come pretendo di restare concentrato per novanta minuti, in partita, con tutte le emozioni che ci sono, se non ci riesco da solo, in silenzio e tranquillo? Da quel giorno ho iniziato ad applicarmi sul serio.",
+   "key": "[relaxed] E lì mi sono fatto una domanda: come pretendo di restare concentrato per novanta minuti, in partita, con tutte le emozioni che ci sono, se non ci riesco da solo, in silenzio e tranquillo? Da quel giorno ho iniziato ad applicarmi sul serio.",
+   "id": "7a2c14acd226"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "sincere",
+   "text": "Oggi si riparte da lì: il Reset.",
+   "key": "[sincere] Oggi si riparte da lì: il Reset.",
+   "id": "f3c4d1d25f2e"
+  }
+ ],
+ "W12-G1-pratica": [
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Siediti. Occhi aperti: appoggia lo sguardo su un punto davanti a te, senza fissarlo con forza.",
+   "key": "[meditative] Siediti. Occhi aperti: appoggia lo sguardo su un punto davanti a te, senza fissarlo con forza.",
+   "id": "096905c9c25c"
+  },
+  {
+   "type": "sil",
+   "sec": 3.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Porta l'attenzione al punto sotto lo sterno.",
+   "key": "[meditative] Porta l'attenzione al punto sotto lo sterno.",
+   "id": "4d3dc10d3bf7"
+  },
+  {
+   "type": "sil",
+   "sec": 3.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Primo Reset, insieme. Inspira dal naso, gonfiando la pancia: quattro secondi. Mentre inspiri, unisci pollice e indice di entrambe le mani. Espira dalla bocca, piano: sei secondi, e mentre espiri ripeti dentro la tua parola. A fine espirazione rilascia le dita.",
+   "key": "[meditative] Primo Reset, insieme. Inspira dal naso, gonfiando la pancia: quattro secondi. Mentre inspiri, unisci pollice e indice di entrambe le mani. Espira dalla bocca, piano: sei secondi, e mentre espiri ripeti dentro la tua parola. A fine espirazione rilascia le dita.",
+   "id": "3fa6a0697630"
+  },
+  {
+   "type": "sil",
+   "sec": 3.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Adesso continua così, altre quattro volte. Cinque Reset in tutto.",
+   "key": "[meditative] Adesso continua così, altre quattro volte. Cinque Reset in tutto.",
+   "id": "e701eed94e4e"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Inspira dal naso. Gonfia la pancia. E mentre l'aria entra unisci pollice e indice.",
+   "key": "[meditative] Inspira dal naso. Gonfia la pancia. E mentre l'aria entra unisci pollice e indice.",
+   "id": "9d35ea1e8cf3"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Espira dalla bocca, lentamente. Tieni il gesto. E ripeti dentro di te la tua parola.",
+   "key": "[meditative] Espira dalla bocca, lentamente. Tieni il gesto. E ripeti dentro di te la tua parola.",
+   "id": "9469f7f20b5a"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Rilascia.",
+   "key": "[meditative] Rilascia.",
+   "id": "db1d36175be1"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Ancora. Inspira, gesto.",
+   "key": "[meditative] Ancora. Inspira, gesto.",
+   "id": "9f5aa06c6e6d"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Espira piano, la tua parola dentro di te.",
+   "key": "[meditative] Espira piano, la tua parola dentro di te.",
+   "id": "563d670b70c3"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Rilascia.",
+   "key": "[meditative] Rilascia.",
+   "id": "db1d36175be1"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Inspira, gesto.",
+   "key": "[meditative] Inspira, gesto.",
+   "id": "0d8b76c1d4d2"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Espira, la tua parola.",
+   "key": "[meditative] Espira, la tua parola.",
+   "id": "f00948a5b8ef"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Rilascia.",
+   "key": "[meditative] Rilascia.",
+   "id": "db1d36175be1"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Inspira dal naso, le dita unite.",
+   "key": "[meditative] Inspira dal naso, le dita unite.",
+   "id": "d78f42d292bd"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Espira dalla bocca, e la tua parola dentro di te.",
+   "key": "[meditative] Espira dalla bocca, e la tua parola dentro di te.",
+   "id": "e4513e7541ab"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Rilascia.",
+   "key": "[meditative] Rilascia.",
+   "id": "db1d36175be1"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Ultimo respiro. Inspira, gesto.",
+   "key": "[meditative] Ultimo respiro. Inspira, gesto.",
+   "id": "a9a2e3987a78"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Espira, e lascia andare.",
+   "key": "[meditative] Espira, e lascia andare.",
+   "id": "7fcd74b341a9"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Rilascia.",
+   "key": "[meditative] Rilascia.",
+   "id": "db1d36175be1"
+  },
+  {
+   "type": "sil",
+   "sec": 3.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Se la testa va altrove, è normale: te ne accorgi e torni al respiro.",
+   "key": "[meditative] Se la testa va altrove, è normale: te ne accorgi e torni al respiro.",
+   "id": "efd812345335"
+  },
+  {
+   "type": "sil",
+   "sec": 3.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Resta un momento seduto. Nota se c'è un passaggio che ti viene naturale, e uno su cui ti fermi ancora.",
+   "key": "[meditative] Resta un momento seduto. Nota se c'è un passaggio che ti viene naturale, e uno su cui ti fermi ancora.",
+   "id": "fc0d9897e2d3"
+  },
+  {
+   "type": "sil",
+   "sec": 10.0
+  },
+  {
+   "type": "text",
+   "tag": "relaxed",
+   "text": "Adesso metti in pausa e scrivi nell'app: c'è un passaggio del Reset che vuoi chiarire, o ti è tutto chiaro? Una riga va bene.",
+   "key": "[relaxed] Adesso metti in pausa e scrivi nell'app: c'è un passaggio del Reset che vuoi chiarire, o ti è tutto chiaro? Una riga va bene.",
+   "id": "3ff42e857274"
+  }
+ ],
+ "W12-G2-apertura": [
+  {
+   "type": "text",
+   "tag": "sincere",
+   "text": "Ieri il Reset. Oggi l'Observer, lo strumento della seconda settimana: accorgerti di un pensiero, dargli un nome, e tornare.",
+   "key": "[sincere] Ieri il Reset. Oggi l'Observer, lo strumento della seconda settimana: accorgerti di un pensiero, dargli un nome, e tornare.",
+   "id": "fdafa0f36eb6"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "sincere",
+   "text": "Non serve avere la testa vuota. Serve accorgerti quando sei finito altrove, e tornare. Ogni volta che lo fai è una ripetizione riuscita.",
+   "key": "[sincere] Non serve avere la testa vuota. Serve accorgerti quando sei finito altrove, e tornare. Ogni volta che lo fai è una ripetizione riuscita.",
+   "id": "811f370115c8"
+  }
+ ],
+ "W12-G2-pratica": [
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Siediti. Occhi aperti, lo sguardo su un punto, attenzione al punto sotto lo sterno.",
+   "key": "[meditative] Siediti. Occhi aperti, lo sguardo su un punto, attenzione al punto sotto lo sterno.",
+   "id": "b76c08a56663"
+  },
+  {
+   "type": "sil",
+   "sec": 3.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Tre Reset per arrivare qui: respiro, gesto, parola.",
+   "key": "[meditative] Tre Reset per arrivare qui: respiro, gesto, parola.",
+   "id": "e8aea94cd28f"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Inspira dal naso. Gonfia la pancia. E mentre l'aria entra unisci pollice e indice.",
+   "key": "[meditative] Inspira dal naso. Gonfia la pancia. E mentre l'aria entra unisci pollice e indice.",
+   "id": "9d35ea1e8cf3"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Espira dalla bocca, lentamente. Tieni il gesto. E ripeti dentro di te la tua parola.",
+   "key": "[meditative] Espira dalla bocca, lentamente. Tieni il gesto. E ripeti dentro di te la tua parola.",
+   "id": "9469f7f20b5a"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Rilascia.",
+   "key": "[meditative] Rilascia.",
+   "id": "db1d36175be1"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Ancora. Inspira, gesto.",
+   "key": "[meditative] Ancora. Inspira, gesto.",
+   "id": "9f5aa06c6e6d"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Espira piano, la tua parola dentro di te.",
+   "key": "[meditative] Espira piano, la tua parola dentro di te.",
+   "id": "563d670b70c3"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Rilascia.",
+   "key": "[meditative] Rilascia.",
+   "id": "db1d36175be1"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Ultimo respiro. Inspira, gesto.",
+   "key": "[meditative] Ultimo respiro. Inspira, gesto.",
+   "id": "a9a2e3987a78"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Espira, e lascia andare.",
+   "key": "[meditative] Espira, e lascia andare.",
+   "id": "7fcd74b341a9"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Rilascia.",
+   "key": "[meditative] Rilascia.",
+   "id": "db1d36175be1"
+  },
+  {
+   "type": "sil",
+   "sec": 3.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Adesso lascia il respiro andare da solo, e resta lì con l'attenzione.",
+   "key": "[meditative] Adesso lascia il respiro andare da solo, e resta lì con l'attenzione.",
+   "id": "0d3ee699a4c2"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Quando arriva un pensiero, e arriverà, dagli un nome: passato, futuro, giudizio. Se non sai quale, chiamalo solo «pensiero». Poi torni al respiro.",
+   "key": "[meditative] Quando arriva un pensiero, e arriverà, dagli un nome: passato, futuro, giudizio. Se non sai quale, chiamalo solo «pensiero». Poi torni al respiro.",
+   "id": "0f7a75b766af"
+  },
+  {
+   "type": "sil",
+   "sec": 3.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Non devi mandarlo via e non devi seguirlo. Gli dai un nome e torni.",
+   "key": "[meditative] Non devi mandarlo via e non devi seguirlo. Gli dai un nome e torni.",
+   "id": "8ed4994451f5"
+  },
+  {
+   "type": "sil",
+   "sec": 3.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Due minuti così.",
+   "key": "[meditative] Due minuti così.",
+   "id": "4b87766d6fe7"
+  },
+  {
+   "type": "sil",
+   "sec": 40.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Gli dai un nome, e torni al respiro.",
+   "key": "[meditative] Gli dai un nome, e torni al respiro.",
+   "id": "e85c920ae4a4"
+  },
+  {
+   "type": "sil",
+   "sec": 40.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Se ti accorgi che eri finito dentro un pensiero da un po', va bene: te ne sei accorto, e sei appena tornato.",
+   "key": "[meditative] Se ti accorgi che eri finito dentro un pensiero da un po', va bene: te ne sei accorto, e sei appena tornato.",
+   "id": "eeaf1bfa557f"
+  },
+  {
+   "type": "sil",
+   "sec": 34.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Chiudi con un Reset.",
+   "key": "[meditative] Chiudi con un Reset.",
+   "id": "456478e7e2c9"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Inspira dal naso. Gonfia la pancia. E mentre l'aria entra unisci pollice e indice.",
+   "key": "[meditative] Inspira dal naso. Gonfia la pancia. E mentre l'aria entra unisci pollice e indice.",
+   "id": "9d35ea1e8cf3"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Espira dalla bocca, lentamente. Tieni il gesto. E ripeti dentro di te la tua parola.",
+   "key": "[meditative] Espira dalla bocca, lentamente. Tieni il gesto. E ripeti dentro di te la tua parola.",
+   "id": "9469f7f20b5a"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Rilascia.",
+   "key": "[meditative] Rilascia.",
+   "id": "db1d36175be1"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Ancora. Inspira, gesto.",
+   "key": "[meditative] Ancora. Inspira, gesto.",
+   "id": "9f5aa06c6e6d"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Espira piano, la tua parola dentro di te.",
+   "key": "[meditative] Espira piano, la tua parola dentro di te.",
+   "id": "563d670b70c3"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Rilascia.",
+   "key": "[meditative] Rilascia.",
+   "id": "db1d36175be1"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Ultimo respiro. Inspira, gesto.",
+   "key": "[meditative] Ultimo respiro. Inspira, gesto.",
+   "id": "a9a2e3987a78"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Espira, e lascia andare.",
+   "key": "[meditative] Espira, e lascia andare.",
+   "id": "7fcd74b341a9"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Rilascia.",
+   "key": "[meditative] Rilascia.",
+   "id": "db1d36175be1"
+  },
+  {
+   "type": "sil",
+   "sec": 3.0
+  },
+  {
+   "type": "text",
+   "tag": "relaxed",
+   "text": "Adesso metti in pausa e scrivi nell'app: ricordi un pensiero che hai riconosciuto? Che nome gli hai dato? Anche «tanti pensieri, nessun nome» va bene.",
+   "key": "[relaxed] Adesso metti in pausa e scrivi nell'app: ricordi un pensiero che hai riconosciuto? Che nome gli hai dato? Anche «tanti pensieri, nessun nome» va bene.",
+   "id": "b12e40d12dd9"
+  }
+ ],
+ "W12-G3-apertura": [
+  {
+   "type": "text",
+   "tag": "sincere",
+   "text": "Oggi il corpo. Il Body Check della terza settimana: piedi, stomaco, petto, spalle.",
+   "key": "[sincere] Oggi il corpo. Il Body Check della terza settimana: piedi, stomaco, petto, spalle.",
+   "id": "6f08c580ead3"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "sincere",
+   "text": "Il Body Check legge, non corregge. Non devi sentirti in un certo modo: devi solo guardare cosa c'è.",
+   "key": "[sincere] Il Body Check legge, non corregge. Non devi sentirti in un certo modo: devi solo guardare cosa c'è.",
+   "id": "80194eb9a8bc"
+  }
+ ],
+ "W12-G3-pratica": [
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Siediti. Occhi aperti, lo sguardo su un punto.",
+   "key": "[meditative] Siediti. Occhi aperti, lo sguardo su un punto.",
+   "id": "b6e76b44cee0"
+  },
+  {
+   "type": "sil",
+   "sec": 3.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Tre Reset per arrivare qui: respiro, gesto, parola.",
+   "key": "[meditative] Tre Reset per arrivare qui: respiro, gesto, parola.",
+   "id": "e8aea94cd28f"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Inspira dal naso. Gonfia la pancia. E mentre l'aria entra unisci pollice e indice.",
+   "key": "[meditative] Inspira dal naso. Gonfia la pancia. E mentre l'aria entra unisci pollice e indice.",
+   "id": "9d35ea1e8cf3"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Espira dalla bocca, lentamente. Tieni il gesto. E ripeti dentro di te la tua parola.",
+   "key": "[meditative] Espira dalla bocca, lentamente. Tieni il gesto. E ripeti dentro di te la tua parola.",
+   "id": "9469f7f20b5a"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Rilascia.",
+   "key": "[meditative] Rilascia.",
+   "id": "db1d36175be1"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Ancora. Inspira, gesto.",
+   "key": "[meditative] Ancora. Inspira, gesto.",
+   "id": "9f5aa06c6e6d"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Espira piano, la tua parola dentro di te.",
+   "key": "[meditative] Espira piano, la tua parola dentro di te.",
+   "id": "563d670b70c3"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Rilascia.",
+   "key": "[meditative] Rilascia.",
+   "id": "db1d36175be1"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Ultimo respiro. Inspira, gesto.",
+   "key": "[meditative] Ultimo respiro. Inspira, gesto.",
+   "id": "a9a2e3987a78"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Espira, e lascia andare.",
+   "key": "[meditative] Espira, e lascia andare.",
+   "id": "7fcd74b341a9"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Rilascia.",
+   "key": "[meditative] Rilascia.",
+   "id": "db1d36175be1"
+  },
+  {
+   "type": "sil",
+   "sec": 3.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Body Check. Una parola per ognuno, e prenditi qualche secondo per ogni punto.",
+   "key": "[meditative] Body Check. Una parola per ognuno, e prenditi qualche secondo per ogni punto.",
+   "id": "2ba1fbdf0d5b"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Piedi: come appoggiano?",
+   "key": "[meditative] Piedi: come appoggiano?",
+   "id": "f87be527006a"
+  },
+  {
+   "type": "sil",
+   "sec": 10.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Stomaco: cosa c'è?",
+   "key": "[meditative] Stomaco: cosa c'è?",
+   "id": "c3810f0d60f2"
+  },
+  {
+   "type": "sil",
+   "sec": 10.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Petto: com'è?",
+   "key": "[meditative] Petto: com'è?",
+   "id": "bf5ffd4e1f6c"
+  },
+  {
+   "type": "sil",
+   "sec": 10.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Spalle: dove sono?",
+   "key": "[meditative] Spalle: dove sono?",
+   "id": "9de03a55d96f"
+  },
+  {
+   "type": "sil",
+   "sec": 10.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Se non senti niente di chiaro, va bene: «niente di chiaro» è una risposta.",
+   "key": "[meditative] Se non senti niente di chiaro, va bene: «niente di chiaro» è una risposta.",
+   "id": "eefe070542fc"
+  },
+  {
+   "type": "sil",
+   "sec": 3.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Poi un Reset.",
+   "key": "[meditative] Poi un Reset.",
+   "id": "274b63c92a31"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Inspira dal naso. Gonfia la pancia. E mentre l'aria entra unisci pollice e indice.",
+   "key": "[meditative] Inspira dal naso. Gonfia la pancia. E mentre l'aria entra unisci pollice e indice.",
+   "id": "9d35ea1e8cf3"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Espira dalla bocca, lentamente. Tieni il gesto. E ripeti dentro di te la tua parola.",
+   "key": "[meditative] Espira dalla bocca, lentamente. Tieni il gesto. E ripeti dentro di te la tua parola.",
+   "id": "9469f7f20b5a"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Rilascia.",
+   "key": "[meditative] Rilascia.",
+   "id": "db1d36175be1"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Ancora. Inspira, gesto.",
+   "key": "[meditative] Ancora. Inspira, gesto.",
+   "id": "9f5aa06c6e6d"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Espira piano, la tua parola dentro di te.",
+   "key": "[meditative] Espira piano, la tua parola dentro di te.",
+   "id": "563d670b70c3"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Rilascia.",
+   "key": "[meditative] Rilascia.",
+   "id": "db1d36175be1"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Ultimo respiro. Inspira, gesto.",
+   "key": "[meditative] Ultimo respiro. Inspira, gesto.",
+   "id": "a9a2e3987a78"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Espira, e lascia andare.",
+   "key": "[meditative] Espira, e lascia andare.",
+   "id": "7fcd74b341a9"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Rilascia.",
+   "key": "[meditative] Rilascia.",
+   "id": "db1d36175be1"
+  },
+  {
+   "type": "sil",
+   "sec": 3.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "E rifai il Body Check, uguale. Non cercare un cambiamento. Se c'è lo vedi, se non c'è va bene lo stesso.",
+   "key": "[meditative] E rifai il Body Check, uguale. Non cercare un cambiamento. Se c'è lo vedi, se non c'è va bene lo stesso.",
+   "id": "1fcffa9a001c"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Piedi.",
+   "key": "[meditative] Piedi.",
+   "id": "2795593389b0"
+  },
+  {
+   "type": "sil",
+   "sec": 10.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Stomaco.",
+   "key": "[meditative] Stomaco.",
+   "id": "947948b5e2fd"
+  },
+  {
+   "type": "sil",
+   "sec": 10.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Petto.",
+   "key": "[meditative] Petto.",
+   "id": "79e922147728"
+  },
+  {
+   "type": "sil",
+   "sec": 10.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Spalle.",
+   "key": "[meditative] Spalle.",
+   "id": "5b781797a536"
+  },
+  {
+   "type": "sil",
+   "sec": 10.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Chiudi con un Reset.",
+   "key": "[meditative] Chiudi con un Reset.",
+   "id": "456478e7e2c9"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Inspira dal naso. Gonfia la pancia. E mentre l'aria entra unisci pollice e indice.",
+   "key": "[meditative] Inspira dal naso. Gonfia la pancia. E mentre l'aria entra unisci pollice e indice.",
+   "id": "9d35ea1e8cf3"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Espira dalla bocca, lentamente. Tieni il gesto. E ripeti dentro di te la tua parola.",
+   "key": "[meditative] Espira dalla bocca, lentamente. Tieni il gesto. E ripeti dentro di te la tua parola.",
+   "id": "9469f7f20b5a"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Rilascia.",
+   "key": "[meditative] Rilascia.",
+   "id": "db1d36175be1"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Ancora. Inspira, gesto.",
+   "key": "[meditative] Ancora. Inspira, gesto.",
+   "id": "9f5aa06c6e6d"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Espira piano, la tua parola dentro di te.",
+   "key": "[meditative] Espira piano, la tua parola dentro di te.",
+   "id": "563d670b70c3"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Rilascia.",
+   "key": "[meditative] Rilascia.",
+   "id": "db1d36175be1"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Ultimo respiro. Inspira, gesto.",
+   "key": "[meditative] Ultimo respiro. Inspira, gesto.",
+   "id": "a9a2e3987a78"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Espira, e lascia andare.",
+   "key": "[meditative] Espira, e lascia andare.",
+   "id": "7fcd74b341a9"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Rilascia.",
+   "key": "[meditative] Rilascia.",
+   "id": "db1d36175be1"
+  },
+  {
+   "type": "sil",
+   "sec": 3.0
+  },
+  {
+   "type": "text",
+   "tag": "relaxed",
+   "text": "Adesso metti in pausa e scrivi nell'app: cosa hai notato, anche solo in un punto? Anche «niente di chiaro» va bene.",
+   "key": "[relaxed] Adesso metti in pausa e scrivi nell'app: cosa hai notato, anche solo in un punto? Anche «niente di chiaro» va bene.",
+   "id": "b4951637bf39"
+  }
+ ],
+ "W12-G4-apertura": [
+  {
+   "type": "text",
+   "tag": "sincere",
+   "text": "Nella tua pagina, la settimana scorsa, hai scritto le tue risposte pronte: per l'errore, per la pressione, per la rabbia.",
+   "key": "[sincere] Nella tua pagina, la settimana scorsa, hai scritto le tue risposte pronte: per l'errore, per la pressione, per la rabbia.",
+   "id": "9b8ccdfd99ff"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "sincere",
+   "text": "Oggi non le ripassi tutte. Scegli una situazione sola, quella che ti capita di più, e la ripassi bene. Meglio una risposta che ti viene sotto mano che tre che ti ricordi a metà.",
+   "key": "[sincere] Oggi non le ripassi tutte. Scegli una situazione sola, quella che ti capita di più, e la ripassi bene. Meglio una risposta che ti viene sotto mano che tre che ti ricordi a metà.",
+   "id": "4e56fdf0a556"
+  }
+ ],
+ "W12-G4-pratica": [
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Siediti. Occhi aperti, lo sguardo su un punto, attenzione al punto sotto lo sterno.",
+   "key": "[meditative] Siediti. Occhi aperti, lo sguardo su un punto, attenzione al punto sotto lo sterno.",
+   "id": "b76c08a56663"
+  },
+  {
+   "type": "sil",
+   "sec": 3.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Tre Reset per arrivare qui: respiro, gesto, parola.",
+   "key": "[meditative] Tre Reset per arrivare qui: respiro, gesto, parola.",
+   "id": "e8aea94cd28f"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Inspira dal naso. Gonfia la pancia. E mentre l'aria entra unisci pollice e indice.",
+   "key": "[meditative] Inspira dal naso. Gonfia la pancia. E mentre l'aria entra unisci pollice e indice.",
+   "id": "9d35ea1e8cf3"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Espira dalla bocca, lentamente. Tieni il gesto. E ripeti dentro di te la tua parola.",
+   "key": "[meditative] Espira dalla bocca, lentamente. Tieni il gesto. E ripeti dentro di te la tua parola.",
+   "id": "9469f7f20b5a"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Rilascia.",
+   "key": "[meditative] Rilascia.",
+   "id": "db1d36175be1"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Ancora. Inspira, gesto.",
+   "key": "[meditative] Ancora. Inspira, gesto.",
+   "id": "9f5aa06c6e6d"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Espira piano, la tua parola dentro di te.",
+   "key": "[meditative] Espira piano, la tua parola dentro di te.",
+   "id": "563d670b70c3"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Rilascia.",
+   "key": "[meditative] Rilascia.",
+   "id": "db1d36175be1"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Ultimo respiro. Inspira, gesto.",
+   "key": "[meditative] Ultimo respiro. Inspira, gesto.",
+   "id": "a9a2e3987a78"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Espira, e lascia andare.",
+   "key": "[meditative] Espira, e lascia andare.",
+   "id": "7fcd74b341a9"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Rilascia.",
+   "key": "[meditative] Rilascia.",
+   "id": "db1d36175be1"
+  },
+  {
+   "type": "sil",
+   "sec": 3.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Se in qualunque momento qualcosa pesa più del previsto, fermati: un Reset, i piedi a terra.",
+   "key": "[meditative] Se in qualunque momento qualcosa pesa più del previsto, fermati: un Reset, i piedi a terra.",
+   "id": "c357009d5fbe"
+  },
+  {
+   "type": "sil",
+   "sec": 3.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Scegli la situazione: un errore, un momento di pressione o paura, o qualcosa che ti fa salire la rabbia. Quella che ti capita di più.",
+   "key": "[meditative] Scegli la situazione: un errore, un momento di pressione o paura, o qualcosa che ti fa salire la rabbia. Quella che ti capita di più.",
+   "id": "602408895976"
+  },
+  {
+   "type": "sil",
+   "sec": 8.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Riprendi la tua risposta, quella della tua pagina: la trovi scritta nell'app, sotto la pratica. Se per quella situazione non avevi scritto niente, usa quella di riferimento: per l'errore lo Stacco, per la pressione il Protocollo Pressione breve, per la rabbia l'Anticipo.",
+   "key": "[meditative] Riprendi la tua risposta, quella della tua pagina: la trovi scritta nell'app, sotto la pratica. Se per quella situazione non avevi scritto niente, usa quella di riferimento: per l'errore lo Stacco, per la pressione il Protocollo Pressione breve, per la rabbia l'Anticipo.",
+   "id": "f0e6a228b0c1"
+  },
+  {
+   "type": "sil",
+   "sec": 12.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Adesso un episodio recente, gestibile, non il peggiore. Rivedilo qualche secondo. Se non riesci a vedere la scena, raccontala a te stesso a parole.",
+   "key": "[meditative] Adesso un episodio recente, gestibile, non il peggiore. Rivedilo qualche secondo. Se non riesci a vedere la scena, raccontala a te stesso a parole.",
+   "id": "196a2841fe66"
+  },
+  {
+   "type": "sil",
+   "sec": 10.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Il gioco va: solo la prossima giocata.",
+   "key": "[meditative] Il gioco va: solo la prossima giocata.",
+   "id": "77716cbf412a"
+  },
+  {
+   "type": "sil",
+   "sec": 5.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Poi arriva la pausa. Fai la tua risposta, lenta, come l'hai scritta.",
+   "key": "[meditative] Poi arriva la pausa. Fai la tua risposta, lenta, come l'hai scritta.",
+   "id": "f62061c74f2e"
+  },
+  {
+   "type": "sil",
+   "sec": 25.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Fermati un momento.",
+   "key": "[meditative] Fermati un momento.",
+   "id": "e745419a8de7"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Poi rifalla sulla stessa scena, alla velocità vera di una pausa in partita.",
+   "key": "[meditative] Poi rifalla sulla stessa scena, alla velocità vera di una pausa in partita.",
+   "id": "662d6e161986"
+  },
+  {
+   "type": "sil",
+   "sec": 12.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Chiudi con un Reset.",
+   "key": "[meditative] Chiudi con un Reset.",
+   "id": "456478e7e2c9"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Inspira dal naso. Gonfia la pancia. E mentre l'aria entra unisci pollice e indice.",
+   "key": "[meditative] Inspira dal naso. Gonfia la pancia. E mentre l'aria entra unisci pollice e indice.",
+   "id": "9d35ea1e8cf3"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Espira dalla bocca, lentamente. Tieni il gesto. E ripeti dentro di te la tua parola.",
+   "key": "[meditative] Espira dalla bocca, lentamente. Tieni il gesto. E ripeti dentro di te la tua parola.",
+   "id": "9469f7f20b5a"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Rilascia.",
+   "key": "[meditative] Rilascia.",
+   "id": "db1d36175be1"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Ancora. Inspira, gesto.",
+   "key": "[meditative] Ancora. Inspira, gesto.",
+   "id": "9f5aa06c6e6d"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Espira piano, la tua parola dentro di te.",
+   "key": "[meditative] Espira piano, la tua parola dentro di te.",
+   "id": "563d670b70c3"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Rilascia.",
+   "key": "[meditative] Rilascia.",
+   "id": "db1d36175be1"
+  },
+  {
+   "type": "sil",
+   "sec": 2.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Ultimo respiro. Inspira, gesto.",
+   "key": "[meditative] Ultimo respiro. Inspira, gesto.",
+   "id": "a9a2e3987a78"
+  },
+  {
+   "type": "sil",
+   "sec": 4.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Espira, e lascia andare.",
+   "key": "[meditative] Espira, e lascia andare.",
+   "id": "7fcd74b341a9"
+  },
+  {
+   "type": "sil",
+   "sec": 6.0
+  },
+  {
+   "type": "text",
+   "tag": "meditative",
+   "text": "Rilascia.",
+   "key": "[meditative] Rilascia.",
+   "id": "db1d36175be1"
+  },
+  {
+   "type": "sil",
+   "sec": 3.0
+  },
+  {
+   "type": "text",
+   "tag": "relaxed",
+   "text": "Adesso metti in pausa e scrivi nell'app: la tua risposta, ripassata. La sequenza era chiara? Dove ti sei incastrato, se è successo? Vuoi cambiare qualcosa nella tua pagina?",
+   "key": "[relaxed] Adesso metti in pausa e scrivi nell'app: la tua risposta, ripassata. La sequenza era chiara? Dove ti sei incastrato, se è successo? Vuoi cambiare qualcosa nella tua pagina?",
+   "id": "546afccd0408"
   }
  ]
 }

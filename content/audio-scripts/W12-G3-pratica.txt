@@ -1,0 +1,87 @@
+[meditative]
+Siediti. Occhi aperti, lo sguardo su un punto.
+[SILENZIO 3]
+Tre Reset per arrivare qui: respiro, gesto, parola.
+[SILENZIO 2]
+Inspira dal naso. Gonfia la pancia. E mentre l'aria entra unisci pollice e indice.
+[SILENZIO 4]
+Espira dalla bocca, lentamente. Tieni il gesto. E ripeti dentro di te la tua parola.
+[SILENZIO 6]
+Rilascia.
+[SILENZIO 2]
+Ancora. Inspira, gesto.
+[SILENZIO 4]
+Espira piano, la tua parola dentro di te.
+[SILENZIO 6]
+Rilascia.
+[SILENZIO 2]
+Ultimo respiro. Inspira, gesto.
+[SILENZIO 4]
+Espira, e lascia andare.
+[SILENZIO 6]
+Rilascia.
+[SILENZIO 3]
+Body Check. Una parola per ognuno, e prenditi qualche secondo per ogni punto.
+[SILENZIO 2]
+Piedi: come appoggiano?
+[SILENZIO 10]
+Stomaco: cosa c'è?
+[SILENZIO 10]
+Petto: com'è?
+[SILENZIO 10]
+Spalle: dove sono?
+[SILENZIO 10]
+Se non senti niente di chiaro, va bene: «niente di chiaro» è una risposta.
+[SILENZIO 3]
+Poi un Reset.
+[SILENZIO 2]
+Inspira dal naso. Gonfia la pancia. E mentre l'aria entra unisci pollice e indice.
+[SILENZIO 4]
+Espira dalla bocca, lentamente. Tieni il gesto. E ripeti dentro di te la tua parola.
+[SILENZIO 6]
+Rilascia.
+[SILENZIO 2]
+Ancora. Inspira, gesto.
+[SILENZIO 4]
+Espira piano, la tua parola dentro di te.
+[SILENZIO 6]
+Rilascia.
+[SILENZIO 2]
+Ultimo respiro. Inspira, gesto.
+[SILENZIO 4]
+Espira, e lascia andare.
+[SILENZIO 6]
+Rilascia.
+[SILENZIO 3]
+E rifai il Body Check, uguale. Non cercare un cambiamento. Se c'è lo vedi, se non c'è va bene lo stesso.
+[SILENZIO 2]
+Piedi.
+[SILENZIO 10]
+Stomaco.
+[SILENZIO 10]
+Petto.
+[SILENZIO 10]
+Spalle.
+[SILENZIO 10]
+Chiudi con un Reset.
+[SILENZIO 2]
+Inspira dal naso. Gonfia la pancia. E mentre l'aria entra unisci pollice e indice.
+[SILENZIO 4]
+Espira dalla bocca, lentamente. Tieni il gesto. E ripeti dentro di te la tua parola.
+[SILENZIO 6]
+Rilascia.
+[SILENZIO 2]
+Ancora. Inspira, gesto.
+[SILENZIO 4]
+Espira piano, la tua parola dentro di te.
+[SILENZIO 6]
+Rilascia.
+[SILENZIO 2]
+Ultimo respiro. Inspira, gesto.
+[SILENZIO 4]
+Espira, e lascia andare.
+[SILENZIO 6]
+Rilascia.
+[SILENZIO 3]
+[relaxed]
+Adesso metti in pausa e scrivi nell'app: cosa hai notato, anche solo in un punto? Anche «niente di chiaro» va bene.

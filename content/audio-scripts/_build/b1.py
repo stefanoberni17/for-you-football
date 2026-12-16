@@ -228,7 +228,7 @@ Cinque respiri. Mentre inspiri dal naso, unisci pollice e indice di entrambe le 
 Bene. Resta un attimo così.
 [SILENZIO 4]
 [sincere]
-Pollice e indice uniti: un gesto piccolo che nessuno vede. Più avanti lo userai nelle pause in campo: prima di un corner, durante una rimessa, mentre aspetti il fischio.
+Pollice e indice uniti: un gesto piccolo che nessuno vede. Già al prossimo allenamento puoi usarlo nelle pause in campo: prima di un corner, durante una rimessa, mentre aspetti il fischio.
 [SILENZIO 2]
 Non serve dargli un nome. Ricorda solo questo: quando fai questo gesto, stai tornando qui.
 [SILENZIO 2]
@@ -243,7 +243,7 @@ Scrivilo in una riga.
 """
 
 F["W1-G3"] = f"""[sincere]
-Hai il respiro. Hai il gesto. Oggi aggiungi l'ultimo pezzo: il mantra, cioè una parola che ti dici dentro. Da qui in avanti la chiamiamo semplicemente la tua parola.
+Hai il respiro. Hai il gesto. Oggi aggiungi l'ultimo pezzo, il mantra: una parola breve che ti dici dentro. La chiamiamo anche la tua parola.
 [SILENZIO 2]
 La tua parola chiude l'azione di prima e apre la prossima.
 [SILENZIO 2]
@@ -279,7 +279,7 @@ Adesso resta seduto un momento e nota come stai.
 [sincere]
 Oggi hai costruito tutto lo strumento: respiro, gesto, parola. Da qui lo alleni, un giorno alla volta.
 [SILENZIO 2]
-Domani, durante la giornata, prova il Reset una volta. Anche fuori dal campo, anche solo per provare la sensazione.
+Da domani lo provi in situazioni diverse, prima qui e poi nella giornata.
 [SILENZIO 2]
 [relaxed]
 Adesso metti in pausa e scrivi nell'app: quale parola hai scelto? Ti veniva comoda da ripetere, o vuoi provarne un'altra?
@@ -355,7 +355,7 @@ Fai il Reset una volta sola, con calma.
 [SILENZIO 2]
 Inspira dal naso. Gonfia la pancia. E mentre l'aria entra unisci pollice e indice.
 [SILENZIO 4]
-Espira dalla bocca, lentamente. Tieni il gesto. E ripeti dentro di te il tuo mantra.
+Espira dalla bocca, lentamente. Tieni il gesto. E ripeti dentro di te la tua parola.
 [SILENZIO 6]
 Rilascia.
 [SILENZIO 3]
@@ -406,7 +406,7 @@ Oggi il Reset lo usi per arrivare qui. Poi resti fermo, e guardi.
 [meditative]
 Siediti. Occhi aperti, trova il tuo punto fisso davanti a te. Attenzione al punto sotto lo sterno.
 [SILENZIO 3]
-Reset completo: respiro, gesto, mantra. Tre respiri.
+Reset completo: respiro, gesto, parola. Tre respiri.
 [SILENZIO 2]
 {RESET3}
 [SILENZIO 3]
@@ -423,6 +423,8 @@ Bene. Torna qui.
 [SILENZIO 2]
 [sincere]
 Non doveva sparire niente. Dovevi solo vederlo.
+[SILENZIO 2]
+Questo è l'Observer: il tuo secondo strumento.
 [SILENZIO 2]
 [relaxed]
 Adesso metti in pausa e scrivi nell'app: durante i due minuti di Observer, quale tipo di pensiero è arrivato di più? Passato, Futuro o Giudizio. Se non sei sicuro della categoria, descrivi il pensiero com'è arrivato.
@@ -746,55 +748,60 @@ A tensione zero sei quello che al riscaldamento sbadiglia. Al massimo sei quello
 [sincere]
 Il Body Check non ti sposta da nessuna parte: legge. Ti dice dove sei rispetto al tuo livello, quello che ieri hai trovato nella tua firma del gioco libero. Poi, se serve, agisci: con il Reset.
 [SILENZIO 2]
-Prima leggi, poi agisci. Oggi lo metti alla prova, in tre fasi.
+Prima leggi, poi agisci. Oggi lo metti alla prova. La pratica è lunga, circa un quarto d'ora.
 [SILENZIO 2]
 [TAGLIO]
-Una cosa prima di partire: se durante la fase due qualcosa pesa più del previsto, fermati, fai un Reset, e riparti quando vuoi.
+Una cosa prima di partire: se durante la scena qualcosa pesa più del previsto, fermati, fai un Reset, e riparti quando vuoi.
 [SILENZIO 3]
 [meditative]
 Siediti. Occhi aperti, lo sguardo su un punto, attenzione al punto sotto lo sterno.
 [SILENZIO 3]
-Fase uno: come stai adesso. Due minuti.
-[SILENZIO 2]
-Tre Reset: naso, pancia, bocca.
+Tre Reset per arrivare qui: respiro, gesto, parola.
 [SILENZIO 2]
 {RESET3}
 [SILENZIO 3]
-Poi il Body Check. Com'è il corpo adesso, a riposo?
+Uno. Body Check, adesso. Piedi, stomaco, petto, spalle: una parola per ognuno.
 [SILENZIO 2]
 {bodycheck(10)}
-Bene. Questo è il tuo punto di partenza.
-[SILENZIO 3]
-Fase due: sotto pressione. Quattro minuti.
-[SILENZIO 2]
-Pensa a una situazione che ti mette sotto pressione in campo. Non per forza la peggiore: una vera, tua, che riesci a guardare. Decidi tu quanto forte, e quanto restarci, fino a un minuto.
+Cosa noti? Questo è il tuo punto di partenza.
+[SILENZIO 4]
+Due. La scena. Pensa a una situazione che ti mette sotto pressione in campo. Non per forza la peggiore: una vera, tua, che riesci a guardare. Restaci fino a un minuto, decidi tu quanto forte.
 [SILENZIO 30]
 Se non riesci a vedere la scena, raccontala a te stesso a parole, o prendi un episodio più leggero. Va bene lo stesso.
 [SILENZIO 25]
-Poi il Body Check: cosa è cambiato rispetto a prima? Dove? Solo guardare, senza sistemare niente.
+Tre. Body Check, mentre sei nella scena. Cosa noti adesso? Solo guardare, senza sistemare niente.
 [SILENZIO 2]
 {bodycheck(8)}
-Ora un Reset completo.
+Quattro. Un Reset completo.
 [SILENZIO 2]
 {RESET3}
 [SILENZIO 3]
-E di nuovo il Body Check: confrontalo con quello di prima del Reset. Cosa è cambiato, e cosa è rimasto uguale?
+Cinque. L'ultimo Body Check. Cosa noti adesso?
 [SILENZIO 2]
 {bodycheck(8)}
-Fase tre: la sequenza. Sei minuti.
+E solo ora, guardando i tre Body Check: è cambiato qualcosa, o è rimasto uguale? Tutte e due le cose sono informazioni.
+[SILENZIO 8]
+[sincere]
+Non stiamo cercando di sentirci sempre calmi: il Body Check legge, non corregge.
 [SILENZIO 2]
+Se in un Body Check non hai sentito niente di chiaro, va bene: scrivi «niente di chiaro». Se ti dice che sei spento, scarico, è un dato anche quello: scrivilo. E se ti capita spesso, parlane con il Coach.
+[SILENZIO 2]
+[relaxed]
+Questa è la versione base. Se vuoi andare oltre, resta con me ancora qualche minuto. Se no, metti in pausa e scrivi.
+[SILENZIO 4]
+[meditative]
 Ripeti tre volte: torni un attimo sulla scena, Body Check per leggere dove sei, un Reset, di nuovo Body Check. Ogni volta nota se cambia qualcosa, o se resta uguale. Tutte e due le cose sono informazioni.
 [SILENZIO 3]
 {giro_g4("Primo giro")}
 {giro_g4("Secondo giro")}
 {giro_g4("Terzo giro")}
-Bene. Torna qui.
-[SILENZIO 3]
+Bene. Torna qui. Nota se qualcosa è cambiato da un giro all'altro.
+[SILENZIO 4]
 [sincere]
-Se in un Body Check non hai sentito niente di chiaro, va bene: scrivi «niente di chiaro». Se ti dice che sei spento, scarico, è un dato anche quello: scrivilo. E se ti capita spesso, parlane con il Coach.
+La prima volta può essere difficile: ti consiglio di riprovare la pratica più volte, prendendoti il tuo tempo.
 [SILENZIO 2]
 [relaxed]
-Adesso metti in pausa e scrivi nell'app: confronta il Body Check prima e dopo il Reset, cosa hai notato? Cosa è cambiato e cosa è rimasto uguale? Se non è cambiato niente, scrivilo così: è un dato utile, non un errore.
+Adesso metti in pausa e scrivi nell'app: confronta i tre Body Check, prima della scena, dentro la scena e dopo il Reset. Cosa hai notato? Cosa è cambiato e cosa è rimasto uguale? Se non è cambiato niente, scrivilo così: è un dato utile, non un errore.
 """
 
 F["W3-G6"] = f"""[relaxed]
@@ -911,7 +918,7 @@ Adesso metti in pausa e scrivi nell'app: riesci a trovare il segnale che arriva 
 F["W4-G3"] = f"""[sincere]
 Prima delle partite importanti la paura ce l'hanno quasi tutti.
 [SILENZIO 2]
-Spesso, quando dici di no, può essere che la stai nascondendo, o che non la vuoi vedere. Non è una verità assoluta. Ma chi supera la paura prima deve vederla, sentirla e affrontarla. Nasconderla non risolve, anzi: continua a lavorare in silenzio, senza che tu te ne accorga. E così non la puoi mai affrontare.
+Se ti sembra di non averne, va bene: a volte c'è e non la vediamo, a volte davvero non c'è. Ma chi supera la paura prima deve vederla, sentirla e affrontarla. Nasconderla non risolve, anzi: continua a lavorare in silenzio, senza che tu te ne accorga. E così non la puoi mai affrontare.
 [SILENZIO 2]
 [relaxed]
 Ti ricordi la finale di playoff contro la Reggiana, quella di cui ti ho parlato la settimana scorsa? Il vuoto allo stomaco, il brivido dappertutto. Dentro c'era anche la paura, insieme all'adrenalina e all'energia.
@@ -925,7 +932,7 @@ La paura ti dà un segnale su qualcosa che per te è importante. Pensaci: se di 
 A me succede uguale. Se vado a giocare al parco con gli amici, non ho paura: non mi interessa come va. Se con gli amici ci giochiamo qualcosa, se c'è competizione, la tensione arriva. E in campo con la squadra ancora di più.
 [SILENZIO 2]
 [sincere]
-Il «andrà male», invece, spesso ce lo aggiungiamo noi.
+L'«andrà male», invece, spesso ce lo aggiungiamo noi.
 [SILENZIO 2]
 Oggi impari a sentire la differenza.
 [SILENZIO 3]
@@ -943,7 +950,7 @@ Senti: dove la senti nel corpo?
 {bodycheck(8)}
 Se non senti niente di chiaro, va bene.
 [SILENZIO 3]
-Nota: c'è una frase che arriva insieme alla paura? Tipo «e se sbaglio», «non ce la faccio».
+Nomina: c'è una frase che arriva insieme alla paura? Tipo «e se sbaglio», «non ce la faccio».
 [SILENZIO 8]
 Se c'è, dagli un nome: Passato, Futuro, Giudizio, o «pensiero».
 [SILENZIO 8]
@@ -1331,6 +1338,8 @@ E c'è quella che aggiungi tu, dentro. Spesso è la più pesante delle due. E su
 Un esempio? Tu sei convinto che tutta la tribuna stia guardando te. Spesso metà sta guardando il telefono, e l'altra metà discute col vicino.
 [SILENZIO 2]
 [sincere]
+La missione della settimana scorsa era dare il nome «giudizio» ai pensieri su cosa pensano gli altri. Se ti è capitato, oggi ci torni sopra.
+[SILENZIO 2]
 Oggi impariamo a separarle. Prima un minuto per arrivare qui davvero, poi guardiamo.
 [SILENZIO 3]
 [meditative]
@@ -1477,7 +1486,7 @@ Ogni giocatore ha i suoi momenti di giudizio. Rientrare in campo dopo un errore,
 [SILENZIO 2]
 Oggi ne rivivi uno apposta, scelto da te, e ci entri con tutto quello che hai imparato finora.
 [SILENZIO 2]
-È il giorno più lungo della settimana: dodici minuti. Prenditi il tempo che serve.
+È il giorno più lungo della settimana. Prenditi il tempo che serve.
 [SILENZIO 3]
 [meditative]
 Trova un posto tranquillo. Occhi aperti, punto fisso, attenzione al punto sotto lo sterno.
@@ -1505,7 +1514,7 @@ Se non senti niente di chiaro, va bene: «niente di chiaro» è una risposta.
 [SILENZIO 3]
 Tre. Ascolta la frase che arriva.
 [SILENZIO 8]
-Poi dalle un nome: se riguarda cosa pensano gli altri di te, giudizio; se è altro, pensiero. Non mandarla via e non seguirla, solo l'etichetta.
+Poi dalle un nome: se riguarda cosa pensano gli altri di te, giudizio; se torna su una cosa già successa, passato; se corre avanti, futuro; se non sei sicuro, «pensiero». Non mandarla via e non seguirla, solo l'etichetta.
 [SILENZIO 8]
 Quattro. Fatto o storia. Cosa è successo davvero, nell'episodio?
 [SILENZIO 8]
@@ -1518,7 +1527,7 @@ Cinque. Reset. Respiro completo, gesto, mantra.
 {RESET1}
 E immagina la prima azione dopo: ricevi palla, alzi la testa, sei in partita.
 [SILENZIO 8]
-Stacca un momento. Piedi a terra, i suoni intorno.
+Fermati un momento. Piedi a terra, i suoni intorno.
 [SILENZIO 10]
 E se senti che per oggi basta così, fermati: una volta fatta bene vale più di due tirate via.
 [SILENZIO 5]
@@ -1622,7 +1631,7 @@ Tre Reset per arrivare qui: naso, pancia, bocca.
 {RESET3}
 [SILENZIO 3]
 [sincere]
-Una cosa prima di iniziare. Oggi alleni l'Anticipo: senti la rabbia salire un secondo prima, e scegli tu invece di subirla. Il bersaglio è il segnale più piccolo, l'ingresso al gradino uno, non il fuoco.
+Una cosa prima di iniziare. Oggi alleni l'Anticipo: ti accorgi del tuo segnale al primo gradino e, alla prima pausa, un Reset breve e la prossima azione. Lo prepari con la tua frase «quando sento, allora». Il bersaglio è il segnale più piccolo, l'ingresso al gradino uno, non il fuoco.
 [SILENZIO 2]
 Se in qualunque momento qualcosa pesa più del previsto, fermati. Un Reset, i piedi a terra, i suoni intorno. E se senti il bisogno, parlane con il Coach: qui non c'è niente da dimostrare a nessuno.
 [SILENZIO 3]
@@ -1650,7 +1659,7 @@ Allora: un Reset breve.
 {RESET1}
 E scegli cosa fai adesso. La cosa resta lì e torni tu.
 [SILENZIO 8]
-Se hai tempo e ti va, stacca e rifallo con un altro fastidio piccolo, diverso. Sempre la stessa sequenza.
+Se hai tempo e ti va, fai una pausa e rifallo con un altro fastidio piccolo, diverso. Sempre la stessa sequenza.
 [SILENZIO 3]
 Il secondo fastidio. Rimettilo un attimo, leggero.
 [SILENZIO 10]
@@ -1796,7 +1805,7 @@ Un esempio: «ho giocato male» è un fatto, e posso guardare cosa migliorare. M
 [SILENZIO 3]
 Quanto ci tieni non si misura da quante ore resti arrabbiato. Si misura da come ti ripresenti all'allenamento dopo.
 [SILENZIO 4]
-Poi fai un respiro e stacca lo sguardo dal punto.
+Poi fai un respiro e sposta lo sguardo dal punto.
 [SILENZIO 8]
 Bene. Torna qui.
 [SILENZIO 2]
@@ -1892,7 +1901,7 @@ Fermati sul bordo del campo, prima della linea. Immagina quel peso come uno zain
 [SILENZIO 6]
 Lo zaino è immaginato: non devi sentire le bretelle. Se l'immagine non ti viene, basta dirti dentro «lo poso qui».
 [SILENZIO 3]
-Adesso il gesto, imparalo bene.
+Adesso il Rilascio, imparalo bene.
 [SILENZIO 2]
 Inspira dal naso, piano, riempiendo la pancia.
 [SILENZIO 4]
