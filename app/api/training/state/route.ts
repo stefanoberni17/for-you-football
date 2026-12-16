@@ -9,6 +9,7 @@ import { candidatiCampo, candidatiForza, candidatiPalestra, GRUPPI_LONTANO, guar
 import { cicloDaiDati, condizioneAtleta, condizioneRiga } from '@/lib/trainingCondizione';
 import { doloreRiga, limitazioniRiga } from '@/lib/trainingDolore';
 import { loadDolore, loadLimitazioni, loadStatoDolore } from '@/lib/trainingDoloreServer';
+import { loadPesiMax } from '@/lib/pesoDisponibileServer';
 import { domandaGradualeDovuta, faseRiga, okPossibili } from '@/lib/doloreFasi';
 import { loadSesso } from '@/lib/sessoServer';
 import { giorniSquadra } from '@/lib/trainingLoad';
@@ -74,7 +75,7 @@ export async function GET(request: NextRequest) {
     const [
       { data: profile }, resultsRes, { data: openSession }, { data: lastPlan }, { data: primaTestSession }, { data: ultimaTestSession },
       logsRes, { data: setupRow, error: setupErr }, { data: cOggi }, { data: checkins14 },
-      { data: calendar }, consensiSet, { squadra, partita: partitaAbituale }, focusSetup, preferenzeSetup, mese, resoconti, feedbackRecenti, dolore, limitazioni, sesso, statoDolore,
+      { data: calendar }, consensiSet, { squadra, partita: partitaAbituale }, focusSetup, preferenzeSetup, mese, resoconti, feedbackRecenti, dolore, limitazioni, sesso, statoDolore, pesiMax,
     ] = await Promise.all([
       supabaseAdmin.from('profiles').select('training_pain_hold, name, role').eq('user_id', userId).maybeSingle(),
       supabaseAdmin.from('training_test_results')
@@ -119,6 +120,8 @@ export async function GET(request: NextRequest) {
       loadSesso(userId),
       // Dolore a fasce (16/11, migration 043): fase, ok dati, ripresa graduale; undefined senza la migration
       loadStatoDolore(userId),
+      // I pesi più pesanti che ha (16/12, migration 046)
+      loadPesiMax(userId),
     ]);
 
     // Migration 018 non ancora applicata → riquery senza la colonna dettaglio
@@ -214,6 +217,7 @@ export async function GET(request: NextRequest) {
     Object.assign(setup, preferenzeSetup);
     // Infortuni e limitazioni (migration 036): stessa cosa, colonna a parte
     if (limitazioni) setup.limitazioni = limitazioni;
+    if (pesiMax) setup.pesi = pesiMax;
     const tecnicaMeseDi = () => {
       if (!setup.attrezzatura.includes('campo')) return null;
       const conteggi = contaTemi(feedbackRecenti, mondayOfThisWeekRome());
@@ -299,7 +303,7 @@ export async function GET(request: NextRequest) {
     if (lastPlan?.plan && !planStaleFlag) {
       const letto = pianoPerLettura(lastPlan.plan, {
         weekStart: lastPlan.week_start, oggi, oggiDow: dowOggi, fatteGiorni: fattiGiorni,
-        resoconti, squadra, logs: logsSerie, votiSedute, dolore, statoDolore, limitazioni, feedback: conFeedback,
+        resoconti, squadra, logs: logsSerie, votiSedute, dolore, statoDolore, limitazioni, feedback: conFeedback, pesiMax,
         ritest: settimanaRitest ? {
           matchDays: matchDaysEff,
           candidati: {

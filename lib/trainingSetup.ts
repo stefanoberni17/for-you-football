@@ -4,6 +4,7 @@
  * Colonne su profiles (migration 017), scritte solo via /api/training/setup.
  */
 
+import type { PesiMax } from './pesoDisponibile';
 import { DURATE, FOCUS_SETUP_MAX, SEDUTE_MAX, focusValidi, type FocusId } from './trainingRequest';
 import { parseLimitazioni, type Limitazioni } from './trainingDolore';
 import type { Sesso } from './sesso';
@@ -64,6 +65,8 @@ export interface TrainingSetup {
   durataMin: number | null;
   /** Infortuni e limitazioni (migration 036, punto 4 del 26/10): zone da proteggere + nota per il preparatore; vuote se la colonna manca. */
   limitazioni: Limitazioni;
+  /** I pesi più pesanti che ha (migration 046, 16/12): assenti se non li ha scritti. */
+  pesi?: PesiMax;
 }
 
 export interface PreferenzeSetup { giorni: number[]; sedute: number | null; durataMin: number | null }

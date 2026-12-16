@@ -7,6 +7,8 @@ import { ATTREZZATURA_OPZIONI, FASI, SETUP_SELECT as SELECT, mapSetup, preferenz
 import { parsePartitaAbituale, parseSquadra, squadraConPartita } from '@/lib/trainingSquadra';
 import { FOCUS_SETUP_MAX, focusValidi } from '@/lib/trainingRequest';
 import { limitazioniVuote, parseLimitazioni } from '@/lib/trainingDolore';
+import { parsePesiMax, pesiMaxVuoti } from '@/lib/pesoDisponibile';
+import { loadPesiMax } from '@/lib/pesoDisponibileServer';
 import { loadLimitazioni } from '@/lib/trainingDoloreServer';
 import { obiettiviPerLivello, sedutePerLivello } from '@/lib/listino';
 
@@ -21,8 +23,8 @@ export async function GET(request: NextRequest) {
     const userId = await getAuthUser(request);
     if (!userId) return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
     if (!(await hasTrainingAccess(userId))) return NextResponse.json({ error: 'no_access' }, { status: 403 });
-    const [{ data }, limitazioni] = await Promise.all([supabaseAdmin.from('profiles').select(SELECT).eq('user_id', userId).maybeSingle(), loadLimitazioni(userId)]);
-    return NextResponse.json({ setup: { ...mapSetup(data), ...(limitazioni ? { limitazioni } : {}) }, opzioni: { attrezzatura: ATTREZZATURA_OPZIONI, fasi: FASI } });
+    const [{ data }, limitazioni, pesi] = await Promise.all([supabaseAdmin.from('profiles').select(SELECT).eq('user_id', userId).maybeSingle(), loadLimitazioni(userId), loadPesiMax(userId)]);
+    return NextResponse.json({ setup: { ...mapSetup(data), ...(limitazioni ? { limitazioni } : {}), ...(pesi ? { pesi } : {}) }, opzioni: { attrezzatura: ATTREZZATURA_OPZIONI, fasi: FASI } });
   } catch (err) {
     console.error('training/setup GET error:', err);
     return NextResponse.json({ error: 'internal' }, { status: 500 });
@@ -34,6 +36,7 @@ export async function GET(request: NextRequest) {
  * `squadra` = { "1": { rpe, qualita[] }, … } (migration 023) e `focus` = ['parte_alta', 'gambe', …] (migration 024, obiettivi
  * della fase in ordine): salvati a parte, così se una colonna manca il resto del setup passa lo stesso.
  * `limitazioni` = { zone: ['ginocchio', …], nota } (migration 036, punto 4 del 26/10): stesso schema, `limitazioniSalvate`.
+ * `pesi` = { manubrio?, kettlebell?, bilanciere? } in kg (migration 046, 16/12): i pesi più pesanti che ha, `pesiSalvati`.
  */
 export async function POST(request: NextRequest) {
   try {
@@ -81,7 +84,9 @@ export async function POST(request: NextRequest) {
     const limitazioni = body.limitazioni !== undefined && body.limitazioni !== null && typeof body.limitazioni === 'object' ? parseLimitazioni(body.limitazioni) : null;
     // Ragazzo o ragazza (13/11, migration 042): carichi e soglie dei test per le ragazze
     const sesso = body.sesso !== undefined ? parseSesso(body.sesso) : null;
-    if (Object.keys(update).length === 0 && squadra === null && focus === null && pref === null && limitazioni === null && sesso === null) return NextResponse.json({ error: 'nessun campo' }, { status: 400 });
+    // I pesi più pesanti che ha (16/12, migration 046): manubrio, kettlebell, bilanciere; tutto vuoto = colonna a null
+    const pesi = body.pesi !== undefined && body.pesi !== null && typeof body.pesi === 'object' ? parsePesiMax(body.pesi) : null;
+    if (Object.keys(update).length === 0 && squadra === null && focus === null && pref === null && limitazioni === null && sesso === null && pesi === null) return NextResponse.json({ error: 'nessun campo' }, { status: 400 });
 
     let sessoSalvato: boolean | null = null;
     if (sesso !== null) {
@@ -95,6 +100,13 @@ export async function POST(request: NextRequest) {
       const { error: lErr } = await supabaseAdmin.from('profiles').update({ training_limitazioni: limitazioniVuote(limitazioni) ? null : limitazioni }).eq('user_id', userId);
       limitazioniSalvate = !lErr;
       if (lErr) console.error('training/setup limitazioni (serve la migration 036?):', lErr.message);
+    }
+
+    let pesiSalvati: boolean | null = null;
+    if (pesi !== null) {
+      const { error: wErr } = await supabaseAdmin.from('profiles').update({ training_pesi: pesiMaxVuoti(pesi) ? null : pesi }).eq('user_id', userId);
+      pesiSalvati = !wErr;
+      if (wErr) console.error('training/setup pesi (serve la migration 046?):', wErr.message);
     }
 
     let preferenzeSalvate: boolean | null = null;
@@ -123,7 +135,8 @@ export async function POST(request: NextRequest) {
       if (pref !== null && !preferenzeSalvate) return NextResponse.json({ error: 'Non riesco a salvare giorni e tempo (manca la migration 025)' }, { status: 500 });
       if (limitazioni !== null && !limitazioniSalvate) return NextResponse.json({ error: 'Non riesco a salvare le limitazioni (manca la migration 036)' }, { status: 500 });
       if (sesso !== null && !sessoSalvato) return NextResponse.json({ error: 'Non riesco a salvarlo (manca la migration 042)' }, { status: 500 });
-      return NextResponse.json({ success: true, sessoSalvato, squadraSalvata, squadra, focusSalvato, focus, preferenzeSalvate, limitazioniSalvate });
+      if (pesi !== null && !pesiSalvati) return NextResponse.json({ error: 'Non riesco a salvare i pesi (manca la migration 046)' }, { status: 500 });
+      return NextResponse.json({ success: true, sessoSalvato, squadraSalvata, squadra, focusSalvato, focus, preferenzeSalvate, limitazioniSalvate, pesiSalvati });
     }
 
     const { data, error } = await supabaseAdmin.from('profiles').update(update).eq('user_id', userId).select(SELECT).maybeSingle();
@@ -131,7 +144,7 @@ export async function POST(request: NextRequest) {
     if (focus !== null && !focusSalvato) return NextResponse.json({ error: 'Setup salvato, ma non gli obiettivi (manca la migration 024)' }, { status: 500 });
     if (pref !== null && !preferenzeSalvate) return NextResponse.json({ error: 'Setup salvato, ma non giorni e tempo (manca la migration 025)' }, { status: 500 });
     if (limitazioni !== null && !limitazioniSalvate) return NextResponse.json({ error: 'Setup salvato, ma non le limitazioni (manca la migration 036)' }, { status: 500 });
-    return NextResponse.json({ success: true, setup: { ...mapSetup(data), ...(focus !== null ? { focus } : {}), ...(pref ?? {}), ...(limitazioni !== null ? { limitazioni } : {}) }, squadraSalvata, squadra, focusSalvato, preferenzeSalvate, limitazioniSalvate });
+    return NextResponse.json({ success: true, setup: { ...mapSetup(data), ...(focus !== null ? { focus } : {}), ...(pref ?? {}), ...(limitazioni !== null ? { limitazioni } : {}) }, squadraSalvata, squadra, focusSalvato, preferenzeSalvate, limitazioniSalvate, pesiSalvati });
   } catch (err) {
     console.error('training/setup POST error:', err);
     return NextResponse.json({ error: 'internal' }, { status: 500 });

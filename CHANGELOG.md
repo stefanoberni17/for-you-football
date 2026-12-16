@@ -2,6 +2,12 @@
 
 Storico datato delle modifiche, spostato qui da `CLAUDE.md` il 25/9/2026 (review esterna: "changelog e architettura mescolati"). `CLAUDE.md` descrive com'è fatta l'app; qui c'è come ci si è arrivati. Le voci nuove vanno in cima, con la data e il numero di PR.
 
+## 2026-12-16 — I pesi che hai e «Non hai questo peso?» (decisioni di Ste dell'11/11)
+
+- Setup del Corpo, «Dove e con cosa»: il manubrio, il kettlebell e il bilanciere (con tutti i dischi) più pesanti che hai, facoltativi. Migration 046 `profiles.training_pesi` (applicata il 16/12). Un esercizio che chiede di più esce con il tuo peso più alto e le ripetizioni dello stesso lavoro (`applicaPesiMax`, ultimo strato di `pianoPerLettura`, `PlanItem.peso_max`); le sedute fatte e le serie test non cambiano.
+- Player: «Non hai questo peso?» sotto i parametri degli esercizi con i chili. Più leggero: stessi chili in tutto (16 × 10 → 12 × 13, al massimo 30 ripetizioni). Più pesante: formula del massimale (16 × 10 → 20 × 3); sotto 5 ripetizioni consiglia il più leggero. Sugli esercizi a tempo cambia solo il peso. Il peso scelto si ricorda sul telefono per esercizio e torna quando il piano chiede di nuovo gli stessi chili; «Torna a … kg» lo toglie. Le serie si segnano con il peso usato, quindi la dose della settimana dopo parte da lì.
+- Test in `tests/pesoDisponibile.test.ts`.
+
 ## 2026-12-15 — La variabilità del mattino al Coach e nel Corpo (PR #196)
 
 Ste: «la hrv è anche un indice per la fatica… dovremmo usarlo per quello»; sul piano: «per ora sì, il cambio del piano vediamo come farlo dopo».

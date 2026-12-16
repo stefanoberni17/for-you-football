@@ -17,6 +17,7 @@
  *   4. ri-test in seduta (`inserisciSerieTest`), solo nelle settimane di ri-test: mai nei giorni alleggeriti dal
  *      resoconto, mai sul distretto della zona dolorante, mai un massimale con i kg sul distretto di una limitazione
  */
+import { applicaPesiMax, type PesiMax } from './pesoDisponibile';
 import type { PlanSession, WeekPlan } from './trainingEngine';
 import type { SetLogRow } from './trainingAdapt';
 import { applicaResoconti, type Resoconto } from './trainingResoconto';
@@ -48,6 +49,8 @@ export interface OpzioniLettura {
   feedback?: boolean;
   /** Solo nelle settimane di ri-test: le serie test candidate e i giorni partita. */
   ritest?: { matchDays: readonly number[]; candidati: { forza: SerieTest[]; palestra: SerieTest[]; campo: SerieTest[] } } | null;
+  /** I pesi più pesanti che ha (setup, migration 046): gli esercizi che chiedono di più scendono al suo peso con le ripetizioni rifatte. */
+  pesiMax?: PesiMax | null;
 }
 
 export interface EsitoLettura {
@@ -95,5 +98,7 @@ export function pianoPerLettura(plan: WeekPlan, o: OpzioniLettura): EsitoLettura
     });
     p = ritest.plan;
   }
+  // 5. i pesi che ha (16/12): per ultimo, così vale anche sui kg saliti dai log (le serie test restano come sono)
+  if (o.pesiMax) p = applicaPesiMax(p, o.pesiMax, o.fatteGiorni).plan;
   return { plan: p, ritest };
 }
