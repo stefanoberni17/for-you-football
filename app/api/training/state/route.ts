@@ -13,6 +13,7 @@ import { loadDolore, loadLimitazioni, loadStatoDolore } from '@/lib/trainingDolo
 import { loadPesiMax } from '@/lib/pesoDisponibileServer';
 import { domandaGradualeDovuta, faseRiga, okPossibili } from '@/lib/doloreFasi';
 import { loadSesso } from '@/lib/sessoServer';
+import { infoTest, progressiTest, recordRecenti } from '@/lib/testProgressi';
 import { giorniSquadra } from '@/lib/trainingLoad';
 import { calendarioHash, conflittiCalendario, conflittoRiga } from '@/lib/trainingCalendario';
 import { validatePlan, type PlanSession, type WeekPlan } from '@/lib/trainingEngine';
@@ -285,6 +286,9 @@ export async function GET(request: NextRequest) {
     } });
 
     const rombo = buildRombo(rows, sesso);
+    // Livelli, record e miglioramenti sui test (17/12): l'ultimo risultato contro le soglie e contro i suoi di prima
+    const progressi = progressiTest(rowsConData, { sesso, pesoCorporeo: setup.pesoKg ?? null });
+    const recordUltimi = recordRecenti(progressi, new Date()).slice(0, 3).map((p) => ({ testId: p.testId, ...infoTest(p.testId), ultimo: p.ultimo, miglioramento: p.miglioramento, verso: p.verso, data: p.data }));
     // Squilibri dai dati (dx/sx nei test e nei log, push vs pull, piede debole): l'hub li mostra, il planner li usa (regola 21)
     const squilibri = calcolaSquilibri({ results: rows, logs: logsSerie, sesso });
     // Ri-test integrato (Ste, 26/10, lib/trainingRitest): nelle settimane di ri-test le serie test entrano nelle sedute
@@ -377,7 +381,7 @@ export async function GET(request: NextRequest) {
       limitazioni: limitazioni ? { ...limitazioni, riga: limitazioniRiga(limitazioni) } : null,
       fascia,
       // Livello per qualità (solo quelle con test propri) e test da rifare prima del ri-test
-      livelli: (Object.keys(QUALITA_LABEL) as QualitaV2[]).map((q) => ({ qualita: q, label: QUALITA_LABEL[q], livello: livelli[q] ?? fascia })),
+      livelli: (Object.keys(QUALITA_LABEL) as QualitaV2[]).map((q) => ({ qualita: q, label: QUALITA_LABEL[q], livello: livelli[q] ?? fascia, daiTest: testIdsPerQualita(q).some((id) => doneTestIds.has(id)) })),
       ritestMirato,
       ritest,
       gradini,
@@ -393,6 +397,8 @@ export async function GET(request: NextRequest) {
       })),
       amrapCircuit: buildAmrapCircuit(rows),
       testsV2,
+      progressi,
+      recordUltimi,
       massimali,
       ladders: LADDER_AREE.map((a) => ladderForArea(rows, a)).filter((l) => l !== null),
       openTestSession: openSession || null,

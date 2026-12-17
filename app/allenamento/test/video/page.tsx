@@ -17,6 +17,8 @@ import { elasticitaPogo, righePogo } from '@/lib/pogoVideo';
 import { GRUPPI_TEST_VIDEO, idSalvataggio, inTestEsistente, latoTesto, TEST_VIDEO, testVideoById, valoreTesto, type IdTestVideo, type Lato, type TestVideo } from '@/lib/testVideo';
 import { analizzaTenuta, righeTenuta } from '@/lib/tenuteVideo';
 import RegistraVideo from '@/components/RegistraVideo';
+import ProgressoTestBox from '@/components/ProgressoTestBox';
+import { fraseDopoIlTest, progressoTest } from '@/lib/testProgressi';
 import { Banner, Button, Card, Chip, Elenco, RigaElenco, Testata, TitoloGruppo } from '@/components/ui';
 
 /**
@@ -256,6 +258,8 @@ function TestVideoPage() {
   const idLato = idSalvataggio(test.id, test.perLato ? lato : null);
   const precedenti = storico.filter((r) => r.test_id === idLato && (!inTestEsistente(test.id) || (r.dettaglio as { dalVideo?: boolean } | null)?.dalVideo));
   const altroLato: Lato = lato === 'dx' ? 'sx' : 'dx';
+  // Livello (dove il test ce l'ha), record e miglioramento (17/12)
+  const livelloTest = progressoTest(idLato, storico, { pesoCorporeo: pesoKg });
   const dx = ultimo.get(idSalvataggio(test.id, 'dx')), sx = ultimo.get(idSalvataggio(test.id, 'sx'));
 
   return (
@@ -323,6 +327,7 @@ function TestVideoPage() {
               </div>
             </div>
           )}
+          {livelloTest && <ProgressoTestBox p={livelloTest} unita={test.misura.unita} />}
           <Precedenti t={test} righe={precedenti} />
         </>
       )}
@@ -413,7 +418,7 @@ function TestVideoPage() {
           {salvato === 'errore' && <Banner tone="danger" title="Non salvato">Riprova tra poco.</Banner>}
           {salvato === 'si' && (
             <Banner tone="accent" title="Salvato">
-              {test.perLato && !ultimo.get(idSalvataggio(test.id, altroLato)) ? `Ora fai la gamba ${latoTesto(altroLato)}.` : 'Lo trovi nello storico dei test.'}
+              {livelloTest ? `${fraseDopoIlTest(livelloTest, test.misura.unita)} ` : ''}{test.perLato && !ultimo.get(idSalvataggio(test.id, altroLato)) ? `Ora fai la gamba ${latoTesto(altroLato)}.` : 'Lo trovi nello storico dei test.'}
             </Banner>
           )}
           {test.perLato && dx && sx && <Lati t={test} dx={dx.valore} sx={sx.valore} />}
