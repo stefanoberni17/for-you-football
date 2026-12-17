@@ -13,7 +13,8 @@ import { DAY_SHORT_NAMES, DAY_NAMES as DAY_NAMES_IT } from '@/lib/constants';
 import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis,
 } from 'recharts';
-import { AlertTriangle, BatteryLow, CalendarClock, Check, CheckCircle2, ChevronRight, CircleDot, ClipboardList, Loader2, MessageCircle, RefreshCw, Scale, Settings2, ShieldAlert, Users } from 'lucide-react';
+import { conUnita } from '@/lib/testProgressi';
+import { AlertTriangle, BatteryLow, CalendarClock, Check, CheckCircle2, ChevronRight, CircleDot, ClipboardList, Loader2, MessageCircle, RefreshCw, Scale, Settings2, ShieldAlert, Trophy, Users } from 'lucide-react';
 import type { TecnicaMese } from '@/lib/trainingTecnicaComposta';
 import { pesoCorporeoValido, type TrainingSetup } from '@/lib/trainingSetup';
 import type { SquadraSettimana } from '@/lib/trainingSquadra';
@@ -61,7 +62,9 @@ export interface TrainingState {
   completions: { session_key: string; feedback: string | null }[];
   ciclo: { settimana: number; isDeload: boolean; ritestDue: boolean; scaricoRinviato?: boolean; motivoScarico?: string | null; ritestSettimana?: boolean; motivoRitest?: string | null };
   // Livello per qualità (dai test di quella qualità) e ri-test mirato (famiglie che hanno finito i codici del livello)
-  livelli?: { qualita: string; label?: string; livello: string }[];
+  livelli?: { qualita: string; label?: string; livello: string; daiTest?: boolean }[];
+  // I record delle ultime 4 settimane (17/12)
+  recordUltimi?: { testId: string; nome: string; unita: string; ultimo: number; miglioramento: number | null; verso: 'max' | 'min'; data: string | null }[];
   ritestMirato?: { qualita: string; label: string; famiglie: string[]; tests: { id: string; nome: string }[] }[];
   // Ri-test integrato (26/10): le serie test dentro le sedute della settimana, quelle in attesa, resistenza e velocità (guardrail), proposte off season
   ritest?: { settimanaRitest: boolean; partenza?: boolean; inSeduta: { giorno: number; id: string; nome: string; gruppo: string; tipo: string }[]; inAttesa: { id: string; nome: string; gruppo: string }[]; lontano: Record<string, { ok: boolean; motivi: string[] }>; proposte: { giorno: number; gruppo: string; tests: { id: string; nome: string }[] }[] };
@@ -536,7 +539,6 @@ export default function AllenamentoHub() {
   const testsFatti = state.tests.filter((t) => t.done).length + (state.testsV2 || []).filter((t) => t.done).length;
   const testsTotali = state.tests.length + (state.testsV2 || []).length;
   const batteriaVuota = testsFatti === 0;
-  const livelliDiversi = (state?.livelli ?? []).filter((l) => l.livello !== state?.fascia && l.label);
   const ritestMiratoTesto = state?.ritestMirato?.length ? state.ritestMirato.map((r) => r.tests.map((t) => t.nome).join(', ')).join('; ') : '';
   const amrap = state.tests.find((t) => t.id === 'test-amrap');
   const doneDays = new Set(state.completions.map((c) => Number(c.session_key.split('#')[1])));
@@ -1183,7 +1185,34 @@ export default function AllenamentoHub() {
           <RigaElenco href="/allenamento/test" funzione="test" titolo="I test" valore={`${testsFatti}/${testsTotali}`} />
           <RigaElenco href="/carta?vista=corpo" funzione="carta" titolo="La tua Carta" valore={`Livello ${state.fascia}`} />
         </Elenco>
-        {livelliDiversi.length > 0 && <p className="mb-3 px-1 text-body-sm text-muted">Per qualità: {livelliDiversi.map((l) => `${l.label} ${l.livello}`).join(' · ')}.</p>}
+        {/* Il livello di ogni qualità dai suoi test e i record recenti (17/12) */}
+        {(state.livelli ?? []).some((l) => l.daiTest) && (
+          <Card padding="sm" className="mb-3">
+            <p className="text-body font-bold text-app mb-2">Il livello di ogni qualità</p>
+            <div className="grid grid-cols-2 gap-2">
+              {(state.livelli ?? []).filter((l) => l.daiTest && l.label).map((l) => (
+                <div key={l.qualita} className="rounded-btn bg-surface-2 px-3 py-2">
+                  <p className="text-caption text-muted leading-tight">{l.label}</p>
+                  <p className="text-body font-bold text-forest-300">{LIVELLO_LABEL[l.livello] || l.livello}</p>
+                </div>
+              ))}
+            </div>
+            {(state.recordUltimi ?? []).length > 0 && (
+              <div className="mt-3">
+                <p className="text-body-sm font-semibold text-app mb-1">Record nelle ultime 4 settimane</p>
+                <ul className="space-y-1">
+                  {(state.recordUltimi ?? []).map((r) => (
+                    <li key={r.testId} className="text-body-sm text-muted flex items-center gap-1.5">
+                      <Trophy size={14} className="text-forest-400 shrink-0" aria-hidden />
+                      <span><span className="text-app">{r.nome}</span>: {conUnita(r.ultimo, r.unita)}{r.miglioramento ? ` (${r.verso === 'min' ? '−' : '+'}${conUnita(Math.abs(r.miglioramento), r.unita)})` : ''}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            <p className="mt-2 text-caption text-muted">Dai tuoi test, con le soglie del calcio. Il confronto è con te stesso: rifai un test per salire.</p>
+          </Card>
+        )}
         <Card padding="sm" className="mb-3">
           {(Object.keys(state.gradini).length > 0 || (amrap?.done && amrap.lastLevel)) && (
             <details className="group">

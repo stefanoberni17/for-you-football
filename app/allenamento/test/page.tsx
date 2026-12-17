@@ -6,13 +6,15 @@ import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { authFetch } from '@/lib/authFetch';
 import { useWakeLock } from '@/lib/useWakeLock';
-import { AlertTriangle, Check, ChevronDown, ChevronRight, Lock, Plus, Timer, TrendingUp, Video } from 'lucide-react';
+import { AlertTriangle, Check, ChevronDown, ChevronRight, Lock, Plus, Timer, TrendingUp, Trophy, Video } from 'lucide-react';
 import { DAY_NAMES } from '@/lib/constants';
 import { gruppoLontano } from '@/lib/trainingRitest';
 import TestIstruzioni from '@/components/TestIstruzioni';
 import { AppLoader, Badge, Button, Card, CardPlay, Chip, Input } from '@/components/ui';
 import { PalestraTestata } from '@/components/ParteSwitch';
 import { inCampo, minutiTest, minutiTesto, testPerObiettivi } from '@/lib/testPerObiettivi';
+import ProgressoTestBox from '@/components/ProgressoTestBox';
+import { fraseDopoIlTest, LIVELLI, LIVELLO_NOME, recordRecenti, type ProgressoTest } from '@/lib/testProgressi';
 
 interface TestInfo {
   id: string; nome: string; unita: string; protocollo: string;
@@ -32,9 +34,6 @@ interface TestV2Info {
   dettaglio: { peso?: number; reps?: number; rapporto?: number | null; senza_peso_corporeo?: boolean } | null;
 }
 
-const LIVELLO_LABEL: Record<string, string> = {
-  base: 'Base', intermedio: 'Intermedio', avanzato: 'Avanzato', pro: 'PRO',
-};
 const AREA_LABEL: Record<string, string> = {
   spinta: 'Push', tirata: 'Pull', core: 'Core', lombari: 'Lombari',
   squat: 'Squat', affondi: 'Affondi', rdl: 'RDL', bridge: 'Bridge',
@@ -81,12 +80,15 @@ function BloccoTest({ n, titolo, sottotitolo, fatti, totali, open, onToggle, chi
 }
 
 /** Riga di un test nella lista: 56 px, "Fatto" + valore a destra, altrimenti chevron. */
-function RigaTest({ nome, done, valore, open, onClick }: { nome: string; done: boolean; valore?: string; open: boolean; onClick: () => void }) {
+function RigaTest({ nome, done, valore, open, onClick, progresso }: { nome: string; done: boolean; valore?: string; open: boolean; onClick: () => void; progresso?: ProgressoTest }) {
   return (
     <button type="button" onClick={onClick} className="w-full min-h-[56px] flex items-center justify-between gap-3 text-left py-2" aria-expanded={open}>
-      <span className="text-body font-semibold text-app">{nome}</span>
+      <span className="min-w-0">
+        <span className="block text-body font-semibold text-app">{nome}</span>
+        {progresso?.nuovoRecord && <span className="flex items-center gap-1 text-caption font-semibold text-forest-300"><Trophy size={12} aria-hidden /> Nuovo record</span>}
+      </span>
       <span className="flex items-center gap-2 shrink-0">
-        {done && <Badge tone="success">Fatto</Badge>}
+        {done && (progresso?.livello ? <Badge tone="success">{LIVELLO_NOME[progresso.livello]}</Badge> : <Badge tone="success">Fatto</Badge>)}
         {done && valore && <span className="text-body-sm font-semibold tabular-nums text-forest-400">{valore}</span>}
         {!done && <ChevronRight size={18} className={`text-muted transition-transform ${open ? 'rotate-90' : ''}`} aria-hidden />}
       </span>
@@ -100,6 +102,9 @@ export default function BatteriaTest() {
   const [amrapCircuit, setAmrapCircuit] = useState<AmrapStation[]>([]);
   const [ladders, setLadders] = useState<LadderInfo[]>([]);
   const [testsV2, setTestsV2] = useState<TestV2Info[]>([]);
+  // Livelli, record e miglioramenti (17/12): per test, dal server
+  const [progressi, setProgressi] = useState<Record<string, ProgressoTest>>({});
+  const progressiRef = useRef<Record<string, ProgressoTest>>({});
   // Ri-test integrato (26/10): cosa sta dentro le sedute questa settimana, e perché resistenza e velocità sono chiuse
   const [ritest, setRitest] = useState<{ settimanaRitest: boolean; partenza?: boolean; inSeduta: { giorno: number; id: string; nome: string; tipo: string }[]; inAttesa: { id: string; nome: string }[]; lontano: Record<string, { ok: boolean; motivi: string[] }>; proposte: { giorno: number; tests: { id: string; nome: string }[] }[] } | null>(null);
   const [pesoCorporeo, setPesoCorporeo] = useState<number | null>(null);
@@ -136,6 +141,8 @@ export default function BatteriaTest() {
       setAmrapCircuit(data.amrapCircuit || []);
       setLadders(data.ladders || []);
       setTestsV2(data.testsV2 || []);
+      setProgressi(data.progressi || {});
+      progressiRef.current = data.progressi || {};
       setRitest(data.ritest ?? null);
       setPesoCorporeo(data.setup?.pesoKg ?? null);
       setProfiloTest({ focus: data.setup?.focus ?? [], attrezzatura: data.setup?.attrezzatura ?? [], fase: data.setup?.fase ?? null });
@@ -187,12 +194,13 @@ export default function BatteriaTest() {
         body: JSON.stringify({ test_id: testId, valore: valoreNum }),
       });
       if (res.ok) {
-        const data = await res.json();
-        setSavedMsg(`Salvato — livello ${LIVELLO_LABEL[data.livello] || data.livello}`);
-        setTimeout(() => setSavedMsg(null), 2500);
         setCurrent(null);
         setValore('');
         await ricaricaConProgresso();
+        const p = progressiRef.current[testId];
+        const t = tests.find((x) => x.id === testId);
+        setSavedMsg(p && !t?.scelte ? fraseDopoIlTest(p, t?.unita ?? '') : 'Salvato.');
+        setTimeout(() => setSavedMsg(null), 6000);
       }
     } finally { setSaving(false); }
   };
@@ -212,12 +220,14 @@ export default function BatteriaTest() {
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
-        setSavedMsg(t.lift
-          ? `Massimale stimato ${data.valore} kg${data.dettaglio?.rapporto ? ` (${data.dettaglio.rapporto}× il peso corporeo — ${LIVELLO_LABEL[data.livello] || data.livello})` : ' — inserisci il peso corporeo nel setup per il livello'}`
-          : `Salvato — livello ${LIVELLO_LABEL[data.livello] || data.livello}`);
-        setTimeout(() => setSavedMsg(null), 3500);
         setV2Current(null); setValore(''); setLiftPeso(''); setLiftReps('');
         await ricaricaConProgresso();
+        const p = progressiRef.current[t.id];
+        const dopo = p ? fraseDopoIlTest(p, t.lift ? 'kg' : t.unita) : 'Salvato.';
+        setSavedMsg(t.lift
+          ? `Massimale stimato ${data.valore} kg. ${data.dettaglio?.rapporto ? dopo : 'Per il livello metti il peso corporeo nel setup.'}`
+          : dopo);
+        setTimeout(() => setSavedMsg(null), 6000);
       } else {
         setSavedMsg(data.error || 'Errore'); setTimeout(() => setSavedMsg(null), 3500);
       }
@@ -233,7 +243,7 @@ export default function BatteriaTest() {
         body: JSON.stringify({ skill_esercizio_id: esercizioId, valore: valoreNum }),
       });
       if (res.ok) {
-        setSavedMsg('Salvato — scala aggiornata');
+        setSavedMsg('Salvato: scala aggiornata.');
         setTimeout(() => setSavedMsg(null), 2500);
         setSkillCurrent(null);
         setValore('');
@@ -333,9 +343,10 @@ export default function BatteriaTest() {
       : undefined;
     return (
       <div key={t.id}>
-        <RigaTest nome={t.nome} done={t.done} valore={valoreTxt} open={aperto} onClick={() => (aperto ? setCurrent(null) : apriV1(t))} />
+        <RigaTest nome={t.nome} done={t.done} valore={valoreTxt} open={aperto} progresso={t.scelte ? undefined : progressi[t.id]} onClick={() => (aperto ? setCurrent(null) : apriV1(t))} />
         {aperto && (
           <div className="pb-3 pt-2">
+            {progressi[t.id] && !t.scelte && <ProgressoTestBox p={progressi[t.id]} unita={t.unita} className="mb-3" />}
             <TestIstruzioni t={t} />
             {t.scelte ? (
               <div className="grid grid-cols-2 gap-2 mb-4">
@@ -379,6 +390,33 @@ export default function BatteriaTest() {
           </Card>
         )}
         <p className="mb-5 px-1 text-body-sm text-muted">Uno alla volta, anche in giorni diversi.</p>
+
+        {/* I tuoi livelli (17/12): quanti test a ogni livello e i record delle ultime 4 settimane */}
+        {(() => {
+          const conLivello = Object.values(progressi).filter((p) => p.livello);
+          if (conLivello.length === 0) return null;
+          const record = recordRecenti(progressi, new Date()).length;
+          return (
+            <Card padding="sm" className="mb-5">
+              <p className="text-body font-bold text-app mb-2">I tuoi livelli</p>
+              <div className="grid grid-cols-4 gap-2 text-center">
+                {LIVELLI.map((l) => {
+                  const n = conLivello.filter((p) => p.livello === l).length;
+                  return (
+                    <div key={l} className={`rounded-btn py-2 ${n > 0 ? 'bg-forest-500/15' : 'bg-surface-2'}`}>
+                      <p className={`text-title-3 font-bold tabular-nums ${n > 0 ? 'text-forest-300' : 'text-faint'}`}>{n}</p>
+                      <p className="text-caption text-muted">{LIVELLO_NOME[l]}</p>
+                    </div>
+                  );
+                })}
+              </div>
+              <p className="mt-2 text-body-sm text-muted flex items-center gap-1.5">
+                <Trophy size={14} className={record > 0 ? 'text-forest-400' : 'text-faint'} aria-hidden />
+                {record > 0 ? `${record === 1 ? 'Un record' : `${record} record`} nelle ultime 4 settimane` : 'Rifai un test per battere il tuo record'}
+              </p>
+            </Card>
+          );
+        })()}
 
         {/* I test dal video (14/12): drop jump, pogo, una gamba, equilibrio, caviglia */}
         <Link href="/allenamento/test/video" className="mb-6 flex min-h-[56px] items-center gap-3 rounded-[20px] bg-surface px-4 py-3">
@@ -565,16 +603,14 @@ export default function BatteriaTest() {
                   <div className="divide-y divide-divider">
                     {grp.map((t) => {
                       const aperto = v2Current === t.id;
-                      const valoreTxt = t.done
-                        ? `${t.lift ? `${t.lastValue} kg` : fmtVal(t.lastValue!, t.unita)}${t.lastLevel && !(t.lift && t.dettaglio?.senza_peso_corporeo) ? ` · ${LIVELLO_LABEL[t.lastLevel] || t.lastLevel}` : ''}`
-                        : undefined;
+                      const valoreTxt = t.done ? (t.lift ? `${t.lastValue} kg` : fmtVal(t.lastValue!, t.unita)) : undefined;
                       // Resistenza e velocità (26/10): mai a caso in season. Sotto i guardrail il test è chiuso, con il perché
                       const gruppo = gruppoLontano(t.id);
                       const guardrail = gruppo && ritest ? ritest.lontano[gruppo] : null;
                       const chiuso = !!guardrail && !guardrail.ok;
                       return (
                         <div key={t.id}>
-                          <RigaTest nome={t.nome} done={t.done} valore={valoreTxt} open={aperto} onClick={() => (aperto ? setV2Current(null) : apriV2(t))} />
+                          <RigaTest nome={t.nome} done={t.done} valore={valoreTxt} open={aperto} progresso={progressi[t.id]} onClick={() => (aperto ? setV2Current(null) : apriV2(t))} />
                           {aperto && chiuso && (
                             <div className="pb-3 pt-1">
                               <p className="text-body-sm text-muted leading-relaxed flex gap-2"><Lock size={16} className="text-faint shrink-0 mt-0.5" aria-hidden /><span>Questo test si fa solo da fresco, lontano dalla partita e se alleni questa qualità. Oggi no: {guardrail!.motivi.join('; ')}.</span></p>
@@ -582,6 +618,7 @@ export default function BatteriaTest() {
                           )}
                           {aperto && !chiuso && (
                             <div className="pb-3 pt-2">
+                              {progressi[t.id] && <ProgressoTestBox p={progressi[t.id]} unita={t.lift ? 'kg' : t.unita} className="mb-3" />}
                               <TestIstruzioni t={t} />
                               {t.lift ? (
                                 <div className="grid grid-cols-2 gap-3 mb-4">

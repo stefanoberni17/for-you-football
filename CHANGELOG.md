@@ -2,7 +2,17 @@
 
 Storico datato delle modifiche, spostato qui da `CLAUDE.md` il 25/9/2026 (review esterna: "changelog e architettura mescolati"). `CLAUDE.md` descrive com'è fatta l'app; qui c'è come ci si è arrivati. Le voci nuove vanno in cima, con la data e il numero di PR.
 
-## 2026-12-16 — «Ho meno tempo» su una seduta sola (Ste, 9/11)
+## 2026-12-17 — Livelli, record e miglioramenti sui test (Ste, 17/12)
+
+Ste: «dovremmo dare anche un minimo di classificazione/livello gamification sui test, come fatto con il rombo delle qualità e i miglioramenti».
+- `lib/testProgressi.ts` (puro, 8 test in `tests/testProgressi.test.ts`): per ogni test il livello dell'ultimo risultato con le soglie di adesso (Base, Intermedio, Avanzato, PRO; quelle delle ragazze con `sesso`), quanto manca al livello dopo nell'unità del test (i massimali in kg dal rapporto col peso corporeo), la barra dentro il livello, il record personale, «Nuovo record» quando l'ultimo batte tutti quelli prima, il cambio dall'ultima volta col verso del test (nei tempi meno è meglio), il livello salito. Le frasi (`fraseProssimo`, `fraseMiglioramento`, `fraseDopoIlTest`) sono qui.
+- I test dal video non hanno soglie, tranne il drop jump con la scala provvisoria della ricerca del 13/12 (RSI 1,5 / 2,0 / 2,5, `SOGLIE_VIDEO`, da tarare): per gli altri solo record e miglioramenti.
+- Pagina Test: «I tuoi livelli» in cima (quanti test a ogni livello, i record delle ultime 4 settimane); nelle righe il livello al posto di «Fatto» e «Nuovo record»; aprendo un test la scala dei quattro livelli, quanto manca, il record e il cambio; dopo il salvataggio «Livello Avanzato raggiunto. Nuovo record (+5 ripetizioni). Ti mancano 9 ripetizioni per PRO.» (tolti i trattini lunghi dei messaggi di prima). Stesso riquadro nei test dal video (`components/ProgressoTestBox.tsx`).
+- Corpo › Stats: «Il livello di ogni qualità» (solo le qualità con i loro test) e i record delle ultime 4 settimane. `/api/training/state` ritorna `progressi`, `recordUltimi` e `livelli[].daiTest`.
+- Niente punti, classifiche o livello della persona: il confronto è solo con sé stesso.
+- Le soglie dei test dal video (ricerca del 17/12, `docs/ricerca-soglie-test-video-2026-12.md`; Ste: «ok perfette»): drop jump, pogo, salto su una gamba, caviglia al muro (senza PRO), 10 m dal primo movimento e velocità lanciata, per ragazzi e ragazze (`SOGLIE_VIDEO`); il drop jump scende da 1,5 / 2,0 / 2,5 a 1,5 / 1,75 / 2,0. L'atterraggio su una gamba resta senza livelli. Ogni test dal video dice «Dal video la misura cambia un po' con il telefono, la luce e l'inquadratura: conta come vai nel tempo» (Ste: «l'importante è l'andamento nel tempo»).
+
+ su una seduta sola (Ste, 9/11)
 
 - Nella pagina della seduta, prima di iniziare: «Hai meno tempo oggi?» Tutta · 30' · 45' · 60' (solo le durate sotto quella della seduta). Via gli esercizi facoltativi, poi i blocchi dall'ultimo (il principale e il riscaldamento della velocità restano), poi le serie in proporzione, mai sotto 1 (`lib/sedutaCorta.ts`, test in `tests/sedutaCorta.test.ts`).
 - Vale solo per oggi e solo sul telefono (`seduta.corta:<piano>#<giorno>`, tolto alla fine della seduta): il piano salvato non cambia e non conta come rigenerazione. I blocchi tolti non chiedono il giudizio a fine seduta.

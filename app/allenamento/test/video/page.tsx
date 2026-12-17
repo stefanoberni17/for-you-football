@@ -17,6 +17,8 @@ import { elasticitaPogo, righePogo } from '@/lib/pogoVideo';
 import { GRUPPI_TEST_VIDEO, idSalvataggio, inTestEsistente, latoTesto, TEST_VIDEO, testVideoById, valoreTesto, type IdTestVideo, type Lato, type TestVideo } from '@/lib/testVideo';
 import { analizzaTenuta, righeTenuta } from '@/lib/tenuteVideo';
 import RegistraVideo from '@/components/RegistraVideo';
+import ProgressoTestBox from '@/components/ProgressoTestBox';
+import { fraseDopoIlTest, progressoTest } from '@/lib/testProgressi';
 import { Banner, Button, Card, Chip, Elenco, RigaElenco, Testata, TitoloGruppo } from '@/components/ui';
 
 /**
@@ -84,6 +86,7 @@ function TestVideoPage() {
   const [rallentatore, setRallentatore] = useState<120 | 240 | null>(null);
   const [storico, setStorico] = useState<Riga[]>([]);
   const [pesoKg, setPesoKg] = useState<number | null>(null);
+  const [sesso, setSesso] = useState<'M' | 'F' | null>(null);
   const [url, setUrl] = useState<string | null>(null);
   const [progresso, setProgresso] = useState(0);
   const [rilettura, setRilettura] = useState(false);
@@ -110,8 +113,9 @@ function TestVideoPage() {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) { router.push('/login'); return; }
       carica();
-      const { data: p } = await supabase.from('profiles').select('training_peso_kg').eq('user_id', session.user.id).maybeSingle();
+      const { data: p } = await supabase.from('profiles').select('training_peso_kg, sesso').eq('user_id', session.user.id).maybeSingle();
       if (p?.training_peso_kg != null) setPesoKg(Number(p.training_peso_kg));
+      if (p?.sesso === 'M' || p?.sesso === 'F') setSesso(p.sesso); // le soglie delle ragazze
     })();
     const q = params.get('test');
     if (q && testVideoById(q)) { setId(q as IdTestVideo); setFase('test'); }
@@ -246,8 +250,9 @@ function TestVideoPage() {
           </section>
         ))}
         <p className="text-caption text-muted">
-          Per ora i numeri si guardano rispetto a te stesso, nel tempo e tra destra e sinistra. Non cambiano ancora il tuo
-          programma, tranne equilibrio e tenute: vanno nei test che c&apos;erano già, come se li avessi fatti con il cronometro.
+          I livelli vengono dagli studi sui calciatori. Dal video la misura cambia un po&apos; con il telefono, la luce e
+          l&apos;inquadratura: conta come vai nel tempo, girandolo sempre allo stesso modo. Questi numeri non cambiano ancora il
+          tuo programma, tranne equilibrio e tenute: vanno nei test che c&apos;erano già, come se li avessi fatti con il cronometro.
         </p>
       </main>
     );
@@ -256,6 +261,8 @@ function TestVideoPage() {
   const idLato = idSalvataggio(test.id, test.perLato ? lato : null);
   const precedenti = storico.filter((r) => r.test_id === idLato && (!inTestEsistente(test.id) || (r.dettaglio as { dalVideo?: boolean } | null)?.dalVideo));
   const altroLato: Lato = lato === 'dx' ? 'sx' : 'dx';
+  // Livello (dove il test ce l'ha), record e miglioramento (17/12)
+  const livelloTest = progressoTest(idLato, storico, { pesoCorporeo: pesoKg, sesso });
   const dx = ultimo.get(idSalvataggio(test.id, 'dx')), sx = ultimo.get(idSalvataggio(test.id, 'sx'));
 
   return (
@@ -323,6 +330,7 @@ function TestVideoPage() {
               </div>
             </div>
           )}
+          {livelloTest && <ProgressoTestBox p={livelloTest} unita={test.misura.unita} />}
           <Precedenti t={test} righe={precedenti} />
         </>
       )}
@@ -413,7 +421,7 @@ function TestVideoPage() {
           {salvato === 'errore' && <Banner tone="danger" title="Non salvato">Riprova tra poco.</Banner>}
           {salvato === 'si' && (
             <Banner tone="accent" title="Salvato">
-              {test.perLato && !ultimo.get(idSalvataggio(test.id, altroLato)) ? `Ora fai la gamba ${latoTesto(altroLato)}.` : 'Lo trovi nello storico dei test.'}
+              {livelloTest ? `${fraseDopoIlTest(livelloTest, test.misura.unita)} ` : ''}{test.perLato && !ultimo.get(idSalvataggio(test.id, altroLato)) ? `Ora fai la gamba ${latoTesto(altroLato)}.` : 'Lo trovi nello storico dei test.'}
             </Banner>
           )}
           {test.perLato && dx && sx && <Lati t={test} dx={dx.valore} sx={sx.valore} />}
