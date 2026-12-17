@@ -58,15 +58,34 @@ describe('progressoTest', () => {
     expect(progressoTest('t2-lift-squat', [r('t2-lift-squat', 84, '2026-12-15')], { pesoCorporeo: 70 })!.livello).toBe('intermedio');
   });
 
-  it('i test dal video: drop jump con la scala provvisoria, gli altri solo record', () => {
+  it('i test dal video: soglie per ragazzi e ragazze, caviglia senza PRO, atterraggio senza livelli', () => {
     const dj = progressoTest('video:drop_jump', [r('video:drop_jump', 1.8, '2026-12-15')])!;
-    expect(dj.livello).toBe('intermedio');
-    expect(dj.prossimo?.livello).toBe('avanzato');
-    const pogo = progressoTest('video:pogo', [r('video:pogo', 1.9, '2026-12-15'), r('video:pogo', 1.7, '2026-12-01')])!;
-    expect(pogo.livello).toBeNull();
-    expect(pogo.nuovoRecord).toBe(true);
-    expect(fraseDopoIlTest(pogo, '')).toBe('Nuovo record (+0,2).');
-    expect(progressoTest('video:accelerazione', [r('video:accelerazione', 1.85, '2026-12-15'), r('video:accelerazione', 1.9, '2026-12-01')])!.miglioramento).toBe(0.05);
+    expect(dj.livello).toBe('avanzato');
+    expect(dj.dalVideo).toBe(true);
+    expect(dj.prossimo).toEqual({ livello: 'pro', soglia: 2, manca: 0.2 });
+    // le ragazze hanno le loro soglie
+    expect(progressoTest('video:drop_jump', [r('video:drop_jump', 1.8, '2026-12-15')], { sesso: 'F' })!.livello).toBe('pro');
+    const pogo = progressoTest('video:pogo', [r('video:pogo', 1.3, '2026-12-15'), r('video:pogo', 1.1, '2026-12-01')])!;
+    expect(pogo.livello).toBe('avanzato');
+    expect(pogo.livelloSalito).toBe(true);
+    expect(fraseDopoIlTest(pogo, '')).toBe('Livello Avanzato raggiunto. Nuovo record (+0,2). Ti mancano 0,2 per PRO.');
+    // caviglia: al massimo Avanzato, la scala si ferma lì
+    const cav = progressoTest('video:caviglia-dx', [r('video:caviglia-dx', 48, '2026-12-15')])!;
+    expect(cav.livello).toBe('avanzato');
+    expect(cav.livelloMax).toBe('avanzato');
+    expect(cav.prossimo).toBeNull();
+    expect(cav.barra).toBe(1);
+    expect(progressoTest('video:caviglia-sx', [r('video:caviglia-sx', 36, '2026-12-15')])!.prossimo).toEqual({ livello: 'avanzato', soglia: 40, manca: 4 });
+    // 10 m: meno è meglio, dal primo movimento
+    const acc = progressoTest('video:accelerazione', [r('video:accelerazione', 2.1, '2026-12-15'), r('video:accelerazione', 2.2, '2026-12-01')])!;
+    expect(acc.livello).toBe('avanzato');
+    expect(acc.miglioramento).toBe(0.1);
+    expect(fraseProssimo(acc, 'secondi')).toBe('0,05 s in meno per PRO');
+    expect(progressoTest('video:lanciata', [r('video:lanciata', 31, '2026-12-15')])!.livello).toBe('avanzato');
+    expect(progressoTest('video:salto_una_gamba-dx', [r('video:salto_una_gamba-dx', 19, '2026-12-15')])!.livello).toBe('intermedio');
+    const att = progressoTest('video:atterraggio_una_gamba-dx', [r('video:atterraggio_una_gamba-dx', 3.1, '2026-12-15'), r('video:atterraggio_una_gamba-dx', 3.6, '2026-12-01')])!;
+    expect(att.livello).toBeNull();
+    expect(att.nuovoRecord).toBe(true);
   });
 
   it('PRO è il livello più alto, i test sconosciuti non si classificano', () => {

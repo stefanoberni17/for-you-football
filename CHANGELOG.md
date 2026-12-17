@@ -10,6 +10,7 @@ Ste: «dovremmo dare anche un minimo di classificazione/livello gamification sui
 - Pagina Test: «I tuoi livelli» in cima (quanti test a ogni livello, i record delle ultime 4 settimane); nelle righe il livello al posto di «Fatto» e «Nuovo record»; aprendo un test la scala dei quattro livelli, quanto manca, il record e il cambio; dopo il salvataggio «Livello Avanzato raggiunto. Nuovo record (+5 ripetizioni). Ti mancano 9 ripetizioni per PRO.» (tolti i trattini lunghi dei messaggi di prima). Stesso riquadro nei test dal video (`components/ProgressoTestBox.tsx`).
 - Corpo › Stats: «Il livello di ogni qualità» (solo le qualità con i loro test) e i record delle ultime 4 settimane. `/api/training/state` ritorna `progressi`, `recordUltimi` e `livelli[].daiTest`.
 - Niente punti, classifiche o livello della persona: il confronto è solo con sé stesso.
+- Le soglie dei test dal video (ricerca del 17/12, `docs/ricerca-soglie-test-video-2026-12.md`; Ste: «ok perfette»): drop jump, pogo, salto su una gamba, caviglia al muro (senza PRO), 10 m dal primo movimento e velocità lanciata, per ragazzi e ragazze (`SOGLIE_VIDEO`); il drop jump scende da 1,5 / 2,0 / 2,5 a 1,5 / 1,75 / 2,0. L'atterraggio su una gamba resta senza livelli. Ogni test dal video dice «Dal video la misura cambia un po' con il telefono, la luce e l'inquadratura: conta come vai nel tempo» (Ste: «l'importante è l'andamento nel tempo»).
 
  su una seduta sola (Ste, 9/11)
 

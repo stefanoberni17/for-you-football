@@ -10,9 +10,10 @@
  *  - il cambio dall'ultima volta, con il verso del test (nei tempi meno è meglio).
  * Il confronto è solo con sé stesso: niente punti, classifiche o livello della persona.
  *
- * I test dal video (`video:…`) non hanno soglie, tranne il drop jump con la scala PROVVISORIA della ricerca del 13/12
- * (docs/ricerca-test-salto-2026-12.md: sotto 1,5 basso, 2,0 livello professionistico, sopra 2,5 molto alto; costruita
- * sugli studi, non pubblicata così, da tarare): per gli altri solo record e miglioramenti.
+ * I test dal video (`video:…`) hanno le soglie della ricerca del 17/12 (docs/ricerca-soglie-test-video-2026-12.md,
+ * decise da Ste: «perfette»), convertite al modo in cui misura l'app, per ragazzi e ragazze; la caviglia senza PRO
+ * (oltre i 40-45° nessun vantaggio), l'atterraggio su una gamba senza livelli (solo record e miglioramenti). Le misure dal
+ * video cambiano con telefono, luce e inquadratura: conta l'andamento (Ste, 17/12), e il riquadro lo dice (`dalVideo`).
  */
 import { punteggioLivelli, testById, type TestLivello } from './trainingCatalog';
 import { testV2ById } from './trainingTestsV2';
@@ -21,10 +22,31 @@ import { testDaIdSalvato } from './testVideo';
 
 type Soglie = { intermedio: number; avanzato: number; pro: number };
 
-/** Soglie dei test dal video: solo dove la ricerca dà una scala. [proposta, da tarare con Ste] */
-export const SOGLIE_VIDEO: Record<string, Soglie> = {
-  drop_jump: { intermedio: 1.5, avanzato: 2.0, pro: 2.5 },
+/** Le soglie di un test dal video; `pro: null` = il livello più alto è Avanzato */
+type SoglieVideo = { intermedio: number; avanzato: number; pro: number | null };
+
+/**
+ * Soglie dei test dal video (ricerca del 17/12, decise da Ste il 17/12), M = ragazzi, F = ragazze, nell'unità che salva
+ * l'app: RSI = altezza / contatto in m/s, salto in cm, caviglia in gradi della tibia dalla verticale, 10 m in secondi dal
+ * primo movimento, lanciata in km/h. Atterraggio su una gamba: nessuna soglia (nessuno studio valida l'oscillazione dal video).
+ */
+export const SOGLIE_VIDEO: Record<string, { M: SoglieVideo; F: SoglieVideo }> = {
+  drop_jump: { M: { intermedio: 1.5, avanzato: 1.75, pro: 2.0 }, F: { intermedio: 1.2, avanzato: 1.4, pro: 1.6 } },
+  pogo: { M: { intermedio: 1.0, avanzato: 1.25, pro: 1.5 }, F: { intermedio: 0.8, avanzato: 1.0, pro: 1.2 } },
+  salto_una_gamba: { M: { intermedio: 17, avanzato: 21, pro: 25 }, F: { intermedio: 12, avanzato: 15, pro: 18 } },
+  caviglia: { M: { intermedio: 35, avanzato: 40, pro: null }, F: { intermedio: 35, avanzato: 40, pro: null } },
+  accelerazione: { M: { intermedio: 2.28, avanzato: 2.15, pro: 2.05 }, F: { intermedio: 2.5, avanzato: 2.36, pro: 2.24 } },
+  lanciata: { M: { intermedio: 28.5, avanzato: 30.5, pro: 32 }, F: { intermedio: 24, avanzato: 26, pro: 27.5 } },
 };
+
+/** Le soglie per il punteggio: senza PRO se ne mette una finta un gradino sopra Avanzato (il livello si ferma lo stesso) */
+function soglieDaVideo(s: SoglieVideo): { soglie: Soglie; tetto: TestLivello } {
+  if (s.pro !== null) return { soglie: { intermedio: s.intermedio, avanzato: s.avanzato, pro: s.pro }, tetto: 'pro' };
+  return { soglie: { intermedio: s.intermedio, avanzato: s.avanzato, pro: s.avanzato + (s.avanzato - s.intermedio) }, tetto: 'avanzato' };
+}
+
+/** Le misure dal video cambiano con telefono, luce e inquadratura (Ste, 17/12) */
+export const NOTA_VIDEO = 'Dal video la misura cambia un po\' con il telefono, la luce e l\'inquadratura: conta come vai nel tempo, girandolo sempre allo stesso modo.';
 
 export const LIVELLI: TestLivello[] = ['base', 'intermedio', 'avanzato', 'pro'];
 export const LIVELLO_NOME: Record<TestLivello, string> = { base: 'Base', intermedio: 'Intermedio', avanzato: 'Avanzato', pro: 'PRO' };
@@ -40,6 +62,10 @@ export interface ProgressoTest {
   verso: 'max' | 'min';
   /** null = il test non ha soglie (o è un massimale senza il peso corporeo) */
   livello: TestLivello | null;
+  /** Il livello più alto che questo test dà (Avanzato per la caviglia) */
+  livelloMax: TestLivello;
+  /** Misurato dal video */
+  dalVideo: boolean;
   /** 0-100, ancorato alle soglie come il rombo (40 intermedio, 60 avanzato, 80 PRO) */
   punteggio: number | null;
   /** Il livello dopo: la soglia nell'unità del test e quanto manca (sempre positivo). null a PRO o senza soglie */
@@ -61,14 +87,27 @@ export interface ProgressoTest {
 const meglio = (a: number, b: number, verso: 'max' | 'min') => (verso === 'max' ? a > b : a < b);
 
 /** Soglie, verso e trasformazione del valore per un test salvato. null = test che non si classifica (scala skill, sconosciuto) */
-export function regoleTest(testId: string, sesso?: Sesso | null): { verso: 'max' | 'min'; soglie: Soglie | null; lift: boolean; scelte: boolean } | null {
+export interface RegoleTest {
+  verso: 'max' | 'min'; soglie: Soglie | null; lift: boolean; scelte: boolean;
+  /** Il livello più alto che il test dà (la caviglia si ferma ad Avanzato) */
+  tetto: TestLivello;
+  /** Misurato dal video: la misura dipende da telefono, luce e inquadratura */
+  dalVideo: boolean;
+}
+
+export function regoleTest(testId: string, sesso?: Sesso | null): RegoleTest | null {
+  const base = { lift: false, scelte: false, tetto: 'pro' as TestLivello, dalVideo: false };
   const v1 = testById(testId);
-  if (v1) return { verso: 'max', soglie: soglieTest(v1.id, v1.soglie, sesso), lift: false, scelte: !!v1.scelte };
+  if (v1) return { ...base, verso: 'max', soglie: soglieTest(v1.id, v1.soglie, sesso), scelte: !!v1.scelte };
   const v2 = testV2ById(testId);
-  if (v2) return { verso: v2.verso, soglie: soglieTest(v2.id, v2.soglie, sesso), lift: !!v2.lift, scelte: false };
+  if (v2) return { ...base, verso: v2.verso, soglie: soglieTest(v2.id, v2.soglie, sesso), lift: !!v2.lift };
   const vid = testDaIdSalvato(testId);
-  if (vid) return { verso: vid.test.misura.verso, soglie: SOGLIE_VIDEO[vid.test.id] ?? null, lift: false, scelte: false };
-  if (testId.startsWith('skill:')) return { verso: 'max', soglie: null, lift: false, scelte: false };
+  if (vid) {
+    const s = SOGLIE_VIDEO[vid.test.id];
+    const sv = s ? soglieDaVideo(sesso === 'F' ? s.F : s.M) : null;
+    return { ...base, verso: vid.test.misura.verso, soglie: sv?.soglie ?? null, tetto: sv?.tetto ?? 'pro', dalVideo: true };
+  }
+  if (testId.startsWith('skill:')) return { ...base, verso: 'max', soglie: null };
   return null;
 }
 
@@ -114,13 +153,15 @@ export function progressoTest(testId: string, righe: RigaTest[], opts: { sesso?:
     return v === null ? null : punteggioLivelli(regole.soglie, verso, v);
   };
 
+  const iTetto = LIVELLI.indexOf(regole.tetto);
+  const livelloDi = (p: number): TestLivello => LIVELLI[Math.min(LIVELLI.indexOf(livelloDaPunteggio(p)), iTetto)];
   const punteggio = punteggioDi(ultimoR);
-  const livello = punteggio === null ? null : livelloDaPunteggio(punteggio);
+  const livello = punteggio === null ? null : livelloDi(punteggio);
   let prossimo: ProgressoTest['prossimo'] = null;
   let barra: number | null = null;
   if (livello && regole.soglie && punteggio !== null) {
     const i = LIVELLI.indexOf(livello);
-    if (i < LIVELLI.length - 1) {
+    if (i < iTetto) {
       const liv = LIVELLI[i + 1] as Exclude<TestLivello, 'base'>;
       let soglia = regole.soglie[liv];
       if (regole.lift) {
@@ -142,10 +183,10 @@ export function progressoTest(testId: string, righe: RigaTest[], opts: { sesso?:
   const miglioramento = !regole.scelte && precedente !== null ? arrotonda(verso === 'max' ? ultimo - precedente : precedente - ultimo) : null;
   const miglioramentoPct = miglioramento !== null && precedente ? Math.round((miglioramento / Math.abs(precedente)) * 100) : null;
   const pPrec = precedenteR ? punteggioDi(precedenteR) : null;
-  const livelloSalito = !!livello && pPrec !== null && LIVELLI.indexOf(livello) > LIVELLI.indexOf(livelloDaPunteggio(pPrec));
+  const livelloSalito = !!livello && pPrec !== null && LIVELLI.indexOf(livello) > LIVELLI.indexOf(livelloDi(pPrec));
 
   return {
-    testId, volte: mie.length, ultimo, data: ultimoR.created_at ?? null, verso, livello, punteggio, prossimo, barra,
+    testId, volte: mie.length, ultimo, data: ultimoR.created_at ?? null, verso, livello, livelloMax: regole.tetto, dalVideo: regole.dalVideo, punteggio, prossimo, barra,
     record: regole.scelte ? ultimo : record, nuovoRecord, precedente, miglioramento, miglioramentoPct, livelloSalito,
   };
 }

@@ -1,7 +1,7 @@
 'use client';
 
 import { Trophy, TrendingUp } from 'lucide-react';
-import { conUnita, fraseMiglioramento, fraseProssimo, LIVELLI, LIVELLO_NOME, type ProgressoTest } from '@/lib/testProgressi';
+import { conUnita, fraseMiglioramento, fraseProssimo, LIVELLI, LIVELLO_NOME, NOTA_VIDEO, type ProgressoTest } from '@/lib/testProgressi';
 
 /**
  * Il livello di un test e i suoi progressi (17/12): la scala Base → PRO con il pezzo fatto verso il livello dopo,
@@ -10,17 +10,18 @@ import { conUnita, fraseMiglioramento, fraseProssimo, LIVELLI, LIVELLO_NOME, typ
 export function ScalaLivelli({ p }: { p: ProgressoTest }) {
   if (!p.livello) return null;
   const i = LIVELLI.indexOf(p.livello);
+  const scala = LIVELLI.slice(0, LIVELLI.indexOf(p.livelloMax) + 1);
   return (
     <div>
       <div className="flex gap-1" aria-hidden>
-        {LIVELLI.map((l, j) => (
+        {scala.map((l, j) => (
           <div key={l} className="h-2 flex-1 rounded-full bg-surface-2 overflow-hidden">
             <div className="h-full rounded-full bg-forest-400" style={{ width: j < i ? '100%' : j === i ? `${Math.max(8, Math.round((p.barra ?? 0) * 100))}%` : '0%' }} />
           </div>
         ))}
       </div>
       <div className="flex mt-1">
-        {LIVELLI.map((l, j) => (
+        {scala.map((l, j) => (
           <span key={l} className={`flex-1 text-caption ${j === i ? 'font-bold text-forest-300' : j < i ? 'text-muted' : 'text-faint'}`}>{LIVELLO_NOME[l]}</span>
         ))}
       </div>
@@ -39,8 +40,9 @@ export default function ProgressoTestBox({ p, unita, className = '' }: { p: Prog
           <ScalaLivelli p={p} />
         </>
       ) : (
-        <p className="text-body-sm text-muted">Questo test non ha ancora i livelli: conta il tuo record.</p>
+        <p className="text-body-sm text-muted">Questo test non ha livelli: conta il tuo record e come cambia nel tempo.</p>
       )}
+      {p.dalVideo && <p className="mt-2 text-caption text-muted">{NOTA_VIDEO}</p>}
       {p.volte > 1 && (
         <div className="mt-2.5 space-y-1">
           <p className="text-body-sm text-app flex items-center gap-1.5">

@@ -1,6 +1,6 @@
 # Le soglie dei test dal video: ricerca del 17/12/2026
 
-Ste, 17/12: «prova a fare ricerche su questi test e poi decidiamo le soglie». Due ricerche in parallelo, una sulla corsa e una su salti e caviglia, sugli studi veri (niente siti commerciali di «norme»). Qui le soglie proposte, convertite al modo in cui l'app misura, e le fonti. **Niente è ancora nel codice: si decide con Ste.**
+Ste, 17/12: «prova a fare ricerche su questi test e poi decidiamo le soglie». Due ricerche in parallelo, una sulla corsa e una su salti e caviglia, sugli studi veri (niente siti commerciali di «norme»). Qui le soglie proposte, convertite al modo in cui l'app misura, e le fonti. **Decise da Ste il 17/12** («ok perfette, mettiamolo che le valutazioni possono variare da dispositivo, luce, inquadratura, l'importante è l'andamento nel tempo»): nel codice in `SOGLIE_VIDEO` (`lib/testProgressi.ts`), con la frase sull'andamento nel riquadro di ogni test dal video.
 
 Base = tutto quello che sta sotto Intermedio. M = ragazzi, F = ragazze.
 
