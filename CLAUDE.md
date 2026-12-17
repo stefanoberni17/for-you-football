@@ -1348,12 +1348,15 @@ Lista rifatta il 15/12/2026 dopo un controllo di documenti, database di produzio
 
 ### Le fa Ste
 **Decisioni**
-- [ ] **Prezzo del Mentale:** il mese di lancio è finito; passare a `mentale_prezzo = 'listino'` (39 €) o tenere il lancio (il tetto è già a 50; su Stripe il prezzo di lancio di dicembre da 24 € va controllato da Ste)
-- [ ] **Dopo la settimana 12:** cosa vede e cosa paga il ragazzo (`docs/revisione-esperienza-2026-11-09.md` §11)
-- [ ] **Vendita del Fisico:** quando aprire Base / Medio / Pro / Completo e i prezzi (regola dei tre prezzi, Ste 27/10: economica, media «esca» poco sotto la top, top); piano annuale e storico in sola lettura dopo la scadenza (`docs/campo-da-fare.md` 13-14) sì o no
-- [ ] **Soglie dei test dal video:** equilibrio, tenute, destra/sinistra (`letturaLati`), movimento nei salti (oggi numeri a tavolino); cosa entra in quale pacchetto (`docs/analisi-video-proposta.md` §5)
-- [ ] **Il Reset automatico:** se torna al mattino dal G4 (oggi solo dopo il giorno completato)
+- [ ] **Prezzo del Mentale:** già deciso il 3/11 (`docs/pacchetti-2026-11.md`: listino 39, con codice 29, lancio di dicembre 24). Da fare solo su Stripe: controllare che la lookup key `fyf_mentale_lancio` stia sul Price da 24 €, e a gennaio chiudere il lancio (`mentale_prezzo = 'listino'`). Stripe dopo (Ste, 17/12)
+- [ ] **Dopo la settimana 12:** cosa vede e cosa paga il ragazzo (`docs/revisione-esperienza-2026-11-09.md` §11). Rimandata (Ste, 17/12: «dobbiamo decidere bene, teniamolo per dopo»)
+- [ ] **Vendita del Fisico:** quando aprire Base / Medio / Pro / Completo; piano annuale e storico in sola lettura dopo la scadenza (`docs/campo-da-fare.md` 13-14). Prima la prova con 4-5 ragazzi (Ste, 17/12)
+- [ ] **App Store e Google Play** (Ste, 17/12: «ipotizzare cosa dovremmo fare per mettere già tutto su app store»): piano da decidere, vedi la risposta del 17/12 in chat
+- [ ] **Livelli sui test (gamification)** (Ste, 17/12: «un minimo di classificazione/livello sui test, come il rombo e i miglioramenti»): proposta da approvare
+- [ ] **La pratica del mattino** (Ste, 17/12): al mattino, dopo il battito; respiro consapevole per qualche minuto o una pratica diversa per settimana, progressiva. Proposta da approvare
 - [ ] **Idee in lista, da tenere o lasciare:** analisi dei video senza aspettare (in coda sul telefono, sul server, app nativa); più esercizi per la catena posteriore (anca dominante, in allungamento, isometrie lunghe; il Campo è congelato); pratiche mentali più lunghe (`docs/ricerca-metodo-2026-10.md` §8); colonna «esercizio successivo» nel catalogo; esercizi di visione Headball e test con un occhio chiuso; Coach su WhatsApp; durate del respiro del Reset configurabili
+
+Decise il 17/12: soglie dei test dal video per ora ok; «Hai meno tempo oggi?» confermato com'è (non conta come rigenerazione, vale anche per la tecnica); legale ok.
 
 **Contenuti**
 - [ ] Notion, DB Settimane: **`Pratica Giorno Partita` è vuota in tutte e 12 le settimane** (il giorno della partita la pagina non mostra niente)
@@ -1361,14 +1364,14 @@ Lista rifatta il 15/12/2026 dopo un controllo di documenti, database di produzio
 - [ ] **Video da registrare:** 107 esercizi attivi su 304 senza video del canale; prima i 79 già usciti nei piani (`docs/training-video-da-registrare.md`). Per gli altri, la soluzione ponte (immagini o un video pubblico) da decidere insieme
 
 **Prove sul telefono**
-- [ ] Test dal video in produzione: caviglia al muro (il fotogramma con il ginocchio al muro), pogo, drop jump, tenute, corsa
-- [ ] Il battito: qualche mattina misurato con l'app e con un orologio o una fascia nello stesso minuto (senza questo confronto il battito non entra nel piano); riquadro in Home, card in I tuoi dati, «Respiro e cuore»
+- [ ] Test dal video in produzione, da riverificare (Ste, 17/12): caviglia al muro (il fotogramma con il ginocchio al muro), pogo, drop jump, tenute, corsa
+- [x] Il battito funziona (Ste, 17/12)
 - [ ] Suoni del Reset su iPhone (Natura e Focus, con l'interruttore del silenzioso)
 
 **Fuori dall'app**
 - [ ] **Stripe:** ricevute email per i pagamenti riusciti; l'indirizzo di `/termini` in Impostazioni → Checkout, poi `STRIPE_TERMS_CONSENT=1` su Vercel; Managed Payments approvato e provato, poi pausa e cambio accesi (`docs/rilascio-2026-11-09.md`, in fondo)
-- [ ] **Legale:** indirizzo e codice fiscale / P. IVA nella privacy; revisione dell'avvocato (testi, consensi, cancellazione dopo 60 giorni senza tenere niente); assicurazione RC che copra servizio digitale e AI; lo psicologo rilegge le liste della sicurezza del Coach (`SAFETY_CATEGORIE`)
-- [ ] **Il Corpo:** far allenare con l'app almeno altri due ragazzi per quattro settimane (serve per scongelare le regole nuove del Campo e per tarare le soglie a tavolino)
+- [x] **Legale:** ok per ora (Ste, 17/12)
+- [ ] **Il Corpo:** 4-5 ragazzi a breve (Ste, 17/12) per quattro settimane (serve per scongelare le regole nuove del Campo e per tarare le soglie a tavolino)
 
 ---
 
