@@ -4,7 +4,7 @@ Ste, 17/12: «per il fisico appena finite le ultime cose inizio a farlo provare 
 
 ## Prima di partire (Ste)
 
-1. **Età.** La registrazione oggi accetta solo dai 18 anni (`MIN_AGE`). Se tra i ragazzi c'è un minorenne, la soglia si abbassa su Vercel con `NEXT_PUBLIC_MIN_AGE` (mai sotto 14) e serve un nuovo deploy. Per un minorenne c'è anche il consenso dei genitori (`/genitori`).
+1. **Età.** Tutti maggiorenni (Ste, 18/12): la soglia dei 18 anni resta com'è.
 2. **Come si registrano.** Con il link beta `https://for-you-football.vercel.app/register?beta=<CODICE>`: entrano gratis (`is_beta_free`), senza carta. Il codice deve stare in `BETA_INVITE_CODES` su Vercel.
 3. **Il Corpo acceso.** Dopo la registrazione si accende a mano con `profiles.training_access = true` (vale come Pro, senza tetti). Lo faccio io sul database quando Ste mi dà le email.
 4. **Il Mente.** Con il link beta hanno anche il Mente. Se Ste vuole far provare solo il Corpo, non cambia niente: il Mente resta lì, non obbliga a niente.
