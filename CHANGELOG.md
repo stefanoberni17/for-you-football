@@ -2,6 +2,19 @@
 
 Storico datato delle modifiche, spostato qui da `CLAUDE.md` il 25/9/2026 (review esterna: "changelog e architettura mescolati"). `CLAUDE.md` descrive com'è fatta l'app; qui c'è come ci si è arrivati. Le voci nuove vanno in cima, con la data e il numero di PR.
 
+## 2026-12-18 — Dips di Ste nel catalogo e tre video del canale collegati
+
+Ste, 5/12 (dal video IMG_1540): dopo i Dips classici vengono i **Tuck Planche Dips**, busto in avanti e bacino alto
+(`fpa-dips-bacino-alto`, B, difficoltà 3: ginocchia al petto, bacino quasi in parallelo al pavimento ma sempre un po' più
+basso delle spalle, lavora soprattutto il pettorale, core e lombari attivi) e poi i **Twisting Tuck Planche Dips**, con
+torsione (`fpa-dips-torsione`, A, difficoltà 4: a ogni discesa le ginocchia da un lato e la spalla opposta scende di più).
+Scheda completa per tutti e due, «più difficile» dei Dips classici che rimanda a loro. Nessun blocco li usa ancora.
+Livello e difficoltà scelti da Claude, da confermare.
+
+Ste, 18/12: i video degli esercizi pubblicati sul canale si collegano all'app. I due Dips prendono i loro Short
+(`gYE0jv2x--s` gambe raccolte, `3FHiQ4rI5xk` con torsione) e il **Kettlebell Rotational Swing** passa al video di Ste
+(`QYkm3xPK864`, «Swing con rotazione») al posto di quello di un altro canale.
+
 ## 2026-12-17 — Livelli, record e miglioramenti sui test (Ste, 17/12)
 
 Ste: «dovremmo dare anche un minimo di classificazione/livello gamification sui test, come fatto con il rombo delle qualità e i miglioramenti».
