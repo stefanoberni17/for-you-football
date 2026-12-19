@@ -50,18 +50,18 @@ export default function GlobalCheckinWrapper({ children }: { children: React.Rea
 
       // Check-in dal giorno 2: prima del primo contenuto non si chiede nulla
       // (review 13/9: quattro slider prima ancora di "Inizia: Giorno 1").
-      // "Giorno 2" = almeno un giorno del percorso completato PRIMA di oggi.
+      // "Giorno 2" = almeno un giorno del percorso completato PRIMA di oggi, oppure (19/12, chi usa solo il Corpo)
+      // una seduta del Corpo fatta prima di oggi: senza, niente recupero, battito del mattino e tetto personale.
       try {
-        const { data: done } = await supabase
-          .from('user_day_progress')
-          .select('completed_at')
-          .eq('user_id', session.user.id)
-          .eq('completed', true)
-          .not('completed_at', 'is', null)
-          .order('completed_at', { ascending: true })
-          .limit(1);
-        const first = done?.[0]?.completed_at;
-        if (!first || dateItaly(first) >= today) {
+        const [{ data: done }, { data: sedute }] = await Promise.all([
+          supabase.from('user_day_progress').select('completed_at').eq('user_id', session.user.id).eq('completed', true)
+            .not('completed_at', 'is', null).order('completed_at', { ascending: true }).limit(1),
+          supabase.from('training_session_completions').select('completed_at').eq('user_id', session.user.id)
+            .order('completed_at', { ascending: true }).limit(1),
+        ]);
+        const prime = [done?.[0]?.completed_at, sedute?.[0]?.completed_at].filter((d): d is string => !!d).map(dateItaly).sort();
+        const first = prime[0];
+        if (!first || first >= today) {
           setCheckinDone(true);
           return;
         }

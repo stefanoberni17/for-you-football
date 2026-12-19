@@ -31,7 +31,7 @@ export function IconaPallone({ size = 24, ...props }: SVGProps<SVGSVGElement> & 
 export const FUNZIONI = {
   // Mente
   percorso: { parte: 'mente', nome: 'Percorso Mente', Icona: Route },
-  allenamentoMente: { parte: 'mente', nome: 'Allenamento mentale', Icona: Wind },
+  allenamentoMente: { parte: 'mente', nome: 'Esercizi Mente', Icona: Wind },
   reset: { parte: 'mente', nome: 'Reset rapido', Icona: Zap },
   quandoDura: { parte: 'mente', nome: 'Quando si fa dura', Icona: LifeBuoy },
   azioni: { parte: 'mente', nome: 'Le tue azioni', Icona: ListChecks },

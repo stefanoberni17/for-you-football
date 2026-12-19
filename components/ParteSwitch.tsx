@@ -157,7 +157,7 @@ export default function ParteSwitch({ parte, hrefs, onChange, corpoBloccato, pen
   );
 }
 
-/** Le schede sotto il selettore (Percorso · Allenamento · Quando si fa dura, oppure Allenamento · Test). */
+/** Le schede sotto il selettore (Percorso · Esercizi · Quando si fa dura, oppure Allenamento · Test). */
 export function SottoSchede({ voci, attiva }: { voci: { id: string; label: string; href: string }[]; attiva: string }) {
   return (
     <nav aria-label="Sezioni" className="-mx-4 mt-2 flex overflow-x-auto px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -177,7 +177,7 @@ export function SottoSchede({ voci, attiva }: { voci: { id: string; label: strin
 
 export const SCHEDE_MENTE = [
   { id: 'percorso', label: 'Percorso', href: '/settimane' },
-  { id: 'allenamento', label: 'Allenamento', href: '/strumenti' },
+  { id: 'allenamento', label: 'Esercizi', href: '/strumenti' },
   { id: 'dura', label: 'Quando si fa dura', href: '/sos' },
 ];
 export const SCHEDE_CORPO = [
@@ -186,7 +186,7 @@ export const SCHEDE_CORPO = [
 ];
 
 const TITOLI: Record<string, string> = {
-  'mente:percorso': 'Percorso', 'mente:allenamento': 'Allenamento', 'mente:dura': 'Quando si fa dura',
+  'mente:percorso': 'Percorso', 'mente:allenamento': 'Esercizi', 'mente:dura': 'Quando si fa dura',
   'corpo:allenamento': 'Allenamento', 'corpo:test': 'Test',
 };
 
@@ -205,7 +205,7 @@ export function PalestraTestata({ parte, scheda, schede = true, corpoBloccato, c
     <div className={`bg-app px-4 pt-safe ${className}`}>
       <div className="mx-auto max-w-xl">
         {titolo
-          ? <Testata indietro={{ href: '/palestra', label: 'Palestra' }} titolo={titolo}
+          ? <Testata indietro={parte === 'corpo' && scheda === 'test' ? { href: '/allenamento', label: 'Allenamento' } : { href: '/palestra', label: 'Palestra' }} titolo={titolo}
               sopra={<span className="inline-flex items-center gap-1.5">{parte === 'corpo' ? <IconaCorpo size={16} aria-hidden /> : <IconaMente size={16} aria-hidden />}{parte === 'corpo' ? 'Corpo' : 'Mente'}</span>} />
           : <BackButton href="/palestra" label="Palestra" />}
       </div>

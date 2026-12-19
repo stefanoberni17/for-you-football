@@ -81,7 +81,7 @@ export default function StoricoPage() {
     <main className="min-h-screen bg-app pt-safe pb-tabbar-lg px-5">
       <div className="max-w-md mx-auto">
         <Testata indietro={{ back: '/profilo', label: 'Profilo' }} titolo="Lo storico" className="mb-1" />
-        <p className="text-body-sm text-muted mb-3">Ultimi {data.giorni} giorni: {data.totali.sedute} sedute, {durataLabel(data.totali.minuti)} in tutto, {data.totali.esercizi} esercizi con i log, {data.totali.test} test.</p>
+        <p className="text-body-sm text-muted mb-3">Ultimi {data.giorni} giorni: {data.totali.sedute === 1 ? '1 seduta' : `${data.totali.sedute} sedute`}, {durataLabel(data.totali.minuti)} in tutto, {data.totali.esercizi} esercizi con i log, {data.totali.test} test.</p>
         <div className="flex gap-2 mb-4">
           {TABS.map((t) => <Chip key={t.id} selected={tab === t.id} showCheck={false} onClick={() => setTab(t.id)} className="flex-1">{t.label}</Chip>)}
         </div>
@@ -198,7 +198,7 @@ export default function StoricoPage() {
           data.resoconti.punti.length === 0 ? <Card padding="sm"><p className="text-body text-muted">Nessun resoconto ancora: dopo l&apos;allenamento con la squadra o la partita il Campo chiede com&apos;è andata.</p></Card> : (
             <Card padding="sm">
               <p className="text-body-sm font-semibold text-app">Squadra e partita</p>
-              <p className="text-caption text-muted mt-0.5">grigio = fatica prevista · verde = quella vera · ⚽ = partita</p>
+              <p className="text-caption text-muted mt-0.5">grigio = fatica prevista · blu = quella vera · ⚽ = partita</p>
               <div style={{ width: '100%', height: 140 }} className="mt-1">
                 <ResponsiveContainer>
                   <BarChart data={data.resoconti.punti.map((p) => ({ label: `${p.tipo === 'partita' ? '⚽' : ''}${dataIt(p.data)}`, previsto: p.previsto, reale: p.reale }))} barGap={1} barCategoryGap="30%" margin={{ top: 4, right: 0, left: 0, bottom: 0 }}>

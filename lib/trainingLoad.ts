@@ -16,6 +16,7 @@
  * Il carico della SQUADRA (allenamenti e partite) non è misurato: viene stimato dal
  * calendario e mostrato a parte, così l'atleta e il planner vedono il totale.
  */
+import { quotaSeduta, type BloccoConConteggio } from './trainingSaltati';
 import type { QualitaV2 } from './trainingCatalogV2';
 import type { WeekPlan, PlanSession } from './trainingEngine';
 import type { SquadraSettimana } from './trainingSquadra';
@@ -24,6 +25,7 @@ export interface CompletionRow {
   session_key: string; plan_id: string | null; feedback: string | null; completed_at: string; rpe?: number | null;
   data_programmata?: string | null;   // migration 032 (20/10): il giorno nel piano; completed_at è la data effettiva
   durata_reale_sec?: number | null;   // migration 032: durata vera dal player
+  feedback_blocchi?: BloccoConConteggio[] | null; // 19/12: con i conteggi degli esercizi fatti (lib/trainingSaltati)
 }
 /** Durata reale accettata nel carico: tra 10' e 4 ore (fuori = ha lasciato il player aperto o l'ha chiuso subito: vale il piano). */
 export const DURATA_REALE_MIN_SEC = 10 * 60;
@@ -33,6 +35,17 @@ export function durataRealeMin(c: Pick<CompletionRow, 'durata_reale_sec'>): numb
   const sec = c.durata_reale_sec;
   if (sec == null || !Number.isFinite(sec) || sec < DURATA_REALE_MIN_SEC || sec > DURATA_REALE_MAX_SEC) return null;
   return Math.round(sec / 60);
+}
+/**
+ * I minuti di una seduta fatta: quelli veri se credibili, altrimenti quelli del piano (con l'apertura) scalati sulla parte
+ * fatta (19/12: con 5 esercizi su 6 saltati contava piena), 45 senza piano.
+ */
+export function durataSedutaMin(c: Pick<CompletionRow, 'durata_reale_sec' | 'feedback_blocchi'>, s: Pick<PlanSession, 'durata_min' | 'apertura_min'> | undefined): number {
+  const reale = durataRealeMin(c);
+  if (reale != null) return reale;
+  const piano = s?.durata_min && s.durata_min > 0 ? s.durata_min + (s.apertura_min || 0) : 45;
+  const quota = quotaSeduta(c.feedback_blocchi);
+  return quota == null ? piano : Math.round(piano * quota);
 }
 /** Giorni tra la data programmata e quella effettiva (0 = lo stesso giorno, 1 = il giorno dopo, −1 = in anticipo); null senza data programmata. */
 export function giorniDiRitardo(c: Pick<CompletionRow, 'data_programmata' | 'completed_at'>): number | null {
@@ -270,7 +283,7 @@ export function calcolaCarico(input: {
     const plan = c.plan_id ? planById.get(c.plan_id) : undefined;
     const s = plan?.sedute.find((x) => x.giorno === giorno);
     const reale = durataRealeMin(c);
-    const durataMin = reale ?? (s?.durata_min && s.durata_min > 0 ? s.durata_min + (s.apertura_min || 0) : 45);
+    const durataMin = durataSedutaMin(c, s);
     const durataFonte: SedutaCarico['durataFonte'] = reale != null ? 'reale' : s?.durata_min ? 'piano' : 'default';
     const logs = rpeBySession.get(c.session_key);
     let rpe: number, rpeFonte: SedutaCarico['rpeFonte'];
@@ -347,7 +360,7 @@ export function calcolaCarico(input: {
 
 /** Il carico di una seduta fatta (stessa cascata di `calcolaCarico`: minuti veri o del piano, voto, serie, giudizio, 6). */
 function caricoFatto(c: CompletionRow, s: PlanSession | undefined, logs: number[] | undefined): number {
-  const durataMin = durataRealeMin(c) ?? (s?.durata_min && s.durata_min > 0 ? s.durata_min + (s.apertura_min || 0) : 45);
+  const durataMin = durataSedutaMin(c, s);
   const rpe = c.rpe != null && c.rpe >= 1 && c.rpe <= 10 ? c.rpe
     : logs && logs.length ? logs.reduce((a, b) => a + b, 0) / logs.length
     : c.feedback && RPE_FEEDBACK[c.feedback] ? RPE_FEEDBACK[c.feedback] : 6;

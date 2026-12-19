@@ -20,7 +20,7 @@ const STANCHEZZE: { id: Stanchezza; label: string }[] = [{ id: 'fresco', label: 
 const TESTE: { id: Testa; label: string }[] = [{ id: 'bene', label: 'Bene' }, { id: 'alti_bassi', label: 'Alti e bassi' }, { id: 'fatica', label: 'Fatica' }];
 
 export default function ResocontoSheet({ open, data, tipo, onClose, onSaved, onSkip }: {
-  open: boolean; data: string; tipo: TipoResoconto; onClose: () => void; onSaved: () => void; onSkip: () => void;
+  open: boolean; data: string; tipo: TipoResoconto; onClose: () => void; onSaved: (frase?: string) => void; onSkip: () => void;
 }) {
   const [rpe, setRpe] = useState<number | null>(null);
   const [durata, setDurata] = useState<number | null>(null);
@@ -55,7 +55,7 @@ export default function ResocontoSheet({ open, data, tipo, onClose, onSaved, onS
       const j = await res.json().catch(() => ({}));
       if (!res.ok) { setErrore(j.error || 'Non sono riuscito a salvare'); return; }
       if (j.skipped) { setErrore('Il resoconto non è ancora attivo su questo account (manca la tabella): lo segno come saltato.'); onSkip(); return; }
-      onSaved();
+      onSaved(typeof j.frase === 'string' ? j.frase : undefined);
     } finally { setSaving(false); }
   };
 

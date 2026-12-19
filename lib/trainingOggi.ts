@@ -46,6 +46,8 @@ export interface CampoOggi {
   oggiDow: number;            // 1=Lun … 7=Dom
   lunedi: string;             // YYYY-MM-DD
   haPiano: boolean;           // piano della settimana corrente
+  /** 19/12: c'era un piano, ma di una settimana passata: la Home prepara quello nuovo come fa l'hub (il piano automatico). */
+  pianoStale?: boolean;
   seduta: SedutaOggi | null;  // di oggi, o di ieri ancora recuperabile
   prossima: SedutaOggi | null;
   sedute: SedutaOggi[];       // tutta la settimana, in ordine di giorno
@@ -119,7 +121,7 @@ export async function loadCampoOggi(userId: string): Promise<CampoOggi> {
     consensiMancanti: !!consensi && !(consensi.has('training_idoneita') && consensi.has('health_data')),
     painHold: prof?.training_pain_hold === true,
     doloreRiga: statoDolore ? faseRiga(statoDolore, oggi) : null,
-    oggiDow, lunedi, haPiano, seduta, prossima, sedute,
+    oggiDow, lunedi, haPiano, pianoStale: !!lastPlan?.plan && !haPiano, seduta, prossima, sedute,
     trainingDays, matchDays,
     settimanaConfermata: !!calendar?.confermata,
     squadraDaSetup: !calendar?.confermata && trainingDays.length > 0,

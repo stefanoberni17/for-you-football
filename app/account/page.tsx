@@ -576,7 +576,7 @@ export default function AccountPage() {
 
         {/* ── Salva sticky: compare solo se qualcosa è cambiato ─────────── */}
         {showSaveBar && (
-          <div className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-10 -mx-4 px-4 bg-app-bg/90 backdrop-blur pt-3 pb-2">
+          <div className="sticky bottom-[calc(4rem+1px+env(safe-area-inset-bottom))] z-10 -mx-4 px-4 bg-app-bg/90 backdrop-blur pt-3 pb-2">
             <Button
               type="submit"
               variant="primary"

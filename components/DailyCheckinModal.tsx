@@ -8,6 +8,8 @@ import MisuraBattito from './MisuraBattito';
 import { fraseMisura, minutiItalia, misuraDaSalvare, momentoDi } from '@/lib/battito';
 import { misureDaRighe } from './BattitoCard';
 import { todayItaly } from '@/lib/dateItaly';
+import { basePrecompilata, haBattito, haCheckin, type RigaCheckinStorico } from '@/lib/checkinRighe';
+import { giaSpiegato, segnaSpiegato, SpiegazioneBattito, SpiegazioneCheckin } from './SpiegazioniPrimaVolta';
 
 type BattitoOggi = { bpm: number; rmssd: number | null; qualita: 'buona' | 'media' | 'scarsa' };
 
@@ -65,6 +67,33 @@ export default function DailyCheckinModal({ userId, onComplete, onSkip, battitoI
   const [battitoDebole, setBattitoDebole] = useState(false);
   const [andamento, setAndamento] = useState<string | null>(null);
   const [fotocameraOk, setFotocameraOk] = useState(false);
+  // 19/12: i voti dell'ultimo check-in come base (Ste) e le spiegazioni della prima volta (check-in e battito)
+  const [baseDa, setBaseDa] = useState<string | null>(null);
+  const [spiegaCheckin, setSpiegaCheckin] = useState(false);
+  const [battitoMai, setBattitoMai] = useState(false);
+  const [spiegaBattito, setSpiegaBattito] = useState(false);
+  useEffect(() => {
+    let vivo = true;
+    (async () => {
+      try {
+        const r = await authFetch('/api/checkin/history?days=120&conBattito=1');
+        if (!r.ok) return;
+        const { checkins } = await r.json() as { checkins?: RigaCheckinStorico[] };
+        if (!vivo) return;
+        const righe = checkins ?? [];
+        const base = basePrecompilata(righe, todayItaly());
+        if (base) {
+          setPhysicalState(base.physicalState); setSleepHours(base.sleepHours); setRecoveryQuality(base.recoveryQuality);
+          setMentalState(base.mentalState); setPresenceYesterday(base.presenceYesterday); setBaseDa(base.date);
+        }
+        if (!haCheckin(righe) && !giaSpiegato('checkin')) setSpiegaCheckin(true);
+        if (!haBattito(righe) && !giaSpiegato('battito')) setBattitoMai(true);
+      } catch { /* senza storico: i valori di sempre */ }
+    })();
+    return () => { vivo = false; };
+  }, []);
+  const ieri = (() => { const d = new Date(`${todayItaly()}T12:00:00Z`); d.setUTCDate(d.getUTCDate() - 1); return d.toISOString().slice(0, 10); })();
+  const apriMisura = () => { if (battitoMai) setSpiegaBattito(true); else setMisuraAperta(true); };
   useEffect(() => {
     // Il battito nel check-in è la misura del mattino (15/12): dalle 13 non si propone, la sera c'è il riquadro in Home
     setFotocameraOk(typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia && momentoDi(new Date()) === 'mattino');
@@ -165,9 +194,9 @@ export default function DailyCheckinModal({ userId, onComplete, onSkip, battitoI
   return (
     <Sheet
       open
-      title={misuraAperta ? 'Il battito' : 'Come stai oggi?'}
-      subtitle={misuraAperta ? 'Un minuto, seduto, respiro normale.' : '20 secondi. Poi si va in campo.'}
-      footer={misuraAperta ? undefined :
+      title={misuraAperta || spiegaBattito ? 'Il battito' : 'Come stai oggi?'}
+      subtitle={misuraAperta ? 'Un minuto, seduto, respiro normale.' : spiegaBattito ? 'La prima volta, in breve.' : baseDa ? (baseDa === ieri ? 'Partiamo dai voti di ieri: cambia solo quello che è diverso.' : 'Partiamo dai voti dell\'ultima volta: cambia solo quello che è diverso.') : '20 secondi. Poi si va in campo.'}
+      footer={misuraAperta || spiegaBattito ? undefined :
         <>
           {saveError && (
             <SaveErrorBanner
@@ -191,7 +220,12 @@ export default function DailyCheckinModal({ userId, onComplete, onSkip, battitoI
         </>
       }
     >
-      {misuraAperta ? (
+      {spiegaBattito ? (
+        <div className="space-y-3">
+          <SpiegazioneBattito onCapito={() => { segnaSpiegato('battito'); setBattitoMai(false); setSpiegaBattito(false); setMisuraAperta(true); }} />
+          <Button variant="ghost" fullWidth onClick={() => setSpiegaBattito(false)}>Non adesso</Button>
+        </div>
+      ) : misuraAperta ? (
         <MisuraBattito durata={60} compatto
           onAnnulla={() => setMisuraAperta(false)}
           onFine={(esito) => {
@@ -204,6 +238,7 @@ export default function DailyCheckinModal({ userId, onComplete, onSkip, battitoI
           }} />
       ) : (
       <div className="space-y-2">
+        {spiegaCheckin && <SpiegazioneCheckin onCapito={() => { segnaSpiegato('checkin'); setSpiegaCheckin(false); }} />}
         {fotocameraOk && (
           <Card variant="raised" padding="none" className="px-4 py-3">
             <div className="flex items-center gap-3">
@@ -218,7 +253,7 @@ export default function DailyCheckinModal({ userId, onComplete, onSkip, battitoI
                   <p className="text-body-sm text-app">{battitoDebole ? 'Segnale troppo debole: riprova tenendo il dito più fermo.' : '1 minuto con il dito sulla fotocamera dietro, respiro normale.'}</p>
                 )}
               </div>
-              <Button variant="secondary" size="sm" onClick={() => setMisuraAperta(true)}>{battito || battitoDebole ? 'Rifai' : 'Misura'}</Button>
+              <Button variant="secondary" size="sm" onClick={apriMisura}>{battito || battitoDebole ? 'Rifai' : 'Misura'}</Button>
             </div>
             {battito && andamento && <p className="mt-1 text-body-sm text-muted">{andamento}</p>}
           </Card>

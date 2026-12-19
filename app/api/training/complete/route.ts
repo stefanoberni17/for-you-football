@@ -40,19 +40,27 @@ export async function POST(request: NextRequest) {
     if (!feedback && rpe !== null) feedback = feedbackDaRpe(rpe);
     // Giudizio per blocco: solo righe ben formate, max 8
     // Giudizio per blocco (facile/giusto/duro) OPPURE, per il rolling (28/9), zone + stato (ok/teso/fastidio)
-    type BloccoIn = { id?: unknown; nome?: unknown; giudizio?: unknown; zone?: unknown; stato?: unknown };
+    type BloccoIn = { id?: unknown; nome?: unknown; giudizio?: unknown; zone?: unknown; stato?: unknown; saltato?: unknown; fatti?: unknown; totali?: unknown };
+    // 19/12: esercizi fatti sul totale del blocco (lib/trainingSaltati); un blocco saltato per intero non ha giudizio
+    const conteggi = (b: BloccoIn) => {
+      const totali = Number(b.totali), fatti = Number(b.fatti);
+      if (!Number.isInteger(totali) || totali < 1 || totali > 60 || !Number.isInteger(fatti) || fatti < 0) return {};
+      return { fatti: Math.min(fatti, totali), totali };
+    };
     const blocchi = Array.isArray(body.blocchi)
       ? (body.blocchi as unknown[]).filter((b): b is BloccoIn => !!b && typeof b === 'object' && typeof (b as BloccoIn).id === 'string')
         .map((b) => {
           const id = String(b.id).slice(0, 80);
           const nome = typeof b.nome === 'string' ? b.nome.slice(0, 80) : id;
-          if ((GIUDIZI as readonly string[]).includes(String(b.giudizio))) return { id, nome, giudizio: b.giudizio as Giudizio };
+          const c = conteggi(b);
+          if (b.saltato === true || c.fatti === 0) return { id, nome, saltato: true as const, fatti: 0, totali: c.totali ?? 1 };
+          if ((GIUDIZI as readonly string[]).includes(String(b.giudizio))) return { id, nome, giudizio: b.giudizio as Giudizio, ...c };
           const zone = Array.isArray(b.zone) ? (b.zone as unknown[]).filter((z): z is string => typeof z === 'string' && (ZONE_FASCIA as readonly string[]).includes(z)).slice(0, ZONE_FASCIA.length) : [];
           const stato = (STATI_FASCIA as readonly string[]).includes(String(b.stato)) ? (b.stato as StatoFascia) : null;
-          if (!zone.length && !stato) return null;
-          return { id, nome, zone, stato: stato ?? 'teso' };
+          if (!zone.length && !stato) return c.totali ? { id, nome, ...c } : null;
+          return { id, nome, zone, stato: stato ?? 'teso', ...c };
         })
-        .filter((b): b is NonNullable<typeof b> => b !== null).slice(0, 8)
+        .filter((b): b is NonNullable<typeof b> => b !== null).slice(0, 12)
       : [];
 
     // Migration 032 (20/10): durata reale dal player (secondi, 1'-4h) e giorno programmato dal piano (week_start + giorno − 1)

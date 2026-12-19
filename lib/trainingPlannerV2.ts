@@ -319,7 +319,7 @@ function aggiornaKettlebell(ctx: ContextV2): void {
  * a tre scelte (nessuno = "giusto"), così contano lo stesso nella memoria dei blocchi.
  */
 async function completaFeedbackDaiPiani(feedback: PlannerContext['feedbackRecenti']): Promise<void> {
-  const senza = feedback.filter((f) => !f.feedback_blocchi?.length && f.plan_id && f.session_key);
+  const senza = feedback.filter((f) => !f.feedback_blocchi?.length && !f.saltati && f.plan_id && f.session_key);
   if (!senza.length) return;
   const ids = [...new Set(senza.map((f) => f.plan_id as string))];
   const { data } = await supabaseAdmin.from('training_plans').select('id, plan').in('id', ids);

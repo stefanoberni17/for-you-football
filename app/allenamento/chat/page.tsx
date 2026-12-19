@@ -15,6 +15,14 @@ const WELCOME: Msg = {
   content: 'Sono il tuo preparatore AI. Chiedimi degli esercizi, dell\'esecuzione o del tuo programma. Per cambiare il piano della settimana usa "Rifai la settimana" in Palestra › Corpo.',
 };
 
+// 19/12: la chat si apriva vuota, senza un'idea di cosa chiedere
+const SUGGERIMENTI = [
+  'Perché questa settimana ho questi esercizi?',
+  'Come faccio bene il primo esercizio di oggi?',
+  'Ho poco tempo oggi: cosa tengo della seduta?',
+  'Domani gioco: cosa evito oggi?',
+];
+
 export default function TrainingChatPage() {
   const router = useRouter();
   const [messages, setMessages] = useState<Msg[]>([WELCOME]);
@@ -53,8 +61,8 @@ export default function TrainingChatPage() {
     if (el) el.scrollTop = el.scrollHeight;
   }, [messages]);
 
-  const send = useCallback(async () => {
-    const text = input.trim();
+  const send = useCallback(async (testo?: string) => {
+    const text = (testo ?? input).trim();
     if (!text || sending) return;
     const next: Msg[] = [...messages, { role: 'user', content: text }];
     setMessages(next);
@@ -70,7 +78,7 @@ export default function TrainingChatPage() {
         if (d.reason === 'limite_mese') setRimasti(0);
         const testo = d.reason === 'limite_mese' || d.reason === 'non_incluso' ? d.error
           : res.status === 409 ? 'Sei in pausa: il preparatore riprende quando riprendi.'
-          : 'Abbiamo parlato tanto in quest\'ultima ora — riprendiamo tra poco ⚽';
+          : 'Abbiamo parlato tanto in quest\'ultima ora: riprendiamo tra poco.';
         setMessages([...next, { role: 'assistant', content: testo }]);
       } else if (res.ok) {
         const data = await res.json();
@@ -80,7 +88,7 @@ export default function TrainingChatPage() {
         setMessages([...next, { role: 'assistant', content: 'Ops, qualcosa è andato storto. Riprova.' }]);
       }
     } catch {
-      setMessages([...next, { role: 'assistant', content: 'Connessione assente — riprova.' }]);
+      setMessages([...next, { role: 'assistant', content: 'Connessione assente: riprova.' }]);
     } finally { setSending(false); }
   }, [input, messages, sending]);
 
@@ -108,6 +116,14 @@ export default function TrainingChatPage() {
                 }`}>{m.content}</div>
               </div>
             ))}
+            {messages.length === 1 && !sending && (
+              <div className="flex flex-wrap gap-2 pt-1" aria-label="Esempi di domande">
+                {SUGGERIMENTI.map((q) => (
+                  <button key={q} type="button" onClick={() => send(q)} disabled={rimasti === 0}
+                    className="tap rounded-full border border-divider bg-surface-2 px-3 py-2 text-left text-body-sm text-app">{q}</button>
+                ))}
+              </div>
+            )}
             {sending && (
               <div className="flex justify-start"><div className="bg-surface border border-divider rounded-2xl px-4 py-2.5 text-body text-muted">…</div></div>
             )}
@@ -120,7 +136,7 @@ export default function TrainingChatPage() {
                 onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }}
                 placeholder="Chiedi al preparatore…" aria-label="Messaggio al preparatore"
                 className="flex-1" />
-              <Button onClick={send} disabled={sending || !input.trim() || rimasti === 0} aria-label="Invia" className="w-12 px-0 shrink-0">
+              <Button onClick={() => send()} disabled={sending || !input.trim() || rimasti === 0} aria-label="Invia" className="w-12 px-0 shrink-0">
                 <Send size={18} />
               </Button>
             </div>

@@ -146,7 +146,7 @@ export function candidatiCampo(results: readonly RisultatoConData[], qualitaAlTe
 export const PARTENZA_TEST_PER_SEDUTA = 2; // Ste, 11/11: «anche 2 serie test per seduta»
 const PARTENZA_FORZA = new Set(['test-push', 'test-pull', 'test-core', 'test-squat', 'test-affondi', 'test-bridge']);
 const PARTENZA_CAMPO = new Set(['t2-broad-jump', 't2-50m', 't2-1km', 't2-navetta-30']);
-export function candidatiPartenza(results: readonly RisultatoConData[], ids: readonly string[], opt: { campo: boolean }): { forza: SerieTest[]; campo: SerieTest[] } {
+export function candidatiPartenza(results: readonly RisultatoConData[], ids: readonly string[], opt: { campo: boolean; fase?: string | null }): { forza: SerieTest[]; campo: SerieTest[] } {
   const fatti = new Set(results.map((r) => r.test_id));
   const forza: SerieTest[] = [];
   const campo: SerieTest[] = [];
@@ -157,13 +157,30 @@ export function candidatiPartenza(results: readonly RisultatoConData[], ids: rea
       if (!t) return;
       forza.push({ tipo: 'test', id, esercizio_id: t.esercizioId ?? id, nome: t.nome, unita: t.unita as SerieTest['unita'], gruppo: 'forza', prep: null, priorita: i, area: t.area as AreaForza,
         perche: 'il test per partire: il massimo che riesci, pulito' });
-    } else if (PARTENZA_CAMPO.has(id) && opt.campo) {
+    } else if (PARTENZA_CAMPO.has(id) && opt.campo && !(opt.fase === 'in_season' && TEST_LONTANO_IDS.has(id))) {
+      // In season velocità e resistenza non entrano da sole (19/12, la regola del ri-test): restano nella pagina dei test, con i guardrail
       const t = testV2ById(id);
       if (!t) return;
       campo.push({ tipo: 'test', id, esercizio_id: id, nome: t.nome, unita: t.unita as SerieTest['unita'], gruppo: 'campo', prep: null, priorita: i });
     }
   });
   return { forza, campo };
+}
+
+/**
+ * Il giorno va bene per un test da campo? (19/12) Oltre a ±1 dalla partita, che non prende nessun test: lo sprint lungo
+ * (50 m, T-sprint) mai a 2 giorni dalla partita né nei 3 giorni dopo (le regole della velocità pura), la resistenza
+ * (1 e 3 km, navetta) mai a 2 giorni dalla partita (al massimo 3 prima) né il giorno dopo.
+ */
+export function giornoOkPerTestCampo(id: string, giorno: number, matchDays: readonly number[]): boolean {
+  const md = [...matchDays];
+  if (!md.length) return true;
+  const prima = giorniAllaPartita(giorno, md);
+  const dopo = giorniDallaPartita(giorno, md);
+  const g = gruppoLontano(id);
+  if (g === 'velocita') return !(prima != null && prima <= 2) && !(dopo != null && dopo <= 3);
+  if (g === 'resistenza' || g === 'res_velocita') return !(prima != null && prima <= 2) && !(dopo != null && dopo <= 1);
+  return true;
 }
 
 const isAperturaItem = (it: PlanItem) => (!!it.blocco_id && APERTURA_IDS.has(it.blocco_id)) || /^risc-/.test(it.esercizio_id) || it.blocco_id === 'risc-velocita';
@@ -239,7 +256,7 @@ export function inserisciSerieTest(plan: WeekPlan, opt: {
   }
   // Campo (solo off season): nelle fisiche rimaste
   for (const t of opt.candidati.campo) {
-    const s = sedute.find((x) => libera(x) && isFisicaSession(x));
+    const s = sedute.find((x) => libera(x) && isFisicaSession(x) && giornoOkPerTestCampo(t.id, x.giorno, md));
     if (!s) { inAttesa.push(t); continue; }
     metti(s, t, null);
   }

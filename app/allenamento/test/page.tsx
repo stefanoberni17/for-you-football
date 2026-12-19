@@ -57,15 +57,15 @@ function RisultatoInput({ value, onChange, unita, ariaLabel, decimal = false, pl
 }
 
 /** Blocco della batteria: numero, titolo, fatti/totali, richiudibile (aperto solo quello del prossimo test). */
-function BloccoTest({ n, titolo, sottotitolo, fatti, totali, open, onToggle, children }: {
-  n: number; titolo: string; sottotitolo?: string; fatti: number; totali: number; open: boolean; onToggle: () => void; children: React.ReactNode;
+function BloccoTest({ n, numero, titolo, sottotitolo, fatti, totali, open, onToggle, children }: {
+  n: number; numero?: number; titolo: string; sottotitolo?: string; fatti: number; totali: number; open: boolean; onToggle: () => void; children: React.ReactNode;
 }) {
   const completo = totali > 0 && fatti >= totali;
   return (
     <section id={`blocco-${n}`} className={`rounded-[20px] mb-3 scroll-mt-4 ${completo ? 'bg-forest-500/10' : 'bg-surface'}`}>
       <button type="button" onClick={onToggle} className="w-full min-h-[56px] flex items-center gap-3 p-4 text-left" aria-expanded={open}>
         <div className={`w-9 h-9 rounded-btn flex items-center justify-center text-body-sm font-bold shrink-0 ${completo ? 'bg-forest-500 text-white' : 'bg-app text-forest-300'}`}>
-          {completo ? <Check size={16} /> : n}
+          {completo ? <Check size={16} /> : numero ?? n}
         </div>
         <div className="flex-1 min-w-0">
           <p className="text-body font-bold text-app">{titolo}</p>
@@ -297,6 +297,8 @@ export default function BatteriaTest() {
   const nAmrap = nBase + v2Cats.length + 1;
   const totaleFatti = fatti + testsV2.filter((t) => t.done).length;
   const totaleTest = tests.length + testsV2.length;
+  // 19/12: senza la scala skill (blocco 2) i numeri non saltano da 1 a 3
+  const num = (n: number) => (ladders.length > 0 || n < 3 ? n : n - 1);
 
   // Il prossimo test = il primo non fatto tra quelli dei suoi obiettivi, poi nell'ordine della batteria (v1 → v2 → AMRAP)
   const tuttiCandidati: { id: string; nome: string; blocco: number; categoria: string; kind: 'v1' | 'v2' | 'amrap'; done: boolean }[] = [
@@ -375,66 +377,19 @@ export default function BatteriaTest() {
     );
   };
 
-  return (
-    <main className="min-h-screen bg-app pb-tabbar-lg">
-      <PalestraTestata parte="corpo" scheda="test" corpoBloccato={false} />
-      <div className="max-w-md mx-auto px-5 mt-4">
-
-        {/* Il prossimo test: l'azione di adesso, sopra la piega */}
-        {prossimo ? (
-          <CardPlay funzione="test" onClick={vaiAlProssimo} label={`Fai il test: ${prossimo.nome}`} className="mb-2"
-            sopra={`Il prossimo test · ${totaleFatti}/${totaleTest} fatti`} titolo={prossimo.nome} />
-        ) : (
-          <Card variant="accent" className="mb-3">
-            <p className="text-body font-semibold text-forest-300 flex items-center gap-2"><Check size={18} aria-hidden /> Batteria completa. Puoi rifare un test quando vuoi.</p>
-          </Card>
-        )}
-        <p className="mb-5 px-1 text-body-sm text-muted">Uno alla volta, anche in giorni diversi.</p>
-
-        {/* I tuoi livelli (17/12): quanti test a ogni livello e i record delle ultime 4 settimane */}
-        {(() => {
-          const conLivello = Object.values(progressi).filter((p) => p.livello);
-          if (conLivello.length === 0) return null;
-          const record = recordRecenti(progressi, new Date()).length;
-          return (
-            <Card padding="sm" className="mb-5">
-              <p className="text-body font-bold text-app mb-2">I tuoi livelli</p>
-              <div className="grid grid-cols-4 gap-2 text-center">
-                {LIVELLI.map((l) => {
-                  const n = conLivello.filter((p) => p.livello === l).length;
-                  return (
-                    <div key={l} className={`rounded-btn py-2 ${n > 0 ? 'bg-forest-500/15' : 'bg-surface-2'}`}>
-                      <p className={`text-title-3 font-bold tabular-nums ${n > 0 ? 'text-forest-300' : 'text-faint'}`}>{n}</p>
-                      <p className="text-caption text-muted">{LIVELLO_NOME[l]}</p>
-                    </div>
-                  );
-                })}
-              </div>
-              <p className="mt-2 text-body-sm text-muted flex items-center gap-1.5">
-                <Trophy size={14} className={record > 0 ? 'text-forest-400' : 'text-faint'} aria-hidden />
-                {record > 0 ? `${record === 1 ? 'Un record' : `${record} record`} nelle ultime 4 settimane` : 'Rifai un test per battere il tuo record'}
-              </p>
-            </Card>
-          );
-        })()}
-
-        {/* I test dal video (14/12): drop jump, pogo, una gamba, equilibrio, caviglia */}
-        <Link href="/allenamento/test/video" className="mb-6 flex min-h-[56px] items-center gap-3 rounded-[20px] bg-surface px-4 py-3">
-          <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-2 text-forest-400"><Video size={22} /></span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-body font-semibold text-app">Test dal video</span>
-            <span className="block text-caption text-muted">Salti, equilibrio e caviglia misurati dal telefono</span>
-          </span>
-          <ChevronRight size={18} className="text-muted shrink-0" aria-hidden />
-        </Link>
-
+  // 19/12: con i test per partire da fare, questa sezione va in cima (prima di livelli e video)
+  const sezioneObiettivi = (
+    <>
         {/* I test per i suoi obiettivi (11/11): i primi da fare; gli altri restano tutti sotto */}
         {perObiettivi.length > 0 && (
           <section className="mb-6">
             <div className="flex items-baseline justify-between gap-3 mb-2 px-1">
               <h2 className="text-title-3 font-bold text-app">Per i tuoi obiettivi</h2>
-              <span className="text-body-sm text-muted shrink-0">{obiettiviDaFare.length === 0 ? 'fatti' : minutiObiettivi}</span>
+              <span className="text-body-sm text-muted shrink-0 tabular-nums">{perObiettivi.length - obiettiviDaFare.length} di {perObiettivi.length}</span>
             </div>
+            {savedMsg && (
+              <p role="status" className="mb-3 px-1 text-body-sm font-semibold text-forest-300 flex items-center gap-2"><Check size={16} className="shrink-0" aria-hidden /> {savedMsg}</p>
+            )}
             {obiettiviDaFare.length > 0 && (() => {
               // «Li so già»: solo i test con un numero (i questionari e i massimali dalla lista sotto)
               const daScrivere = obiettiviDaFare.flatMap((c) => {
@@ -446,7 +401,7 @@ export default function BatteriaTest() {
               });
               return (
                 <div className="mb-3">
-                  <p className="px-1 mb-2 text-body-sm text-muted">Come vuoi farli?</p>
+                  <p className="px-1 mb-2 text-body-sm text-muted">Come vuoi farli? Quelli che mancano: {minutiObiettivi}.</p>
                   <div className="grid grid-cols-3 gap-2">
                     <Chip selected={strada === 'so'} onClick={() => setStrada(strada === 'so' ? null : 'so')} className="w-full">Li so già</Chip>
                     <Chip selected={false} onClick={() => { setStrada(null); vaiAlTest(obiettiviDaFare[0]); }} className="w-full">Li faccio adesso</Chip>
@@ -490,6 +445,66 @@ export default function BatteriaTest() {
             <p className="mt-2 px-1 text-body-sm text-muted">Scelti dagli obiettivi del tuo setup. Gli altri test servono a rendere il piano più preciso: falli quando vuoi.</p>
           </section>
         )}
+    </>
+  );
+
+  return (
+    <main className="min-h-screen bg-app pb-tabbar-lg">
+      <PalestraTestata parte="corpo" scheda="test" corpoBloccato={false} />
+      <div className="max-w-md mx-auto px-5 mt-4">
+
+        {/* Il prossimo test: l'azione di adesso, sopra la piega */}
+        {/* 19/12: con i test per partire ancora da fare, la prima cosa è «Come vuoi farli?» (sotto), non un test da fare subito */}
+        {obiettiviDaFare.length > 0 ? null : prossimo ? (
+          <CardPlay funzione="test" onClick={vaiAlProssimo} label={`Fai il test: ${prossimo.nome}`} className="mb-2"
+            sopra={`Il prossimo test · ${totaleFatti} fatti`} titolo={prossimo.nome} />
+        ) : (
+          <Card variant="accent" className="mb-3">
+            <p className="text-body font-semibold text-forest-300 flex items-center gap-2"><Check size={18} aria-hidden /> Batteria completa. Puoi rifare un test quando vuoi.</p>
+          </Card>
+        )}
+        {obiettiviDaFare.length === 0 && <p className="mb-5 px-1 text-body-sm text-muted">Uno alla volta, anche in giorni diversi.</p>}
+
+        {obiettiviDaFare.length > 0 && sezioneObiettivi}
+
+        {/* I tuoi livelli (17/12): quanti test a ogni livello e i record delle ultime 4 settimane */}
+        {(() => {
+          const conLivello = Object.values(progressi).filter((p) => p.livello);
+          if (conLivello.length === 0) return null;
+          const record = recordRecenti(progressi, new Date()).length;
+          return (
+            <Card padding="sm" className="mb-5">
+              <p className="text-body font-bold text-app mb-2">I tuoi livelli</p>
+              <div className="grid grid-cols-4 gap-2 text-center">
+                {LIVELLI.map((l) => {
+                  const n = conLivello.filter((p) => p.livello === l).length;
+                  return (
+                    <div key={l} className={`rounded-btn py-2 ${n > 0 ? 'bg-forest-500/15' : 'bg-surface-2'}`}>
+                      <p className={`text-title-3 font-bold tabular-nums ${n > 0 ? 'text-forest-300' : 'text-faint'}`}>{n}</p>
+                      <p className="text-caption text-muted">{LIVELLO_NOME[l]}</p>
+                    </div>
+                  );
+                })}
+              </div>
+              <p className="mt-2 text-body-sm text-muted flex items-center gap-1.5">
+                <Trophy size={14} className={record > 0 ? 'text-forest-400' : 'text-faint'} aria-hidden />
+                {record > 0 ? `${record === 1 ? 'Un record' : `${record} record`} nelle ultime 4 settimane` : 'Rifai un test per battere il tuo record'}
+              </p>
+            </Card>
+          );
+        })()}
+
+        {/* I test dal video (14/12): drop jump, pogo, una gamba, equilibrio, caviglia */}
+        <Link href="/allenamento/test/video" className="mb-6 flex min-h-[56px] items-center gap-3 rounded-[20px] bg-surface px-4 py-3">
+          <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-2 text-forest-400"><Video size={22} /></span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-body font-semibold text-app">Test dal video</span>
+            <span className="block text-caption text-muted">Salti, equilibrio e caviglia misurati dal telefono</span>
+          </span>
+          <ChevronRight size={18} className="text-muted shrink-0" aria-hidden />
+        </Link>
+
+        {obiettiviDaFare.length === 0 && sezioneObiettivi}
         <h2 className="mb-2 px-1 text-title-3 font-bold text-app">Tutti i test</h2>
 
         {/* Ri-test integrato (26/10): le serie test della settimana stanno dentro le sedute */}
@@ -504,7 +519,7 @@ export default function BatteriaTest() {
             {ritest.inAttesa.length > 0 && <p className="text-caption text-muted mt-1">In attesa di una seduta libera: {ritest.inAttesa.map((t) => t.nome).join(', ')}.</p>}
           </Card>
         )}
-        {savedMsg && (
+        {savedMsg && perObiettivi.length === 0 && (
           <Card variant="accent" padding="sm" className="mb-4">
             <p className="text-body-sm font-semibold text-forest-300 flex items-center gap-2"><Check size={16} className="shrink-0" aria-hidden /> {savedMsg}</p>
           </Card>
@@ -513,7 +528,7 @@ export default function BatteriaTest() {
           <Card variant="accent" padding="sm" className="mb-4">
             <div className="flex items-center justify-between gap-2 flex-wrap">
               <p className="text-body-sm font-bold text-forest-300 flex items-center gap-2"><TrendingUp size={16} className="shrink-0" aria-hidden /> {progressoMsg}</p>
-              <Button variant="ghost" size="sm" href="/allenamento" className="-mr-2">Vedi la Card</Button>
+              <Button variant="ghost" size="sm" href="/carta?vista=corpo" className="-mr-2">Vedi la tua Carta</Button>
             </div>
           </Card>
         )}
@@ -577,10 +592,10 @@ export default function BatteriaTest() {
             </div>
           </BloccoTest>
         )}
-        <BloccoTest n={3} titolo="Tecnica con la palla" sottotitolo="Palleggi e passaggi al muro" fatti={tecnicaV1.filter((t) => t.done).length} totali={tecnicaV1.length} open={isOpen(3)} onToggle={() => toggleBlocco(3)}>
+        <BloccoTest n={3} numero={num(3)} titolo="Tecnica con la palla" sottotitolo="Palleggi e passaggi al muro" fatti={tecnicaV1.filter((t) => t.done).length} totali={tecnicaV1.length} open={isOpen(3)} onToggle={() => toggleBlocco(3)}>
           <div className="divide-y divide-divider">{tecnicaV1.map(cardV1)}</div>
         </BloccoTest>
-        <BloccoTest n={4} titolo="Fascia e piede" sottotitolo="Equilibrio, dove senti la fatica, dolori: serve per la prevenzione" fatti={fasciaV1.filter((t) => t.done).length} totali={fasciaV1.length} open={isOpen(4)} onToggle={() => toggleBlocco(4)}>
+        <BloccoTest n={4} numero={num(4)} titolo="Fascia e piede" sottotitolo="Equilibrio, dove senti la fatica, dolori: serve per la prevenzione" fatti={fasciaV1.filter((t) => t.done).length} totali={fasciaV1.length} open={isOpen(4)} onToggle={() => toggleBlocco(4)}>
           <div className="divide-y divide-divider">{fasciaV1.map(cardV1)}</div>
         </BloccoTest>
         {altriV1.length > 0 && <Card padding="sm" className="mb-3"><div className="divide-y divide-divider">{altriV1.map(cardV1)}</div></Card>}
@@ -597,7 +612,7 @@ export default function BatteriaTest() {
               const grp = testsV2.filter((t) => t.categoria === cat);
               const n = nBase + ci + 1;
               return (
-                <BloccoTest key={cat} n={n} titolo={grp[0].categoriaLabel}
+                <BloccoTest key={cat} n={n} numero={num(n)} titolo={grp[0].categoriaLabel}
                   sottotitolo={cat === 'palestra' ? 'Peso e ripetizioni di una serie pulita (5-10): l\'app stima il massimale' : undefined}
                   fatti={grp.filter((t) => t.done).length} totali={grp.length} open={isOpen(n)} onToggle={() => toggleBlocco(n)}>
                   <div className="divide-y divide-divider">
@@ -654,7 +669,7 @@ export default function BatteriaTest() {
         )}
 
         {/* AMRAP — ultimo blocco (usa gli esercizi della scala) */}
-        <BloccoTest n={nAmrap} titolo="AMRAP 20 minuti" sottotitolo="Il test finale: quanti giri del circuito in 20 minuti" fatti={amrapDone ? 1 : 0} totali={1} open={isOpen(nAmrap)} onToggle={() => toggleBlocco(nAmrap)}>
+        <BloccoTest n={nAmrap} numero={num(nAmrap)} titolo="AMRAP 20 minuti" sottotitolo="Il test finale: quanti giri del circuito in 20 minuti" fatti={amrapDone ? 1 : 0} totali={1} open={isOpen(nAmrap)} onToggle={() => toggleBlocco(nAmrap)}>
           <div>
             {amrapTest && <TestIstruzioni t={amrapTest} />}
             {amrapCircuit.length > 0 ? (
@@ -686,7 +701,7 @@ export default function BatteriaTest() {
         </BloccoTest>
 
         {fatti > 0 && (
-          <Button variant="secondary" size="lg" fullWidth onClick={chiudiBatteria} className="mt-2">Ho finito: vai alla Card</Button>
+          <Button variant="secondary" size="lg" fullWidth onClick={chiudiBatteria} className="mt-2">Ho finito: torna all&apos;allenamento</Button>
         )}
         <p className="text-caption text-muted text-center mt-3 leading-relaxed">
           Fermati subito se senti dolore.

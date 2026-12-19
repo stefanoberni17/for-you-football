@@ -49,7 +49,9 @@ export default function SetupCampo({ state, ricarica, conFascia = false }: {
     focus: conFascia && !state.setup.focus.some((f) => f === 'fascia' || f === FOCUS_TUTTO) ? toggleFocus(state.setup.focus, 'fascia') : state.setup.focus,
   }));
   const [squadraDraft, setSquadraDraft] = useState<SquadraSettimana>({ ...(state.squadra || {}) });
-  const [partitaDraft, setPartitaDraft] = useState<number | null>(state.partitaAbituale ?? null); // giorno abituale della partita (28/9)
+  // Giorno abituale della partita (28/9). 19/12: se non c'è ancora, si parte dalla partita di questa settimana (calendario)
+  const partitaIniziale = () => state.partitaAbituale ?? (state.calendario?.matchDays?.length === 1 ? state.calendario.matchDays[0] : null);
+  const [partitaDraft, setPartitaDraft] = useState<number | null>(partitaIniziale);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [errore, setErrore] = useState<string | null>(null);
@@ -62,7 +64,7 @@ export default function SetupCampo({ state, ricarica, conFascia = false }: {
     setVisto(state);
     setSetupDraft({ ...state.setup });
     setSquadraDraft({ ...(state.squadra || {}) });
-    setPartitaDraft(state.partitaAbituale ?? null);
+    setPartitaDraft(partitaIniziale());
   }
 
   const setupDirty = !!state && !!setupDraft && JSON.stringify(setupDraft) !== JSON.stringify(state.setup);
@@ -113,7 +115,7 @@ export default function SetupCampo({ state, ricarica, conFascia = false }: {
       if (ok) {
         await ricarica();
         setSaved(true);
-        setTimeout(() => setSaved(false), 2500);
+        setTimeout(() => setSaved(false), 4000);
       }
     } finally { setSaving(false); }
   };
@@ -398,12 +400,13 @@ export default function SetupCampo({ state, ricarica, conFascia = false }: {
         </div>
 
         {/* Salva sticky sopra la tab bar: attivo solo se qualcosa è cambiato */}
-        <div className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-10 -mx-5 px-5 mt-5 pt-3 pb-2 bg-app-bg/90 backdrop-blur">
+        <div className="sticky bottom-[calc(4rem+1px+env(safe-area-inset-bottom))] z-10 -mx-5 px-5 mt-5 pt-3 pb-2 bg-app-bg/90 backdrop-blur">
           {errore && <p className="text-body-sm text-warning mb-2">{errore}</p>}
-          {!pesoOk && <p className="text-body-sm text-warning mb-2">Manca il tuo peso (in «Il tuo corpo»): senza non posso salvare.</p>}
+          {!pesoOk && dirty && <p className="text-body-sm text-warning mb-2">Scrivi il tuo peso (in «Il tuo corpo») per salvare.</p>}
           <Button size="lg" fullWidth onClick={salva} loading={saving} disabled={!dirty || disabilitato || !pesoOk}>
             {saved ? 'Salvato' : 'Salva'}
           </Button>
+          {saved && <p role="status" className="mt-2 text-body-sm text-forest-300 text-center">Setup salvato: la prossima settimana parte da qui.</p>}
         </div>
     </div>
   );

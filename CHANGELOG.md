@@ -2,6 +2,36 @@
 
 Storico datato delle modifiche, spostato qui da `CLAUDE.md` il 25/9/2026 (review esterna: "changelog e architettura mescolati"). `CLAUDE.md` descrive com'è fatta l'app; qui c'è come ci si è arrivati. Le voci nuove vanno in cima, con la data e il numero di PR.
 
+## 2026-12-19 — Il giro di prova del Corpo da ragazzo nuovo, e il check-in con i voti di ieri
+
+Ste: «Fai un ultimo giro di prova critico dell'app lato allenamento», poi «metti a posto tutto quello che hai detto». Giro fatto come un ragazzo nuovo, in season, partita la domenica, da sabato a lunedì, su una copia locale con dati finti. Test in `tests/giroProva1912.test.ts`.
+
+Nomi degli esercizi tutti in inglese (Ste: «Unifica nomi esercizi in inglese»): il catalogo v1 (scale di spinta, tirata, core, lombari, gambe, laterali, skip, fascia, palleggi, muro, conduzione) e i nomi dei test che nominano un esercizio (Max Push-Ups, Isometric Wall Sit, Broad Jump, i massimali in palestra con i nomi del catalogo v2). Il lato e il piede restano in italiano, come nel resto dell'app («(destro)», «(piede forte)»); le domande della fascia e i test di corsa restano com'erano. Gli id non cambiano. `scripts/build-blocks.py` riconosce ancora i nomi italiani di prima (`V1_NOMI_PRIMA`): rigenerati, i blocchi escono identici. Le regole che leggono parole del nome (dolore per zona, squilibri, cosa portare) danno lo stesso risultato su tutti gli esercizi v1 (in `CORE_GAMBE_RE` di `lib/doloreFasi.ts` anche `leg raised` e `abduction`).
+
+Nella Palestra della Mente «Allenamento» diventa «Esercizi» (Ste: «Perfetto esercizi»): la scheda, il riquadro, la freccia indietro, il nome sulla card («Esercizi Mente»). «Allenamento» resta solo nel Corpo, dove sono le sedute.
+
+Prima della prova coi ragazzi:
+- I test per partire da campo: in season velocità e resistenza non entrano più da sole nelle sedute (restano nella pagina Test con i guardrail), e un test da campo non va nei giorni vietati dalla partita (sprint lungo mai a −2 né nei 3 giorni dopo, resistenza mai a −2 né il giorno dopo; `giornoOkPerTestCampo` in `lib/trainingRitest.ts`). Prima: i 50 m il venerdì con la partita la domenica.
+- Gli esercizi saltati contano (`lib/trainingSaltati.ts`): il player segna gli esercizi saltati senza serie, la fine seduta manda per blocco fatti/totali in `feedback_blocchi` (niente colonne nuove). Un blocco saltato non chiede il giudizio; un blocco fatto per meno della metà non fa avanzare né scendere il codice (`pulisciSaltati` in `loadFeedbackRecenti`); nel carico, senza una durata vera credibile, la durata del piano si scala sulla parte fatta (`durataSedutaMin`). La fine seduta dice «Hai saltato N esercizi su M».
+- Player: in recupero la scheda dell'esercizio si stringe («Rivedi l'esercizio»), il timer sta su una riga, «Com'è venuto?» subito sotto il voto: voto, ripetizioni e esecuzione stanno sopra la barra. Negli esercizi a tempo il bottone grande è «Parti col timer», «fatto senza timer» sotto. «Salta esercizio» non è più rosso, icone giuste su «Vai al prossimo» e «Salta il recupero».
+- Il check-in del mattino anche a chi usa solo il Corpo: dal giorno dopo la prima seduta (prima serviva un giorno del percorso Mente).
+- Il lunedì la Home prepara la settimana del Corpo come l'hub (`pianoStale` in `/api/training/oggi`); la vista della settimana dice «Sto preparando le sedute del Corpo» invece di «Niente in programma».
+- «Sposta a domani» mai sul giorno della partita, una seduta fisica mai il giorno prima (`puoPosticipare` con le partite, anche nel PATCH).
+- Il dolore: niente 5/10 già messo, si tocca un numero; la descrizione è facoltativa; dopo «Segnala» il foglio si chiude e la conferma sta nella pagina.
+
+Primo giorno:
+- Setup: l'avviso del peso solo quando si salva, la barra «Salva» attaccata alla tab bar (anche in Account e nella seduta), la partita abituale parte da quella della settimana, «Setup salvato» dopo il salvataggio; nella card del setup niente titolo doppio.
+- La card dei test: «I test per partire», prove e domande separate, in elenco, nomi senza trattino lungo; le tre strade dette. Pagina Test: con i test per partire da fare la sezione è in cima, il contatore è «3 di 11» (non «3/48»), i blocchi non saltano da 1 a 3, «Li so già» conferma lì, «Ho finito: torna all'allenamento», «Vedi la tua Carta», la freccia torna all'Allenamento.
+- «Prepara la settimana» parte dal setup senza rifare le domande; «Questa settimana è diversa» apre la maschera.
+- Il foglio della settimana dal venerdì chiede solo dei giorni che restano («Fino a domenica»).
+- «Prima di iniziare»: «una cosa» quando manca un solo consenso, niente «Hai meno di 18 anni?» con l'età minima a 18.
+
+Dettagli: «Seduta di oggi: fatta» al posto di «Oggi riposo»; «Ho sistemato» non conta le righe dei test; «Piano costruito con le regole del preparatore» quando non l'ha scritto l'AI; riquadro dei test nella settimana neutro e corto; «Leggi tutto» solo sui messaggi lunghi; legenda «blu» nel grafico squadra e partita; «Hai meno tempo oggi?» solo sulla seduta di oggi; «Pre partita» come tipo della seduta pre partita; «Ti serve: un pallone, una porta…» nella pagina della seduta (`lib/sedutaAttrezzi.ts`); «Arriva presente» in una riga; dopo il resoconto «Ricevuto.» con cosa cambia (`fraseDopoResoconto`); esempi di domande nella chat del preparatore; nella Home il riquadro piccolo rimasto solo prende la riga intera; «Wall Tibialis Raise» al posto di «Tibialis Raise (Test Version)»; «tiro» minuscolo nel nome del blocco pre partita; via trattini lunghi ed emoji dai testi visti.
+
+Il check-in (Ste, 19/12): parte dai voti dell'ultimo check-in («Partiamo dai voti di ieri: cambia solo quello che è diverso», `basePrecompilata` in `lib/checkinRighe.ts`); la prima volta «Perché il check-in» (statistiche nel tempo, Coach, sedute del Corpo); la prima misura del battito, nel check-in e fuori, comincia da «Come si usa il battito» (andamento contro il tuo solito, card Recupero e Coach, al mattino alla stessa ora, non è uno strumento medico, le immagini restano sul telefono) (`components/SpiegazioniPrimaVolta.tsx`).
+
+Non cambiati, da decidere con Ste: i nomi degli esercizi metà italiano (le scale) e metà inglese (il catalogo), «Allenamento» sia sotto Mente sia sotto Corpo in Palestra.
+
 ## 2026-12-17 — Livelli, record e miglioramenti sui test (Ste, 17/12)
 
 Ste: «dovremmo dare anche un minimo di classificazione/livello gamification sui test, come fatto con il rombo delle qualità e i miglioramenti».

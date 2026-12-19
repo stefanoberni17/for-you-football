@@ -5,7 +5,7 @@ import { hasTrainingAccess, puoScrivereCampo } from '@/lib/trainingAccess';
 import { loadSquadraCompleta, todayRome } from '@/lib/trainingPlanner';
 import { SQUADRA_QUALITA, type SquadraQualitaId } from '@/lib/trainingSquadra';
 import { ZONE_FASCIA } from '@/lib/trainingFascia';
-import { previstoPer, resocontoAncoraAperto, STANCHEZZE, TESTE, valutaResoconto, RESOCONTO_FINESTRA_GIORNI, type Resoconto, type VotiResoconto } from '@/lib/trainingResoconto';
+import { previstoPer, resocontoAncoraAperto, STANCHEZZE, TESTE, valutaResoconto, fraseDopoResoconto, RESOCONTO_FINESTRA_GIORNI, type Resoconto, type VotiResoconto } from '@/lib/trainingResoconto';
 import { logEvent } from '@/lib/events';
 import { loadResoconti } from '@/lib/trainingResocontoServer';
 
@@ -82,7 +82,7 @@ export async function POST(request: NextRequest) {
     }
     const v = valutaResoconto({ ...riga, qualita: qualita ?? undefined } as Resoconto, rpe_previsto);
     logEvent(userId, 'training_resoconto_salvato', { tipo, livello: v.livello, delta: v.delta, pocoGiocato: v.pocoGiocato, faticaAlta: v.faticaAlta });
-    return NextResponse.json({ success: true, valutazione: v });
+    return NextResponse.json({ success: true, valutazione: v, frase: fraseDopoResoconto({ ...riga, qualita: qualita ?? undefined } as Resoconto, squadra) });
   } catch (err) {
     console.error('training/resoconto POST error:', err);
     return NextResponse.json({ error: 'internal' }, { status: 500 });

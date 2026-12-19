@@ -103,10 +103,11 @@ export async function POST(request: NextRequest) {
 
     // Segnalazione strutturata
     const intensita = Number(body?.intensita);
-    const descrizione = typeof body?.descrizione === 'string' ? body.descrizione.trim().slice(0, 300) : '';
+    // 19/12: la descrizione è facoltativa (zona e intensità bastano)
+    const descrizione = (typeof body?.descrizione === 'string' ? body.descrizione.trim().slice(0, 300) : '') || 'senza descrizione';
     const durante = body?.duranteAllenamento === true;
     const zona = isZonaDolore(body?.zona) ? body.zona : null;
-    if (!Number.isInteger(intensita) || intensita < 1 || intensita > 10 || !descrizione) {
+    if (!Number.isInteger(intensita) || intensita < 1 || intensita > 10) {
       return NextResponse.json({ error: 'Segnalazione non valida' }, { status: 400 });
     }
 
