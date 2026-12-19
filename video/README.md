@@ -35,6 +35,8 @@ Decisioni di Ste del 23/11/2026, valgono per tutti i prossimi:
 - **Durata:** corti, circa 20-25", solo le ripetizioni buone (via inizio, cambi di posizione, fine).
 - **Titoli normali**, descrittivi, senza frasi a effetto ("il trucco", "quasi nessuno lo fa"): esercizio + per chi + serie con numero, es. "Kettlebell swing per calciatori | Forza da calciatore #1". Serie: "Forza da calciatore" (kettlebell e forza), "Tecnica con la pallina" (palleggi e passaggi con la pallina da tennis).
 - **Descrizione:** cosa allena, come si fa, errori da evitare, poi la riga "Ogni settimana un esercizio nuovo per giocare meglio: iscriviti per non perderli.", poi "For You Football: il mental training per calciatori.", hashtag e tag. Mai "iscriviti" nel titolo.
+- **Testi della voce** (Ste, 19/12/2026): descrivono solo come si esegue l'esercizio e cosa lavora (muscoli, qualità). Niente frasi finali sul calcio tipo "più forza nei contrasti". Negli esercizi dinamici con il kettlebell mai "busto fermo" o "tronco fermo": il movimento è naturale e fluido, quello che conta è il controllo. Nel Kneeling Snatch in alto il braccio resta leggermente piegato, non disteso.
+- **Taglio:** si parte e si finisce con una ripetizione intera (nell'Halo: kettlebell al fianco), mai a metà movimento.
 - **Commento da fissare:** una domanda semplice sull'esercizio, per far partire i commenti.
 - **Playlist:** una per serie.
 
