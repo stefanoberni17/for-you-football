@@ -64,7 +64,7 @@ export default function TelegramRecoveryBanner({ hasTelegram, onVisibilityChange
       tone="info"
       icon={<MessageCircle size={20} />}
       title="Attiva il Coach sul telefono"
-      action={{ label: loading ? 'Apriamo Telegram…' : 'Attiva il Coach — un tap', onClick: handleLink, loading }}
+      action={{ label: loading ? 'Apriamo Telegram…' : 'Attiva il Coach: un tap', onClick: handleLink, loading }}
       onClose={handleDismiss}
     >
       Ti scrive lui ogni giorno e ti ricorda la pratica. Un tap e il Coach è nel tuo Telegram.

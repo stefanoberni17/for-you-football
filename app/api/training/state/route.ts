@@ -298,7 +298,7 @@ export async function GET(request: NextRequest) {
     const settimanaRitest = ciclo.ritestSettimana === true; // M11: dai dati (le due settimane dopo lo scarico, famiglie a fine codici, 8 settimane senza test)
     const campo = setup.attrezzatura.includes('campo');
     const storicoRiepilogo = logsRes.error ? [] : riepilogoEsercizi(logsSerie);
-    const partenza = candidatiPartenza(rowsConData, testPerObiettivi({ focus: focusSetup, attrezzatura: setup.attrezzatura, fase: setup.fase }), { campo });
+    const partenza = candidatiPartenza(rowsConData, testPerObiettivi({ focus: focusSetup, attrezzatura: setup.attrezzatura, fase: setup.fase }), { campo, fase: setup.fase });
     const dowOggi = oggiDowRome();
     const planStaleFlag = !!lastPlan && lastPlan.week_start < mondayOfThisWeekRome();
     // Il piano come lo vede il ragazzo (lib/trainingLettura, 27/10): resoconti → dolore e limitazioni (M9, punto 4) →

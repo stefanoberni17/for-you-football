@@ -22,3 +22,34 @@ export function checkinFatto(c: RigaCheckinValori | null | undefined): boolean {
   if (!c) return false;
   return [c.physical_state, c.sleep_hours, c.recovery_quality, c.mental_state].some((v) => v !== null && v !== undefined);
 }
+
+export interface RigaCheckinStorico extends RigaCheckinValori { date: string; presence_yesterday?: number | null; battito_bpm?: number | null; battito_sera_bpm?: number | null }
+
+export interface BaseCheckin { date: string; physicalState: number; sleepHours: number; recoveryQuality: number; mentalState: number; presenceYesterday: number }
+
+const intero = (v: unknown, def: number, min = 0, max = 10) => {
+  const n = Number(v);
+  return v === null || v === undefined || !Number.isFinite(n) ? def : Math.min(max, Math.max(min, Math.round(n)));
+};
+
+/**
+ * Il check-in di oggi parte dall'ultimo check-in fatto prima di oggi (19/12, Ste: «ti propone come base gli stessi voti
+ * che hai dato il giorno prima, così basta che li modifichi un attimo»). Null se non ce n'è nessuno: valori di sempre.
+ */
+export function basePrecompilata(righe: readonly RigaCheckinStorico[], oggi: string): BaseCheckin | null {
+  const prima = righe.filter((r) => r.date < oggi && checkinFatto(r)).sort((a, b) => b.date.localeCompare(a.date))[0];
+  if (!prima) return null;
+  const sonno = Number(prima.sleep_hours);
+  return {
+    date: prima.date,
+    physicalState: intero(prima.physical_state, 5),
+    sleepHours: Number.isFinite(sonno) && prima.sleep_hours !== null && prima.sleep_hours !== undefined ? Math.min(12, Math.max(4, Math.round(sonno * 2) / 2)) : 7,
+    recoveryQuality: intero(prima.recovery_quality, 5),
+    mentalState: intero(prima.mental_state, 5),
+    presenceYesterday: intero(prima.presence_yesterday, 5),
+  };
+}
+
+/** Ha mai fatto un check-in? Ha mai misurato il battito? (per le spiegazioni della prima volta) */
+export const haCheckin = (righe: readonly RigaCheckinStorico[]) => righe.some((r) => checkinFatto(r));
+export const haBattito = (righe: readonly RigaCheckinStorico[]) => righe.some((r) => (r.battito_bpm ?? r.battito_sera_bpm) != null);

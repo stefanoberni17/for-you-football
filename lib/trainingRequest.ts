@@ -257,7 +257,7 @@ export function statoSeduta(giorno: number, oggiDow: number, fatta: boolean): St
 }
 
 /** Si può posticipare al giorno dopo? (una volta sola, giorno libero, mai oltre la domenica) */
-export function puoPosticipare(s: { giorno: number; posticipata_da?: number }, sedute: { giorno: number }[], oggiDow: number, fatta: boolean): { ok: boolean; motivo?: string; a?: number } {
+export function puoPosticipare(s: { giorno: number; posticipata_da?: number; tipo?: string }, sedute: { giorno: number }[], oggiDow: number, fatta: boolean, matchDays: readonly number[] = []): { ok: boolean; motivo?: string; a?: number } {
   const a = s.giorno + 1;
   if (fatta) return { ok: false, motivo: 'già completata' };
   if (s.posticipata_da) return { ok: false, motivo: 'già posticipata una volta' };
@@ -265,5 +265,8 @@ export function puoPosticipare(s: { giorno: number; posticipata_da?: number }, s
   if (s.giorno < oggiDow - 1) return { ok: false, motivo: 'seduta saltata' };
   if (a < oggiDow) return { ok: false, motivo: 'il giorno è già passato' };
   if (sedute.some((x) => x.giorno === a)) return { ok: false, motivo: `${DAY_NAMES[a]} ha già una seduta` };
+  // 19/12: mai sul giorno della partita, e una seduta fisica mai il giorno prima (il validatore la rifiuterebbe comunque)
+  if (matchDays.includes(a)) return { ok: false, motivo: `${DAY_NAMES[a]} c'è la partita` };
+  if ((s.tipo === 'fisica' || s.tipo === 'mix') && matchDays.includes(a + 1)) return { ok: false, motivo: `${DAY_NAMES[a]} è il giorno prima della partita` };
   return { ok: true, a };
 }

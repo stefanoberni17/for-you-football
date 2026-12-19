@@ -6,6 +6,7 @@
  * PRIMA di ogni salvataggio. Piano non valido → 1 retry con gli errori nel
  * prompt → fallback deterministico. Mai generazione live durante la seduta.
  */
+import { pulisciSaltati } from './trainingSaltati';
 import { FILTRO_CHECKIN_FATTO } from '@/lib/checkinRighe';
 import { calendarioDellaSettimana } from '@/lib/settimanaServer';
 import Anthropic from '@anthropic-ai/sdk';
@@ -202,7 +203,8 @@ export async function loadFocusSetup(userId: string): Promise<FocusId[]> {
 export interface FeedbackSeduta {
   feedback: string | null; note: string | null; completed_at: string;
   rpe?: number | null;
-  feedback_blocchi?: { id: string; nome?: string; giudizio?: 'facile' | 'ok' | 'duro'; zone?: string[]; stato?: string }[] | null;
+  feedback_blocchi?: { id: string; nome?: string; giudizio?: 'facile' | 'ok' | 'duro'; zone?: string[]; stato?: string; saltato?: boolean; fatti?: number; totali?: number }[] | null;
+  saltati?: number;                   // 19/12: blocchi tolti perché saltati (lib/trainingSaltati), il ripiego dal piano non li rimette
   session_key?: string;
   plan_id?: string | null;
   data_programmata?: string | null;   // migration 032: "fatta il giorno dopo"
@@ -217,9 +219,9 @@ export async function loadFeedbackRecenti(userId: string, limit = 40): Promise<F
   const q = (cols: string) => supabaseAdmin.from('training_session_completions').select(cols)
     .eq('user_id', userId).order('completed_at', { ascending: false }).limit(limit);
   const con032 = await q('feedback, note, completed_at, rpe, feedback_blocchi, session_key, plan_id, data_programmata, durata_reale_sec');
-  if (!con032.error) return (con032.data || []) as unknown as FeedbackSeduta[];
+  if (!con032.error) return pulisciSaltati((con032.data || []) as unknown as FeedbackSeduta[]);
   const full = await q('feedback, note, completed_at, rpe, feedback_blocchi, session_key, plan_id');
-  if (!full.error) return (full.data || []) as unknown as FeedbackSeduta[];
+  if (!full.error) return pulisciSaltati((full.data || []) as unknown as FeedbackSeduta[]);
   const base = await q('feedback, note, completed_at, session_key, plan_id');
   return (base.data || []) as unknown as FeedbackSeduta[];
 }
@@ -449,7 +451,7 @@ export async function loadCaricoInput(userId: string, setRpe?: SetRpeRow[]): Pro
     .eq('user_id', userId).gte('completed_at', since).order('completed_at', { ascending: false }).limit(60);
   // 23/11: una seduta prima dei 35 giorni = non è uno che comincia (chi comincia fa le giornate che chiede, chi riparte no)
   const [complRes, { data: prima }, { data: plans }] = await Promise.all([
-    selCompletions('session_key, plan_id, feedback, completed_at, rpe, durata_reale_sec'),
+    selCompletions('session_key, plan_id, feedback, completed_at, rpe, durata_reale_sec, feedback_blocchi'),
     supabaseAdmin.from('training_session_completions').select('session_key').eq('user_id', userId).lt('completed_at', since).limit(1),
     supabaseAdmin.from('training_plans').select('id, plan, week_start')
       .eq('user_id', userId).gte('created_at', new Date(Date.now() - 49 * 24 * 3600 * 1000).toISOString())

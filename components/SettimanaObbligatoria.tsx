@@ -19,6 +19,13 @@ export default function SettimanaObbligatoria({ proposta, periodo, onSalva, onCa
   onSalva: (trainingDays: number[], matchDays: number[]) => Promise<void>;
   onCambia: () => void;
 }) {
+  // 19/12: dal venerdì la settimana è quasi finita: si chiede solo dei giorni che restano
+  const oggiDow = (() => {
+    const w = new Date().toLocaleDateString('en-US', { weekday: 'short', timeZone: 'Europe/Rome' });
+    return ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(w) + 1;
+  })();
+  const fineSettimana = oggiDow >= 5;
+  const restano = [oggiDow, 6, 7].filter((d, i, a) => d >= oggiDow && a.indexOf(d) === i).map((d) => ['', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato', 'domenica'][d]);
   const [salvando, setSalvando] = useState<null | 'proposta' | 'niente'>(null);
   const [errore, setErrore] = useState<null | 'proposta' | 'niente'>(null);
 
@@ -38,7 +45,7 @@ export default function SettimanaObbligatoria({ proposta, periodo, onSalva, onCa
   return (
     <Sheet
       open
-      title="Questa settimana"
+      title={fineSettimana ? 'Fino a domenica' : 'Questa settimana'}
       subtitle={periodo}
       ariaLabel="Questa settimana: squadra e partita"
       footer={
@@ -53,13 +60,15 @@ export default function SettimanaObbligatoria({ proposta, periodo, onSalva, onCa
           )}
           {proposta && <Button variant="secondary" fullWidth onClick={onCambia}>Cambia i giorni</Button>}
           <Button variant="ghost" fullWidth loading={salvando === 'niente'} onClick={() => salva('niente')}>
-            Niente squadra né partita
+            {fineSettimana ? 'Niente fino a domenica' : 'Niente squadra né partita'}
           </Button>
         </>
       }
     >
       <p className="text-body text-app pt-1 mb-4">
-        Quando ti alleni con la squadra e quando giochi? Home, Corpo e Coach usano questi giorni per tutta la settimana.
+        {fineSettimana
+          ? <>{restano.length === 1 ? 'Resta solo oggi' : `Restano ${restano.join(' e ').replace(/ e (?=.* e )/, ', ')}`}: hai ancora la squadra o la partita? Conta solo da oggi in poi. Dalla settimana prossima te lo chiedo il lunedì.</>
+          : 'Quando ti alleni con la squadra e quando giochi? Home, Corpo e Coach usano questi giorni per tutta la settimana.'}
       </p>
       {proposta && (
         <div className="bg-surface-2 rounded-card p-3 border border-divider">

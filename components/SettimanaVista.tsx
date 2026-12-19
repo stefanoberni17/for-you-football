@@ -95,7 +95,7 @@ export function righeGiorno(g: GiornoSettimana, o: { squadraDaSetup?: boolean; p
 }
 
 export default function SettimanaVista({
-  giorni, oggiDow, onModifica, onClose, conCorpo, sedutaHref, squadraDaSetup, partitaDaSetup,
+  giorni, oggiDow, onModifica, onClose, conCorpo, sedutaHref, squadraDaSetup, partitaDaSetup, corpoSenzaPiano,
 }: {
   giorni: GiornoSettimana[];
   oggiDow: number;
@@ -106,6 +106,8 @@ export default function SettimanaVista({
   sedutaHref?: (giorno: number) => string | null;
   squadraDaSetup?: boolean;
   partitaDaSetup?: boolean;
+  /** 19/12: le sedute del Corpo di questa settimana non ci sono ancora (in preparazione o da preparare). */
+  corpoSenzaPiano?: 'preparo' | 'da_preparare' | null;
 }) {
   const primo = giorni[0]?.data, ultimo = giorni[giorni.length - 1]?.data;
   return (
@@ -126,6 +128,11 @@ export default function SettimanaVista({
       {(squadraDaSetup || partitaDaSetup) && (
         <p className="text-body-sm text-muted mb-3">
           {squadraDaSetup && partitaDaSetup ? 'Squadra e partita vengono' : squadraDaSetup ? 'Gli allenamenti con la squadra vengono' : 'La partita viene'} dal tuo setup del Corpo: se questa settimana è diversa, cambiala con «Modifica squadra e partita».
+        </p>
+      )}
+      {conCorpo && corpoSenzaPiano && (
+        <p className="text-body-sm text-muted mb-3">
+          {corpoSenzaPiano === 'preparo' ? 'Sto preparando le sedute del Corpo di questa settimana: tra poco compaiono qui.' : 'Le sedute del Corpo di questa settimana non ci sono ancora: le prepari in Palestra › Corpo.'}
         </p>
       )}
       <ol className="space-y-1.5" aria-label="I sette giorni">

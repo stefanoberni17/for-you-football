@@ -19,6 +19,7 @@ export function nomeBloccoAtleta(nome: string): string {
   if (!n) n = nome;
   n = n.replace(/\s+[-–]\s+(pre partita)$/i, ' $1'); // "… - pre partita" → "… pre partita"
   n = n.charAt(0).toUpperCase() + n.slice(1); // i nomi di Everfit a volte partono minuscoli (6/11)
+  n = n.replace(/(,| e) Tiro\b/g, '$1 tiro'); // 19/12: «Rapidità, velocità e Tiro pre partita» → «… e tiro …»
   return breve ? `${n} (versione breve)` : n;
 }
 

@@ -43,7 +43,7 @@ describe('il piano come lo vede il preparatore (6/11, collaudo dal vivo)', () =>
     expect(t.indexOf('Venerdì')).toBeLessThan(t.indexOf('Sabato'));
     expect(t).toContain('- Venerdì (FATTA): Gambe');
     expect(t).toContain('- Sabato (da fare)');
-    expect(t).toContain('Rapidità, velocità e Tiro pre partita: ');
+    expect(t).toContain('Rapidità, velocità e tiro pre partita: ');
     expect(t).toMatch(/3×20/);
     expect(t).toContain('ridotto per la zona dolorante');
     expect(pianoPerPreparatore(null, new Set(), 1)).toBe('nessun piano generato questa settimana');

@@ -68,7 +68,7 @@ export const ESERCIZI: TrainingExercise[] = [
   // Gli id restano quelli di sempre: i risultati salvati sono legati all'id, non al gradino.
   { id: 'push-4', nome: 'Piegamenti arciere inclinati', area: 'spinta', gradino: 3, unita: 'reps' , descrizione: "Mani molto larghe su un rialzo (panca/gradino): scendi spostando il peso su un braccio mentre l'altro si distende di lato. Alterna i lati. L'inclinazione riduce il carico: è il primo passo verso l'arciere a terra." },
   { id: 'push-3', nome: 'Piegamenti arciere', area: 'spinta', gradino: 4, unita: 'reps' , descrizione: "Mani molto larghe a terra: scendi spostando il peso su un braccio mentre l'altro si distende di lato. Alterna i lati. Il braccio di lavoro fa quasi tutto, l'altro guida. Prepara il lavoro a un braccio." },
-  { id: 'push-5', nome: 'Piegamenti 1 braccio — negative', area: 'spinta', gradino: 5, unita: 'reps', perLato: true , descrizione: "Un braccio dietro la schiena, piedi larghi: SOLO la discesa, lenta (4-5 secondi), poi rimettiti in posizione con due braccia. Costruisce la forza eccentrica per il piegamento a un braccio. Alterna sempre: una a destra, una a sinistra." },
+  { id: 'push-5', nome: 'Piegamenti 1 braccio, negative', area: 'spinta', gradino: 5, unita: 'reps', perLato: true , descrizione: "Un braccio dietro la schiena, piedi larghi: SOLO la discesa, lenta (4-5 secondi), poi rimettiti in posizione con due braccia. Costruisce la forza eccentrica per il piegamento a un braccio. Alterna sempre: una a destra, una a sinistra." },
   { id: 'push-6', nome: 'Piegamenti 1 braccio inclinati', area: 'spinta', gradino: 6, unita: 'reps', perLato: true , descrizione: "Piegamento a un braccio con le mani su un rialzo. Piedi molto larghi, corpo rigido, spalla lontana dall'orecchio. Scendi controllato, spingi senza ruotare il busto. Alterna sempre: una a destra, una a sinistra." },
   { id: 'push-7', nome: 'Piegamenti 1 braccio orizzontali', area: 'spinta', gradino: 7, unita: 'reps', perLato: true , descrizione: "Il piegamento a un braccio completo a terra. Piedi larghi, core durissimo, il busto resta parallelo al pavimento: se ruoti vistosamente, torna al gradino prima. Alterna sempre: una a destra, una a sinistra." },
   { id: 'push-8', nome: 'Piegamenti 1 braccio declinati', area: 'spinta', gradino: 8, unita: 'reps', perLato: true , descrizione: "Piegamento a un braccio con i piedi su un rialzo: più carico sulla spalla. Solo con il gradino precedente pulito. Alterna sempre: una a destra, una a sinistra." },
@@ -91,7 +91,7 @@ export const ESERCIZI: TrainingExercise[] = [
   { id: 'core-5', nome: 'Hollow hold ginocchia piegate', area: 'core', gradino: 5, unita: 'secondi' , descrizione: "Sdraiato a pancia in su: lombari INCOLLATE a terra, spalle e gambe sollevate, ginocchia piegate. Se le lombari si staccano, piega di più le ginocchia." },
   { id: 'core-6', nome: 'Hollow hold', area: 'core', gradino: 6, unita: 'secondi', videoUrl: 'https://youtube.com/shorts/zTiwvx20mYc' , descrizione: "Come sopra ma con gambe tese e braccia dietro la testa: corpo a banana, lombari sempre a terra. La posizione chiave della ginnastica." },
   { id: 'core-7', nome: 'Hollow rocks', area: 'core', gradino: 7, unita: 'reps' , descrizione: "Dalla hollow, dondola avanti e indietro TENENDO la forma rigida: il movimento nasce dal dondolio, non da spinte. 1 dondolio = 1 rep." },
-  { id: 'core-8', nome: 'Dragon flag — negativa', area: 'core', gradino: 8, unita: 'reps' , descrizione: "Sdraiato, mani aggrappate dietro la testa: gambe e bacino sollevati in verticale, poi SOLO la discesa lenta del corpo teso. Avanzato: serve la hollow consolidata." },
+  { id: 'core-8', nome: 'Dragon flag, negativa', area: 'core', gradino: 8, unita: 'reps' , descrizione: "Sdraiato, mani aggrappate dietro la testa: gambe e bacino sollevati in verticale, poi SOLO la discesa lenta del corpo teso. Avanzato: serve la hollow consolidata." },
   // Lombari / catena posteriore
   { id: 'lomb-1', nome: 'Superman hold', area: 'lombari', gradino: 1, unita: 'secondi' , descrizione: "A pancia in giù, braccia avanti: solleva insieme braccia, petto e gambe e TIENI. Guarda il pavimento (collo neutro), non strafare con l'altezza." },
   { id: 'lomb-2', nome: 'Superman alternato', area: 'lombari', gradino: 2, unita: 'reps' , descrizione: "Come il superman ma alternando: braccio destro + gamba sinistra su, poi cambio. Movimento controllato, senza rimbalzare. 1 cambio = 1 rep." },
@@ -359,7 +359,7 @@ export const TESTS: TrainingTest[] = [
   // ─── Fascia (piede/caviglia) — batteria definita da Ste, set 2026 ─────────
   // Misurabile (equilibrio per lato) + qualitativi (dove si sente la fatica:
   // più in alto nella catena, meglio è) + autovalutazione dolori/fastidi.
-  { id: 'test-fascia-eq-dx', nome: 'Fascia — Equilibrio occhi chiusi (destro)', unita: 'secondi',
+  { id: 'test-fascia-eq-dx', nome: 'Fascia: equilibrio occhi chiusi (destro)', unita: 'secondi',
     protocollo: 'Quanti secondi stai in equilibrio sulla gamba destra a occhi chiusi.',
     serve: 'Pavimento piano, scalzo, un cronometro.',
     passi: [
@@ -370,7 +370,7 @@ export const TESTS: TrainingTest[] = [
     inserisci: 'I secondi del tentativo migliore.',
     // soglie confermate da Ste (set 2026)
     soglie: { intermedio: 10, avanzato: 20, pro: 30 } },
-  { id: 'test-fascia-eq-sx', nome: 'Fascia — Equilibrio occhi chiusi (sinistro)', unita: 'secondi',
+  { id: 'test-fascia-eq-sx', nome: 'Fascia: equilibrio occhi chiusi (sinistro)', unita: 'secondi',
     protocollo: 'Quanti secondi stai in equilibrio sulla gamba sinistra a occhi chiusi.',
     serve: 'Pavimento piano, scalzo, un cronometro.',
     passi: [
@@ -380,7 +380,7 @@ export const TESTS: TrainingTest[] = [
     ],
     inserisci: 'I secondi del tentativo migliore.',
     soglie: { intermedio: 10, avanzato: 20, pro: 30 } },
-  { id: 'test-fascia-eq-fatica', nome: 'Fascia — Dove senti la fatica (equilibrio)', unita: 'punti',
+  { id: 'test-fascia-eq-fatica', nome: 'Fascia: dove senti la fatica (equilibrio)', unita: 'punti',
     protocollo: 'Subito dopo i due test di equilibrio: dove hai sentito lavorare o affaticare di più?',
     inserisci: 'Scegli la zona. Più in alto nella gamba la senti, meglio lavora tutta la catena.',
     soglie: { intermedio: 2, avanzato: 3, pro: 4 },
@@ -388,7 +388,7 @@ export const TESTS: TrainingTest[] = [
       { label: 'Piede', valore: 1 }, { label: 'Polpaccio', valore: 2 },
       { label: 'Coscia', valore: 3 }, { label: 'Gluteo', valore: 4 },
     ] },
-  { id: 'test-fascia-towel-fatica', nome: 'Fascia — Dove senti la fatica (towel curls)', unita: 'punti',
+  { id: 'test-fascia-towel-fatica', nome: 'Fascia: dove senti la fatica (towel curls)', unita: 'punti',
     protocollo: 'Una serie di towel curls da 2 minuti (120"): dove senti la fatica?',
     serve: 'Un asciugamano su un pavimento liscio, scalzo.',
     passi: [
@@ -402,7 +402,7 @@ export const TESTS: TrainingTest[] = [
       { label: 'Piede', valore: 1 }, { label: 'Polpaccio', valore: 2 },
       { label: 'Coscia', valore: 3 }, { label: 'Gluteo', valore: 4 },
     ] },
-  { id: 'test-fascia-dolori', nome: 'Fascia — Dolori alle articolazioni', unita: 'punti',
+  { id: 'test-fascia-dolori', nome: 'Fascia: dolori alle articolazioni', unita: 'punti',
     protocollo: 'Autovalutazione: in questo periodo hai dolori frequenti a caviglie, ginocchia o anche?',
     inserisci: 'Scegli la risposta più onesta: serve a dosare il lavoro, non a giudicarti.',
     soglie: { intermedio: 2, avanzato: 3, pro: 4 },
@@ -410,7 +410,7 @@ export const TESTS: TrainingTest[] = [
       { label: 'Costanti', valore: 1 }, { label: 'Frequenti', valore: 2 },
       { label: 'Leggeri, ogni tanto', valore: 3 }, { label: 'Nessuno', valore: 4 },
     ] },
-  { id: 'test-fascia-fastidi-post', nome: 'Fascia — Dolori dopo gli allenamenti', unita: 'punti',
+  { id: 'test-fascia-fastidi-post', nome: 'Fascia: dolori dopo gli allenamenti', unita: 'punti',
     protocollo: 'Autovalutazione: quanto spesso hai dolori veri (non semplice stanchezza muscolare) dopo gli allenamenti?',
     inserisci: 'Scegli la frequenza che ti descrive meglio.',
     soglie: { intermedio: 2, avanzato: 3, pro: 4 },
@@ -418,7 +418,7 @@ export const TESTS: TrainingTest[] = [
       { label: 'Quasi sempre', valore: 1 }, { label: 'Spesso', valore: 2 },
       { label: 'A volte', valore: 3 }, { label: 'Mai', valore: 4 },
     ] },
-  { id: 'test-fascia-fatica-partita', nome: 'Fascia — Dove senti la fatica dopo le partite', unita: 'punti',
+  { id: 'test-fascia-fatica-partita', nome: 'Fascia: dove senti la fatica dopo le partite', unita: 'punti',
     protocollo: 'Dopo le partite, dove senti la fatica: in una zona precisa o in tutto il corpo?',
     inserisci: 'Scegli la zona prevalente. Glutei/addome o fatica generale = la catena lavora bene.',
     soglie: { intermedio: 2, avanzato: 3, pro: 4 },

@@ -245,7 +245,7 @@ export const testV2ById = (id: string) => TESTS_V2.find((t) => t.id === id);
 
 export const CATEGORIA_LABEL: Record<CategoriaTestV2, string> = {
   resistenza: 'Resistenza', anaerobica: 'Capacità anaerobica', 'forza-parte-bassa': 'Forza parte bassa (tenute)',
-  velocita: 'Velocità', 'forza-esplosiva': 'Forza esplosiva', tecnica: 'Tecnica — tiri e passaggi', palestra: 'Palestra (massimali)',
+  velocita: 'Velocità', 'forza-esplosiva': 'Forza esplosiva', tecnica: 'Tecnica: tiri e passaggi', palestra: 'Palestra (massimali)',
 };
 
 /** Livello da valore, rispettando il verso del test. Per i lift `valore` è il rapporto 1RM/peso corporeo. */

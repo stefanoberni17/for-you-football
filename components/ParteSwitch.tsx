@@ -205,7 +205,7 @@ export function PalestraTestata({ parte, scheda, schede = true, corpoBloccato, c
     <div className={`bg-app px-4 pt-safe ${className}`}>
       <div className="mx-auto max-w-xl">
         {titolo
-          ? <Testata indietro={{ href: '/palestra', label: 'Palestra' }} titolo={titolo}
+          ? <Testata indietro={parte === 'corpo' && scheda === 'test' ? { href: '/allenamento', label: 'Allenamento' } : { href: '/palestra', label: 'Palestra' }} titolo={titolo}
               sopra={<span className="inline-flex items-center gap-1.5">{parte === 'corpo' ? <IconaCorpo size={16} aria-hidden /> : <IconaMente size={16} aria-hidden />}{parte === 'corpo' ? 'Corpo' : 'Mente'}</span>} />
           : <BackButton href="/palestra" label="Palestra" />}
       </div>

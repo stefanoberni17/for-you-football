@@ -14,7 +14,8 @@ import { generateWeekPlan, PLANNER_MODEL, PLANNER_PROMPT_VERSION, detectPain, mo
 import { generateWeekPlanV2, PLANNER_V2_MODEL, PLANNER_V2_PROMPT_VERSION, loadContextV2, validateCtxFor } from '@/lib/trainingPlannerV2';
 import { componiRichiesta, conSeduteFatte, contaNelTetto, parseRichiesta, PIANI_LIMITE_ATTIVO, PIANI_MAX_SETTIMANA, PIANI_MAX_TOTALI_SETTIMANA, puoPosticipare, seduteFatteDellaSettimana, type Vincoli } from '@/lib/trainingRequest';
 import { validatePlan, type WeekPlan } from '@/lib/trainingEngine';
-import { oggiDowRome, todayRome } from '@/lib/trainingPlanner';
+import { loadSquadraCompleta, oggiDowRome, todayRome } from '@/lib/trainingPlanner';
+import { giorniPartita } from '@/lib/trainingSquadra';
 
 const supabaseAdmin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co',
@@ -256,7 +257,10 @@ export async function PATCH(request: NextRequest) {
     const seduta = plan.sedute.find((s) => s.giorno === giorno);
     if (!seduta) return NextResponse.json({ error: 'nessuna seduta in quel giorno' }, { status: 404 });
     const fatta = (done || []).some((d: { session_key: string }) => d.session_key === `${planId}#${giorno}`);
-    const check = puoPosticipare(seduta, plan.sedute, oggiDowRome(), fatta);
+    // 19/12: la partita della settimana (calendario o abitudine), così non si sposta sul giorno della partita
+    const [cal, { partita }] = await Promise.all([calendarioDellaSettimana(userId).catch(() => null), loadSquadraCompleta(userId).catch(() => ({ partita: null }))]);
+    const matchDaysPost = giorniPartita(cal?.match_days || [], partita, cal?.confermata);
+    const check = puoPosticipare(seduta, plan.sedute, oggiDowRome(), fatta, matchDaysPost);
     if (!check.ok) return NextResponse.json({ error: `Non si può spostare: ${check.motivo}` }, { status: 409 });
 
     const nuovo: WeekPlan = {

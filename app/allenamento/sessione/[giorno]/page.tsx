@@ -16,6 +16,9 @@ import { useMeditation } from '@/components/MeditationContext';
 import { hasActiveAccess } from '@/lib/checkAccess';
 import { notaSpostamento, type Spostamento } from '@/lib/spostamenti';
 import { accorciaSeduta, minutiPossibili } from '@/lib/sedutaCorta';
+import { conteggiPerBlocco } from '@/lib/trainingSaltati';
+import { fraseCosaPortare } from '@/lib/sedutaAttrezzi';
+import { PRE_PARTITA_ID } from '@/lib/trainingRulesV2';
 import { AppLoader, Badge, Button, Card, Chip, Field, RpeScale, SectionTitle, Testata, Textarea } from '@/components/ui';
 
 interface PlanItem { esercizio_id: string; serie: number; quantita: number; recupero_sec: number; schema?: string; nota?: string; carico_kg?: number; blocco_id?: string; adattamento?: 'sali' | 'scendi' | 'gradino' | 'lato' | 'leggero' | 'ripasso' | 'esecuzione' | 'dolore' | 'limitazione'; lato_extra?: 'dx' | 'sx'; facoltativo?: 'togli' | 'aggiungi'; facoltativo_motivo?: string
@@ -33,7 +36,7 @@ type Phase = 'preview' | 'playing' | 'feedback' | 'done';
 const FINE_MAX_MS = 3 * 24 * 3600 * 1000;
 const fineKey = (planId: string, giorno: number) => `trainingSessionFine:${planId}#${giorno}`;
 const cortaKey = (planId: string, giorno: number) => `seduta.corta:${planId}#${giorno}`;
-interface FineSospesa { blocchiSaltati: string[]; durataSec: number | null; at: number }
+interface FineSospesa { blocchiSaltati: string[]; durataSec: number | null; at: number; conteggi?: Record<string, { fatti: number; totali: number }> }
 
 // Etichetta italiana del tipo di seduta (l'enum del planner non si mostra all'atleta)
 const TIPO_LABEL: Record<string, string> = {
@@ -59,6 +62,7 @@ export default function SessionePage() {
   const [scarico, setScarico] = useState(false); // alleggerisci: −1 serie sugli esercizi
   const [alreadyDone, setAlreadyDone] = useState(false);
   const [minutiOggi, setMinutiOggi] = useState<number | null>(null); // «Ho meno tempo» (Ste, 9/11): solo oggi, sul telefono
+  const [futura, setFutura] = useState(false); // 19/12: una seduta dei giorni dopo: niente «Hai meno tempo oggi?»
   const [saltata, setSaltata] = useState(false); // passata da 2+ giorni senza farla: il calendario è andato avanti
   const [conflittoCal, setConflittoCal] = useState<string | null>(null); // M8: questa seduta non ci sta più con il calendario di adesso
   const [adattaBusy, setAdattaBusy] = useState(false);
@@ -74,6 +78,8 @@ export default function SessionePage() {
   const [stati, setStati] = useState<Record<string, StatoFascia>>({});  // rolling: ok / teso / fastidio
   const [blocchiSaltati, setBlocchiSaltati] = useState<string[]>([]);
   const [durataSec, setDurataSec] = useState<number | null>(null);
+  // Esercizi fatti per blocco (19/12, lib/trainingSaltati): un blocco saltato per intero non chiede il giudizio
+  const [conteggi, setConteggi] = useState<Record<string, { fatti: number; totali: number }>>({});
   const [conMentale, setConMentale] = useState(false);   // M12 (20/10): Reset prima della seduta e promemoria nel recupero solo con il Mentale
   const { openMeditation } = useMeditation();          // durata reale dal player (20/10, migration 032)   // apertura saltata dal player (8/10): niente domanda sulle zone
   const [spiegazioneOpen, setSpiegazioneOpen] = useState(false); // "Leggi tutto" sulla spiegazione del planner
@@ -103,6 +109,7 @@ export default function SessionePage() {
       const fatta = (data.completions || []).some((c: { session_key: string }) => Number(c.session_key.split('#')[1]) === giorno);
       setAlreadyDone(fatta);
       setSaltata(!fatta && typeof data.oggiDow === 'number' && giorno < data.oggiDow - 1);
+      setFutura(typeof data.oggiDow === 'number' && giorno > data.oggiDow);
       // «Ho meno tempo» scelto prima: resta finché la seduta non è chiusa (così la ripresa ritrova gli stessi esercizi)
       if (data.plan?.id) {
         try { const m = Number(localStorage.getItem(cortaKey(data.plan.id, giorno))); setMinutiOggi(m > 0 && !fatta ? m : null); } catch { /* no-op */ }
@@ -114,7 +121,7 @@ export default function SessionePage() {
           const raw = localStorage.getItem(k);
           const f = raw ? (JSON.parse(raw) as FineSospesa) : null;
           if (fatta || !f || Date.now() - f.at > FINE_MAX_MS) { if (raw) localStorage.removeItem(k); }
-          else { setBlocchiSaltati(f.blocchiSaltati ?? []); setDurataSec(f.durataSec ?? null); setPhase('feedback'); setLoading(false); return; }
+          else { setBlocchiSaltati(f.blocchiSaltati ?? []); setDurataSec(f.durataSec ?? null); setConteggi(f.conteggi ?? {}); setPhase('feedback'); setLoading(false); return; }
         } catch { /* no-op */ }
       }
       // Seduta interrotta? (progresso salvato dal player in localStorage)
@@ -139,14 +146,18 @@ export default function SessionePage() {
     if (!planId) return;
     setSending(true);
     try {
-      type BloccoFeedback = { id: string; nome: string; giudizio: Giudizio } | { id: string; nome: string; zone: string[]; stato: StatoFascia };
+      type Conteggio = { fatti?: number; totali?: number };
+      type BloccoFeedback = ({ id: string; nome: string; giudizio?: Giudizio; saltato?: true } | { id: string; nome: string; zone: string[]; stato: StatoFascia }) & Conteggio;
       const blocchi = (sessione?.blocchi || []).flatMap((b): BloccoFeedback[] => {
+        const c: Conteggio = conteggi[b.id] ?? {};
+        const nome = nomeBloccoAtleta(b.nome);
+        if (c.totali && c.fatti === 0) return [{ id: b.id, nome, saltato: true, ...c }];
         if (blocchiSaltati.includes(b.id)) return [];
         if (tipoFeedbackBlocco(b) === 'zone') {
-          if (!zone[b.id]?.length && !stati[b.id]) return [];
-          return [{ id: b.id, nome: nomeBloccoAtleta(b.nome), zone: zone[b.id] ?? [], stato: stati[b.id] ?? 'teso' }];
+          if (!zone[b.id]?.length && !stati[b.id]) return c.totali ? [{ id: b.id, nome, ...c }] : [];
+          return [{ id: b.id, nome, zone: zone[b.id] ?? [], stato: stati[b.id] ?? 'teso', ...c }];
         }
-        return giudizi[b.id] ? [{ id: b.id, nome: nomeBloccoAtleta(b.nome), giudizio: giudizi[b.id] }] : [];
+        return giudizi[b.id] ? [{ id: b.id, nome, giudizio: giudizi[b.id], ...c }] : c.totali ? [{ id: b.id, nome, ...c }] : [];
       });
       const res = await authFetch('/api/training/complete', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -225,8 +236,9 @@ export default function SessionePage() {
               .catch(() => { /* fire-and-forget: la seduta non si ferma */ });
           }}
           onComplete={(esito) => {
-            setSavedProgress(null); setResume(false); setBlocchiSaltati([...(esito?.blocchiSaltati ?? []), ...(corta?.blocchiTolti ?? [])]); setDurataSec(esito?.durataSec ?? null); setPhase('feedback');
-            if (planId) { try { localStorage.setItem(fineKey(planId, giorno), JSON.stringify({ blocchiSaltati: [...(esito?.blocchiSaltati ?? []), ...(corta?.blocchiTolti ?? [])], durataSec: esito?.durataSec ?? null, at: Date.now() } satisfies FineSospesa)); } catch { /* no-op */ } }
+            const cont = conteggiPerBlocco(itemsEffettivi, new Set(esito?.eserciziSaltati ?? []), esito?.blocchiSaltati ?? []);
+            setSavedProgress(null); setResume(false); setBlocchiSaltati([...(esito?.blocchiSaltati ?? []), ...(corta?.blocchiTolti ?? [])]); setDurataSec(esito?.durataSec ?? null); setConteggi(cont); setPhase('feedback');
+            if (planId) { try { localStorage.setItem(fineKey(planId, giorno), JSON.stringify({ blocchiSaltati: [...(esito?.blocchiSaltati ?? []), ...(corta?.blocchiTolti ?? [])], durataSec: esito?.durataSec ?? null, at: Date.now(), conteggi: cont } satisfies FineSospesa)); } catch { /* no-op */ } }
           }}
           onExit={() => {
             // Il progresso resta salvato: al rientro si può riprendere da qui
@@ -250,7 +262,7 @@ export default function SessionePage() {
         <div className="max-w-md mx-auto text-center pt-16">
           {phase === 'done' ? (
             <>
-              <div className="text-5xl mb-4">💪</div>
+              <div className="mx-auto mb-4 w-16 h-16 rounded-full bg-forest-500/15 flex items-center justify-center"><Check size={32} className="text-forest-400" aria-hidden /></div>
               <h1 className="font-display text-title-1 font-bold text-app mb-2">Seduta fatta</h1>
               <p className="text-body text-muted mb-8">Segnata sul piano. Quello che hai detto serve a calibrare la settimana prossima.</p>
               <Button size="lg" fullWidth onClick={() => router.push('/allenamento')}>Torna all&apos;allenamento</Button>
@@ -259,12 +271,22 @@ export default function SessionePage() {
             <>
               <h1 className="font-display text-title-1 font-bold text-app mb-2">Com&apos;è andata?</h1>
               <p className="text-body text-muted mb-5">Venti secondi. Serve a costruire la settimana prossima.</p>
+              {(() => {
+                const v = Object.values(conteggi);
+                const tot = v.reduce((a, c) => a + c.totali, 0);
+                const saltati = tot - v.reduce((a, c) => a + c.fatti, 0);
+                return saltati > 0 ? (
+                  <p className="text-body-sm text-muted text-left mb-5 -mt-2">
+                    Hai saltato {saltati === 1 ? '1 esercizio' : `${saltati} esercizi`} su {tot}: la seduta conta per la parte che hai fatto, e i blocchi saltati restano al passo di adesso.
+                  </p>
+                ) : null;
+              })()}
               <RpeScale value={rpeSeduta} onChange={setRpeSeduta} tipo="seduta" ariaPrefix="Seduta" label="La seduta, da 1 a 10" className="text-left mb-5" />
               {(sessione?.blocchi?.length ?? 0) > 0 && (
                 <div className="text-left mb-5">
                   <p className="text-label font-semibold text-app mb-2">Blocco per blocco</p>
                   <div className="space-y-3">
-                    {sessione!.blocchi!.filter((b) => !blocchiSaltati.includes(b.id)).map((b) => (
+                    {sessione!.blocchi!.filter((b) => !blocchiSaltati.includes(b.id) && conteggi[b.id]?.fatti !== 0).map((b) => (
                       <div key={b.id}>
                         <p className="text-body font-semibold text-app leading-snug mb-1.5">{nomeBloccoAtleta(b.nome)}</p>
                         {tipoFeedbackBlocco(b) === 'zone' ? (
@@ -354,8 +376,10 @@ export default function SessionePage() {
     <main className="min-h-screen bg-app pt-safe pb-tabbar-lg px-5">
       <div className="max-w-md mx-auto">
         <Testata indietro={{ onClick: () => router.push('/allenamento'), label: 'Allenamento' }}
-          sopra={`${DAY_NAMES[giorno]} · ${TIPO_LABEL[sessione.tipo] ?? 'Seduta'}`} titolo={sessione.titolo} className="mb-1" />
-        <p className="text-body-sm text-muted tabular-nums mb-3">~{durataLabel(corta?.durataMin ?? sessione.durata_min)} · {righeVisibili} esercizi{sessione.apertura_min ? ` · +${sessione.apertura_min}' di apertura, se hai tempo` : ''}</p>
+          sopra={`${DAY_NAMES[giorno]} · ${sessione.blocchi?.some((b) => b.id === PRE_PARTITA_ID) ? 'Pre partita' : TIPO_LABEL[sessione.tipo] ?? 'Seduta'}`} titolo={sessione.titolo} className="mb-1" />
+        <p className="text-body-sm text-muted tabular-nums mb-1">~{durataLabel(corta?.durataMin ?? sessione.durata_min)} · {righeVisibili} esercizi{sessione.apertura_min ? ` · +${sessione.apertura_min}' di apertura, se hai tempo` : ''}</p>
+        {/* 19/12: cosa portare (palla, cinesini, porta…), dagli esercizi della seduta */}
+        {(() => { const f = fraseCosaPortare(itemsEffettivi); return f ? <p className="text-body-sm text-app mb-3">{f}</p> : <div className="mb-2" />; })()}
         {/* 23/11: ripartenza dopo uno stop, la seduta oltre la seconda è facoltativa */}
         {sessione.facoltativa && <p className="text-body-sm text-muted leading-relaxed mb-3">Facoltativa: si riparte dopo una pausa. Falla se ti senti bene, altrimenti va bene anche saltarla.</p>}
         {!!sessione.proposte?.length && (
@@ -456,7 +480,7 @@ export default function SessionePage() {
         )}
 
         {/* «Ho meno tempo» (Ste, 9/11): solo per oggi, senza rifare la settimana */}
-        {!alreadyDone && !bloccata && !savedProgress && (minutiPossibili(sessione).length > 0 || minutiOggi) && (
+        {!alreadyDone && !bloccata && !futura && !savedProgress && (minutiPossibili(sessione).length > 0 || minutiOggi) && (
           <Card padding="sm" className="mb-4">
             <p className="text-body-sm font-semibold text-app mb-2">Hai meno tempo oggi?</p>
             <div className="flex flex-wrap gap-2">
@@ -560,7 +584,7 @@ export default function SessionePage() {
         )}
 
         {/* CTA sticky in fondo: si vede subito anche con 13 esercizi */}
-        <div className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] -mx-5 px-5 pt-3 pb-1 mt-4 bg-app-bg/90 backdrop-blur">
+        <div className="sticky bottom-[calc(4rem+1px+env(safe-area-inset-bottom))] -mx-5 px-5 pt-3 pb-1 mt-4 bg-app-bg/90 backdrop-blur">
           {savedProgress ? (
             <div className="space-y-2">
               <Button variant="hero" size="lg" fullWidth icon={<Play size={20} />} disabled={bloccata}
@@ -577,16 +601,12 @@ export default function SessionePage() {
             </div>
           ) : (
             <>
+              {/* 19/12: una riga sola, così la parte fissa in basso non copre un terzo dello schermo */}
               {conMentale && !bloccata && (
-                <Card variant="accent" padding="sm" className="mb-3">
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="text-body-sm font-semibold text-app flex items-center gap-1.5"><Wind size={15} className="text-forest-400" aria-hidden /> Arriva presente</p>
-                      <p className="text-body-sm text-muted leading-snug">Un minuto di Reset prima di iniziare: il corpo lavora meglio con la testa qui.</p>
-                    </div>
-                    <Button variant="ghost" size="sm" onClick={openMeditation}>Fai il Reset</Button>
-                  </div>
-                </Card>
+                <div className="mb-2 flex items-center justify-between gap-3">
+                  <p className="text-body-sm text-muted flex items-center gap-1.5 min-w-0"><Wind size={15} className="text-forest-400 shrink-0" aria-hidden /> Prima, un minuto di Reset?</p>
+                  <Button variant="ghost" size="sm" onClick={openMeditation} className="-mr-3 shrink-0">Fai il Reset</Button>
+                </div>
               )}
               <Button variant="hero" size="lg" fullWidth icon={<Play size={20} />} disabled={bloccata}
                 onClick={() => { setResume(false); setPhase('playing'); }}>

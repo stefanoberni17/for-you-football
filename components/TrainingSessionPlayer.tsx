@@ -11,7 +11,7 @@ import { nomeBloccoAtleta } from '@/lib/trainingLabels';
 import { esercizioAny, unitaItem, unitaLabel } from '@/lib/trainingExercise';
 import TrainingEmomPlayer from '@/components/TrainingEmomPlayer';
 import type { Esecuzione } from '@/lib/trainingEsecuzione';
-import { Check, ChevronLeft, ChevronRight, Info, Pause, Play, X, Plus } from 'lucide-react';
+import { Check, ChevronLeft, ChevronRight, Info, Play, X, Plus, SkipForward } from 'lucide-react';
 import { Badge, Button, Card, Chip, Input, RpeScale } from '@/components/ui';
 import { APERTURA_IDS, senzaVotoPerSerie } from '@/lib/trainingFascia';
 import { isPausaTraSerie } from '@/lib/trainingResistenza';
@@ -49,7 +49,7 @@ const TEST_TENUTA_CAP_SEC = 300; // tenute al massimo: il cronometro sale fino a
  * recupero automatico tra le serie, video dimostrativo, note. Schermo sempre
  * acceso (wake lock). Al termine: feedback 3-tap gestito dal parent.
  */
-export interface PlayerProgress { itemIdx: number; serieFatte: number; lato: 'dx' | 'sx'; startedAt?: number; blocchiSaltati?: string[] } // blocchiSaltati (6/11): l'apertura saltata resta saltata anche se la seduta viene ripresa // startedAt (20/10): l'inizio vero, per la durata reale
+export interface PlayerProgress { itemIdx: number; serieFatte: number; lato: 'dx' | 'sx'; startedAt?: number; blocchiSaltati?: string[]; eserciziSaltati?: number[] } // blocchiSaltati (6/11): l'apertura saltata resta saltata anche se la seduta viene ripresa // startedAt (20/10): l'inizio vero, per la durata reale
 /** Log di una serie (compilato durante il recupero): quanto è stata dura + eventuali reps/kg diversi dal proposto. */
 export interface SetLogInput {
   esercizio_id: string; serie: number; lato: '' | 'dx' | 'sx'; unita: string;
@@ -78,7 +78,7 @@ export default function TrainingSessionPlayer({
   items: PlanItem[];
   titolo: string;
   conMentale?: boolean;       // M12 (20/10): solo chi ha anche il Mentale vede il promemoria "se la testa vaga, un Reset" nel recupero
-  onComplete: (esito?: { blocchiSaltati: string[]; durataSec: number }) => void; // blocchi saltati per intero (l'apertura, 8/10): niente domanda sulle zone a fine seduta; durataSec (20/10): dall'inizio vero al completamento
+  onComplete: (esito?: { blocchiSaltati: string[]; durataSec: number; eserciziSaltati?: number[] }) => void; // blocchi saltati per intero (l'apertura, 8/10): niente domanda sulle zone a fine seduta; durataSec (20/10): dall'inizio vero al completamento
   onExit: () => void;
   storageKey?: string;        // se presente: progresso persistito (riprendi dopo un'uscita)
   initialProgress?: PlayerProgress | null;
@@ -99,6 +99,10 @@ export default function TrainingSessionPlayer({
   const [itemIdx, setItemIdx] = useState(() => ripresa?.itemIdx ?? 0);
   const blocchiSaltatiRef = useRef<string[]>(ripresa?.blocchiSaltati ?? []); // "Salta l'apertura" (8/10): il blocco intero, senza passare dai singoli esercizi
   const startedAtRef = useRef<number>(ripresa?.startedAt ?? nowMs()); // l'inizio vero (anche dopo una ripresa)
+  // Esercizi saltati senza nemmeno una serie (19/12): a fine seduta la parte fatta di ogni blocco (lib/trainingSaltati)
+  const saltatiRef = useRef<Set<number>>(new Set(ripresa?.eserciziSaltati ?? []));
+  // Nel recupero la scheda dell'esercizio si stringe (19/12): voto, ripetizioni e «Com'è venuto?» stanno sopra la barra
+  const [rivedi, setRivedi] = useState(false);
   const [serieFatte, setSerieFatte] = useState(ripresa?.serieFatte ?? 0);
   // Serie in più facoltativa dal resoconto (19/10, seconda parte): la sceglie lui durante l'ultimo recupero, una sola
   const [serieExtra, setSerieExtra] = useState(0);
@@ -158,7 +162,7 @@ export default function TrainingSessionPlayer({
   useEffect(() => {
     if (!storageKey) return;
     try {
-      localStorage.setItem(storageKey, JSON.stringify({ itemIdx, serieFatte, lato, startedAt: startedAtRef.current, blocchiSaltati: blocchiSaltatiRef.current, savedAt: Date.now() }));
+      localStorage.setItem(storageKey, JSON.stringify({ itemIdx, serieFatte, lato, startedAt: startedAtRef.current, blocchiSaltati: blocchiSaltatiRef.current, eserciziSaltati: [...saltatiRef.current], savedAt: Date.now() }));
     } catch { /* no-op */ }
   }, [storageKey, itemIdx, serieFatte, lato]);
 
@@ -264,6 +268,7 @@ export default function TrainingSessionPlayer({
   const salvaSerieNonVotata = () => { if (pending && !logSaved) sendLog({}); };
 
   const avanza = (step: number) => {
+    if (step === 1 && serieFatte > 0) saltatiRef.current.delete(itemIdx); // rifatto dopo "Precedente"
     salvaSerieNonVotata();
     if (timerRef.current) clearInterval(timerRef.current); restEndsRef.current = null; restTickRef.current = null;
     stopExec();
@@ -274,15 +279,16 @@ export default function TrainingSessionPlayer({
     setTestPending(false); setTestTxt(''); setTestPesoTxt(''); setTestSalvato(false);
     setLato('dx'); latoRef.current = 'dx';
     setShowVideo(false); setSchermoOn(true); setSchermoKey(0);
-    setShowDesc(false);
+    setShowDesc(false); setRivedi(false);
     if (itemIdx + step >= items.length) {
       if (storageKey) { try { localStorage.removeItem(storageKey); } catch { /* no-op */ } }
-      onComplete({ blocchiSaltati: blocchiSaltatiRef.current, durataSec: Math.max(1, Math.round((nowMs() - startedAtRef.current) / 1000)) });
+      onComplete({ blocchiSaltati: blocchiSaltatiRef.current, durataSec: Math.max(1, Math.round((nowMs() - startedAtRef.current) / 1000)), eserciziSaltati: [...saltatiRef.current] });
     } else {
       setItemIdx(itemIdx + step);
     }
   };
   const nextItem = () => avanza(1);
+  const saltaEsercizio = () => { if (serieFatte === 0) saltatiRef.current.add(itemIdx); nextItem(); };
   // Apertura facoltativa (Ste, 8/10): si salta in blocco, dal primo esercizio del rolling
   const saltaBlocco = (bloccoId: string) => {
     let n = 0;
@@ -292,6 +298,7 @@ export default function TrainingSessionPlayer({
   };
   // Fine dell'EMOM: un log per esercizio (serie = giri fatti, stesso RPE per tutto il circuito), poi si salta l'intero gruppo
   const emomDone = (r: number | null, giriFatti: number[], esecuzioni: (Esecuzione | null)[] = []) => {
+    giriFatti.forEach((g, i) => { if (!(g > 0)) saltatiRef.current.add(itemIdx + i); else saltatiRef.current.delete(itemIdx + i); });
     if (onSetLog) emomGruppo.forEach((it, i) => {
       if (giriFatti[i] > 0) onSetLog({ esercizio_id: it.esercizio_id, serie: giriFatti[i], lato: '', unita: unitaItem(it, esercizioAny(it.esercizio_id)),
         quantita_prevista: it.quantita, quantita_fatta: null, carico_previsto_kg: null, carico_fatto_kg: null, rpe: r,
@@ -399,6 +406,7 @@ export default function TrainingSessionPlayer({
   const embedSchermo = youtubeEmbedUrl(ex.videoSchermoUrl);
   const schermoVisibile = !!embedSchermo && schermoOn && restLeft === null && !isEmom;
   const mostraResetHint = conMentale && restLeft !== null && resetHintItem === itemIdx;
+  const compatta = restLeft !== null && !testPending && !rivedi; // recupero: scheda stretta (19/12)
   const blocco = item.blocco_id ? blocchi?.find((b) => b.id === item.blocco_id) : undefined;
   // Ste, 28/9: niente voto per serie su rolling e fascia (a fine seduta si dice dove si è sentita); sulla tecnica la scala è "quanto ti è riuscito"
   const senzaVoto = senzaVotoPerSerie(blocco);
@@ -449,15 +457,20 @@ export default function TrainingSessionPlayer({
       ) : (
       <div className="flex-1 min-h-0 overflow-y-auto flex flex-col px-4">
         {/* Esercizio corrente */}
-        <Card className="mb-3">
+        <Card className="mb-3" padding={compatta ? 'sm' : undefined}>
           {blocco && (
             <p className="text-overline uppercase tracking-wider font-semibold text-forest-400 mb-1">{nomeBloccoAtleta(blocco.nome)}{isAperturaBlocco ? ' · facoltativa' : item.facoltativo === 'togli' ? ' · esercizio facoltativo' : item.facoltativo === 'aggiungi' ? ' · una serie in più se te la senti' : ''}</p>
           )}
-          <h2 className="font-display text-title-1 font-bold text-app leading-tight">{ex.nome}</h2>
-          <p className="text-body-lg font-semibold tabular-nums text-forest-400 mt-1">{parametri}</p>
-          {parametriSotto && <p className="text-body-sm text-muted tabular-nums">{parametriSotto}</p>}
+          <h2 className={`font-display font-bold text-app leading-tight ${compatta ? 'text-title-2' : 'text-title-1'}`}>{ex.nome}</h2>
+          <p className={`font-semibold tabular-nums text-forest-400 mt-1 ${compatta ? 'text-body' : 'text-body-lg'}`}>{parametri}</p>
+          {parametriSotto && !compatta && <p className="text-body-sm text-muted tabular-nums">{parametriSotto}</p>}
+          {compatta && (
+            <button type="button" onClick={() => setRivedi(true)} className="tap inline-flex items-center gap-1 text-body-sm text-forest-400 font-semibold">
+              <Info size={14} aria-hidden /> Rivedi l&apos;esercizio
+            </button>
+          )}
           {/* «Non hai questo peso?» (Ste, 11/11): più leggero = stesso lavoro in chili, più pesante = formula del massimale */}
-          {!!itemBase?.carico_kg && !isEmom && !isPausa && !testInfo && (() => {
+          {!compatta && !!itemBase?.carico_kg && !isEmom && !isPausa && !testInfo && (() => {
             const base = itemBase.carico_kg!;
             const aReps = unitaItem(itemBase, ex) === 'reps';
             const kgNuovo = Number(pesoTxt.replace(',', '.'));
@@ -503,7 +516,7 @@ export default function TrainingSessionPlayer({
               </div>
             );
           })()}
-          {item.nota && (
+          {!compatta && item.nota && (
             <div className="mt-3 flex flex-col items-start gap-1.5">
               <Badge tone={item.adattamento === 'scendi' || item.adattamento === 'leggero' || item.adattamento === 'esecuzione' || item.adattamento === 'dolore' || item.adattamento === 'limitazione' ? 'warn' : 'accent'} className="shrink-0 mt-0.5">
                 {item.test_in_seduta ? 'Serie test' : item.adattamento ? ADATTAMENTO_LABEL[item.adattamento] : 'Nota'}
@@ -511,10 +524,10 @@ export default function TrainingSessionPlayer({
               <p className="text-body-sm text-app leading-snug">{item.nota}</p>
             </div>
           )}
-          {!item.nota && ex.note && (
+          {!compatta && !item.nota && ex.note && (
             <p className="text-body-sm text-muted mt-2 leading-relaxed">{ex.note}</p>
           )}
-          {!isPausa && (ex.scheda || ex.descrizione || haVideo) && (
+          {!compatta && !isPausa && (ex.scheda || ex.descrizione || haVideo) && (
             <div className="mt-3 flex gap-2 flex-wrap">
               {(ex.scheda || ex.descrizione) && (
                 <Button variant="secondary" size="sm" icon={<Info size={16} />} aria-expanded={showDesc} onClick={() => setShowDesc(!showDesc)}>
@@ -531,9 +544,9 @@ export default function TrainingSessionPlayer({
               )}
             </div>
           )}
-          {schermoVisibile && (
+          {schermoVisibile && !compatta && (
             <div className="mt-3">
-              <p className="text-caption text-muted mb-1">Metti il telefono davanti ai cinesini: i segnali partono da soli.</p>
+              <p className="text-caption text-muted mb-1">Metti il telefono davanti ai cinesini e fai partire i segnali.</p>
               <div className="relative rounded-btn overflow-hidden bg-black" style={{ height: 'clamp(260px, 55vh, 480px)' }}>
                 <VideoYouTube key={schermoKey} src={`${embedSchermo}?autoplay=1&mute=1&controls=0&rel=0&playsinline=1`} title={`Segnali: ${ex.nome}`} />
               </div>
@@ -543,8 +556,8 @@ export default function TrainingSessionPlayer({
               </div>
             </div>
           )}
-          {showDesc && <SchedaEsercizioView scheda={ex.scheda} descrizione={ex.descrizione} />}
-          {videoVisibile && (
+          {showDesc && !compatta && <SchedaEsercizioView scheda={ex.scheda} descrizione={ex.descrizione} />}
+          {videoVisibile && !compatta && (
             <div className="mt-3 relative rounded-btn overflow-hidden bg-black" style={{ height: 'clamp(220px, 40vh, 360px)' }}>
               {ex.videoMp4 ? (
                 <video src={ex.videoUrl} controls playsInline className="w-full h-full object-contain" />
@@ -604,17 +617,19 @@ export default function TrainingSessionPlayer({
               </Button>
               <div className="mt-2 grid grid-cols-2 gap-2">
                 <span />
-                <Button variant="ghost" size="sm" iconRight={<ChevronRight size={16} />} onClick={nextItem}>Salta senza salvare</Button>
+                <Button variant="ghost" size="sm" iconRight={<ChevronRight size={16} />} onClick={saltaEsercizio}>Salta senza salvare</Button>
               </div>
             </div>
           </>
         ) : restLeft !== null ? (
           <>
             {/* Recupero: timer grande + feedback della serie */}
-            <Card variant="raised" className="text-center">
-              <p className="text-overline uppercase tracking-wider font-semibold text-faint mb-1">Recupero</p>
+            <Card variant="raised" padding="sm" className="flex items-center justify-between gap-3">
+              <div>
+                <p className="text-overline uppercase tracking-wider font-semibold text-faint">Recupero</p>
+                <p className="text-body-sm text-muted">{restIsLast ? 'Poi: prossimo esercizio' : `Poi: serie ${serieFatte + 1} di ${totalSerie}`}</p>
+              </div>
               <p className="font-display text-display font-bold text-app tabular-nums" aria-live="polite">{fmtSec(restLeft)}</p>
-              <p className="text-body text-muted mt-1">{restIsLast ? 'Poi: prossimo esercizio' : `Poi: serie ${serieFatte + 1} di ${totalSerie}`}</p>
             </Card>
 
             {pending && onSetLog && senzaVoto && (
@@ -630,6 +645,29 @@ export default function TrainingSessionPlayer({
                   <Button variant="ghost" size="sm" onClick={() => setVotoAperto(true)}>Vota la serie (facoltativo)</Button>
                 ) : (
                   <RpeScale value={rpe} onChange={(n) => { setRpe(n); sendLog({ rpe: n }); }} tipo={isTecnica ? 'tecnica' : isTimed ? 'tempo' : 'serie'} ariaPrefix="Serie" />
+                )}
+                {/* Punto 18 (Ste, 15/10; 19/12 subito sotto il voto, sopra la barra): "Com'è venuto?" ESPANDIBILE, solo dopo l'ultima serie: il default è ok e non si tocca niente */}
+                {restIsLast && !isTecnica && (
+                  <div className="mt-3">
+                    {!esecuzioneAperta && !esecuzione ? (
+                      <Button variant="ghost" size="sm" onClick={() => setEsecuzioneAperta(true)}>Com&apos;è venuto? (se non era pulito)</Button>
+                    ) : (
+                      <>
+                        <p className="text-label font-semibold text-app mb-2">Com&apos;è venuto?</p>
+                        <div className="flex flex-wrap gap-2">
+                          {([['ok', 'Tutto ok'], ['fatica', 'Faccio fatica'], ['non_riesco', 'Non riesco']] as const).map(([k, label]) => (
+                            <Chip key={k} selected={(esecuzione ?? 'ok') === k} tone={k === 'ok' ? 'accent' : 'warn'}
+                              onClick={() => { setEsecuzione(k); sendLog({ esecuzione: k }); }}>
+                              {label}
+                            </Chip>
+                          ))}
+                        </div>
+                        {esecuzione && esecuzione !== 'ok' && (
+                          <p className="text-body-sm text-muted mt-2 leading-relaxed">La prossima volta lo fai con meno, o un gradino sotto: prima pulito, poi di più.</p>
+                        )}
+                      </>
+                    )}
+                  </div>
                 )}
                 {/* Reps fatte e kg SEMPRE visibili (Ste, 22/9: "se ho fatto fare archer push up 8 reps e uno ne fa 10 facili
                     lo deve considerare per il prossimo"): prefillati col previsto, si cambiano solo se è andata diversa */}
@@ -676,29 +714,6 @@ export default function TrainingSessionPlayer({
                     )}
                   </div>
                 ) : null}
-                {/* Punto 18 (Ste, 15/10): "Com'è venuto?" ESPANDIBILE, solo dopo l'ultima serie: il default è ok e non si tocca niente */}
-                {restIsLast && !isTecnica && (
-                  <div className="mt-4">
-                    {!esecuzioneAperta && !esecuzione ? (
-                      <Button variant="ghost" size="sm" onClick={() => setEsecuzioneAperta(true)}>Com&apos;è venuto? (se non era pulito)</Button>
-                    ) : (
-                      <>
-                        <p className="text-label font-semibold text-app mb-2">Com&apos;è venuto?</p>
-                        <div className="flex flex-wrap gap-2">
-                          {([['ok', 'Tutto ok'], ['fatica', 'Faccio fatica'], ['non_riesco', 'Non riesco']] as const).map(([k, label]) => (
-                            <Chip key={k} selected={(esecuzione ?? 'ok') === k} tone={k === 'ok' ? 'accent' : 'warn'}
-                              onClick={() => { setEsecuzione(k); sendLog({ esecuzione: k }); }}>
-                              {label}
-                            </Chip>
-                          ))}
-                        </div>
-                        {esecuzione && esecuzione !== 'ok' && (
-                          <p className="text-body-sm text-muted mt-2 leading-relaxed">La prossima volta lo fai con meno, o un gradino sotto: prima pulito, poi di più.</p>
-                        )}
-                      </>
-                    )}
-                  </div>
-                )}
               </div>
             )}
 
@@ -708,7 +723,7 @@ export default function TrainingSessionPlayer({
             )}
             {/* Slot fisso in fondo: qui il pollice trova sempre il bottone */}
             <div className={SLOT}>
-              <Button variant="secondary" size="lg" fullWidth icon={<Pause size={18} />}
+              <Button variant="secondary" size="lg" fullWidth icon={restIsLast ? <ChevronRight size={18} /> : <SkipForward size={18} />}
                 onClick={() => { clearRest(); if (restIsLastRef.current) nextItem(); else setRestLeft(null); }}>
                 {restIsLast ? 'Vai al prossimo' : 'Salta il recupero'}
               </Button>
@@ -736,22 +751,16 @@ export default function TrainingSessionPlayer({
                 {testInfo ? (isTestSerie ? <span className="font-semibold text-app">Serie test: {testInfo.tipo === 'lift' ? 'una serie pulita, 3-8 ripetizioni' : isTimed ? 'tieni il più a lungo possibile' : testInfo.unita === 'cm' ? 'il salto migliore' : 'il massimo di ripetizioni pulite'}</span> : `Serie preparatoria: ${unitaLabel(unita, quantitaLato)}, senza spingere`)
                   : isPausa ? 'Cammina, respira, riparti da fresco'
                   : isSerieFacoltativa ? 'Serie in più, facoltativa' : isExtra ? 'Serie in più sul lato debole' : `Serie ${Math.min(serieFatte + 1, totalSerie)} di ${totalSerie}`}
-                {isPerLato && !testInfo && <span className="font-semibold text-app"> — lato {latoLabel}</span>}
+                {isPerLato && !testInfo && <span className="font-semibold text-app"> · lato {latoLabel}</span>}
               </p>
               {isTimed && (
                 execLeft !== null ? (
                   <Card variant="raised" className="mt-3 text-center">
-                    <p className="text-overline uppercase tracking-wider font-semibold text-faint mb-1">{isPausa ? 'Pausa' : 'Tieni'}{isPerLato && !testInfo ? ` — ${latoLabel}` : ''}</p>
+                    <p className="text-overline uppercase tracking-wider font-semibold text-faint mb-1">{isPausa ? 'Pausa' : 'Tieni'}{isPerLato && !testInfo ? ` · ${latoLabel}` : ''}</p>
                     <p className="font-display text-display font-bold text-app tabular-nums" aria-live="polite">{fmtSec(isTestSerie ? TEST_TENUTA_CAP_SEC - execLeft : execLeft)}</p>
                     <div className="mt-1"><Button variant="ghost" size="sm" onClick={stopExec}>Ferma il timer</Button></div>
                   </Card>
-                ) : (
-                  <div className="mt-3">
-                    <Button variant="secondary" size="lg" fullWidth icon={<Play size={18} />} onClick={startExecTimer}>
-                      {isTestSerie ? 'Parti col cronometro' : isPausa ? `Parti con la pausa (${fmtSec(quantitaLato)})` : `Parti col timer (${unitaLabel(unita, quantitaLato)})`}
-                    </Button>
-                  </div>
-                )
+                ) : null
               )}
             </div>
 
@@ -762,14 +771,24 @@ export default function TrainingSessionPlayer({
                   Salta l&apos;apertura, vai all&apos;allenamento
                 </Button>
               )}
-              <Button variant="hero" size="lg" fullWidth icon={<Check size={20} />} onClick={handleSerieDone}>
-                {ctaLabel}
-              </Button>
+              {isTimed && execLeft === null ? (
+                <>
+                  {/* A tempo (19/12): il timer è la cosa da fare, «fatta» senza timer resta sotto */}
+                  <Button variant="hero" size="lg" fullWidth icon={<Play size={20} />} onClick={startExecTimer}>
+                    {isTestSerie ? 'Parti col cronometro' : isPausa ? `Parti con la pausa (${fmtSec(quantitaLato)})` : `Parti col timer (${unitaLabel(unita, quantitaLato)})`}
+                  </Button>
+                  <Button variant="ghost" size="sm" fullWidth className="mt-1" icon={<Check size={16} />} onClick={handleSerieDone}>{isPausa ? ctaLabel : `${ctaLabel}, senza timer`}</Button>
+                </>
+              ) : (
+                <Button variant="hero" size="lg" fullWidth icon={<Check size={20} />} onClick={handleSerieDone}>
+                  {ctaLabel}
+                </Button>
+              )}
               <div className="mt-2 grid grid-cols-2 gap-2">
                 {itemIdx > 0 ? (
                   <Button variant="ghost" size="sm" icon={<ChevronLeft size={16} />} onClick={prevItem}>Precedente</Button>
                 ) : <span />}
-                <Button variant={item.facoltativo === 'togli' ? 'secondary' : 'danger'} size="sm" iconRight={<ChevronRight size={16} />} onClick={nextItem}>{item.facoltativo === 'togli' ? 'Salta (facoltativo)' : 'Salta esercizio'}</Button>
+                <Button variant={item.facoltativo === 'togli' ? 'secondary' : 'ghost'} size="sm" iconRight={<ChevronRight size={16} />} onClick={saltaEsercizio}>{item.facoltativo === 'togli' ? 'Salta (facoltativo)' : 'Salta esercizio'}</Button>
               </div>
             </div>
           </>

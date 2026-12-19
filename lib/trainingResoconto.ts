@@ -534,3 +534,21 @@ export function squadraPerSettimana(opt: {
   }
   return out;
 }
+
+/**
+ * Cosa cambia nella settimana dopo il resoconto, detto al ragazzo appena salva (19/12, dal giro di prova: «da qui la
+ * settimana si adatta» e poi niente). Una frase sola, con le stesse regole di `valutaResoconto` e `gambeDopoPartita`.
+ */
+export function fraseDopoResoconto(r: Resoconto, squadra?: SquadraSettimana | null): string {
+  const v = valutaResoconto(r, r.rpe_previsto ?? previstoPer(r.tipo, r.data, squadra));
+  if (r.tipo === 'partita') {
+    if (v.pocoGiocato) return 'Hai giocato poco: la settimana resta com\'è.';
+    if (v.recuperoDopo) return 'Partita al limite: la seduta dopo diventa recupero (corsetta leggera, rolling, yoga) e il giorno dopo è più leggero.';
+    const g = gambeDopoPartita(r, squadra);
+    return `Il giorno dopo la partita le gambe stanno al ${Math.round(g.scala * 100)} %; il resto della settimana tiene conto della partita.`;
+  }
+  if (v.faticaAlta) return 'Allenamento duro: i prossimi due giorni sono più leggeri, con lo yoga di recupero.';
+  if (v.livello === 1 && v.verso === 'piu') return 'Più stanco del previsto: nella prossima seduta alcune serie diventano facoltative.';
+  if (v.livello === 1 && v.verso === 'meno') return 'Più fresco del previsto: nella prossima seduta, se te la senti, c\'è una serie in più.';
+  return 'Come previsto: la settimana resta com\'è.';
+}

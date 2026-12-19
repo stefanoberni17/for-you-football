@@ -1,5 +1,6 @@
 'use client';
 
+import { giaSpiegato, segnaSpiegato, SpiegazioneBattito } from './SpiegazioniPrimaVolta';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 import { HeartPulse } from 'lucide-react';
 import { authFetch } from '@/lib/authFetch';
@@ -63,7 +64,7 @@ export function MisuraBattitoSheet({ open, onClose, misure, sere, onSalvata }: {
   sere: MisuraGiorno[];
   onSalvata: (m: MisuraGiorno, momento: Momento) => void;
 }) {
-  const [fase, setFase] = useState<Fase | 'sera_non_attiva'>('attesa');
+  const [fase, setFase] = useState<Fase | 'sera_non_attiva' | 'spiega'>('attesa');
   // Mattino o sera si decide all'apertura (lo stesso confine del server, `momentoDi`)
   const [momento, setMomento] = useState<Momento>('mattino');
   const [consenso, setConsenso] = useState(false);
@@ -83,9 +84,11 @@ export function MisuraBattitoSheet({ open, onClose, misure, sere, onSalvata }: {
           if (vivo && c && c.health_data === false) { setFase('consenso'); return; }
         }
       } catch { /* in dubbio non si blocca */ }
-      if (vivo) setFase('pronto');
+      // 19/12: la prima misura comincia dalla spiegazione breve di come si usa
+      if (vivo) setFase(misure.length + sere.length === 0 && !giaSpiegato('battito') ? 'spiega' : 'pronto');
     })();
     return () => { vivo = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
 
   async function continuaConConsenso() {
@@ -95,7 +98,7 @@ export function MisuraBattitoSheet({ open, onClose, misure, sere, onSalvata }: {
         body: JSON.stringify({ document: 'health_data', channel: 'checkin' }),
       });
       if (!rc.ok) throw new Error('consent');
-      setFase('pronto');
+      setFase(misure.length + sere.length === 0 && !giaSpiegato('battito') ? 'spiega' : 'pronto');
     } catch {
       setFase('errore');
     }
@@ -138,7 +141,10 @@ export function MisuraBattitoSheet({ open, onClose, misure, sere, onSalvata }: {
         <Button fullWidth disabled={!consenso} onClick={continuaConConsenso}>Continua</Button>
       ) : fase === 'pronto' ? (
         <Button fullWidth onClick={() => setFase('misura')}>Inizia</Button>
+      ) : fase === 'spiega' ? (
+        <Button fullWidth onClick={() => { segnaSpiegato('battito'); setFase('pronto'); }}>Ho capito</Button>
       ) : undefined}>
+      {fase === 'spiega' && <SpiegazioneBattito conBottone={false} />}
       {fase === 'attesa' && <p className="text-body-sm text-muted">Un attimo…</p>}
       {fase === 'consenso' && (
         <label className="flex items-start gap-3 min-h-[44px] py-2 text-body-sm text-app leading-relaxed cursor-pointer">

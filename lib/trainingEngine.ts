@@ -546,7 +546,7 @@ export function fallbackWeekPlan(
   const soloTecnica = ctx.painHold || vietati.has(giornoFisica);
   const fisica: PlanSession = {
     giorno: giornoFisica,
-    titolo: 'Seduta mix — volume',
+    titolo: 'Seduta mix: volume',
     tipo: soloTecnica ? 'tecnica' : 'mix',
     durata_min: fascia === 'B' ? REGOLE.durataMixB : 50,
     items: [

@@ -98,6 +98,26 @@ export default function HomePage() {
   const [daObbligatoria, setDaObbligatoria] = useState(false); // l'editor aperto dal foglio obbligatorio
   const { checkinDone } = useCheckin();
   const [campo, setCampo] = useState<CampoOggi | null>(null); // il Campo oggi, in piccolo (20/10)
+  // Il lunedì (19/12): la settimana del Corpo si prepara anche dalla Home, come nell'hub (prima nasceva solo entrando nel
+  // Corpo e la vista della settimana diceva «Niente in programma»). Un tentativo per settimana e per apertura.
+  const [preparaCorpo, setPreparaCorpo] = useState(false);
+  useEffect(() => {
+    const c = campo;
+    if (!c?.accesso || c.haPiano || !c.pianoStale || !c.settimanaConfermata || c.consensiMancanti || c.painHold || preparaCorpo) return;
+    const chiave = `campo.pianoDallaHome:${c.lunedi}`;
+    try { if (sessionStorage.getItem(chiave)) return; sessionStorage.setItem(chiave, '1'); } catch { /* no-op */ }
+    setPreparaCorpo(true);
+    (async () => {
+      try {
+        const res = await authFetch('/api/training/plan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+        if (res.ok) {
+          const r = await authFetch('/api/training/oggi');
+          if (r.ok) setCampo((await r.json()) as CampoOggi);
+        }
+      } catch { /* resta «Prepara la settimana»: l'hub ci riprova */ }
+      finally { setPreparaCorpo(false); }
+    })();
+  }, [campo, preparaCorpo]);
   const [actionsTotal, setActionsTotal] = useState(0);
   const [actionsTodayCount, setActionsTodayCount] = useState(0);
   const [actionsStreak, setActionsStreak] = useState(0);
@@ -467,7 +487,7 @@ export default function HomePage() {
     if (fattaOggi) return <Riquadro {...base} href="/allenamento" sotto="Fatto" />;
     if (oggiPartita) return <Riquadro {...base} href="/allenamento" sotto="Oggi partita" />;
     if (oggiSquadra) return <Riquadro {...base} href="/allenamento" sotto="Oggi con la squadra" />;
-    if (!campo.haPiano) return <Riquadro {...base} href="/allenamento" sotto="Prepara la settimana" />;
+    if (!campo.haPiano) return <Riquadro {...base} href="/allenamento" sotto={preparaCorpo ? 'Preparo la settimana…' : 'Prepara la settimana'} />;
     if (campo.prossima) return <Riquadro {...base} href="/allenamento" sotto={`Riposo · prossima ${DAY_SHORT_NAMES[campo.prossima.giorno]}`} />;
     return <Riquadro {...base} href="/allenamento" sotto="Settimana finita" />;
   })();
@@ -586,14 +606,18 @@ export default function HomePage() {
   // I riquadri di oggi (8/11, stile B): il Corpo, le 5 azioni, l'esercizio della settimana, la settimana
   const griglia = (
     <GrigliaRiquadri>
-      {riquadroCorpo}
-      {!primiGiorni && (
-        <Riquadro alto href="/oggi" funzione="azioni" etichetta="Disciplina" titolo="Le tue azioni"
-          valore={actionsTotal > 0 ? <>{actionsTodayCount}<span className="text-body text-muted">/{actionsTotal}</span></> : <span className="text-body-sm font-semibold text-forest-300">Scegli</span>} />
-      )}
-      <EsercizioSettimanaCard variante="riquadro" />
-      {/* Il battito (15/12, Ste: «lo metterei nella home con un quadratino nuovo») */}
-      {!primiGiorni && <BattitoRiquadro />}
+      {/* 19/12: i riquadri piccoli in una griglia loro; se restano dispari l'ultimo prende la riga intera (prima il Corpo,
+          da solo nei primi giorni, lasciava mezza riga vuota) */}
+      <div className="col-span-2 grid grid-cols-2 gap-3 [&>*:last-child:nth-child(odd)]:col-span-2">
+        {riquadroCorpo}
+        {!primiGiorni && (
+          <Riquadro alto href="/oggi" funzione="azioni" etichetta="Disciplina" titolo="Le tue azioni"
+            valore={actionsTotal > 0 ? <>{actionsTodayCount}<span className="text-body text-muted">/{actionsTotal}</span></> : <span className="text-body-sm font-semibold text-forest-300">Scegli</span>} />
+        )}
+        <EsercizioSettimanaCard variante="riquadro" />
+        {/* Il battito (15/12, Ste: «lo metterei nella home con un quadratino nuovo») */}
+        {!primiGiorni && <BattitoRiquadro />}
+      </div>
       {riquadroSettimana}
     </GrigliaRiquadri>
   );
@@ -634,6 +658,7 @@ export default function HomePage() {
             conCorpo={campoAttivo}
             squadraDaSetup={campoAttivo && !!campo?.squadraDaSetup}
             partitaDaSetup={campoAttivo && !!campo?.partitaDaSetup}
+            corpoSenzaPiano={campoAttivo && !campo?.haPiano ? (preparaCorpo ? 'preparo' : 'da_preparare') : null}
             sedutaHref={campoAttivo && !campo?.consensiMancanti ? (g) => `/allenamento/sessione/${g}` : undefined}
             onModifica={() => setSettimanaAperta('modifica')}
             onClose={() => setSettimanaAperta(null)}

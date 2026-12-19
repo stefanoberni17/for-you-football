@@ -9,7 +9,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
 import { authFetch } from '@/lib/authFetch';
-import { DAY_SHORT_NAMES, DAY_NAMES as DAY_NAMES_IT } from '@/lib/constants';
+import { DAY_SHORT_NAMES, DAY_NAMES as DAY_NAMES_IT, MIN_AGE } from '@/lib/constants';
 import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis,
 } from 'recharts';
@@ -205,7 +205,9 @@ export default function AllenamentoHub() {
   const [adattaBusy, setAdattaBusy] = useState(false);
   const [adattaMsg, setAdattaMsg] = useState<string | null>(null);
   const [, setResocontoTick] = useState(0); // rilegge localStorage dopo "Salta"
-  const [painInt, setPainInt] = useState(5);
+  const [resocontoMsg, setResocontoMsg] = useState<string | null>(null); // 19/12: cosa cambia dopo il resoconto
+  const [primoSetupFatto, setPrimoSetupFatto] = useState(false); // 19/12: la conferma del primo setup, sopra i test
+  const [painInt, setPainInt] = useState<number | null>(null); // 19/12: niente valore di partenza, lo sceglie lui
   const [painDesc, setPainDesc] = useState('');
   const [painDurante, setPainDurante] = useState<boolean | null>(null);
   const [painSending, setPainSending] = useState(false);
@@ -406,7 +408,7 @@ export default function AllenamentoHub() {
   };
 
   const segnalaDolore = async () => {
-    if (!painDesc.trim() || painDurante === null || !painZona) return;
+    if (painInt === null || painDurante === null || !painZona) return;
     setPainSending(true);
     try {
       const res = await authFetch('/api/training/pain', {
@@ -416,14 +418,15 @@ export default function AllenamentoHub() {
       if (res.ok) {
         const data = await res.json();
         const zonaRidotta = data.zona && data.zona !== 'altro';
-        setPainDesc(''); setPainDurante(null); setPainInt(5); setPainZona(null);
+        setPainDesc(''); setPainDurante(null); setPainInt(null); setPainZona(null);
         if (data.painHold || data.stato) {
           setShowPain(false); setPainMsg(null);
           await load(); // il banner rosso prende il posto del form
         } else {
+          setShowPain(false);
           setPainMsg(zonaRidotta
             ? 'Registrato: puoi allenarti, con le serie ridotte sugli esercizi che toccano quella zona finché non dici che è passato. Fermati subito se peggiora; se dura da giorni, fatti vedere.'
-            : 'Registrato — sotto soglia: puoi allenarti, ma fermati subito se peggiora e riparla qui se continua.');
+            : 'Registrato. Puoi allenarti, ma fermati subito se peggiora e riparlane qui se continua.');
           await load();
         }
       }
@@ -476,7 +479,7 @@ export default function AllenamentoHub() {
           ) : o.haPiano ? (
             <Card variant="accent" className="mb-3">
               <p className="text-overline uppercase tracking-wider font-semibold text-forest-400 mb-1">Oggi · {DAY_NAMES_IT[dow]}</p>
-              <h2 className="font-display text-title-2 font-bold text-app mb-1">{o.prossima ? 'Oggi riposo.' : 'Per questa settimana hai finito.'}</h2>
+              <h2 className="font-display text-title-2 font-bold text-app mb-1">{(o.sedute ?? []).some((x) => x.giorno === dow && x.stato === 'fatta') ? 'Seduta di oggi: fatta.' : o.prossima ? 'Oggi riposo.' : 'Per questa settimana hai finito.'}</h2>
               <p className="text-body text-muted">{o.prossima ? <>La prossima è {DAY_NAMES_IT[o.prossima.giorno].toLowerCase()}: <span className="text-app font-semibold">{o.prossima.titolo}</span> · ~{durataLabel(o.prossima.durataMin)}</> : 'Lunedì arriva la prossima settimana.'}</p>
             </Card>
           ) : null}
@@ -484,7 +487,7 @@ export default function AllenamentoHub() {
         {showResoconto && rLight && (
           <ResocontoSheet open data={rLight.data} tipo={rLight.tipo}
             onClose={() => { rimandaResoconto(rLight); setShowResoconto(false); }}
-            onSaved={() => { rimandaResoconto(rLight); setShowResoconto(false); load(); }}
+            onSaved={(f) => { rimandaResoconto(rLight); setShowResoconto(false); setResocontoMsg(f ?? null); load(); }}
             onSkip={salta} />
         )}
       </main>
@@ -501,7 +504,7 @@ export default function AllenamentoHub() {
       <main className="min-h-screen bg-app pb-tabbar-lg">
         <PalestraTestata parte="corpo" scheda="allenamento" corpoBloccato={false} />
         <div className="max-w-md mx-auto px-5 mt-4">
-          <p className="text-body text-muted mb-5">Prima di iniziare, due cose. Le chiediamo una volta sola.</p>
+          <p className="text-body text-muted mb-5">Prima di iniziare, {docs.length === 1 ? 'una cosa' : 'due cose'}. Te lo chiediamo una volta sola.</p>
           <Card padding="sm" className="space-y-4">
             <p className="text-body text-app leading-relaxed">
               Qui trovi test e sedute costruiti dal preparatore e proposti dall&apos;AI dentro le sue regole. Non sono una visita medica e non sostituiscono il tuo medico, il fisioterapista o il preparatore della squadra.
@@ -526,10 +529,12 @@ export default function AllenamentoHub() {
             <Button size="lg" fullWidth disabled={!pronto} loading={consensiSending} onClick={() => inviaConsensi(docs)}>
               Entra
             </Button>
-            <div>
-              <p className="text-body-sm text-muted">Hai meno di 18 anni?</p>
-              <Button variant="ghost" size="sm" href="/genitori" className="-ml-4">La pagina per i tuoi genitori</Button>
-            </div>
+            {MIN_AGE < 18 && (
+              <div>
+                <p className="text-body-sm text-muted">Hai meno di 18 anni?</p>
+                <Button variant="ghost" size="sm" href="/genitori" className="-ml-4">La pagina per i tuoi genitori</Button>
+              </div>
+            )}
           </Card>
         </div>
       </main>
@@ -548,7 +553,8 @@ export default function AllenamentoHub() {
   // Spostamenti (10/11): le righe che li ripetono escono da «Ho sistemato», il numero conta le righe che si vedono
   const spostamentiSett = riepilogoSpostamenti(sedute);
   const cambiateDopo = seduteCambiateDopo(sedute);
-  const altriAggiustamenti = (haPiano ? state.plan!.plan.aggiustamenti ?? [] : []).filter((a) => !(spostamentiSett.storia.length > 0 && isRigaSpostamento(a)));
+  // 19/12: anche le righe delle serie test escono (stanno nel riquadro dei test), così il numero non conta cose che non si vedono
+  const altriAggiustamenti = (haPiano ? state.plan!.plan.aggiustamenti ?? [] : []).filter((a) => !(spostamentiSett.storia.length > 0 && isRigaSpostamento(a)) && !/: serie test su /.test(a));
   const oggiDow = state.oggiDow || 1;
   const statoDi = (s: PlanSession) => statoSeduta(s.giorno, oggiDow, doneDays.has(s.giorno));
   // Prossima da fare: oggi, oppure quella di ieri ancora recuperabile, oppure la prima futura
@@ -585,18 +591,35 @@ export default function AllenamentoHub() {
   const cardSetup = (
     <div className="mb-5 space-y-2">
       <CardPlay funzione="setup" onClick={() => cambiaVista('setup')} label="Fai il setup"
-        sopra="Prima di tutto · 2 minuti" titolo="Il tuo setup" />
+        sopra="Prima di tutto · 2 minuti" titolo="Obiettivi, attrezzi, stagione" />
       <p className="px-1 text-body-sm text-muted">Su cosa vuoi lavorare, dove ti alleni, la tua stagione. Da lì scegliamo i test che ti servono: niente test inutili.</p>
     </div>
   );
   // I test per i suoi obiettivi (11/11): quanti e quanto tempo davvero, non più «mezz'ora» per 47 test
   const idTestObiettivi = testPerObiettivi({ focus: state.setup?.focus ?? [], attrezzatura: state.setup?.attrezzatura ?? [], fase: state.setup?.fase ?? null });
-  const nomeTest = (id: string) => state.tests.find((t) => t.id === id)?.nome ?? (state.testsV2 || []).find((t) => t.id === id)?.nome ?? id;
+  // 19/12: i nomi senza il trattino lungo ("Fascia — Equilibrio" → "Fascia: equilibrio"), le autovalutazioni dette domande
+  const nomeTest = (id: string) => {
+    const n = state.tests.find((t) => t.id === id)?.nome ?? (state.testsV2 || []).find((t) => t.id === id)?.nome ?? id;
+    return n.replace(/\s+—\s+(.)/, (_m, c: string) => `: ${c.toLowerCase()}`);
+  };
+  const isDomanda = (id: string) => !!(state.tests.find((t) => t.id === id) as { scelte?: unknown[] } | undefined)?.scelte?.length;
+  const proveObiettivi = idTestObiettivi.filter((id) => !isDomanda(id));
+  const domandeObiettivi = idTestObiettivi.filter(isDomanda);
   const cardTest = (
     <div className="mb-5 space-y-2">
+      {primoSetupFatto && (
+        <p role="status" className="px-1 text-body-sm text-forest-300 flex gap-2"><Check size={16} className="shrink-0 mt-0.5" aria-hidden /> Setup salvato. Adesso i test: da lì nasce la tua settimana.</p>
+      )}
       <CardPlay funzione="test" href="/allenamento/test" label="Fai i test"
-        sopra={`Prima di tutto · ${idTestObiettivi.length} test · ${minutiTesto(minutiTest(idTestObiettivi))}`} titolo="Fai i test" />
-      <p className="px-1 text-body-sm text-muted">Per i tuoi obiettivi: {idTestObiettivi.map(nomeTest).join(', ')}. Da lì nascono la tua Card e la tua settimana; gli altri test quando vuoi.</p>
+        sopra={`Prima di tutto · ${proveObiettivi.length} prove${domandeObiettivi.length ? ` e ${domandeObiettivi.length} domande` : ''} · ${minutiTesto(minutiTest(idTestObiettivi))}`} titolo="I test per partire" />
+      <div className="px-1 text-body-sm text-muted space-y-1">
+        <p>Per i tuoi obiettivi:</p>
+        <ul className="space-y-0.5">
+          {proveObiettivi.map((id) => <li key={id}>· {nomeTest(id)}</li>)}
+          {domandeObiettivi.length > 0 && <li>· {domandeObiettivi.length === 1 ? 'una domanda veloce' : `${domandeObiettivi.length} domande veloci`} su dolori e fatica</li>}
+        </ul>
+        <p>Quelli che sai già li scrivi e basta; gli altri puoi farli adesso o dentro gli allenamenti.</p>
+      </div>
     </div>
   );
 
@@ -642,11 +665,13 @@ export default function AllenamentoHub() {
       <h2 className="font-display text-title-2 font-bold text-app mb-1">La tua settimana non c&apos;è ancora</h2>
       <p className="text-body text-muted leading-relaxed mb-4">
         {state.planStale
-          ? 'Nuova settimana: quella scorsa è archiviata. Dimmi quando puoi e la preparo.'
-          : 'Card pronta. Dimmi quando puoi allenarti e il preparatore compone la settimana sui tuoi livelli e sul calendario.'}
+          ? 'Nuova settimana: quella scorsa è archiviata. La preparo dal tuo setup e da squadra e partita di questa settimana.'
+          : 'La preparo dal tuo setup (giorni, tempo, obiettivi) e da squadra e partita di questa settimana.'}
       </p>
       {genError && <p className="text-body-sm text-warning mb-3">{genError}</p>}
-      <Button size="lg" fullWidth onClick={apriMaschera} loading={generating}>Prepara la settimana</Button>
+      {/* 19/12: il setup ha già giorni, tempo e obiettivi: si parte da lì; la maschera solo per cambiare questa settimana */}
+      <Button size="lg" fullWidth onClick={() => generaPiano()} loading={generating}>Prepara la settimana</Button>
+      <Button variant="ghost" size="sm" fullWidth className="mt-2" onClick={apriMaschera} disabled={generating}>Questa settimana è diversa: cambio giorni o obiettivi</Button>
     </Card>
   );
 
@@ -660,7 +685,7 @@ export default function AllenamentoHub() {
       hero = cardSenzaPiano;
     } else if (diOggi) {
       const stato = statoDi(diOggi);
-      const post = puoPosticipare(diOggi, sedute, oggiDow, false);
+      const post = puoPosticipare(diOggi, sedute, oggiDow, false, state.calendario?.matchDays ?? []);
       const leggera = diOggi.blocchi?.some((b) => b.leggero);
       const badge = 'bg-surface-2';
       hero = (
@@ -698,7 +723,7 @@ export default function AllenamentoHub() {
       hero = (
         <Card variant="accent" className="mb-3">
           <p className="text-overline uppercase tracking-wider font-semibold text-forest-400 mb-1">Oggi · {DAY_NAMES_IT[oggiDow]}</p>
-          <h2 className="font-display text-title-2 font-bold text-app mb-1">Oggi riposo.</h2>
+          <h2 className="font-display text-title-2 font-bold text-app mb-1">{doneDays.has(oggiDow) && sedute.some((x) => x.giorno === oggiDow) ? 'Seduta di oggi: fatta.' : 'Oggi riposo.'}</h2>
           <p className="text-body text-muted">La prossima è {DAY_NAMES_IT[prossima.giorno].toLowerCase()}: <span className="text-app font-semibold">{prossima.titolo}</span> · ~{durataLabel(prossima.durata_min)}</p>
           <Button variant="ghost" size="sm" onClick={() => cambiaVista('settimana')} className="mt-2 -ml-4">Vai alla settimana</Button>
         </Card>
@@ -750,6 +775,11 @@ export default function AllenamentoHub() {
             Attrezzatura, fase della stagione, quando puoi: il piano diventa più preciso.
           </Banner>
         )}
+        {painMsg && (
+          <Card variant="accent" padding="sm" className="mt-2">
+            <p className="text-body-sm text-forest-300 flex gap-2"><Check size={16} className="shrink-0 mt-0.5" aria-hidden /><span>{painMsg}</span></p>
+          </Card>
+        )}
         {!state.painHold && (
           <Elenco className="mt-2">
             <RigaElenco onClick={() => { setPainMsg(null); setShowPain(true); }} funzione="dolore" titolo="Hai un dolore?" valore="Segnalalo" />
@@ -790,9 +820,9 @@ export default function AllenamentoHub() {
         )}
         {/* Ri-test integrato (26/10): i test stanno dentro le sedute, una serie test per seduta; resistenza e velocità a parte */}
         {((!batteriaVuota && state.ritest?.settimanaRitest) || state.ritest?.partenza) && state.ritest && (state.ritest.inSeduta.length > 0 || state.ritest.inAttesa.length > 0 || state.ritest.proposte.length > 0) && (
-          <Card variant="warn" padding="sm" className="mb-4">
-            <p className="text-body font-semibold text-warning mb-0.5 flex items-center gap-2"><ClipboardList size={18} aria-hidden /> {state.ritest.partenza ? 'I test per partire sono dentro le sedute' : 'Settimana di ri-test: i test sono dentro le sedute'}</p>
-            {state.ritest.partenza && <p className="text-body-sm text-muted leading-relaxed mb-1">Quelli che non hai ancora fatto, al posto dello stesso esercizio: la seduta non si allunga. Se li sai già o li vuoi fare adesso, vai ai test.</p>}
+          <Card padding="sm" className="mb-4">
+            <p className="text-body font-semibold text-app mb-0.5 flex items-center gap-2"><ClipboardList size={18} className="text-forest-400" aria-hidden /> {state.ritest.partenza ? 'Test dentro le sedute' : 'Settimana di ri-test: test dentro le sedute'}</p>
+            {state.ritest.partenza && <p className="text-body-sm text-muted leading-relaxed mb-1">Al posto dello stesso esercizio: la seduta non si allunga.</p>}
             <div className="text-body-sm text-muted leading-relaxed mb-3">
               {state.ritest.inSeduta.length > 0 ? (
                 <ul className="list-disc pl-5">
@@ -897,7 +927,10 @@ export default function AllenamentoHub() {
                     {/* Il testo del preparatore è un documento di quel giorno (10/11): non si riscrive, si data */}
                     <p className="text-label font-semibold text-app mb-0.5">La proposta del preparatore{state.plan!.plan.scritto_il ? ` · ${dataConGiorno(state.plan!.plan.scritto_il)}` : ''}</p>
                     <p className={`text-body-sm text-muted leading-relaxed ${msgAperto ? '' : 'line-clamp-3'}`}>{state.plan!.plan.messaggio}</p>
-                    <button type="button" onClick={() => setMsgAperto((v) => !v)} className="tap -ml-1 px-1 text-body-sm font-semibold text-forest-300">{msgAperto ? 'Meno' : 'Leggi tutto'}</button>
+                    {/* 19/12: «Leggi tutto» solo se il messaggio è più lungo di tre righe */}
+                    {(state.plan!.plan.messaggio?.length ?? 0) > 160 && (
+                      <button type="button" onClick={() => setMsgAperto((v) => !v)} className="tap -ml-1 px-1 text-body-sm font-semibold text-forest-300">{msgAperto ? 'Meno' : 'Leggi tutto'}</button>
+                    )}
                   </div>
                 </div>
               ))}
@@ -971,7 +1004,7 @@ export default function AllenamentoHub() {
               );
             })()}
             {genError && <p className="text-body-sm text-warning mt-2">{genError}</p>}
-            <p className="text-body-sm text-muted mt-3">Piano proposto dall&apos;AI e controllato dalle regole del preparatore. Se qualcosa fa male, fermati.</p>
+            <p className="text-body-sm text-muted mt-3">{state.plan!.generato_da !== 'fallback' ? 'Piano proposto dall\'AI e controllato dalle regole del preparatore.' : 'Piano costruito con le regole del preparatore.'} Se qualcosa fa male, fermati.</p>
             </Card>
           </>
         ) : cardSenzaPiano}
@@ -1081,7 +1114,7 @@ export default function AllenamentoHub() {
         {storico && storico.punti.length > 0 && (
           <Card variant="raised" padding="sm" className="mb-3">
             <p className="text-body-sm font-semibold text-app flex items-center gap-1.5"><Users size={15} className="text-forest-400" aria-hidden /> Squadra e partita, le ultime settimane</p>
-            <p className="text-caption text-muted mt-0.5">grigio = fatica prevista · verde = quella vera · ⚽ = partita</p>
+            <p className="text-caption text-muted mt-0.5">grigio = fatica prevista · blu = quella vera · ⚽ = partita</p>
             <div style={{ width: '100%', height: 140 }} className="mt-1">
               <ResponsiveContainer>
                 <BarChart data={storico.punti.map((p) => ({ label: `${p.tipo === 'partita' ? '⚽' : ''}${p.data.slice(8, 10)}/${p.data.slice(5, 7)}`, previsto: p.previsto, reale: p.reale }))} barGap={1} barCategoryGap="30%" margin={{ top: 4, right: 0, left: 0, bottom: 0 }}>
@@ -1350,8 +1383,13 @@ export default function AllenamentoHub() {
           ))}
         </div>
 
+        {resocontoMsg && (
+          <Card variant="accent" padding="sm" className="mb-3">
+            <p role="status" className="text-body-sm text-forest-300 flex gap-2"><Check size={16} className="shrink-0 mt-0.5" aria-hidden /><span><span className="font-semibold">Ricevuto.</span> {resocontoMsg}</span></p>
+          </Card>
+        )}
         {vista === 'oggi' ? vistaOggi() : vista === 'settimana' ? vistaSettimana() : vista === 'stats' ? vistaStats()
-          : <SetupCampo state={state} ricarica={async () => { const primoSetup = setupDaFare && batteriaVuota; await load(); if (primoSetup) cambiaVista('oggi'); }} conFascia={fasciaDaAggiungere} />}
+          : <SetupCampo state={state} ricarica={async () => { const primoSetup = setupDaFare && batteriaVuota; await load(); if (primoSetup) { setPrimoSetupFatto(true); cambiaVista('oggi'); } }} conFascia={fasciaDaAggiungere} />}
       </div>
 
       {/* Sheet "Hai un dolore?" — segnalazione strutturata (≥4/10 → pausa fisica) */}
@@ -1373,25 +1411,27 @@ export default function AllenamentoHub() {
       </Sheet>
       <Sheet open={showPain} onClose={() => setShowPain(false)} title="Hai un dolore?" subtitle="Segnalalo qui: decidiamo insieme se fermarci."
         footer={
-          <Button size="lg" fullWidth onClick={segnalaDolore} loading={painSending} disabled={!painDesc.trim() || painDurante === null || !painZona}>
+          <Button size="lg" fullWidth onClick={segnalaDolore} loading={painSending} disabled={painInt === null || painDurante === null || !painZona}>
             Segnala
           </Button>
         }>
         <div className="space-y-4 pt-1">
           <div>
             <div className="flex items-baseline justify-between mb-1">
-              <label htmlFor="pain-int" className="text-label font-semibold text-muted">Quanto fa male?</label>
-              <span className={`text-title-2 font-bold tabular-nums ${painInt >= 7 ? 'text-danger' : painInt >= 4 ? 'text-warning' : 'text-forest-400'}`}>{painInt}/10</span>
+              <p id="pain-int" className="text-label font-semibold text-muted">Quanto fa male?</p>
+              {painInt !== null && <span className={`text-title-2 font-bold tabular-nums ${painInt >= 7 ? 'text-danger' : painInt >= 4 ? 'text-warning' : 'text-forest-400'}`}>{painInt}/10</span>}
             </div>
-            <input id="pain-int" type="range" min={1} max={10} step={1} value={painInt}
-              onChange={(e) => setPainInt(Number(e.target.value))}
-              className="w-full" aria-label="Intensità del dolore da 1 a 10" />
-            <div className="flex justify-between text-caption text-muted"><span>leggero fastidio</span><span>fortissimo</span></div>
+            {/* 19/12: si tocca un numero, nessun valore di partenza (con il 5 già messo bastava non toccare per fermare la zona) */}
+            <div role="radiogroup" aria-labelledby="pain-int" className="grid grid-cols-10 gap-1">
+              {Array.from({ length: 10 }, (_, i) => i + 1).map((n) => (
+                <button key={n} type="button" role="radio" aria-checked={painInt === n} aria-label={`${n} su 10`} onClick={() => setPainInt(n)}
+                  className={`h-11 rounded-btn text-body font-bold tabular-nums border transition-colors ${painInt === n ? (n >= 7 ? 'bg-danger text-white border-danger' : n >= 4 ? 'bg-warning text-black border-warning' : 'bg-forest-500 text-white border-forest-500') : 'bg-surface-2 text-app border-divider'}`}>
+                  {n}
+                </button>
+              ))}
+            </div>
+            <div className="flex justify-between text-caption text-muted mt-1"><span>leggero fastidio</span><span>fortissimo</span></div>
           </div>
-          <Field label="Di cosa si tratta?" htmlFor="pain-desc" counter={{ value: painDesc.length, max: 300 }}>
-            <Textarea id="pain-desc" value={painDesc} onChange={(e) => setPainDesc(e.target.value)} rows={2} maxLength={300}
-              placeholder="Dove, quando lo senti — es. ginocchio destro quando calcio" />
-          </Field>
           <div>
             <GroupLabel>Dove?</GroupLabel>
             <div className="flex flex-wrap gap-2">
@@ -1400,6 +1440,10 @@ export default function AllenamentoHub() {
               ))}
             </div>
           </div>
+          <Field label="Quando lo senti? · facoltativo" htmlFor="pain-desc" counter={{ value: painDesc.length, max: 300 }}>
+            <Textarea id="pain-desc" value={painDesc} onChange={(e) => setPainDesc(e.target.value)} rows={2} maxLength={300}
+              placeholder="Es. il destro, quando calcio forte" />
+          </Field>
           <div>
             <GroupLabel>Lo senti durante l&apos;allenamento?</GroupLabel>
             <div className="grid grid-cols-2 gap-2">
@@ -1410,11 +1454,6 @@ export default function AllenamentoHub() {
               ))}
             </div>
           </div>
-          {painMsg && (
-            <Card variant="accent" padding="sm">
-              <p className="text-body-sm text-forest-300 flex gap-2"><Check size={16} className="shrink-0 mt-0.5" aria-hidden /><span>{painMsg}</span></p>
-            </Card>
-          )}
           <p className="text-body-sm text-warning leading-relaxed">
             Fino a 3/10 ti alleni con le serie ridotte sugli esercizi che toccano quella zona. Da 4 a 6 si fermano solo quelli, da 7 in su si ferma tutto finché non dai l&apos;ok: riparti a passi, ognuno sotto la tua responsabilità. {CONSIGLIO_VISITA}
           </p>
@@ -1425,7 +1464,7 @@ export default function AllenamentoHub() {
       {showResoconto && resocontoDaChiedere && (
         <ResocontoSheet open data={resocontoDaChiedere.data} tipo={resocontoDaChiedere.tipo}
           onClose={() => { rimandaResoconto(resocontoDaChiedere); setShowResoconto(false); }}
-          onSaved={() => { rimandaResoconto(resocontoDaChiedere); setShowResoconto(false); load(); }} /* non si riapre vuoto mentre lo state vecchio aspetta quello nuovo (review 20/10) */
+          onSaved={(f) => { rimandaResoconto(resocontoDaChiedere); setShowResoconto(false); setResocontoMsg(f ?? null); load(); }} /* non si riapre vuoto mentre lo state vecchio aspetta quello nuovo (review 20/10) */
           onSkip={saltaResoconto} />
       )}
 
