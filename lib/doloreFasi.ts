@@ -181,7 +181,7 @@ const ZONE_ALTE = new Set(['spalla']);
 export const zonaGambe = (z: string | null | undefined): boolean => !!z && isZonaDolore(z) && !['spalla', 'schiena', 'altro'].includes(z);
 
 /** Core che tira dentro le gambe (anca, flessori, adduttori): fuori con un dolore alle gambe. Plank, plank laterale, russian twist no. */
-const CORE_GAMBE_RE = /knee raise|copenhagen|hollow|toes to bar|dragon flag|reverse crunch|leg circles|sit-?up|flutter|bicycle|jackknife|mountain climber|bear|lower back|gamba|hollow rock|abduzione/i;
+const CORE_GAMBE_RE = /knee raise|copenhagen|hollow|toes to bar|dragon flag|reverse crunch|leg circles|sit-?up|flutter|bicycle|jackknife|mountain climber|bear|lower back|gamba|hollow rock|abduzione|leg raised|abduction/i;
 /** Core che carica la spalla: fuori con un dolore alla spalla. */
 const CORE_SPALLA_RE = /plank|bear|mountain climber|hanging|toes to bar|dragon flag|cable press|braccia tese|braccio/i;
 const RISC_SPALLA_RE = /arm|braccia|spall|shoulder|rhomboid/i;

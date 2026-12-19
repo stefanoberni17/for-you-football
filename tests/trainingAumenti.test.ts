@@ -53,7 +53,7 @@ describe('aumentiNellaSettimana', () => {
     expect(plan.sedute[1].items.find((it) => it.esercizio_id === 'aff-1')!.quantita).toBe(10); // senza log: niente
     expect(plan.sedute[1].items.find((it) => it.schema === 'emom')!.quantita).toBe(8);        // EMOM: dose del blocco
     expect(aumenti.map((a) => a.giorno)).toEqual([3, 5]);
-    expect(aggiustamenti).toEqual(['Mercoledì: Squat a corpo libero da 8 a 9, Lunedì era molto leggero', 'Venerdì: Squat a corpo libero da 8 a 9, Lunedì era molto leggero']);
+    expect(aggiustamenti).toEqual(['Mercoledì: Bodyweight Squat da 8 a 9, Lunedì era molto leggero', 'Venerdì: Bodyweight Squat da 8 a 9, Lunedì era molto leggero']);
     expect(plan.aggiustamenti).toEqual(aggiustamenti);
     expect(squatDi(base, 3)[0].quantita).toBe(8);
     expect(base.aggiustamenti).toBeUndefined();

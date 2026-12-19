@@ -190,6 +190,6 @@ describe('nel planner: contesto, prompt, EMOM dedicato e aggiustamenti', () => {
     expect(plan.sedute.some((s) => s.blocchi?.some((b) => b.id === PA_EMOM_ID))).toBe(true);
     expect(items.filter((it) => it.esercizio_id === 'push-2' && it.schema !== 'emom')).toHaveLength(0);
     expect(items.some((it) => it.esercizio_id === 'push-2' && it.schema === 'emom' && it.quantita === 3)).toBe(true);
-    expect(plan.aggiustamenti?.some((a) => /Piegamenti.*sporco.*EMOM/.test(a))).toBe(true);
+    expect(plan.aggiustamenti?.some((a) => /Push-Up.*sporco.*EMOM/.test(a))).toBe(true);
   });
 });
