@@ -56,7 +56,7 @@ export default function PalestraPage() {
         <GrigliaRiquadri>
           <Riquadro href="/settimane" tono="verde" funzione="percorso" titolo="Percorso"
             valore={<span className="text-body-sm font-semibold text-forest-100">{settimana > 12 ? 'Fatto' : `Sett. ${settimana}`}</span>} />
-          <Riquadro href="/strumenti" funzione="allenamentoMente" titolo="Allenamento" />
+          <Riquadro href="/strumenti" funzione="allenamentoMente" titolo="Esercizi" />
           <Riquadro href="/sos" funzione="quandoDura" titolo="Quando si fa dura" />
           <Riquadro onClick={openMeditation} funzione="reset" titolo="Reset rapido"
             valore={<span className="text-body-sm font-semibold text-muted">1&apos;</span>} />

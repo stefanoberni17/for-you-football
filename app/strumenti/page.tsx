@@ -186,7 +186,7 @@ export default function StrumentiPage() {
     return (
       <main className="min-h-screen bg-app pt-safe px-4 pb-tabbar-lg">
         <div className="mx-auto max-w-xl space-y-4">
-          <Testata indietro={{ onClick: () => setSelectedTool(null), label: selectedExercise ? selectedExercise.nome : 'Allenamento' }}
+          <Testata indietro={{ onClick: () => setSelectedTool(null), label: selectedExercise ? selectedExercise.nome : 'Esercizi' }}
             sopra={`Strumento · Settimana ${selectedTool.week}`} titolo={selectedTool.nome} sotto={selectedTool.inUnaRiga} />
 
           <CardPlay funzione="allenamentoMente" onClick={() => setShowToolPractice(true)} label={`Fai la pratica: ${selectedTool.nome}`}
@@ -260,7 +260,7 @@ export default function StrumentiPage() {
     return (
       <main className="min-h-screen bg-app pt-safe px-4 pb-tabbar-lg">
         <div className="mx-auto max-w-xl space-y-4">
-          <Testata indietro={{ onClick: () => setSelectedCapacita(null), label: 'Allenamento' }}
+          <Testata indietro={{ onClick: () => setSelectedCapacita(null), label: 'Esercizi' }}
             titolo={cap.principio} sotto={cap.sottotitolo} />
           <Elenco>
             {esercizi.map(ex => (
@@ -283,7 +283,7 @@ export default function StrumentiPage() {
 
   return (
     <main className="min-h-screen bg-app pb-tabbar-lg">
-      {/* Palestra › Mente › Allenamento (8/11, stile B): la cosa da fare, poi le capacità a riquadri */}
+      {/* Palestra › Mente › Esercizi (8/11, «Esercizi» dal 19/12, stile B): la cosa da fare, poi le capacità a riquadri */}
       <PalestraTestata parte="mente" scheda="allenamento" corpoBloccato={!trainingAccess} />
 
       <div className="mx-auto mt-4 max-w-xl space-y-3 px-4">
