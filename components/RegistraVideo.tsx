@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Camera, Circle, Square } from 'lucide-react';
 import { Banner, Button, Card, Chip } from '@/components/ui';
 import { controlloInquadratura, type Inquadratura, type SpazioSalto } from '@/lib/testVideo';
+import { parla } from '@/lib/voce';
 
 /**
  * La fotocamera dell'app (13/12, Ste: «per l'app non è meglio registrare direttamente in app?»). Chiede al browser
@@ -24,22 +25,6 @@ const GUIDA_RIPETI_MS = 4500;
 const GUIDA_MAX_MS = 90000;
 /** Se il controllo non risponde (il modello non si carica) dopo così (ms) si parte lo stesso */
 const GUIDA_SENZA_CONTROLLO_MS = 12000;
-
-/** Una frase ad alta voce, in italiano. Una correzione interrompe quella prima; con `coda` aspetta che finisca
- *  (la frase d'inizio non va tagliata da «Ti vedo») */
-function parla(testo: string, coda = false) {
-  try {
-    const s = window.speechSynthesis;
-    if (!s) return;
-    if (!coda) s.cancel();
-    const u = new SpeechSynthesisUtterance(testo);
-    u.lang = 'it-IT';
-    u.rate = 1.05;
-    const voce = s.getVoices().find((v) => v.lang?.toLowerCase().startsWith('it'));
-    if (voce) u.voice = voce;
-    s.speak(u);
-  } catch { /* senza voce */ }
-}
 
 export default function RegistraVideo({ onVideo, secondi = 10, vista, spazio, prova = false, etichetta, istruzioni }: {
   onVideo: (f: File, nota: string) => void;

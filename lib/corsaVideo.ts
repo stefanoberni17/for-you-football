@@ -36,6 +36,8 @@ export const SCARTO_MAX_M = 0.15;
 export const INDIETRO_M = 0.15;
 /** Sotto questi fotogrammi al secondo i tempi sono indicativi */
 export const FPS_PRECISI = 50;
+/** Il cronometro dal vivo (20/12): a 30 i tempi tengono (circa 3 centesimi), sotto 24 no */
+export const FPS_DAL_VIVO_MIN = 24;
 
 /** I cinesini toccati vanno bene: tre, in ordine lungo l'immagine (a destra o a sinistra), non uno sopra l'altro */
 export function coniValidi(coni: Cono[], larghezza: number): boolean {
@@ -81,10 +83,7 @@ export function serieCorsa(fotogrammi: Fotogramma[], coni: Cono[]): { serie: Pun
     const x = xBacino(f.punti);
     if (x != null) grezza.push({ t: f.t, s: m(x) });
   }
-  const serie = grezza.filter((q, i) => {
-    const vicini = grezza.slice(Math.max(0, i - 2), i + 3).map((z) => z.s);
-    return Math.abs(q.s - mediana(vicini)) <= SALTO_POSA_M;
-  });
+  const serie = pulisciSerie(grezza);
   // si corre da 0 a 10: se il bacino passa i 10 m prima di essere passato dai 0, la corsa è all'incontrario
   const su = passaggio(serie, DISTANZA_M), giu = passaggio(serie.map((q) => ({ t: q.t, s: DISTANZA_M - q.s })), DISTANZA_M);
   const girata = su == null && giu != null;
@@ -169,19 +168,36 @@ export interface RisultatoCorsa {
   /** accelerazione con la velocità della lanciata */
   profilo: Profilo | null;
   girata: boolean;
+  /** la velocità nel tempo (s dal primo movimento o dalla prima linea, m/s), per il grafico */
+  curva: { t: number; v: number }[];
   avvisi: string[];
 }
 
 /** La corsa: i passaggi dai cinesini, i tempi, le velocità. `vLanciata` (m/s) = l'ultima lanciata, per il profilo */
 export function analizzaCorsa(tipo: TestCorsa, fotogrammi: Fotogramma[], coni: Cono[], opz: { vLanciata?: number | null } = {}): RisultatoCorsa {
   const { serie, girata } = serieCorsa(fotogrammi, coni);
+  return { ...analizzaSerie(tipo, serie, coni.map((c) => c.m), opz), girata };
+}
+
+/** Togli dalla serie i punti lontani dai vicini (uno sbaglio di chi legge la posizione) */
+export function pulisciSerie(grezza: PuntoCorsa[]): PuntoCorsa[] {
+  return grezza.filter((q, i) => {
+    const vicini = grezza.slice(Math.max(0, i - 2), i + 3).map((z) => z.s);
+    return Math.abs(q.s - mediana(vicini)) <= SALTO_POSA_M;
+  });
+}
+
+/** La corsa dai metri nel tempo (dal video o dal cronometro dal vivo, 20/12): i passaggi da ogni linea, i tempi, le
+ *  velocità. `metri` = le linee (0, 5, 10 e, nel cronometro, 20). `dalVivo`: l'avviso sui fotogrammi parla della
+ *  fotocamera, non del video */
+export function analizzaSerie(tipo: TestCorsa, serie: PuntoCorsa[], metriLinee: number[], opz: { vLanciata?: number | null; dalVivo?: boolean } = {}): RisultatoCorsa {
   const avvisi: string[] = [];
   const passi = serie.slice(1).map((q, i) => q.t - serie[i].t).filter((d) => d > 0);
   const fps = passi.length ? 1 / mediana(passi) : 0;
-  const vuoto: RisultatoCorsa = { tipo, fps, passaggi: [], tempo: null, velocitaMedia: null, velocitaMax: null, partenza: null, profilo: null, girata, avvisi };
+  const vuoto: RisultatoCorsa = { tipo, fps, passaggi: [], tempo: null, velocitaMedia: null, velocitaMax: null, partenza: null, profilo: null, girata: false, curva: [], avvisi };
   if (serie.length < 10) { avvisi.push('Non ti vedo correre tra i cinesini: inquadrali tutti e tre, con spazio prima e dopo, e corri sopra la loro linea.'); return vuoto; }
 
-  const metri = [...new Set(coni.map((c) => c.m))].sort((a, b) => a - b);
+  const metri = [...new Set(metriLinee)].sort((a, b) => a - b);
   const passaggi: { m: number; t: number }[] = [];
   for (const m of metri) {
     // l'ultimo cinesino: basta passarlo, l'inquadratura può finire poco dopo
@@ -197,7 +213,10 @@ export function analizzaCorsa(tipo: TestCorsa, fotogrammi: Fotogramma[], coni: C
     const v = vel.filter((x, i): x is number => x != null && serie[i].t >= da && serie[i].t <= a);
     return v.length ? Math.max(...v) : null;
   };
-  if (fps < FPS_PRECISI) avvisi.push(`Il video ha ${Math.round(fps)} fotogrammi al secondo: i tempi sono indicativi. A 60 o con il Rallentatore sono più precisi.`);
+  if (fps < FPS_PRECISI && !opz.dalVivo) avvisi.push(`Il video ha ${Math.round(fps)} fotogrammi al secondo: i tempi sono indicativi. A 60 o con il Rallentatore sono più precisi.`);
+  if (fps < FPS_DAL_VIVO_MIN && opz.dalVivo) avvisi.push(`La fotocamera ha dato ${Math.round(fps)} fotogrammi al secondo: i tempi sono indicativi. Con più luce va più veloce.`);
+  // la velocità nel tempo, dal primo movimento o dalla prima linea, fino all'ultima linea passata
+  const curvaDa = (da: number, a: number) => serie.map((q, i) => ({ t: q.t - da, v: vel[i] })).filter((p): p is { t: number; v: number } => p.v != null && p.t >= 0 && p.t <= a - da);
 
   if (tipo === 'lanciata') {
     const t0 = passaggi.find((p) => p.m === metri[0])?.t ?? null;
@@ -208,7 +227,7 @@ export function analizzaCorsa(tipo: TestCorsa, fotogrammi: Fotogramma[], coni: C
     const tempo = tUltimo - t0;
     const velocitaMedia = (ultimo - metri[0]) / tempo;
     if (velocitaMedia < 4) avvisi.push('Sembra una corsa lenta: nella lanciata arrivi al primo cinesino già al massimo, dopo 20 m di rincorsa.');
-    return { ...vuoto, passaggi: passaggi.map((p) => ({ m: p.m, t: p.t - t0 })), tempo, velocitaMedia, velocitaMax: vMaxSerie(t0, tUltimo), avvisi };
+    return { ...vuoto, passaggi: passaggi.map((p) => ({ m: p.m, t: p.t - t0 })), tempo, velocitaMedia, velocitaMax: vMaxSerie(t0, tUltimo), curva: curvaDa(t0, tUltimo), avvisi };
   }
 
   // Accelerazione: il fermo prima della partenza, poi la curva
@@ -237,7 +256,7 @@ export function analizzaCorsa(tipo: TestCorsa, fotogrammi: Fotogramma[], coni: C
   }
   return {
     ...vuoto, passaggi: dal, tempo: tUltimo == null ? null : tUltimo - partenza.t0, velocitaMax: vMaxSerie(partenza.t0, fine),
-    partenza, profilo: prof, avvisi,
+    partenza, profilo: prof, curva: curvaDa(partenza.t0, fine), avvisi,
   };
 }
 
@@ -259,13 +278,22 @@ export function finestraCorsa(tipo: TestCorsa, fotogrammi: Fotogramma[], coni: C
 const kmh = (v: number) => (v * 3.6).toLocaleString('it-IT', { maximumFractionDigits: 1, minimumFractionDigits: 1 });
 const sec = (t: number) => t.toLocaleString('it-IT', { maximumFractionDigits: 2, minimumFractionDigits: 2 });
 
+/** I tempi di ogni tratto tra due linee (dal primo movimento al primo tratto, con la partenza da ferma) */
+export function tempiTratti(passaggi: { m: number; t: number }[]): { da: number; a: number; t: number }[] {
+  const p = [...passaggi].sort((a, b) => a.m - b.m);
+  return p.map((x, i) => ({ da: i ? p[i - 1].m : 0, a: x.m, t: x.t - (i ? p[i - 1].t : 0) })).filter((x) => x.a > x.da);
+}
+
 /** Le righe da mostrare */
 export function righeCorsa(r: RisultatoCorsa): string[] {
   const out: string[] = [];
   if (r.tipo === 'accelerazione') {
     for (const p of r.passaggi) out.push(`Ai ${p.m} m: ${sec(p.t)} s dal primo movimento`);
+    const tratti = tempiTratti(r.passaggi);
+    if (tratti.length > 1) out.push(`Tratto per tratto: ${tratti.map((x) => `${x.da}-${x.a} m ${sec(x.t)} s`).join(' · ')}`);
     if (r.partenza) out.push(`Accelerazione in partenza: ${(r.partenza.vmax / r.partenza.tau).toLocaleString('it-IT', { maximumFractionDigits: 1 })} m/s² (dalla curva della corsa)`);
-    if (r.velocitaMax != null) out.push(`Velocità più alta nei 10 m: ${kmh(r.velocitaMax)} km/h`);
+    const lungo = r.passaggi.length ? r.passaggi[r.passaggi.length - 1].m : 10;
+    if (r.velocitaMax != null) out.push(`Velocità più alta nei ${lungo} m: ${kmh(r.velocitaMax)} km/h`);
     if (r.profilo) {
       out.push(`Forza di partenza: ${r.profilo.forzaKg.toLocaleString('it-IT', { maximumFractionDigits: 1 })} N per kg · potenza: ${r.profilo.potenzaKg.toLocaleString('it-IT', { maximumFractionDigits: 1 })} W per kg (stima, con la velocità della tua ultima lanciata)`);
     } else out.push('Con una lanciata salvata ti stimo anche forza e potenza della partenza.');
