@@ -2,6 +2,10 @@
 
 Storico datato delle modifiche, spostato qui da `CLAUDE.md` il 25/9/2026 (review esterna: "changelog e architettura mescolati"). `CLAUDE.md` descrive com'è fatta l'app; qui c'è come ci si è arrivati. Le voci nuove vanno in cima, con la data e il numero di PR.
 
+## 2026-12-21 — La pratica del mattino
+
+Ste: «le pratiche le terrei semplici… sempre 3 o 5 minuti» e «nel W3 W4 partiamo con 1 minuto focus respiro poi ascolto del corpo con body scan». Dopo il check-in del mattino (prima delle 13), a chi fa il percorso della Mente, si apre «La pratica del mattino»: 3 o 5 minuti di respiro normale con la cosa della settimana (W1 torna al respiro, W2 guarda i pensieri, W3-W4 un minuto sul respiro e poi l'ascolto del corpo dai piedi alla testa, W5-W6 lascia stare, W7 torna senza darti addosso, W8 lascia andare, W9-W11 respira e basta, dalla W12 la sceglie lui). Dalla W2 il primo minuto è sempre sul respiro. Le frasi le dice la voce del telefono (si può spegnere), con un suono leggero quando cambiano; suoni Natura e Focus come nel Reset. «Oggi no» vale fino a domani. Fatta, conta come un Reset (`last_meditation_completed`, evento `reset_completed` con `mattino: true`) ed eventi `pratica_mattino` / `pratica_mattino_no`; il Coach sa quante mattine su 7. Il resto del rituale aspetta che si chiuda. `lib/praticaMattino.ts` (6 test), `components/PraticaMattinoPopup.tsx`; documento in `docs/pratica-mattino-proposta-2026-12.md`. Niente migration.
+
 ## 2026-12-20 — Il cronometro della corsa dal vivo
 
 Ste: «Prova a vedere l'ultimo video che ti ho caricato come esempio per la velocità» (un'app che cronometra uno sprint di 20 m con il telefono sul treppiede: linee sull'anteprima, «Pronto», partenza da sola, il tempo appena passa la linea, i parziali, la velocità di punta), poi «3 centesimi sono accettabilissimi».

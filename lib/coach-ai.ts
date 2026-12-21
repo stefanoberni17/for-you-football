@@ -1,13 +1,14 @@
 import { loadSesso } from './sessoServer';
 import { FILTRO_CHECKIN_FATTO } from '@/lib/checkinRighe';
 import { andamentoMattini, battitoPerCoach, misureDaRighe, type RigaBattito } from '@/lib/battito';
+import { mattinoPerCoach } from '@/lib/praticaMattino';
 import { sessoPerCoach } from './sesso';
 import { calendarioDellaSettimana } from '@/lib/settimanaServer';
 import Anthropic from '@anthropic-ai/sdk';
 import { createClient } from '@supabase/supabase-js';
 import { NUMERI_UTILI_RIGA, DAY_NAMES, NOTION_DB_GIORNI, WEEK_RECORD_IDS } from '@/lib/constants';
 import { queryDatabase, fetchPage, mapSettimana, mapGiorno } from '@/lib/notion';
-import { todayItaly, daysAgoItaly } from '@/lib/dateItaly';
+import { todayItaly, daysAgoItaly, dateItaly } from '@/lib/dateItaly';
 import { loadCampoPerCoach, loadIncroci } from '@/lib/cartaServer';
 import { incrociTesto } from '@/lib/incroci';
 import { loadRisposteChiave, loadVersioniPrecedenti } from '@/lib/risposteServer';
@@ -963,6 +964,23 @@ async function loadBattitoPerCoach(userId: string, oggi: string): Promise<string
   }
 }
 
+/** La pratica del mattino (21/12): quante mattine negli ultimi 7 giorni (dagli eventi `pratica_mattino`). Fail-soft */
+async function loadMattinoPerCoach(userId: string): Promise<string> {
+  try {
+    const { data, error } = await supabaseAdmin
+      .from('onboarding_events')
+      .select('created_at')
+      .eq('user_id', userId)
+      .eq('event', 'pratica_mattino')
+      .gte('created_at', new Date(Date.now() - 7 * 86400000).toISOString());
+    if (error || !data?.length) return '';
+    const riga = mattinoPerCoach(data.map((r: { created_at: string }) => dateItaly(r.created_at)));
+    return riga ? `\n${riga}` : '';
+  } catch {
+    return '';
+  }
+}
+
 export async function buildUserContext(userId: string): Promise<string> {
   // Tutte le letture che non dipendono l'una dall'altra partono insieme (review 25/9:
   // prima erano ~10 query in fila, con il profilo letto tre volte lungo la richiesta).
@@ -1049,7 +1067,7 @@ export async function buildUserContext(userId: string): Promise<string> {
 
   // Calendario settimanale (dipende da current_week: parte dopo il profilo); insieme il Campo e
   // gli incroci della Carta (29/9: prima il Coach non sapeva niente dell'allenamento nell'app)
-  const [{ data: calendar }, campoBlock, incrociRighe, risposteChiaveRows, versioniPrecedenti, settimanaRaw, esercizio, battitoBlock] = await Promise.all([
+  const [{ data: calendar }, campoBlock, incrociRighe, risposteChiaveRows, versioniPrecedenti, settimanaRaw, esercizio, battitoBlock, mattinoBlock] = await Promise.all([
     // La settimana di calendario confermata dal ragazzo (10/11): prima il numero della settimana del percorso, che a
     // metà settimana, passato il Gate, non trovava più i giorni salvati
     calendarioDellaSettimana(userId).then((c) => ({ data: c.confermata ? c : null })),
@@ -1067,6 +1085,8 @@ export async function buildUserContext(userId: string): Promise<string> {
     loadEsercizio(userId).catch(() => null),
     // La variabilità del battito al mattino (15/12): l'andamento in parole, senza numeri
     loadBattitoPerCoach(userId, todayStr),
+    // La pratica del mattino (21/12): solo quante mattine
+    loadMattinoPerCoach(userId),
   ]);
   const settimanaBlock = sanitizeUntrustedText(settimanaRaw)
     + (esercizio ? esercizioPerCoach({ week: esercizio.week, testo: esercizio.testo, g1Fatto: !!esercizio.g1FattoIl, giorni: esercizio.giorni, fattoOggi: esercizio.fattoOggi }) : '');
@@ -1229,7 +1249,7 @@ ${todayCheckin ? `**OGGI:**
 - Sonno: ${todayCheckin.sleep_hours !== null ? `${todayCheckin.sleep_hours}h` : 'non registrato'}
 - Recupero muscolare: ${todayCheckin.recovery_quality !== null ? `${todayCheckin.recovery_quality}/10` : 'non registrato'}
 - Stato mentale: ${todayCheckin.mental_state !== null ? `${todayCheckin.mental_state}/10` : 'non registrato'}` : 'Nessun check-in registrato oggi.'}
-${weekCheckinSummary}${incrociTesto(incrociRighe)}${battitoBlock}
+${weekCheckinSummary}${incrociTesto(incrociRighe)}${battitoBlock}${mattinoBlock}
 ${weeklyActionsSummary}${campoBlock}
 
 ## Riflessioni dal campo

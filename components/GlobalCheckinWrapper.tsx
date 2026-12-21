@@ -9,6 +9,9 @@ import { CheckinContext } from './CheckinContext';
 import { todayItaly, dateItaly } from '@/lib/dateItaly';
 import { trackOnboarding } from '@/lib/onboardingTrack';
 import { checkinFatto } from '@/lib/checkinRighe';
+import { momentoDi } from '@/lib/battito';
+import { daProporre } from '@/lib/praticaMattino';
+import PraticaMattinoPopup, { MATTINO_FATTA, MATTINO_NO } from './PraticaMattinoPopup';
 
 export default function GlobalCheckinWrapper({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -16,6 +19,9 @@ export default function GlobalCheckinWrapper({ children }: { children: React.Rea
   const [showCheckin, setShowCheckin] = useState(false);
   const [checkinDone, setCheckinDone] = useState(true);
   // Il battito già misurato oggi da I tuoi dati (15/12): il foglio lo mostra invece di chiederlo di nuovo
+  // La pratica del mattino (21/12): dopo il check-in, a chi fa il percorso della Mente
+  const [percorso, setPercorso] = useState<{ settimana: number } | null>(null);
+  const [showPratica, setShowPratica] = useState(false);
   const [battitoOggi, setBattitoOggi] = useState<{ bpm: number; rmssd: number | null; qualita: 'buona' | 'media' } | null>(null);
 
   const skipPages = ['/login', '/register', '/reset-password', '/onboarding', '/pricing', '/beta-complete', '/riattiva', '/completa-profilo', '/scopri'];
@@ -53,12 +59,14 @@ export default function GlobalCheckinWrapper({ children }: { children: React.Rea
       // "Giorno 2" = almeno un giorno del percorso completato PRIMA di oggi, oppure (19/12, chi usa solo il Corpo)
       // una seduta del Corpo fatta prima di oggi: senza, niente recupero, battito del mattino e tetto personale.
       try {
-        const [{ data: done }, { data: sedute }] = await Promise.all([
+        const [{ data: done }, { data: sedute }, { data: prof }] = await Promise.all([
           supabase.from('user_day_progress').select('completed_at').eq('user_id', session.user.id).eq('completed', true)
             .not('completed_at', 'is', null).order('completed_at', { ascending: true }).limit(1),
           supabase.from('training_session_completions').select('completed_at').eq('user_id', session.user.id)
             .order('completed_at', { ascending: true }).limit(1),
+          supabase.from('profiles').select('current_week').eq('user_id', session.user.id).maybeSingle(),
         ]);
+        if (done?.[0]) setPercorso({ settimana: prof?.current_week || 1 });
         const prime = [done?.[0]?.completed_at, sedute?.[0]?.completed_at].filter((d): d is string => !!d).map(dateItaly).sort();
         const first = prime[0];
         if (!first || first >= today) {
@@ -96,6 +104,14 @@ export default function GlobalCheckinWrapper({ children }: { children: React.Rea
 
   const handleComplete = () => {
     setShowCheckin(false);
+    const oggi = todayItaly();
+    let fatta = false, no = false;
+    try { fatta = localStorage.getItem(MATTINO_FATTA) === oggi; no = localStorage.getItem(MATTINO_NO) === oggi; } catch { /* niente */ }
+    // Il resto del rituale (Reset, settimana con la squadra) aspetta che la pratica si chiuda
+    if (daProporre({ mattino: momentoDi(new Date()) === 'mattino', percorso: !!percorso, fattaOggi: fatta, rifiutataOggi: no })) {
+      setShowPratica(true);
+      return;
+    }
     setCheckinDone(true);
   };
 
@@ -116,6 +132,9 @@ export default function GlobalCheckinWrapper({ children }: { children: React.Rea
           onSkip={handleSkip}
           battitoIniziale={battitoOggi}
         />
+      )}
+      {shouldShow && showPratica && userId && percorso && (
+        <PraticaMattinoPopup settimana={percorso.settimana} userId={userId} onClose={() => { setShowPratica(false); setCheckinDone(true); }} />
       )}
       {children}
     </CheckinContext.Provider>

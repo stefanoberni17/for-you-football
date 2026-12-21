@@ -1,69 +1,53 @@
-# La pratica del mattino: proposta (19/12/2026)
+# La pratica del mattino (19-21/12/2026)
 
-Ste, 17/12: «al mattino, dopo il battito; respiro consapevole per qualche minuto o una pratica diversa per settimana, progressiva». Ste, 19/12: «proponi dopo battito».
+Ste, 17/12: «al mattino, dopo il battito; respiro consapevole per qualche minuto o una pratica diversa per settimana, progressiva». Ste, 19/12: «proponi dopo battito». Ste, 20/12: «le pratiche le terrei semplici: 1) respiro e tornare con la mente sul respiro appena ti accorgi; 2) respiro e osservare i pensieri e lasciarli andare. Andrei avanti con le settimane ma lo terrei un esercizio abbastanza basilare… sempre 3 o 5 minuti». Ste, 21/12: «nel W3 W4 partiamo con 1 minuto focus respiro poi ascolto del corpo con body scan».
 
-Niente codice finché Ste non approva.
+Nel codice dal 21/12: `lib/praticaMattino.ts` (puro, test in `tests/praticaMattino.test.ts`), `components/PraticaMattinoPopup.tsx`, il passaggio in `components/GlobalCheckinWrapper.tsx`.
 
 ## Dove sta
 
-Il rituale del mattino resta uno solo, nell'ordine in cui si fa:
+Il rituale del mattino, nell'ordine:
 
-1. **Battito** (facoltativo), con il respiro normale. Già in cima al check-in.
+1. **Battito** (facoltativo), con il respiro normale, in cima al check-in.
 2. **Check-in**, con i voti di ieri come base.
-3. **La pratica del mattino**, subito dopo «Salva e continua». Facoltativa, con «Oggi no» che vale fino a domani.
+3. **La pratica del mattino**, subito dopo «Salva e continua». Facoltativa: «Oggi no» vale fino a domani.
 
-Il battito va prima della pratica: il respiro lento alza la variabilità da solo e le mattine non si confronterebbero più. È già scritto nel consiglio della misura («al mattino, fermo, prima del Reset»).
-
-Oggi dopo il check-in il Reset si propone da solo solo se il giorno del percorso è già fatto, e al mattino quasi non succede mai: la pratica del mattino prende quel posto. Fatta la pratica, il Reset non si ripropone da solo nel resto della giornata (`last_meditation_completed` di oggi), ma resta sempre apribile a mano.
-
-Dal secondo giorno, come il check-in: il primo giorno si comincia dal percorso.
+Si propone solo al mattino (prima delle 13, come il battito), solo a chi fa il percorso della Mente (almeno un giorno fatto), una volta al giorno. Il resto del rituale (Reset, settimana con la squadra) aspetta che si chiuda. Fatta, conta come un Reset: il Reset non si ripropone da solo oggi, ma resta apribile a mano.
 
 ## Quanto dura
 
-**5 minuti, con la scelta di 3.** L'unica prova quotidiana che ha funzionato è di 5 minuti al giorno per un mese (Balban 2023, in `docs/ricerca-metodo-2026-10.md` §8); sotto, le micro-pratiche non sono mai state misurate. Tre minuti restano per i giorni di fretta: meglio tre che saltarla.
+3 o 5 minuti, li sceglie lui (si ricorda la scelta). Alla fine due suoni e «Ho finito», che compare già dal 60 %.
 
-## Cosa si fa: la base fissa più lo strumento della settimana
+## Cosa si fa
 
-Ogni mattina la stessa base, così diventa un'abitudine: **il respiro 4-6 con gesto e mantra** (il Reset, già noto dal G3). Negli ultimi 1-2 minuti si aggiunge lo strumento della settimana, solo quelli già presentati (regola anticipazioni). I testi esistono già: sono gli esercizi della Palestra e gli strumenti della Cassetta, approvati.
+Il respiro è quello normale, come viene: non il 4-6 del Reset. È lo stesso respiro del battito, e la pratica è tornare, non controllare. Dalla seconda settimana il primo minuto è sempre sul respiro, poi la cosa della settimana (Ste l'ha detto per W3-W4; l'ho tenuto uguale per tutte, da confermare).
 
-| Settimana | Base | Poi, gli ultimi 1-2 minuti |
-|---|---|---|
-| W1, G1-G2 | Il conteggio (respiro contato, senza gesto né mantra: il Reset non è ancora completo) | niente |
-| W1 dal G3 | Reset 4-6 con gesto e mantra | niente: si costruisce la base |
-| W2 | Reset | Observer: un pensiero alla volta, nominalo (passato, futuro, giudizio) e torna al respiro |
-| W3 | Reset | Body Check: piedi, stomaco, petto, spalle. Solo notare |
-| W4 | Reset | Il Protocollo provato a freddo: immagina un momento della prossima partita, senti, nomina, torna |
-| W5 | Reset | Fare spazio (l'esercizio di Accettazione della Palestra) |
-| W6 | Reset | Fatto vs Storia su una cosa di ieri: cosa è successo, cosa ti racconti |
-| W7 | Reset | L'Anticipo (dal G4): la situazione di oggi che può accenderti, e cosa fai quando sale |
-| W8 | Reset | Il Rilascio (dal G4): lo zaino posato |
-| W9 | Reset | La routine (dal G2): ripassala una volta, pezzo per pezzo |
-| W10 | Reset breve | Tre Reset brevi di fila, come in campo |
-| W11 | Reset | Il Protocollo For You (dal G4): leggi il tuo PRIMA |
-| W12 | **La sceglie lui** tra quelle fatte | La tua pratica: è la settimana in cui il percorso la chiede |
-
-Nelle settimane dove lo strumento arriva a metà (W7, W8, W11 dal G4, W9 dal G2) i giorni prima si fa solo la base.
-
-Dalla W12 in poi la pratica del mattino resta quella che ha scelto: le abitudini reggono di più se scelte da sé (Singh 2024, stesso §8).
+| Settimana | La pratica |
+|---|---|
+| W1 | **Torna al respiro**: respira normale, quando ti accorgi che la testa è andata via torni al respiro |
+| W2 | **Guarda i pensieri**: un minuto sul respiro, poi guardi i pensieri che arrivano, li lasci andare e torni |
+| W3-W4 | **Respiro e corpo**: un minuto sul respiro, poi l'ascolto del corpo dai piedi alla testa (piedi, gambe, pancia, petto, spalle e braccia, collo e viso, poi tutto il corpo), solo notare |
+| W5-W6 | **Lascia stare**: un minuto sul respiro, poi quello che arriva lo lasci com'è |
+| W7 | **Torna, senza darti addosso**: un minuto sul respiro, poi torni con calma ogni volta che la testa va via |
+| W8 | **Lascia andare**: un minuto sul respiro, poi a ogni espirazione lasci andare un po' di quello che ti porti dietro |
+| W9-W11 | **Respira e basta**: solo il respiro, niente da fare |
+| W12 | **La sceglie lui** tra quelle fatte (si ricorda la scelta) |
 
 ## Come si vede
 
-- Un foglio come il Reset (`Sheet` a schermo intero): titolo «La pratica del mattino», una riga su cosa si fa oggi, 3 o 5 minuti, «Inizia» e «Oggi no».
-- Durante: il cerchio del respiro 4-6 del Reset, e all'ultimo o ai due ultimi minuti la riga dello strumento («Ora nota un pensiero e dagli un nome»). Il suono Natura o Focus come nel Reset.
-- Alla fine una riga e basta, niente festeggiamenti.
+- Un foglio come il Reset: «La pratica del mattino», il nome della pratica, una riga su cosa si fa, 3 o 5 minuti, «Inizia» e «Oggi no».
+- Durante: il tempo che manca e la frase del momento. Le frasi cambiano piano (ogni 30-60 secondi; nell'ascolto del corpo a ogni zona).
+- **La voce del telefono** dice le frasi, così si tengono gli occhi chiusi; un suono leggero quando cambiano e due alla fine. Si può spegnere («Senza voce»). La voce vera con ElevenLabs si può fare dopo, se la pratica piace.
+- I suoni Natura e Focus come nel Reset.
 
 ## Cosa conta e dove va
 
-- Vale come un Reset fatto: evento `reset_completed` (con `mattino: true`), così la punta Presenza della Carta la conta già, e `last_meditation_completed`. In più l'evento `pratica_mattino` con la settimana e i minuti, per vedere quanti la fanno.
-- Il Coach sa solo se la fa («al mattino fa la sua pratica: 4 mattine su 7»), senza numeri del battito.
-- Niente migration: bastano gli eventi.
+- Evento `reset_completed` con `mattino: true` (la punta Presenza della Carta la conta già) e `last_meditation_completed` di oggi; in più `pratica_mattino` (settimana, pratica, secondi, durata) e `pratica_mattino_no` per «Oggi no», per vedere quanti la fanno.
+- Il Coach sa solo quante mattine su 7 la fa (`mattinoPerCoach`), senza numeri.
+- Niente migration.
 
-## Cosa costa
+## Ancora aperto
 
-Circa una giornata di codice: un componente nuovo sul modello di `MeditationPopup`, la tabella della settimana in un modulo puro con i test (regola anticipazioni compresa), il passaggio dal check-in. Niente audio nella prima versione: la voce si aggiunge dopo, se serve, con ElevenLabs.
-
-## Da decidere (Ste)
-
-1. **5 minuti con la scelta di 3**: va bene, o 3 di base?
-2. **Chi ha solo il Corpo**: oggi ha il check-in e il battito ma non il percorso. Proposta: per lui solo il respiro (Il respiro che spegne o il 4-6), senza gli strumenti. Oppure niente.
-3. **I testi della colonna di destra**: li scrivo io dagli esercizi che ci sono e li rivedi, oppure li scrivi tu su Notion.
+1. Chi ha solo il Corpo: per ora niente pratica del mattino.
+2. Il minuto sul respiro prima della cosa della settimana anche in W2 e W5-W8 (oggi sì).
+3. La pratica del giorno della partita: su Notion `Pratica Giorno Partita` è vuota in tutte le settimane.

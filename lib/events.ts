@@ -51,6 +51,8 @@ export const CLIENT_EVENTS = [
   'pricing_view',
   'app_open',
   'pre_partita_pratica', // 14/11: una pratica fatta dalla card «Oggi giochi: arriva pronto» (meta: bisogno, pratica)
+  'pratica_mattino', // 21/12: la pratica del mattino fatta (meta: settimana, pratica, secondi, durata)
+  'pratica_mattino_no', // 21/12: «Oggi no» sulla pratica del mattino
   'campo_interesse', // "Mi interessa" sulla pagina del Fisico bloccato (20/10): chi vuole il Campo prima che sia in vendita
 ] as const;
 
