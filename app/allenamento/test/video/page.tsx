@@ -17,6 +17,8 @@ import { elasticitaPogo, righePogo } from '@/lib/pogoVideo';
 import { GRUPPI_TEST_VIDEO, idSalvataggio, inTestEsistente, latoTesto, TEST_VIDEO, testVideoById, valoreTesto, type IdTestVideo, type Lato, type TestVideo } from '@/lib/testVideo';
 import { analizzaTenuta, righeTenuta } from '@/lib/tenuteVideo';
 import RegistraVideo from '@/components/RegistraVideo';
+import CronometroCorsa, { type CorsaFatta } from '@/components/CronometroCorsa';
+import { valoreCorsa } from '@/lib/cronometroCorsa';
 import ProgressoTestBox from '@/components/ProgressoTestBox';
 import { fraseDopoIlTest, progressoTest } from '@/lib/testProgressi';
 import { Banner, Button, Card, Chip, Elenco, RigaElenco, Testata, TitoloGruppo } from '@/components/ui';
@@ -32,7 +34,9 @@ type Fase = 'lista' | 'test' | 'coni' | 'punti' | 'analisi' | 'risultato' | 'err
 interface Riga { test_id: string; valore: number; created_at: string; dettaglio?: Record<string, unknown> | null }
 interface Esito { valore: number | null; righe: string[]; movimento?: string[]; avvisi: string[]; dettaglio: Record<string, unknown>;
   /** la caviglia: il fotogramma misurato con i punti, da guardare e, se serve, sistemare */
-  fotogramma?: { t: number; punti: PuntiCaviglia } }
+  fotogramma?: { t: number; punti: PuntiCaviglia };
+  /** la corsa: la velocità nel tempo, per il grafico */
+  curva?: { t: number; v: number }[] }
 
 const puntiInOrdine = (p: PuntiCaviglia) => [p.caviglia, p.ginocchio];
 /** la tibia, da caviglia a ginocchio; il pavimento è l'orizzontale dell'immagine che passa per la caviglia */
@@ -137,6 +141,18 @@ function TestVideoPage() {
     setFase(test.corsa ? 'coni' : 'analisi');
   };
 
+  // il cronometro dal vivo (20/12): la corsa scelta diventa il risultato, come quella dal video
+  const usaCronometro = ({ risultato: r, metri, fps, obiettivo, corse }: CorsaFatta) => {
+    setEsito({ valore: valoreCorsa(r), righe: righeCorsa(r), avvisi: r.avvisi, curva: r.curva, dettaglio: {
+      modo: 'cronometro', linee: metri, fps, obiettivo, corse,
+      passaggi: r.passaggi.map((p) => ({ m: p.m, t: r2(p.t) })), tempo: r.tempo == null ? null : r2(r.tempo),
+      velocitaMax: r.velocitaMax == null ? null : r2(r.velocitaMax),
+      partenza: r.partenza && { vmax: r2(r.partenza.vmax), tau: r2(r.partenza.tau), scarto: r2(r.partenza.scarto) },
+      profilo: r.profilo && { vmax: r2(r.profilo.vmax), tau: r2(r.profilo.tau), forzaKg: r2(r.profilo.forzaKg), potenzaKg: r2(r.profilo.potenzaKg) },
+    } });
+    setSalvato('no'); setFase('risultato'); window.scrollTo(0, 0);
+  };
+
   // l'analisi parte quando il video è nel DOM
   useEffect(() => {
     if (fase !== 'analisi' || !url || !test) return;
@@ -155,7 +171,7 @@ function TestVideoPage() {
           if (!vivo) return;
           const r = a.risultato;
           const valore = test.corsa === 'accelerazione' ? (r.tempo == null ? null : r2(r.tempo)) : (r.velocitaMedia == null ? null : Math.round(r.velocitaMedia * 36) / 10);
-          e = { valore, righe: righeCorsa(r), avvisi: r.avvisi, dettaglio: {
+          e = { valore, righe: righeCorsa(r), avvisi: r.avvisi, curva: r.curva, dettaglio: {
             ...info, fps: Math.round(r.fps), passaggi: r.passaggi.map((p) => ({ m: p.m, t: r2(p.t) })), velocitaMax: r.velocitaMax == null ? null : r2(r.velocitaMax),
             partenza: r.partenza && { vmax: r2(r.partenza.vmax), tau: r2(r.partenza.tau), scarto: r2(r.partenza.scarto) },
             profilo: r.profilo && { vmax: r2(r.profilo.vmax), tau: r2(r.profilo.tau), forzaKg: r2(r.profilo.forzaKg), potenzaKg: r2(r.profilo.potenzaKg) },
@@ -306,11 +322,17 @@ function TestVideoPage() {
               istruzioni={test.id === 'caviglia' ? 'Telefono fermo, a terra di lato: dentro il piede e il ginocchio della gamba davanti.' : test.tenuta ? 'Telefono fermo e appoggiato, di lato, anche in orizzontale: tutto il corpo dentro, dalla testa ai piedi.' : undefined}
               etichetta="Registra con l'app" onVideo={(f) => usaVideo(f, true)} />
           )}
+          {/* la corsa (20/12): il cronometro dal vivo, come l'app del video di Ste; il video resta come seconda strada */}
+          {test.corsa && (
+            <CronometroCorsa tipo={test.corsa} onUsa={usaCronometro}
+              vLanciata={(() => { const l = ultimo.get(idSalvataggio('lanciata', null)); return l ? l.valore / 3.6 : null; })()} />
+          )}
+          {test.corsa && <p className="text-caption text-muted">Oppure gira un video e lo analizzo dopo: tocchi i tre cinesini sul fotogramma.</p>}
           {test.fotocamera && (
             <label className="block">
               <input type="file" accept="video/*" capture="environment" className="sr-only" onChange={(e) => { usaVideo(e.target.files?.[0], false); e.target.value = ''; }} />
-              <span className={`flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-btn px-5 text-body font-semibold ${test.corsa ? 'bg-gradient-to-br from-forest-500 to-forest-600 text-white' : 'bg-surface-2 text-app'}`}>
-                <Video size={18} /> {test.corsa ? 'Registra con la fotocamera' : 'Oppure con la fotocamera del telefono'}
+              <span className="flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-btn bg-surface-2 px-5 text-body font-semibold text-app">
+                <Video size={18} /> {test.corsa ? 'Registra un video' : 'Oppure con la fotocamera del telefono'}
               </span>
             </label>
           )}
@@ -408,6 +430,7 @@ function TestVideoPage() {
               <ul className="space-y-2">{esito.righe.map((x) => <li key={x} className="text-body-sm text-app">{x}</li>)}</ul>
             </Card>
           )}
+          {(esito.curva?.length ?? 0) > 5 && <CurvaVelocita punti={esito.curva!} />}
           {(esito.movimento?.length ?? 0) > 1 && (
             <details className="rounded-card bg-surface p-4">
               <summary className="min-h-[44px] cursor-pointer text-body font-semibold text-app">Il movimento, nel dettaglio</summary>
@@ -447,6 +470,31 @@ function Lati({ t, dx, sx }: { t: TestVideo; dx: number; sx: number }) {
       <p className="text-body-sm text-muted">Destra e sinistra (l&apos;ultimo di ciascuna)</p>
       <p className="mt-1 text-body text-app">Destra {valoreTesto(t, dx)} · sinistra {valoreTesto(t, sx)}</p>
       <p className="text-body-sm text-muted">{diff <= 10 ? 'Quasi uguali.' : `La ${peggio} è indietro del ${diff} %.`} Con un video per lato è un indizio: meglio rifarli un paio di volte.</p>
+    </Card>
+  );
+}
+
+/** La velocità nella corsa: come sale dalla partenza e dove arriva (20/12, come l'app del video di Ste) */
+function CurvaVelocita({ punti }: { punti: { t: number; v: number }[] }) {
+  const W = 300, H = 120, tMax = Math.max(...punti.map((p) => p.t)), vMax = Math.max(...punti.map((p) => p.v));
+  if (!(tMax > 0) || !(vMax > 0)) return null;
+  const top = vMax * 1.15;
+  const x = (t: number) => 28 + (t / tMax) * (W - 36);
+  const y = (v: number) => H - 18 - (v / top) * (H - 28);
+  const picco = punti.reduce((a, b) => (b.v > a.v ? b : a));
+  const linea = punti.map((p) => `${x(p.t).toFixed(1)},${y(p.v).toFixed(1)}`).join(' ');
+  return (
+    <Card>
+      <p className="text-body-sm text-muted">La tua velocità nella corsa</p>
+      <svg viewBox={`0 0 ${W} ${H}`} className="mt-2 w-full" role="img" aria-label="La velocità nel tempo">
+        <line x1="28" x2={W - 8} y1={H - 18} y2={H - 18} stroke="currentColor" className="text-divider" />
+        <text x={x(picco.t)} y={y(picco.v) - 8} textAnchor="end" className="fill-current text-muted" fontSize="10">{(picco.v * 3.6).toFixed(0)} km/h</text>
+        <text x={W - 8} y={H - 4} textAnchor="end" className="fill-current text-muted" fontSize="10">{tMax.toFixed(1).replace('.', ',')} s</text>
+        <text x="28" y={H - 4} className="fill-current text-muted" fontSize="10">0</text>
+        <polyline points={linea} fill="none" stroke="#6fa3d6" strokeWidth="2.5" strokeLinejoin="round" />
+        <circle cx={x(picco.t)} cy={y(picco.v)} r="4" fill="#6fa3d6" />
+      </svg>
+      <p className="text-body-sm text-app">Punta: {(picco.v * 3.6).toLocaleString('it-IT', { maximumFractionDigits: 1 })} km/h, dopo {picco.t.toLocaleString('it-IT', { maximumFractionDigits: 1 })} s</p>
     </Card>
   );
 }
@@ -695,13 +743,15 @@ function PuntiSulFotogramma({ url, istruzioni, etichette, spiegazione, linee = [
 
 /** La corsa vista dall'alto: tre cinesini in fila, il telefono davanti a quello dei 5 m */
 function SchemaCorsa({ distanza, lanciata }: { distanza: string; lanciata: boolean }) {
-  const coni = [{ x: 90, m: '0' }, { x: 160, m: '5' }, { x: 230, m: '10 m' }];
+  // da fermo: 0, 5, 10 e 20 m, il telefono davanti ai 10 (20/12, il cronometro dal vivo)
+  const coni = lanciata ? [{ x: 90, m: '0' }, { x: 160, m: '5' }, { x: 230, m: '10 m' }] : [{ x: 40, m: '0' }, { x: 95, m: '5' }, { x: 150, m: '10' }, { x: 260, m: '20 m' }];
+  const tel = lanciata ? 160 : 150;
   return (
-    <svg viewBox="0 0 300 120" className="mt-2 w-full" role="img" aria-label="Il telefono di lato, davanti al cinesino dei 5 metri">
+    <svg viewBox="0 0 300 120" className="mt-2 w-full" role="img" aria-label={lanciata ? 'Il telefono di lato, davanti al cinesino dei 5 metri' : 'Il telefono di lato, davanti al cinesino dei 10 metri'}>
       <line x1="10" x2="290" y1="30" y2="30" stroke="currentColor" className="text-divider" strokeWidth="2" />
       {lanciata && <text x="14" y="22" className="fill-current text-muted" fontSize="11">rincorsa 20 m</text>}
       {/* la freccia della corsa */}
-      <line x1={lanciata ? 14 : 80} x2="282" y1="30" y2="30" stroke="#2dd17a" strokeWidth="3" />
+      <line x1={lanciata ? 14 : 30} x2="282" y1="30" y2="30" stroke="#2dd17a" strokeWidth="3" />
       <path d="M282 30 l-8 -5 v10 z" fill="#2dd17a" />
       {coni.map((c) => (
         <g key={c.m}>
@@ -710,9 +760,9 @@ function SchemaCorsa({ distanza, lanciata }: { distanza: string; lanciata: boole
         </g>
       ))}
       {/* il telefono, in orizzontale */}
-      <rect x="145" y="92" width="30" height="16" rx="3" fill="none" stroke="#6fa3d6" strokeWidth="3" />
-      <line x1="160" x2="160" y1="88" y2="56" stroke="currentColor" className="text-muted" strokeWidth="1.5" strokeDasharray="4 4" />
-      <text x="168" y="76" className="fill-current text-muted" fontSize="12">{distanza}</text>
+      <rect x={tel - 15} y="92" width="30" height="16" rx="3" fill="none" stroke="#6fa3d6" strokeWidth="3" />
+      <line x1={tel} x2={tel} y1="88" y2="56" stroke="currentColor" className="text-muted" strokeWidth="1.5" strokeDasharray="4 4" />
+      <text x={tel + 8} y="76" className="fill-current text-muted" fontSize="12">{distanza}</text>
     </svg>
   );
 }
