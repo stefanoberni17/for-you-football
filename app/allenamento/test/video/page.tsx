@@ -89,6 +89,8 @@ function TestVideoPage() {
   const [lato, setLato] = useState<Lato>('dx');
   const [rallentatore, setRallentatore] = useState<120 | 240 | null>(null);
   const [storico, setStorico] = useState<Riga[]>([]);
+  // I test di velocità vicino alla partita (21/12): il motivo del lucchetto di oggi, per test
+  const [velocitaOggi, setVelocitaOggi] = useState<Record<string, string | null>>({});
   const [pesoKg, setPesoKg] = useState<number | null>(null);
   const [sesso, setSesso] = useState<'M' | 'F' | null>(null);
   const [url, setUrl] = useState<string | null>(null);
@@ -104,12 +106,13 @@ function TestVideoPage() {
   const fpsFileRef = useRef<number | null>(null);
   const annullaRef = useRef({ fermo: false });
   const test = id ? testVideoById(id) ?? null : null;
+  const bloccoCorsa = test?.corsa ? velocitaOggi[idSalvataggio(test.id, null)] ?? null : null;
 
   useWakeLock(fase === 'analisi');
 
   const carica = useCallback(async () => {
     const res = await authFetch('/api/training/test?video=1');
-    if (res.ok) setStorico(((await res.json()).risultati ?? []) as Riga[]);
+    if (res.ok) { const d = await res.json(); setStorico((d.risultati ?? []) as Riga[]); setVelocitaOggi(d.velocitaOggi ?? {}); }
   }, []);
 
   useEffect(() => {
@@ -314,6 +317,7 @@ function TestVideoPage() {
             </ol>
           </Card>
           {fase === 'errore' && <Banner tone="danger" title="Analisi non riuscita">{errore}</Banner>}
+          {bloccoCorsa && <Banner tone="warn" title="Oggi niente test di velocità">{bloccoCorsa[0].toUpperCase() + bloccoCorsa.slice(1)}. Se hai un video girato un altro giorno, puoi sceglierlo dalla galleria.</Banner>}
           {/* la registrazione dell'app c'è sempre tranne che per la corsa (orizzontale, 0,5×, 60 o Rallentatore: serve la
               fotocamera del telefono); la guida a voce dove serve il corpo intero, non per le tenute, che si girano anche in
               orizzontale, e non per la caviglia, che si può girare da vicino (15/12, Ste: «perché non mi dà più registra con app?») */}
@@ -323,12 +327,12 @@ function TestVideoPage() {
               etichetta="Registra con l'app" onVideo={(f) => usaVideo(f, true)} />
           )}
           {/* la corsa (20/12): il cronometro dal vivo, come l'app del video di Ste; il video resta come seconda strada */}
-          {test.corsa && (
+          {test.corsa && !bloccoCorsa && (
             <CronometroCorsa tipo={test.corsa} onUsa={usaCronometro}
               vLanciata={(() => { const l = ultimo.get(idSalvataggio('lanciata', null)); return l ? l.valore / 3.6 : null; })()} />
           )}
-          {test.corsa && <p className="text-caption text-muted">Oppure gira un video e lo analizzo dopo: tocchi i tre cinesini sul fotogramma.</p>}
-          {test.fotocamera && (
+          {test.corsa && !bloccoCorsa && <p className="text-caption text-muted">Oppure gira un video e lo analizzo dopo: tocchi i tre cinesini sul fotogramma.</p>}
+          {test.fotocamera && !bloccoCorsa && (
             <label className="block">
               <input type="file" accept="video/*" capture="environment" className="sr-only" onChange={(e) => { usaVideo(e.target.files?.[0], false); e.target.value = ''; }} />
               <span className="flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-btn bg-surface-2 px-5 text-body font-semibold text-app">

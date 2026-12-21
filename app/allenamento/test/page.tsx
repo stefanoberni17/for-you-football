@@ -106,7 +106,7 @@ export default function BatteriaTest() {
   const [progressi, setProgressi] = useState<Record<string, ProgressoTest>>({});
   const progressiRef = useRef<Record<string, ProgressoTest>>({});
   // Ri-test integrato (26/10): cosa sta dentro le sedute questa settimana, e perché resistenza e velocità sono chiuse
-  const [ritest, setRitest] = useState<{ settimanaRitest: boolean; partenza?: boolean; inSeduta: { giorno: number; id: string; nome: string; tipo: string }[]; inAttesa: { id: string; nome: string }[]; lontano: Record<string, { ok: boolean; motivi: string[] }>; proposte: { giorno: number; tests: { id: string; nome: string }[] }[] } | null>(null);
+  const [ritest, setRitest] = useState<{ settimanaRitest: boolean; partenza?: boolean; inSeduta: { giorno: number; id: string; nome: string; tipo: string }[]; inAttesa: { id: string; nome: string }[]; lontano: Record<string, { ok: boolean; motivi: string[] }>; velocitaOggi?: Record<string, string | null>; proposte: { giorno: number; tests: { id: string; nome: string }[] }[] } | null>(null);
   const [pesoCorporeo, setPesoCorporeo] = useState<number | null>(null);
   // I test per i suoi obiettivi (11/11): stanno in cima, il resto della batteria sotto «Tutti i test»
   const [profiloTest, setProfiloTest] = useState<{ focus: string[]; attrezzatura: string[]; fase: string | null }>({ focus: [], attrezzatura: [], fase: null });
@@ -621,7 +621,10 @@ export default function BatteriaTest() {
                       const valoreTxt = t.done ? (t.lift ? `${t.lastValue} kg` : fmtVal(t.lastValue!, t.unita)) : undefined;
                       // Resistenza e velocità (26/10): mai a caso in season. Sotto i guardrail il test è chiuso, con il perché
                       const gruppo = gruppoLontano(t.id);
-                      const guardrail = gruppo && ritest ? ritest.lontano[gruppo] : null;
+                      const g0 = gruppo && ritest ? ritest.lontano[gruppo] : null;
+                      // La velocità vicino alla partita (21/12): test per test, anche in off season
+                      const vicino = ritest?.velocitaOggi?.[t.id] ?? null;
+                      const guardrail = g0 || vicino ? { ok: (g0?.ok ?? true) && !vicino, motivi: [...(g0?.motivi ?? []), ...(vicino ? [vicino] : [])] } : null;
                       const chiuso = !!guardrail && !guardrail.ok;
                       return (
                         <div key={t.id}>

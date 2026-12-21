@@ -20,10 +20,11 @@ describe('test di campo per partire', () => {
     expect(candidatiPartenza([], ids, { campo: true, fase: 'in_season' }).campo.map((t) => t.id)).toEqual(['t2-broad-jump']);
     expect(candidatiPartenza([], ids, { campo: true, fase: 'off_season' }).campo.map((t) => t.id)).toEqual(['t2-50m', 't2-navetta-30', 't2-broad-jump']);
   });
-  it('lo sprint lungo mai a 2 giorni dalla partita né nei 3 giorni dopo; la resistenza mai a 2 prima', () => {
+  it('lo sprint lungo mai a 2 giorni dalla partita né nei 2 giorni dopo (21/12); la resistenza mai a 2 prima', () => {
     const domenica = [7];
     expect(giornoOkPerTestCampo('t2-50m', 5, domenica)).toBe(false); // venerdì, −2
-    expect(giornoOkPerTestCampo('t2-50m', 3, domenica)).toBe(false); // mercoledì, +3 dalla domenica prima
+    expect(giornoOkPerTestCampo('t2-50m', 2, domenica)).toBe(false); // martedì, +2 dalla domenica prima
+    expect(giornoOkPerTestCampo('t2-50m', 3, domenica)).toBe(true);  // mercoledì, +3
     expect(giornoOkPerTestCampo('t2-50m', 4, domenica)).toBe(true);  // giovedì, −3 e +4
     expect(giornoOkPerTestCampo('t2-1km', 5, domenica)).toBe(false);
     expect(giornoOkPerTestCampo('t2-1km', 2, domenica)).toBe(true);

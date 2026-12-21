@@ -2,10 +2,10 @@ import { calendarioDellaSettimana } from '@/lib/settimanaServer';
 import { FILTRO_CHECKIN_FATTO } from '@/lib/checkinRighe';
 import { NextRequest, NextResponse } from 'next/server';
 import { loadResoconti, loadSquadraPerSettimana } from '@/lib/trainingResocontoServer';
-import { resocontiDaChiedere, squadraMisurata } from '@/lib/trainingResoconto';
+import { addDays, quantoGiocata, resocontiDaChiedere, squadraMisurata } from '@/lib/trainingResoconto';
 import { pianoPerLettura } from '@/lib/trainingLettura';
 import { giorniAllaPartita, giorniDallaPartita } from '@/lib/trainingRulesV2';
-import { candidatiCampo, candidatiForza, candidatiPartenza, PARTENZA_TEST_PER_SEDUTA, candidatiPalestra, GRUPPI_LONTANO, guardrailResistenzaVelocita, inserisciSerieTest, propostaOffSeason, type Guardrail, type GruppoLontano, type RisultatoConData } from '@/lib/trainingRitest';
+import { candidatiCampo, candidatiForza, candidatiPartenza, PARTENZA_TEST_PER_SEDUTA, candidatiPalestra, GRUPPI_LONTANO, guardrailResistenzaVelocita, TEST_VELOCITA_CORTI, TEST_VELOCITA_LUNGHI, velocitaVicinoPartita, inserisciSerieTest, propostaOffSeason, type Guardrail, type GruppoLontano, type RisultatoConData } from '@/lib/trainingRitest';
 import { testPerObiettivi } from '@/lib/testPerObiettivi';
 import { cicloDaiDati, condizioneAtleta, condizioneRiga } from '@/lib/trainingCondizione';
 import { doloreRiga, limitazioniRiga } from '@/lib/trainingDolore';
@@ -305,13 +305,15 @@ export async function GET(request: NextRequest) {
     // aumenti nella settimana (M5) → serie test (nelle settimane di ri-test), in un ordine solo; il piano salvato non cambia
     const vuotoRitest: ReturnType<typeof inserisciSerieTest> = { plan: lastPlan?.plan ?? { sedute: [] }, assegnate: [], inAttesa: [], aggiustamenti: [] };
     let ritestInSeduta = vuotoRitest;
+    // Ha giocato la partita di quella data? (21/12, per i test di velocità nei 2 giorni dopo): senza resoconto sì
+    const giocataIl = (dataPartita: string) => quantoGiocata(resoconti, dataPartita, squadra) !== 'poco';
     let planAdattato = lastPlan;
     if (lastPlan?.plan && !planStaleFlag) {
       const letto = pianoPerLettura(lastPlan.plan, {
         weekStart: lastPlan.week_start, oggi, oggiDow: dowOggi, fatteGiorni: fattiGiorni,
         resoconti, squadra, logs: logsSerie, votiSedute, dolore, statoDolore, limitazioni, feedback: conFeedback, pesiMax,
         ritest: settimanaRitest ? {
-          matchDays: matchDaysEff,
+          matchDays: matchDaysEff, giocataIl,
           candidati: {
             forza: candidatiForza(rowsConData, storicoRiepilogo, oggi),
             palestra: candidatiPalestra(rowsConData, lastPlan.plan, oggi),
@@ -319,7 +321,7 @@ export async function GET(request: NextRequest) {
           },
         } : partenza.forza.length + partenza.campo.length > 0 ? {
           // I test per partire che mancano (Ste, 11/11: «quelli lasciati "non lo so" finiscono nelle sedute»): fino a 2 per seduta
-          matchDays: matchDaysEff, perSeduta: PARTENZA_TEST_PER_SEDUTA,
+          matchDays: matchDaysEff, perSeduta: PARTENZA_TEST_PER_SEDUTA, giocataIl,
           candidati: { forza: partenza.forza, palestra: [], campo: partenza.campo },
         } : null,
       });
@@ -338,6 +340,9 @@ export async function GET(request: NextRequest) {
       inSeduta: ritestInSeduta.assegnate.map((a) => ({ giorno: a.giorno, id: a.test.id, nome: a.test.nome, gruppo: a.test.gruppo, tipo: a.test.tipo })),
       inAttesa: ritestInSeduta.inAttesa.map((t) => ({ id: t.id, nome: t.nome, gruppo: t.gruppo })),
       lontano, // resistenza, velocità e navetta su richiesta: per gruppo, ok o i motivi del lucchetto
+      // I test di velocità vicino alla partita (21/12): per test, il motivo del lucchetto di oggi o null
+      velocitaOggi: Object.fromEntries([...TEST_VELOCITA_CORTI, ...TEST_VELOCITA_LUNGHI].map((id) => [id,
+        velocitaVicinoPartita(id, dowOggi, matchDaysEff, { giocata: (fa) => giocataIl(addDays(oggi, -fa)) })])) as Record<string, string | null>,
       proposte: propostaOffSeason({ fase: setup.fase, settimanaDelCiclo: ciclo.settimana, settimanaRitest, sedute: planAdattato?.plan?.sedute ?? [], oggiDow: dowOggi, results: rowsConData, oggi, campo }),
     };
     // M8 (26/10): il calendario è cambiato? Le sedute del piano (non fatte, non passate) che non ci stanno più con la

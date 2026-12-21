@@ -20,7 +20,7 @@ Si propone solo al mattino (prima delle 13, come il battito), solo a chi fa il p
 
 ## Cosa si fa
 
-Il respiro è quello normale, come viene: non il 4-6 del Reset. È lo stesso respiro del battito, e la pratica è tornare, non controllare. Dalla seconda settimana il primo minuto è sempre sul respiro, poi la cosa della settimana (Ste l'ha detto per W3-W4; l'ho tenuto uguale per tutte, da confermare).
+Il respiro è quello normale, come viene: non il 4-6 del Reset. È lo stesso respiro del battito, e la pratica è tornare, non controllare. Dalla seconda settimana il primo minuto è sempre sul respiro, poi la cosa della settimana (Ste l'ha detto per W3-W4, poi il 21/12: «tutte dalla W2»).
 
 | Settimana | La pratica |
 |---|---|

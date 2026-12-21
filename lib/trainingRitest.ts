@@ -167,18 +167,45 @@ export function candidatiPartenza(results: readonly RisultatoConData[], ids: rea
   return { forza, campo };
 }
 
+/** I test di velocità per quanto si corre forte (21/12): fino a 30 m (accelerazione 5-10-20 m, T-sprint) e oltre (50 m, lanciata con 20 m di rincorsa). */
+export const TEST_VELOCITA_CORTI: ReadonlySet<string> = new Set(['t2-t-sprint', 'video:accelerazione']);
+export const TEST_VELOCITA_LUNGHI: ReadonlySet<string> = new Set(['t2-50m', 'video:lanciata']);
+export const VELOCITA_DOPO_PARTITA_GIORNI = 2;
+export const isTestVelocita = (id: string) => TEST_VELOCITA_CORTI.has(id) || TEST_VELOCITA_LUNGHI.has(id);
+
 /**
- * Il giorno va bene per un test da campo? (19/12) Oltre a ±1 dalla partita, che non prende nessun test: lo sprint lungo
- * (50 m, T-sprint) mai a 2 giorni dalla partita né nei 3 giorni dopo (le regole della velocità pura), la resistenza
- * (1 e 3 km, navetta) mai a 2 giorni dalla partita (al massimo 3 prima) né il giorno dopo.
+ * Test di velocità vicino alla partita (21/12, Ste: «non far fare i test velocità il giorno prima o nei 2 giorni dopo
+ * partita se ha giocato il ragazzo, al massimo quelli fino a 30 mt va bene prima»): il giorno della partita e quello
+ * prima niente; due giorni prima solo i test fino a 30 m; nei 2 giorni dopo niente se ha giocato (`giocata`, dal
+ * resoconto: senza resoconto si conta che abbia giocato). Vale in ogni fase. Il motivo per il ragazzo, o null se va.
  */
-export function giornoOkPerTestCampo(id: string, giorno: number, matchDays: readonly number[]): boolean {
+export function velocitaVicinoPartita(id: string, giorno: number, matchDays: readonly number[], opt?: { giocata?: (giorniFa: number) => boolean }): string | null {
+  if (!isTestVelocita(id)) return null;
+  const md = [...matchDays];
+  if (!md.length) return null;
+  const prima = giorniAllaPartita(giorno, md);
+  const dopo = giorniDallaPartita(giorno, md);
+  if (prima === 0) return 'oggi c\'è la partita';
+  if (prima === 1) return 'domani c\'è la partita: il giorno prima niente test di velocità';
+  if (prima === 2 && TEST_VELOCITA_LUNGHI.has(id)) return 'la partita è tra 2 giorni: oggi solo gli sprint fino a 30 metri (accelerazione, T-sprint)';
+  if (dopo != null && dopo >= 1 && dopo <= VELOCITA_DOPO_PARTITA_GIORNI && (opt?.giocata?.(dopo) ?? true)) {
+    return `la partita è stata ${dopo === 1 ? 'ieri' : 'due giorni fa'}: dopo una partita giocata la velocità si testa dal terzo giorno`;
+  }
+  return null;
+}
+
+/**
+ * Il giorno va bene per un test da campo? (19/12) Oltre a ±1 dalla partita, che non prende nessun test: la velocità con
+ * `velocitaVicinoPartita` (21/12), la resistenza (1 e 3 km, navetta) mai a 2 giorni dalla partita (al massimo 3 prima)
+ * né il giorno dopo.
+ */
+export function giornoOkPerTestCampo(id: string, giorno: number, matchDays: readonly number[], opt?: { giocata?: (giorniFa: number) => boolean }): boolean {
   const md = [...matchDays];
   if (!md.length) return true;
+  if (isTestVelocita(id)) return velocitaVicinoPartita(id, giorno, md, opt) === null;
   const prima = giorniAllaPartita(giorno, md);
   const dopo = giorniDallaPartita(giorno, md);
   const g = gruppoLontano(id);
-  if (g === 'velocita') return !(prima != null && prima <= 2) && !(dopo != null && dopo <= 3);
   if (g === 'resistenza' || g === 'res_velocita') return !(prima != null && prima <= 2) && !(dopo != null && dopo <= 1);
   return true;
 }
@@ -210,6 +237,8 @@ export function inserisciSerieTest(plan: WeekPlan, opt: {
   giorniEsclusi?: ReadonlySet<number>;
   /** Serie test per seduta: 1 nel ri-test, 2 per i test per partire (Ste, 11/11). */
   perSeduta?: number;
+  /** Ha giocato la partita di quella data? (21/12, dal resoconto; senza, sì). Per la velocità nei 2 giorni dopo. */
+  giocataIl?: (dataPartita: string) => boolean;
 }): { plan: WeekPlan; assegnate: SerieTestAssegnata[]; inAttesa: SerieTest[]; aggiustamenti: string[] } {
   const vuoto = { plan, assegnate: [], inAttesa: [], aggiustamenti: [] };
   if (!plan.sedute?.length) return vuoto;
@@ -256,7 +285,7 @@ export function inserisciSerieTest(plan: WeekPlan, opt: {
   }
   // Campo (solo off season): nelle fisiche rimaste
   for (const t of opt.candidati.campo) {
-    const s = sedute.find((x) => libera(x) && isFisicaSession(x) && giornoOkPerTestCampo(t.id, x.giorno, md));
+    const s = sedute.find((x) => libera(x) && isFisicaSession(x) && giornoOkPerTestCampo(t.id, x.giorno, md, { giocata: opt.giocataIl ? (fa) => opt.giocataIl!(addDays(opt.weekStart, x.giorno - 1 - fa)) : undefined }));
     if (!s) { inAttesa.push(t); continue; }
     metti(s, t, null);
   }
@@ -314,8 +343,9 @@ export function guardrailResistenzaVelocita(opt: {
     if (opt.checkin.recupero == null || opt.checkin.recupero < GUARDRAIL_CHECKIN_MIN) motivi.push(`oggi il recupero è ${opt.checkin.recupero ?? '?'}/10: serve almeno ${GUARDRAIL_CHECKIN_MIN}`);
   }
   if (opt.giorniSquadra > GUARDRAIL_SQUADRA_MAX) motivi.push(`questa settimana hai ${opt.giorniSquadra} allenamenti con la squadra: al massimo ${GUARDRAIL_SQUADRA_MAX}`);
-  if (opt.giorniAllaPartita !== null && opt.giorniAllaPartita < GUARDRAIL_GIORNI_PRIMA_PARTITA) motivi.push(opt.giorniAllaPartita === 0 ? 'oggi c\'è la partita' : `la partita è tra ${opt.giorniAllaPartita} giorn${opt.giorniAllaPartita === 1 ? 'o' : 'i'}: servono almeno ${GUARDRAIL_GIORNI_PRIMA_PARTITA}`);
-  if (opt.giorniDallaPartita !== null && opt.giorniDallaPartita < GUARDRAIL_GIORNI_DOPO_PARTITA) motivi.push(`la partita è stata ${opt.giorniDallaPartita === 0 ? 'oggi' : 'ieri'}: servono almeno ${GUARDRAIL_GIORNI_DOPO_PARTITA} giorni`);
+  // La velocità vicino alla partita la decide `velocitaVicinoPartita`, test per test e in ogni fase (21/12)
+  if (opt.gruppo !== 'velocita' && opt.giorniAllaPartita !== null && opt.giorniAllaPartita < GUARDRAIL_GIORNI_PRIMA_PARTITA) motivi.push(opt.giorniAllaPartita === 0 ? 'oggi c\'è la partita' : `la partita è tra ${opt.giorniAllaPartita} giorn${opt.giorniAllaPartita === 1 ? 'o' : 'i'}: servono almeno ${GUARDRAIL_GIORNI_PRIMA_PARTITA}`);
+  if (opt.gruppo !== 'velocita' && opt.giorniDallaPartita !== null && opt.giorniDallaPartita < GUARDRAIL_GIORNI_DOPO_PARTITA) motivi.push(`la partita è stata ${opt.giorniDallaPartita === 0 ? 'oggi' : 'ieri'}: servono almeno ${GUARDRAIL_GIORNI_DOPO_PARTITA} giorni`);
   if (opt.isDeload) motivi.push('è la settimana di scarico');
   return { ok: motivi.length === 0, motivi };
 }
