@@ -144,21 +144,27 @@ export function candidatiCampo(results: readonly RisultatoConData[], qualitaAlTe
  * tecnica e il towel curl restano nella pagina dei test (si fanno a casa, «Li faccio adesso»).
  */
 export const PARTENZA_TEST_PER_SEDUTA = 2; // Ste, 11/11: «anche 2 serie test per seduta»
-const PARTENZA_FORZA = new Set(['test-push', 'test-pull', 'test-core', 'test-squat', 'test-affondi', 'test-bridge']);
-const PARTENZA_CAMPO = new Set(['t2-broad-jump', 't2-50m', 't2-1km', 't2-navetta-30']);
-export function candidatiPartenza(results: readonly RisultatoConData[], ids: readonly string[], opt: { campo: boolean; fase?: string | null }): { forza: SerieTest[]; campo: SerieTest[] } {
+const PARTENZA_FORZA = new Set(['test-push', 'test-pull', 'test-core', 'test-squat', 'test-affondi', 'test-bridge', 'test-rdl', 'test-lombari']);
+// 22/12: con il T-test dei test principali e il wall sit e l'ankle jump degli altri test (questi due senza il campo)
+const PARTENZA_CAMPO = new Set(['t2-broad-jump', 't2-50m', 't2-1km', 't2-navetta-30', 't2-t-sprint', 't2-wall-sit', 't2-ankle-jump']);
+const SENZA_CAMPO = new Set(['t2-wall-sit', 't2-ankle-jump']);
+/**
+ * `ancheFatti` (22/12): l'altro test della settimana (lib/testPrincipali) entra anche se fatto tempo fa.
+ * In season la velocità corta (T-test) entra per tutti (Ste, 22/12); resistenza e velocità lunga no.
+ */
+export function candidatiPartenza(results: readonly RisultatoConData[], ids: readonly string[], opt: { campo: boolean; fase?: string | null; ancheFatti?: ReadonlySet<string>; perche?: string }): { forza: SerieTest[]; campo: SerieTest[] } {
   const fatti = new Set(results.map((r) => r.test_id));
   const forza: SerieTest[] = [];
   const campo: SerieTest[] = [];
-  ids.forEach((id, i) => {
-    if (fatti.has(id)) return;
+  Array.from(new Set(ids)).forEach((id, i) => {
+    if (fatti.has(id) && !opt.ancheFatti?.has(id)) return;
     if (PARTENZA_FORZA.has(id)) {
       const t = testById(id);
       if (!t) return;
       forza.push({ tipo: 'test', id, esercizio_id: t.esercizioId ?? id, nome: t.nome, unita: t.unita as SerieTest['unita'], gruppo: 'forza', prep: null, priorita: i, area: t.area as AreaForza,
-        perche: 'il test per partire: il massimo che riesci, pulito' });
-    } else if (PARTENZA_CAMPO.has(id) && opt.campo && !(opt.fase === 'in_season' && TEST_LONTANO_IDS.has(id))) {
-      // In season velocità e resistenza non entrano da sole (19/12, la regola del ri-test): restano nella pagina dei test, con i guardrail
+        perche: opt.perche ?? 'il test per partire: il massimo che riesci, pulito' });
+    } else if (PARTENZA_CAMPO.has(id) && (opt.campo || SENZA_CAMPO.has(id)) && !(opt.fase === 'in_season' && TEST_LONTANO_IDS.has(id) && !TEST_VELOCITA_CORTI.has(id))) {
+      // In season resistenza e velocità lunga non entrano da sole (19/12, la regola del ri-test): restano nella pagina dei test, con i guardrail
       const t = testV2ById(id);
       if (!t) return;
       campo.push({ tipo: 'test', id, esercizio_id: id, nome: t.nome, unita: t.unita as SerieTest['unita'], gruppo: 'campo', prep: null, priorita: i });
@@ -168,7 +174,7 @@ export function candidatiPartenza(results: readonly RisultatoConData[], ids: rea
 }
 
 /** I test di velocità per quanto si corre forte (21/12): fino a 30 m (accelerazione 5-10-20 m, T-sprint) e oltre (50 m, lanciata con 20 m di rincorsa). */
-export const TEST_VELOCITA_CORTI: ReadonlySet<string> = new Set(['t2-t-sprint', 'video:accelerazione']);
+export const TEST_VELOCITA_CORTI: ReadonlySet<string> = new Set(['t2-t-sprint', 'video:accelerazione', 'video:sprint_20']);
 export const TEST_VELOCITA_LUNGHI: ReadonlySet<string> = new Set(['t2-50m', 'video:lanciata']);
 export const VELOCITA_DOPO_PARTITA_GIORNI = 2;
 export const isTestVelocita = (id: string) => TEST_VELOCITA_CORTI.has(id) || TEST_VELOCITA_LUNGHI.has(id);
@@ -332,17 +338,19 @@ export function guardrailResistenzaVelocita(opt: {
   gruppo: GruppoLontano; obiettivi: readonly string[];
   fase: 'off_season' | 'preparazione_squadra' | 'in_season'; checkin: { fisico: number | null; recupero: number | null } | null;
   giorniSquadra: number; giorniAllaPartita: number | null; giorniDallaPartita: number | null; isDeload: boolean; painHold: boolean;
+  /** La velocità corta (T-test, fino a 30 m): in season per tutti (Ste, 22/12), senza l'obiettivo e il tetto della squadra */
+  corto?: boolean;
 }): Guardrail {
   const motivi: string[] = [];
   if (opt.painHold) motivi.push('gli allenamenti fisici sono in pausa per un dolore');
   if (opt.fase === 'off_season') return { ok: motivi.length === 0, motivi };
-  if (!OBIETTIVI_PER_GRUPPO[opt.gruppo].some((f) => opt.obiettivi.includes(f))) motivi.push(`${ETICHETTA_GRUPPO[opt.gruppo]} non è tra i tuoi obiettivi: in stagione si testa solo quello che alleni (lo cambi nel setup)`);
+  if (!opt.corto && !OBIETTIVI_PER_GRUPPO[opt.gruppo].some((f) => opt.obiettivi.includes(f))) motivi.push(`${ETICHETTA_GRUPPO[opt.gruppo]} non è tra i tuoi obiettivi: in stagione si testa solo quello che alleni (lo cambi nel setup)`);
   if (!opt.checkin) motivi.push('prima il check-in di oggi: serve sapere come stai');
   else {
     if (opt.checkin.fisico == null || opt.checkin.fisico < GUARDRAIL_CHECKIN_MIN) motivi.push(`oggi lo stato fisico è ${opt.checkin.fisico ?? '?'}/10: serve almeno ${GUARDRAIL_CHECKIN_MIN}`);
     if (opt.checkin.recupero == null || opt.checkin.recupero < GUARDRAIL_CHECKIN_MIN) motivi.push(`oggi il recupero è ${opt.checkin.recupero ?? '?'}/10: serve almeno ${GUARDRAIL_CHECKIN_MIN}`);
   }
-  if (opt.giorniSquadra > GUARDRAIL_SQUADRA_MAX) motivi.push(`questa settimana hai ${opt.giorniSquadra} allenamenti con la squadra: al massimo ${GUARDRAIL_SQUADRA_MAX}`);
+  if (!opt.corto && opt.giorniSquadra > GUARDRAIL_SQUADRA_MAX) motivi.push(`questa settimana hai ${opt.giorniSquadra} allenamenti con la squadra: al massimo ${GUARDRAIL_SQUADRA_MAX}`);
   // La velocità vicino alla partita la decide `velocitaVicinoPartita`, test per test e in ogni fase (21/12)
   if (opt.gruppo !== 'velocita' && opt.giorniAllaPartita !== null && opt.giorniAllaPartita < GUARDRAIL_GIORNI_PRIMA_PARTITA) motivi.push(opt.giorniAllaPartita === 0 ? 'oggi c\'è la partita' : `la partita è tra ${opt.giorniAllaPartita} giorn${opt.giorniAllaPartita === 1 ? 'o' : 'i'}: servono almeno ${GUARDRAIL_GIORNI_PRIMA_PARTITA}`);
   if (opt.gruppo !== 'velocita' && opt.giorniDallaPartita !== null && opt.giorniDallaPartita < GUARDRAIL_GIORNI_DOPO_PARTITA) motivi.push(`la partita è stata ${opt.giorniDallaPartita === 0 ? 'oggi' : 'ieri'}: servono almeno ${GUARDRAIL_GIORNI_DOPO_PARTITA} giorni`);

@@ -77,6 +77,13 @@ function esitoSalto(t: TestVideo, r: RisultatoTest, mov: string[], extra: { peso
   ], movimento: mov };
 }
 
+/** Il tempo sui 20 m di una corsa di accelerazione con la linea dei 20, o null */
+function venti(t: TestVideo, e: Esito): number | null {
+  if (t.id !== 'accelerazione') return null;
+  const p = (e.dettaglio as { passaggi?: { m: number; t: number }[] }).passaggi?.find((x) => x.m === 20);
+  return p && Number.isFinite(p.t) && p.t > 0 ? r2(p.t) : null;
+}
+
 export default function Pagina() {
   return <Suspense fallback={null}><TestVideoPage /></Suspense>;
 }
@@ -125,7 +132,9 @@ function TestVideoPage() {
       if (p?.sesso === 'M' || p?.sesso === 'F') setSesso(p.sesso); // le soglie delle ragazze
     })();
     const q = params.get('test');
-    if (q && testVideoById(q)) { setId(q as IdTestVideo); setFase('test'); }
+    const tq = q ? testVideoById(q) : undefined;
+    // i 20 m si fanno con l'accelerazione
+    if (tq) { setId(tq.nascosto ? 'accelerazione' : tq.id); setFase('test'); }
   }, [router, carica, params]);
 
   useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
@@ -236,6 +245,14 @@ function TestVideoPage() {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ test_id: idSalvataggio(test.id, test.perLato ? lato : null), valore: esito.valore, dettaglio: { ...esito.dettaglio, dalVideo: true } }),
     }).catch(() => null);
+    // i 20 m della stessa corsa, a parte (22/12: tra i test principali)
+    const t20 = venti(test, esito);
+    if (res?.ok && t20 != null) {
+      await authFetch('/api/training/test', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ test_id: idSalvataggio('sprint_20', null), valore: t20, dettaglio: { ...esito.dettaglio, dalVideo: true, daTest: 'accelerazione' } }),
+      }).catch(() => null);
+    }
     if (res?.ok) { setSalvato('si'); carica(); } else setSalvato('errore');
   };
 
@@ -262,7 +279,7 @@ function TestVideoPage() {
           <section key={g} className="space-y-2">
             <TitoloGruppo>{g}</TitoloGruppo>
             <Elenco>
-              {TEST_VIDEO.filter((t) => t.gruppo === g).map((t) => (
+              {TEST_VIDEO.filter((t) => t.gruppo === g && !t.nascosto).map((t) => (
                 <RigaElenco key={t.id} onClick={() => scegli(t.id)} icona={<Video />} titolo={t.nome} valore={rigaUltimo(t)} />
               ))}
             </Elenco>
@@ -448,7 +465,7 @@ function TestVideoPage() {
           {salvato === 'errore' && <Banner tone="danger" title="Non salvato">Riprova tra poco.</Banner>}
           {salvato === 'si' && (
             <Banner tone="accent" title="Salvato">
-              {livelloTest ? `${fraseDopoIlTest(livelloTest, test.misura.unita)} ` : ''}{test.perLato && !ultimo.get(idSalvataggio(test.id, altroLato)) ? `Ora fai la gamba ${latoTesto(altroLato)}.` : 'Lo trovi nello storico dei test.'}
+              {livelloTest ? `${fraseDopoIlTest(livelloTest, test.misura.unita)} ` : ''}{venti(test, esito) != null ? `Salvato anche il tempo sui 20 metri: ${valoreTesto(testVideoById('sprint_20')!, venti(test, esito)!)}. ` : ''}{test.perLato && !ultimo.get(idSalvataggio(test.id, altroLato)) ? `Ora fai la gamba ${latoTesto(altroLato)}.` : 'Lo trovi nello storico dei test.'}
             </Banner>
           )}
           {test.perLato && dx && sx && <Lati t={test} dx={dx.valore} sx={sx.valore} />}

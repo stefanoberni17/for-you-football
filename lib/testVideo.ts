@@ -12,7 +12,7 @@ import type { TestCorsa } from './corsaVideo';
 import type { Tenuta } from './tenuteVideo';
 import { vistaDi } from './movimentoSalti';
 
-export type IdTestVideo = 'drop_jump' | 'pogo' | 'salto_una_gamba' | 'atterraggio_una_gamba' | 'equilibrio' | 'caviglia' | 'accelerazione' | 'lanciata' | 'plank' | 'wall_sit' | 'affondo_iso';
+export type IdTestVideo = 'drop_jump' | 'cmj' | 'pogo' | 'salto_una_gamba' | 'atterraggio_una_gamba' | 'equilibrio' | 'caviglia' | 'accelerazione' | 'lanciata' | 'sprint_20' | 'plank' | 'wall_sit' | 'affondo_iso';
 export type Lato = 'dx' | 'sx';
 
 export interface TestVideo {
@@ -50,6 +50,8 @@ export interface TestVideo {
   fotocamera?: boolean;
   /** il gruppo nell'elenco */
   gruppo: GruppoTestVideo;
+  /** non si sceglie dall'elenco: si salva insieme a un altro test (i 20 m con l'accelerazione) */
+  nascosto?: boolean;
 }
 
 export type GruppoTestVideo = 'Salti' | 'Equilibrio e caviglia' | 'Corsa' | 'Tenute: fatto bene?';
@@ -66,6 +68,14 @@ export const TEST_VIDEO: TestVideo[] = [
     telefono: `${TELEFONO_A_TERRA}, di fronte a te a 2-3 metri. Box e piedi sempre dentro, e spazio sopra la testa: scendendo vieni verso il telefono e poi salti.`,
     passi: ['Sali su un box di 30 cm, mani sui fianchi: la voce ti controlla lì, nella posizione di partenza.', 'Scendi con un passo, senza saltare giù.', 'Appena tocchi terra rimbalza in alto: il meno possibile a terra, il più in alto possibile.', 'Rifallo 3 volte, con qualche secondo tra uno e l\'altro.'],
     misura: { nome: 'RSI', unita: '', verso: 'max', decimali: 2, leggi: 'Altezza del salto diviso il tempo a terra: più alto è meglio.' },
+  },
+  {
+    // 22/12 (Ste: tra i test principali): il salto in alto da fermo con il contromovimento, mani sui fianchi
+    id: 'cmj', gruppo: 'Salti', distanza: '2-3 metri', nome: 'Salto da fermo (CMJ)', cosa: 'Quanto salti in alto da fermo: la forza esplosiva delle gambe.',
+    vista: 'fronte', perLato: false, secondi: 15, salto: 'salto_fermo', tempiFini: false, spazio: { sopra: 0.3, sotto: 0.1 },
+    telefono: `${TELEFONO_A_TERRA}, di fronte a te a 2-3 metri, con spazio sopra la testa per il salto.`,
+    passi: ['In piedi, mani sui fianchi per tutto il salto.', 'Scendi veloce piegando le gambe quanto ti viene naturale e salta subito più in alto che puoi.', 'Atterra con le gambe tese al primo contatto, poi ammortizza.', 'Rifallo 3 volte, con qualche secondo tra uno e l\'altro: vale il migliore.'],
+    misura: { nome: 'salto migliore', unita: 'cm', verso: 'max', decimali: 0, leggi: 'Calcolato dal tempo in volo: più alto è meglio.' },
   },
   {
     id: 'pogo', gruppo: 'Salti', distanza: '2-3 metri', nome: 'Pogo', cosa: 'Rigidità ed elasticità di caviglia e piede: quanto rimbalzi e quanto tieni.',
@@ -118,6 +128,14 @@ export const TEST_VIDEO: TestVideo[] = [
     misura: { nome: 'velocità', unita: 'km/h', verso: 'max', decimali: 1, leggi: 'La velocità media nei 10 metri lanciati: è vicina alla tua velocità massima.' },
   },
   {
+    // 22/12: il tempo sui 20 m della stessa corsa dell'accelerazione, salvato a parte (non si sceglie dall'elenco)
+    id: 'sprint_20', gruppo: 'Corsa', distanza: '6-10 metri', nome: 'Sprint 20 metri', cosa: 'Il tempo sui 20 metri, dalla corsa dell\'accelerazione.',
+    vista: 'lato', perLato: false, secondi: 30, salto: null, tempiFini: true, fotocamera: true, nascosto: true,
+    telefono: 'Come l\'accelerazione, con la linea dei 20 metri.',
+    passi: ['Fai l\'accelerazione con la linea dei 20 metri: il tempo sui 20 si salva da solo.'],
+    misura: { nome: 'tempo sui 20 m', unita: 'secondi', verso: 'min', decimali: 2, leggi: 'Dal primo movimento a quando passi la linea dei 20 metri: più basso è meglio.' },
+  },
+  {
     id: 'plank', gruppo: 'Tenute: fatto bene?', distanza: '2-3 metri', nome: 'Plank', cosa: 'Quanto tieni il plank con il corpo in linea, e quando cede.',
     vista: 'lato', perLato: false, secondi: 240, salto: null, tempiFini: false, tenuta: 'plank', fotocamera: true,
     telefono: 'Telefono in orizzontale, appoggiato a terra, di lato a 2-3 metri: dalla testa ai piedi tutto dentro, anche da sdraiato.',
@@ -155,7 +173,7 @@ export function idSalvataggio(id: IdTestVideo, lato: Lato | null): string {
 
 /** Il test di un id salvato `video:…` (per lo storico) */
 export function testDaIdSalvato(id: string): { test: TestVideo; lato: Lato | null } | null {
-  const m = /^video:([a-z_]+?)(?:-(dx|sx))?$/.exec(id);
+  const m = /^video:([a-z0-9_]+?)(?:-(dx|sx))?$/.exec(id);
   if (!m) return null;
   const test = testVideoById(m[1]);
   return test ? { test, lato: (m[2] as Lato | undefined) ?? null } : null;

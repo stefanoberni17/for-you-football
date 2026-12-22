@@ -1,8 +1,8 @@
-# I test principali (21/12/2026, proposta da scegliere)
+# I test principali (21-22/12/2026)
 
 Ste, 21/12: «Dovremmo selezionare i test principali che magari gli proponiamo anche in season gestendo bene le cose, poi tutti gli altri andando avanti nelle settimane o quando ha tempo… dovremmo selezionare i principali test da tenere».
 
-Lista scelta il 22/12; niente codice finché non sono chiusi i punti in «Da scegliere».
+Lista scelta il 22/12 e nel codice dal 22/12 (`lib/testPrincipali.ts`, test in `tests/testPrincipali.test.ts`). Come funziona in fondo, in «Fatto il 22/12».
 
 ## Com'è oggi
 
@@ -22,14 +22,14 @@ Le 8 della proposta, più quelli aggiunti da Ste il 22/12: «Metterei anche il T
 | 4 | Ponte, il massimo | Catena posteriore | Casa, 3' | Sì |
 | 5 | Equilibrio a occhi chiusi, per lato | Piede, caviglia, destra e sinistra | Casa, 4' | Sì |
 | 6 | Salto in lungo da fermo | Esplosività | Campo, 8' | Sì |
-| 7 | CMJ, salto in alto da fermo (dal video) | Esplosività verticale | Casa o campo, 5' | Solo nella pagina di prova: da portare nei test dal video, senza livelli finché non scegliamo le soglie |
+| 7 | CMJ, salto in alto da fermo (dal video) | Esplosività verticale | Casa o campo, 5' | Dal 22/12 nei test dal video, con i livelli dagli studi |
 | 8 | Drop jump (dal video) | Rigidità, ritorno elastico | Casa o campo, 5' | Sì |
 | 9 | Accelerazione 10 m (cronometro dal vivo) | Velocità corta | Campo, 10' insieme al 20 m | Sì |
-| 10 | 20 m dalla stessa corsa | Velocità fino a 20 m | Nella stessa corsa del 10 m | Misurato ma non salvato come test: da salvare a parte, senza livelli finché non scegliamo le soglie |
+| 10 | 20 m dalla stessa corsa | Velocità fino a 20 m | Nella stessa corsa del 10 m | Dal 22/12 salvato a parte con l'accelerazione, con i livelli dagli studi |
 | 11 | T-test | Cambi di direzione | Campo, 8' | Sì (T-Sprint) |
 | 12 | Palleggi, piede forte | Tecnica | 3' | Sì |
 | 13 | Palleggi, piede debole | Tecnica, il lato debole | 3' | Sì |
-| 14 | Passaggi al muro a 2 tocchi senza caduta | Controllo e passaggio | Muro, 3' | No: test nuovo, da definire (vedi sotto) |
+| 14 | Passaggi al muro a 2 tocchi senza caduta | Controllo e passaggio | Muro, 3' | Dal 22/12: quanti di fila, piedi liberi |
 
 In tutto circa un'ora: ~16' a casa (1-5) e ~45' in campo, da spezzare in più giorni.
 
@@ -46,12 +46,38 @@ Due strade, anche insieme:
 
 Velocità e resistenza lunghe (50 m, lanciata, 1 e 3 km, navetta) restano con le regole di adesso. In season si fanno solo se sono tra gli obiettivi e se sta bene; in off season l'app le propone.
 
-## Da scegliere
+## Scelto da Ste il 22/12
 
-1. Il test nuovo al muro: come si conta (quanti di fila o quanti in un tempo), a che distanza, con quali piedi.
-2. La velocità corta in season per tutti, anche senza la velocità tra gli obiettivi: va bene?
-3. Per gli altri test: uno a settimana nelle sedute, «Hai 10 minuti?», o tutte e due?
-4. Le soglie del CMJ e dei 20 m: le cerco negli studi come per gli altri test dal video.
+1. Il test al muro: quanti passaggi di fila, a due tocchi, con il piede che vuole (non alternati per forza).
+2. La velocità corta in season: sì, per tutti.
+3. Gli altri test: tutte e due le strade, uno a settimana nelle sedute e «Hai 10 minuti?».
+4. Le soglie del CMJ e dei 20 m: dagli studi (sotto).
+
+## Fatto il 22/12
+
+**Il test al muro** (`test-muro-2tocchi`, «Two-Touch Wall Passes in a Row»): linea a 5 metri dal muro, stop e passaggio, si conta di fila finché la palla scappa, si tocca una terza volta o si passa la linea; 3 tentativi, vale il migliore. Soglie mie, **da confermare con Ste**: intermedio 20, avanzato 40, PRO 80. Nella pagina Test sta con la tecnica e conta nel rombo come il muro di prima.
+
+**Il CMJ dal video** (`video:cmj`): di fronte, telefono a terra a 2-3 metri, mani sui fianchi, 3 salti, vale il migliore (cm dal tempo di volo). **I 20 m** (`video:sprint_20`) si salvano da soli con l'accelerazione, se la corsa ha la linea dei 20; non stanno nell'elenco.
+
+**Le soglie dagli studi** (ricerca del 22/12):
+
+| | Intermedio | Avanzato | PRO |
+|---|---|---|---|
+| CMJ, ragazzi | 32 cm | 36 cm | 40 cm |
+| CMJ, ragazze | 27 cm | 30 cm | 33 cm |
+| 20 m, ragazzi | 3,50 s | 3,37 s | 3,27 s |
+| 20 m, ragazze | 3,85 s | 3,70 s | 3,60 s |
+
+- CMJ: mani sui fianchi, quasi tutti gli studi con OptoJump o tappetino, cioè dal tempo di volo come il video. Dilettanti maschi 30,9 cm, professionisti 38,2 (Deliceoğlu 2026, n=201); élite norvegese 37-42 (Haugen e Seiler 2015). Ragazze: media 31,1 cm su 151 studi, +3,3 cm in nazionale e nei primi campionati (Compton 2025). I dati sui dilettanti maschi sono pochi: le soglie dell'intermedio sono le meno sicure.
+- 20 m: negli studi il tempo parte quando si taglia la fotocellula, con 0,05-0,5 m di rincorsa; l'app parte dal primo movimento. Ai tempi degli studi ho aggiunto 0,25 s (stima dagli studi che misurano tutte e due; da controllare con qualche prova con le fotocellule). Dilettanti 3,25 s, professionisti 3,03 (Deliceoğlu 2026); ragazze 3,61 regionali, 3,43 campionati nazionali, 3,39 primi campionati (Compton 2025).
+- A 30 fotogrammi al secondo il CMJ ha un errore di circa ±4 cm, quanto un livello; a 60 circa ±2, sotto il centimetro con il Rallentatore.
+
+**Come arrivano al ragazzo:**
+- Nella pagina Test, sotto «I tuoi livelli», la sezione «I test principali»: per ognuno «Da fare», «Da rifare» (dopo 4 settimane) o «Fatto il …»; quelli dal video aprono la pagina dei test dal video. Si vede solo quello che può fare con i suoi attrezzi (trazioni con la sbarra, muro con il muro, quelli in campo con il campo).
+- Quelli mai fatti che stanno in una seduta (piegamenti, trazioni, squat, ponte, salto in lungo, T-test) entrano negli allenamenti insieme ai test per partire, due per seduta, con le regole della partita.
+- Fatti i test per partire, **uno degli altri test a settimana** entra in una seduta, uno solo, quello mai fatto o fatto da più tempo (`altroDellaSettimana`). Se nessuno degli altri ci sta in una seduta, nei giorni senza seduta e lontani dalla partita (non il giorno della partita, quello prima e quello dopo) l'hub mostra **«Hai 10 minuti?»** con un test da fare a casa, fino a 10 minuti. Niente nelle settimane di ri-test, con un dolore, o se questa settimana ne ha già fatto uno.
+- **La velocità corta in season per tutti:** il T-test entra nelle sedute anche in season e nella pagina Test si apre senza l'obiettivo velocità e con qualsiasi numero di allenamenti con la squadra; restano il check-in di oggi (fisico e recupero almeno 7), il dolore, lo scarico e la regola della partita. 50 m, lanciata, 1 e 3 km e navetta come prima.
+- I palleggi: il primo passo dei due test diceva «palla in mano»; adesso la palla si alza con il piede (la regola di Ste del 15/10).
 
 ## Fatto il 21/12: la velocità vicino alla partita
 

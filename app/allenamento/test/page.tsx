@@ -56,6 +56,8 @@ function RisultatoInput({ value, onChange, unita, ariaLabel, decimal = false, pl
   );
 }
 
+const dataBreve = (d: string | null) => (d ? new Date(`${d}T12:00:00`).toLocaleDateString('it-IT', { day: 'numeric', month: 'short' }) : '');
+
 /** Blocco della batteria: numero, titolo, fatti/totali, richiudibile (aperto solo quello del prossimo test). */
 function BloccoTest({ n, numero, titolo, sottotitolo, fatti, totali, open, onToggle, children }: {
   n: number; numero?: number; titolo: string; sottotitolo?: string; fatti: number; totali: number; open: boolean; onToggle: () => void; children: React.ReactNode;
@@ -106,8 +108,12 @@ export default function BatteriaTest() {
   const [progressi, setProgressi] = useState<Record<string, ProgressoTest>>({});
   const progressiRef = useRef<Record<string, ProgressoTest>>({});
   // Ri-test integrato (26/10): cosa sta dentro le sedute questa settimana, e perché resistenza e velocità sono chiuse
-  const [ritest, setRitest] = useState<{ settimanaRitest: boolean; partenza?: boolean; inSeduta: { giorno: number; id: string; nome: string; tipo: string }[]; inAttesa: { id: string; nome: string }[]; lontano: Record<string, { ok: boolean; motivi: string[] }>; velocitaOggi?: Record<string, string | null>; proposte: { giorno: number; tests: { id: string; nome: string }[] }[] } | null>(null);
+  const [ritest, setRitest] = useState<{ settimanaRitest: boolean; partenza?: boolean; settimana?: boolean; inSeduta: { giorno: number; id: string; nome: string; tipo: string }[]; inAttesa: { id: string; nome: string }[]; lontano: Record<string, { ok: boolean; motivi: string[] }>; velocitaOggi?: Record<string, string | null>; proposte: { giorno: number; tests: { id: string; nome: string }[] }[] } | null>(null);
   const [pesoCorporeo, setPesoCorporeo] = useState<number | null>(null);
+  // I test principali (22/12, lib/testPrincipali): sempre gli stessi, anche in season
+  const [principali, setPrincipali] = useState<{ chiave: string; nome: string; ids: string[]; video: string | null; dove: 'casa' | 'campo'; stato: 'mai' | 'da_rifare' | 'fatto'; data: string | null }[]>([]);
+  const apertoDaLink = useRef(false);
+  const apriDaLinkRef = useRef<((id: string) => void) | null>(null);
   // I test per i suoi obiettivi (11/11): stanno in cima, il resto della batteria sotto «Tutti i test»
   const [profiloTest, setProfiloTest] = useState<{ focus: string[]; attrezzatura: string[]; fase: string | null }>({ focus: [], attrezzatura: [], fase: null });
   const [v2Current, setV2Current] = useState<string | null>(null); // test v2 aperto
@@ -144,6 +150,7 @@ export default function BatteriaTest() {
       setProgressi(data.progressi || {});
       progressiRef.current = data.progressi || {};
       setRitest(data.ritest ?? null);
+      setPrincipali(data.principali ?? []);
       setPesoCorporeo(data.setup?.pesoKg ?? null);
       setProfiloTest({ focus: data.setup?.focus ?? [], attrezzatura: data.setup?.attrezzatura ?? [], fase: data.setup?.fase ?? null });
       romboBaseRef.current = data.romboBase || [];
@@ -279,6 +286,13 @@ export default function BatteriaTest() {
     router.push('/allenamento');
   };
 
+  useEffect(() => {
+    if (loading || apertoDaLink.current) return;
+    apertoDaLink.current = true;
+    const id = new URLSearchParams(window.location.search).get('test');
+    if (id) setTimeout(() => apriDaLinkRef.current?.(id), 0);
+  }, [loading]);
+
   if (loading) {
     return <AppLoader />;
   }
@@ -289,7 +303,7 @@ export default function BatteriaTest() {
   const catenaTests = tests.filter((t) => t.id !== 'test-amrap');
   const gruppoV1 = (ids: (id: string) => boolean) => catenaTests.filter((t) => ids(t.id));
   const forzaV1 = gruppoV1((id) => ['test-push', 'test-pull', 'test-core', 'test-lombari', 'test-squat', 'test-affondi', 'test-rdl', 'test-bridge'].includes(id));
-  const tecnicaV1 = gruppoV1((id) => id.startsWith('test-pall') || id === 'test-piramide' || id === 'test-muro');
+  const tecnicaV1 = gruppoV1((id) => id.startsWith('test-pall') || id === 'test-piramide' || id.startsWith('test-muro'));
   const fasciaV1 = gruppoV1((id) => id.startsWith('test-fascia'));
   const altriV1 = catenaTests.filter((t) => !forzaV1.includes(t) && !tecnicaV1.includes(t) && !fasciaV1.includes(t));
   const v2Cats = Array.from(new Set(testsV2.map((t) => t.categoria)));
@@ -337,6 +351,8 @@ export default function BatteriaTest() {
     setTimeout(() => document.getElementById(`blocco-${c.blocco}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
   };
   const vaiAlProssimo = () => vaiAlTest(prossimo);
+  // Da un link (22/12, «Hai 10 minuti?»): /allenamento/test?test=<id> apre quel test (l'effetto sta prima del caricamento)
+  apriDaLinkRef.current = (id: string) => vaiAlTest(tuttiCandidati.find((x) => x.id === id) ?? null);
 
   const cardV1 = (t: TestInfo) => {
     const aperto = current === t.id;
@@ -494,6 +510,32 @@ export default function BatteriaTest() {
           );
         })()}
 
+        {/* I test principali (22/12): la lista di Ste, da rifare ogni 4 settimane */}
+        {principali.length > 0 && (
+          <section className="mb-5">
+            <h2 className="mb-1 px-1 text-title-3 font-bold text-app">I test principali</h2>
+            <p className="mb-2 px-1 text-body-sm text-muted">Sempre questi, anche in stagione: da rifare ogni 4 settimane. Quelli di forza, il salto in lungo e il T-test entrano da soli negli allenamenti.</p>
+            <div className="rounded-[20px] bg-surface divide-y divide-divider">
+              {principali.map((p) => {
+                const riga = p.stato === 'mai' ? 'Da fare' : p.stato === 'da_rifare' ? `Da rifare · l'ultima volta il ${dataBreve(p.data)}` : `Fatto il ${dataBreve(p.data)}`;
+                const dentro = (
+                  <>
+                    <span className="min-w-0">
+                      <span className="block text-body font-semibold text-app">{p.nome}</span>
+                      <span className="block text-caption text-muted">{riga}{p.dove === 'campo' ? ' · in campo' : ''}</span>
+                    </span>
+                    {p.stato === 'fatto' ? <Badge tone="success">Fatto</Badge> : <ChevronRight size={18} className="text-muted shrink-0" aria-hidden />}
+                  </>
+                );
+                const cls = 'w-full min-h-[56px] flex items-center justify-between gap-3 px-4 py-2 text-left';
+                if (p.video) return <Link key={p.chiave} href={`/allenamento/test/video?test=${p.video}`} className={cls}>{dentro}</Link>;
+                const c = tuttiCandidati.find((x) => p.ids.includes(x.id) && !x.done) ?? tuttiCandidati.find((x) => p.ids.includes(x.id)) ?? null;
+                return <button key={p.chiave} type="button" onClick={() => vaiAlTest(c)} className={cls}>{dentro}</button>;
+              })}
+            </div>
+          </section>
+        )}
+
         {/* I test dal video (14/12): drop jump, pogo, una gamba, equilibrio, caviglia */}
         <Link href="/allenamento/test/video" className="mb-6 flex min-h-[56px] items-center gap-3 rounded-[20px] bg-surface px-4 py-3">
           <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-2 text-forest-400"><Video size={22} /></span>
@@ -511,7 +553,7 @@ export default function BatteriaTest() {
         {(ritest?.settimanaRitest || ritest?.partenza) && (ritest.inSeduta.length > 0 || ritest.proposte.length > 0) && (
           <Card variant="accent" padding="sm" className="mb-4">
             <p className="text-body font-semibold text-forest-300 mb-1">Questa settimana, dentro le sedute</p>
-            {ritest.partenza && <p className="text-body-sm text-muted mb-1">I test per partire che non hai ancora fatto: li fai negli allenamenti, oppure qui adesso.</p>}
+            {ritest.partenza && <p className="text-body-sm text-muted mb-1">{ritest.settimana ? 'Il test della settimana: lo fai in un allenamento, oppure qui adesso.' : 'I test che non hai ancora fatto: li fai negli allenamenti, oppure qui adesso.'}</p>}
             <ul className="text-body-sm text-muted list-disc pl-5 leading-relaxed">
               {ritest.inSeduta.map((t) => <li key={t.id}><span className="text-app">{DAY_NAMES[t.giorno]}</span>: {t.nome}</li>)}
               {ritest.proposte.map((p) => <li key={p.giorno}><span className="text-app">{DAY_NAMES[p.giorno]}</span>: {p.tests.map((t) => t.nome).join(' e ')} (off season, a parte)</li>)}
@@ -621,7 +663,8 @@ export default function BatteriaTest() {
                       const valoreTxt = t.done ? (t.lift ? `${t.lastValue} kg` : fmtVal(t.lastValue!, t.unita)) : undefined;
                       // Resistenza e velocità (26/10): mai a caso in season. Sotto i guardrail il test è chiuso, con il perché
                       const gruppo = gruppoLontano(t.id);
-                      const g0 = gruppo && ritest ? ritest.lontano[gruppo] : null;
+                      // il T-test (velocità corta) in season per tutti (22/12): senza l'obiettivo e il tetto della squadra
+                      const g0 = gruppo && ritest ? (t.id === 't2-t-sprint' && ritest.lontano.velocita_corta ? ritest.lontano.velocita_corta : ritest.lontano[gruppo]) : null;
                       // La velocità vicino alla partita (21/12): test per test, anche in off season
                       const vicino = ritest?.velocitaOggi?.[t.id] ?? null;
                       const guardrail = g0 || vicino ? { ok: (g0?.ok ?? true) && !vicino, motivi: [...(g0?.motivi ?? []), ...(vicino ? [vicino] : [])] } : null;
@@ -631,7 +674,7 @@ export default function BatteriaTest() {
                           <RigaTest nome={t.nome} done={t.done} valore={valoreTxt} open={aperto} progresso={progressi[t.id]} onClick={() => (aperto ? setV2Current(null) : apriV2(t))} />
                           {aperto && chiuso && (
                             <div className="pb-3 pt-1">
-                              <p className="text-body-sm text-muted leading-relaxed flex gap-2"><Lock size={16} className="text-faint shrink-0 mt-0.5" aria-hidden /><span>Questo test si fa solo da fresco, lontano dalla partita e se alleni questa qualità. Oggi no: {guardrail!.motivi.join('; ')}.</span></p>
+                              <p className="text-body-sm text-muted leading-relaxed flex gap-2"><Lock size={16} className="text-faint shrink-0 mt-0.5" aria-hidden /><span>{t.id === 't2-t-sprint' ? 'Questo test si fa solo da fresco e lontano dalla partita.' : 'Questo test si fa solo da fresco, lontano dalla partita e se alleni questa qualità.'} Oggi no: {guardrail!.motivi.join('; ')}.</span></p>
                             </div>
                           )}
                           {aperto && !chiuso && (

@@ -307,7 +307,7 @@ export const TESTS: TrainingTest[] = [
     protocollo: 'Palleggi consecutivi col piede forte senza far cadere la palla.',
     serve: 'Una palla e uno spazio piano.',
     passi: [
-      'Palla in mano, lasciala cadere e palleggia solo col piede forte (collo o interno, come preferisci).',
+      'Alza la palla da terra con il piede e palleggia solo col piede forte (collo o interno, come preferisci).',
       'Conta ogni tocco. Se la palla tocca terra, la serie è finita.',
       'Hai 3 tentativi: vale il migliore.',
     ],
@@ -318,7 +318,7 @@ export const TESTS: TrainingTest[] = [
     protocollo: 'Palleggi consecutivi col piede debole senza far cadere la palla.',
     serve: 'Una palla e uno spazio piano.',
     passi: [
-      'Palla in mano, lasciala cadere e palleggia solo col piede debole: l\'altro non tocca mai la palla.',
+      'Alza la palla da terra con il piede e palleggia solo col piede debole: l\'altro non tocca mai la palla.',
       'Conta ogni tocco. Se la palla tocca terra, la serie è finita.',
       'Hai 3 tentativi: vale il migliore.',
     ],
@@ -356,6 +356,19 @@ export const TESTS: TrainingTest[] = [
     // soglie confermate da Ste (set 2026)
     soglie: { intermedio: 60, avanzato: 90, pro: 120 },
     entryMap: { base: 1, intermedio: 3, avanzato: 5, pro: 7 } },
+  // 22/12 (Ste: «passaggi al muro a 2 tocchi senza caduta… quanti di fila e non con piedi alternati»): uno dei test principali.
+  // Soglie mie, da confermare con Ste
+  { id: 'test-muro-2tocchi', nome: 'Two-Touch Wall Passes in a Row', area: 'muro', unita: 'reps',
+    protocollo: 'Quanti passaggi al muro di fila, a due tocchi (stop e passaggio), senza che la palla scappi.',
+    serve: 'Un muro, una palla e 5 metri di spazio piano.',
+    passi: [
+      'Segna una linea a 5 metri dal muro e mettiti dietro.',
+      'Passa al muro, stoppa la palla che torna e ripassala: due tocchi, con il piede che vuoi.',
+      'Conta i passaggi di fila. La serie finisce quando la palla scappa, tocchi una terza volta o passi la linea.',
+      'Hai 3 tentativi: vale il migliore.',
+    ],
+    inserisci: 'Il numero di passaggi di fila del tentativo migliore.',
+    soglie: { intermedio: 20, avanzato: 40, pro: 80 } },
   // ─── Fascia (piede/caviglia) — batteria definita da Ste, set 2026 ─────────
   // Misurabile (equilibrio per lato) + qualitativi (dove si sente la fatica:
   // più in alto nella catena, meglio è) + autovalutazione dolori/fastidi.
@@ -555,7 +568,7 @@ export const ROMBO_PUNTE: { key: string; label: string; gruppo: string; testIds:
   { key: 'res_velocita', label: 'Resist. alla velocità', gruppo: 'resistenza', testIds: ['t2-navetta-30', 't2-ankle-jump', 't2-ankle-jump-dx', 't2-ankle-jump-sx'] },
   { key: 'velocita', label: 'Velocità', gruppo: 'velocita', testIds: ['t2-50m', 't2-t-sprint'] },
   { key: 'palleggi', label: 'Palleggi', gruppo: 'tecnica', testIds: ['test-pall-forte', 'test-pall-debole', 'test-pall-testa', 'test-piramide'] },
-  { key: 'tiro_passaggio', label: 'Tiro e passaggio', gruppo: 'tecnica', testIds: ['test-muro', 't2-tiri-traversa-forte', 't2-tiri-traversa-debole', 't2-passaggi-palo-forte', 't2-passaggi-palo-debole'] },
+  { key: 'tiro_passaggio', label: 'Tiro e passaggio', gruppo: 'tecnica', testIds: ['test-muro', 'test-muro-2tocchi', 't2-tiri-traversa-forte', 't2-tiri-traversa-debole', 't2-passaggi-palo-forte', 't2-passaggi-palo-debole'] },
   { key: 'fascia', label: 'Fascia', gruppo: 'prevenzione', testIds: ['test-fascia-eq-dx', 'test-fascia-eq-sx', 'test-fascia-eq-fatica', 'test-fascia-towel-fatica', 'test-fascia-dolori', 'test-fascia-fastidi-post', 'test-fascia-fatica-partita'] },
 ];
 

@@ -37,6 +37,10 @@ export const SOGLIE_VIDEO: Record<string, { M: SoglieVideo; F: SoglieVideo }> = 
   caviglia: { M: { intermedio: 35, avanzato: 40, pro: null }, F: { intermedio: 35, avanzato: 40, pro: null } },
   accelerazione: { M: { intermedio: 2.28, avanzato: 2.15, pro: 2.05 }, F: { intermedio: 2.5, avanzato: 2.36, pro: 2.24 } },
   lanciata: { M: { intermedio: 28.5, avanzato: 30.5, pro: 32 }, F: { intermedio: 24, avanzato: 26, pro: 27.5 } },
+  // 22/12 (ricerca del 22/12 in docs/test-principali-proposta-2026-12.md): CMJ a mani sui fianchi dal tempo di volo;
+  // 20 m dal primo movimento = il tempo con le fotocellule + 0,25 s
+  cmj: { M: { intermedio: 32, avanzato: 36, pro: 40 }, F: { intermedio: 27, avanzato: 30, pro: 33 } },
+  sprint_20: { M: { intermedio: 3.5, avanzato: 3.37, pro: 3.27 }, F: { intermedio: 3.85, avanzato: 3.7, pro: 3.6 } },
 };
 
 /** Le soglie per il punteggio: senza PRO se ne mette una finta un gradino sopra Avanzato (il livello si ferma lo stesso) */
