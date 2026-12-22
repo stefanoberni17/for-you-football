@@ -2,7 +2,7 @@
 
 Ste, 21/12: «Dovremmo selezionare i test principali che magari gli proponiamo anche in season gestendo bene le cose, poi tutti gli altri andando avanti nelle settimane o quando ha tempo… dovremmo selezionare i principali test da tenere».
 
-Niente codice finché Ste non sceglie la lista.
+Lista scelta il 22/12; niente codice finché non sono chiusi i punti in «Da scegliere».
 
 ## Com'è oggi
 
@@ -10,26 +10,34 @@ Niente codice finché Ste non sceglie la lista.
 - **Ogni 4 settimane (ri-test):** solo la forza, cioè il gradino dopo quello passato. In off season anche i test da campo.
 - **Tutto il resto** sta nella pagina Test e in quella dei test dal video. Nessuno glieli propone.
 
-## La proposta: 8 test principali
+## I test principali (Ste, 21-22/12)
 
-Si fanno anche in season: sono corti, a basso rischio e ognuno serve a una cosa che il programma usa davvero.
+Le 8 della proposta, più quelli aggiunti da Ste il 22/12: «Metterei anche il T test, 20mt, palleggi piede debole, drop jump e cmj. Poi aggiungerei anche passaggi al muro a 2 tocchi senza caduta». Sono 14, si fanno anche in season.
 
-| # | Test | Cosa dice al programma | Dove, quanto | In season |
+| # | Test | Cosa dice al programma | Dove, quanto | C'è già? |
 |---|---|---|---|---|
-| 1 | Piegamenti, il massimo | Gradino della spinta, parte alta | Casa, 3' | Sì |
+| 1 | Piegamenti, il massimo | Gradino della spinta | Casa, 3' | Sì |
 | 2 | Trazioni, il massimo (se ha la sbarra) | Gradino della tirata | Casa, 3' | Sì |
 | 3 | Squat a corpo libero, il massimo | Gradino delle gambe | Casa, 3' | Sì |
 | 4 | Ponte, il massimo | Catena posteriore | Casa, 3' | Sì |
 | 5 | Equilibrio a occhi chiusi, per lato | Piede, caviglia, destra e sinistra | Casa, 4' | Sì |
-| 6 | Salto in lungo da fermo | Esplosività | Campo, 8' | Sì, non a ±1 dalla partita |
-| 7 | Accelerazione 10 m (cronometro dal vivo) | Velocità, fino a 30 m | Campo, 10' | Sì, non a −1 e nei 2 giorni dopo se ha giocato |
-| 8 | Palleggi, piede forte | Tecnica | Campo o cortile, 3' | Sì |
+| 6 | Salto in lungo da fermo | Esplosività | Campo, 8' | Sì |
+| 7 | CMJ, salto in alto da fermo (dal video) | Esplosività verticale | Casa o campo, 5' | Solo nella pagina di prova: da portare nei test dal video, senza livelli finché non scegliamo le soglie |
+| 8 | Drop jump (dal video) | Rigidità, ritorno elastico | Casa o campo, 5' | Sì |
+| 9 | Accelerazione 10 m (cronometro dal vivo) | Velocità corta | Campo, 10' insieme al 20 m | Sì |
+| 10 | 20 m dalla stessa corsa | Velocità fino a 20 m | Nella stessa corsa del 10 m | Misurato ma non salvato come test: da salvare a parte, senza livelli finché non scegliamo le soglie |
+| 11 | T-test | Cambi di direzione | Campo, 8' | Sì (T-Sprint) |
+| 12 | Palleggi, piede forte | Tecnica | 3' | Sì |
+| 13 | Palleggi, piede debole | Tecnica, il lato debole | 3' | Sì |
+| 14 | Passaggi al muro a 2 tocchi senza caduta | Controllo e passaggio | Muro, 3' | No: test nuovo, da definire (vedi sotto) |
 
-In season l'accelerazione 10 m prende il posto dei 50 m: si può fare anche a −2 dalla partita.
+In tutto circa un'ora: ~16' a casa (1-5) e ~45' in campo, da spezzare in più giorni.
+
+In season la velocità corta (accelerazione, 20 m, T-test) sta tra i principali per tutti, non solo per chi la ha tra gli obiettivi. Vale la regola della partita e il check-in di oggi; 50 m e lanciata restano come adesso.
 
 ## Gli altri, andando avanti
 
-Tutti gli altri test: affondi, RDL, plank, superman, wall sit, affondo fermo, piede debole, muro, tiri e passaggi, ankle stiffness, 50 m, lanciata, T-sprint, 1 e 3 km, navetta, massimali in palestra, drop jump, pogo, salto e atterraggio su una gamba, caviglia al muro, tenute dal video.
+Tutti gli altri test: affondi, RDL, plank, superman, wall sit, affondo fermo, muro di prima in 2', tiri e passaggi, ankle stiffness, 50 m, lanciata, 1 e 3 km, navetta, massimali in palestra, pogo, salto e atterraggio su una gamba, caviglia al muro, tenute dal video.
 
 Due strade, anche insieme:
 
@@ -40,9 +48,10 @@ Velocità e resistenza lunghe (50 m, lanciata, 1 e 3 km, navetta) restano con le
 
 ## Da scegliere
 
-1. Gli 8 test vanno bene, o ne cambi qualcuno?
-2. Il piede debole entra tra i principali, insieme al forte?
-3. Per gli altri: uno a settimana nelle sedute, «Hai 10 minuti?», o tutte e due?
+1. Il test nuovo al muro: come si conta (quanti di fila o quanti in un tempo), a che distanza, con quali piedi.
+2. La velocità corta in season per tutti, anche senza la velocità tra gli obiettivi: va bene?
+3. Per gli altri test: uno a settimana nelle sedute, «Hai 10 minuti?», o tutte e due?
+4. Le soglie del CMJ e dei 20 m: le cerco negli studi come per gli altri test dal video.
 
 ## Fatto il 21/12: la velocità vicino alla partita
 
