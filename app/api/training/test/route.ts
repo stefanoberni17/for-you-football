@@ -7,6 +7,7 @@ import { esercizioById, testById } from '@/lib/trainingCatalog';
 import { livelloV2, punteggioV2, scoreLift, testV2ById } from '@/lib/trainingTestsV2';
 import { loadSesso } from '@/lib/sessoServer';
 import { isIdVideo } from '@/lib/testVideo';
+import { loadVelocitaOggi } from '@/lib/velocitaPartitaServer';
 
 const supabaseAdmin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co',
@@ -182,10 +183,12 @@ export async function GET(request: NextRequest) {
       .select(conDettaglio ? 'test_id, valore, created_at, dettaglio' : 'test_id, valore, created_at')
       .eq('user_id', userId).or('test_id.like.video:%,test_id.like.test-fascia-eq-%,test_id.eq.test-core,test_id.eq.t2-wall-sit,test_id.like.t2-affondo-iso-%')
       .order('created_at', { ascending: false }).limit(200);
-    let r = await q(true);
+    const [r0, velocitaOggi] = await Promise.all([q(true), loadVelocitaOggi(userId)]);
+    let r = r0;
     if (r.error && /dettaglio/.test(r.error.message)) r = await q(false);
     if (r.error) return NextResponse.json({ error: r.error.message }, { status: 500 });
-    return NextResponse.json({ risultati: r.data ?? [] });
+    // I test di velocità vicino alla partita (21/12): il lucchetto di oggi per la corsa
+    return NextResponse.json({ risultati: r.data ?? [], velocitaOggi });
   } catch (err) {
     console.error('training/test GET error:', err);
     return NextResponse.json({ error: 'internal' }, { status: 500 });

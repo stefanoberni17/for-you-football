@@ -106,8 +106,11 @@ describe('resistenza e velocità: guardrail in season, proposta in off season', 
     expect(guardrailResistenzaVelocita({ ...base, checkin: { fisico: 6, recupero: 7 } }).motivi).toEqual(['oggi lo stato fisico è 6/10: serve almeno 7']);
     expect(guardrailResistenzaVelocita({ ...base, checkin: null }).motivi).toHaveLength(1);
     expect(guardrailResistenzaVelocita({ ...base, giorniSquadra: 3 }).motivi[0]).toMatch(/3 allenamenti con la squadra: al massimo 2/);
-    expect(guardrailResistenzaVelocita({ ...base, giorniAllaPartita: 2 }).motivi[0]).toMatch(/tra 2 giorni/);
-    expect(guardrailResistenzaVelocita({ ...base, giorniDallaPartita: 1 }).motivi[0]).toMatch(/ieri/);
+    const res = { ...base, gruppo: 'resistenza' as const, obiettivi: ['resistenza'] };
+    expect(guardrailResistenzaVelocita({ ...res, giorniAllaPartita: 2 }).motivi[0]).toMatch(/tra 2 giorni/);
+    expect(guardrailResistenzaVelocita({ ...res, giorniDallaPartita: 1 }).motivi[0]).toMatch(/ieri/);
+    // la velocità vicino alla partita la decide velocitaVicinoPartita, test per test (21/12)
+    expect(guardrailResistenzaVelocita({ ...base, giorniAllaPartita: 2, giorniDallaPartita: 1 }).ok).toBe(true);
     expect(guardrailResistenzaVelocita({ ...base, isDeload: true }).ok).toBe(false);
     expect(guardrailResistenzaVelocita({ ...base, fase: 'off_season', obiettivi: [], checkin: null, giorniSquadra: 5 }).ok).toBe(true); // off season: sempre
     expect(['t2-50m', 't2-1km', 't2-navetta-30', 'squat-1'].map(gruppoLontano)).toEqual(['velocita', 'resistenza', 'res_velocita', null]);

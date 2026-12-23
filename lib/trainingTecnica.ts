@@ -109,7 +109,7 @@ export type PrioritaTecnica = 'palleggi' | 'passaggi' | 'tiro';
 /** I test di tecnica per parte (v1 in lib/trainingCatalog, v2 in lib/trainingTestsV2). */
 export const TEST_TECNICA: Record<PrioritaTecnica, readonly string[]> = {
   palleggi: ['test-pall-forte', 'test-pall-debole', 'test-pall-testa', 'test-piramide'],
-  passaggi: ['test-muro', 't2-passaggi-palo-forte', 't2-passaggi-palo-debole'],
+  passaggi: ['test-muro', 'test-muro-2tocchi', 't2-passaggi-palo-forte', 't2-passaggi-palo-debole'],
   tiro: ['t2-tiri-traversa-forte', 't2-tiri-traversa-debole'],
 };
 export const PRIORITA_LABEL: Record<PrioritaTecnica, string> = { palleggi: 'palleggi', passaggi: 'passaggi e muro', tiro: 'tiro' };

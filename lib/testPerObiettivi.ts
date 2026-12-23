@@ -11,7 +11,7 @@ const IN_CAMPO = new Set(['t2-50m', 't2-1km', 't2-navetta-30', 't2-broad-jump'])
 /** Minuti indicativi per test, riscaldamento compreso dove serve. */
 const MINUTI: Record<string, number> = {
   'test-push': 3, 'test-pull': 3, 'test-core': 3, 'test-squat': 3, 'test-affondi': 4, 'test-bridge': 3,
-  'test-pall-forte': 3, 'test-pall-debole': 3, 'test-muro': 3,
+  'test-pall-forte': 3, 'test-pall-debole': 3, 'test-muro': 3, 'test-muro-2tocchi': 4,
   'test-fascia-eq-dx': 2, 'test-fascia-eq-sx': 2, 'test-fascia-dolori': 1, 'test-fascia-fastidi-post': 1,
   'test-fascia-fatica-partita': 1, 'test-fascia-towel-fatica': 3,
   't2-broad-jump': 8, 't2-50m': 15, 't2-1km': 15, 't2-navetta-30': 12,

@@ -77,6 +77,13 @@ function esitoSalto(t: TestVideo, r: RisultatoTest, mov: string[], extra: { peso
   ], movimento: mov };
 }
 
+/** Il tempo sui 20 m di una corsa di accelerazione con la linea dei 20, o null */
+function venti(t: TestVideo, e: Esito): number | null {
+  if (t.id !== 'accelerazione') return null;
+  const p = (e.dettaglio as { passaggi?: { m: number; t: number }[] }).passaggi?.find((x) => x.m === 20);
+  return p && Number.isFinite(p.t) && p.t > 0 ? r2(p.t) : null;
+}
+
 export default function Pagina() {
   return <Suspense fallback={null}><TestVideoPage /></Suspense>;
 }
@@ -89,6 +96,8 @@ function TestVideoPage() {
   const [lato, setLato] = useState<Lato>('dx');
   const [rallentatore, setRallentatore] = useState<120 | 240 | null>(null);
   const [storico, setStorico] = useState<Riga[]>([]);
+  // I test di velocità vicino alla partita (21/12): il motivo del lucchetto di oggi, per test
+  const [velocitaOggi, setVelocitaOggi] = useState<Record<string, string | null>>({});
   const [pesoKg, setPesoKg] = useState<number | null>(null);
   const [sesso, setSesso] = useState<'M' | 'F' | null>(null);
   const [url, setUrl] = useState<string | null>(null);
@@ -104,12 +113,13 @@ function TestVideoPage() {
   const fpsFileRef = useRef<number | null>(null);
   const annullaRef = useRef({ fermo: false });
   const test = id ? testVideoById(id) ?? null : null;
+  const bloccoCorsa = test?.corsa ? velocitaOggi[idSalvataggio(test.id, null)] ?? null : null;
 
   useWakeLock(fase === 'analisi');
 
   const carica = useCallback(async () => {
     const res = await authFetch('/api/training/test?video=1');
-    if (res.ok) setStorico(((await res.json()).risultati ?? []) as Riga[]);
+    if (res.ok) { const d = await res.json(); setStorico((d.risultati ?? []) as Riga[]); setVelocitaOggi(d.velocitaOggi ?? {}); }
   }, []);
 
   useEffect(() => {
@@ -122,7 +132,9 @@ function TestVideoPage() {
       if (p?.sesso === 'M' || p?.sesso === 'F') setSesso(p.sesso); // le soglie delle ragazze
     })();
     const q = params.get('test');
-    if (q && testVideoById(q)) { setId(q as IdTestVideo); setFase('test'); }
+    const tq = q ? testVideoById(q) : undefined;
+    // i 20 m si fanno con l'accelerazione
+    if (tq) { setId(tq.nascosto ? 'accelerazione' : tq.id); setFase('test'); }
   }, [router, carica, params]);
 
   useEffect(() => () => { if (url) URL.revokeObjectURL(url); }, [url]);
@@ -233,6 +245,14 @@ function TestVideoPage() {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ test_id: idSalvataggio(test.id, test.perLato ? lato : null), valore: esito.valore, dettaglio: { ...esito.dettaglio, dalVideo: true } }),
     }).catch(() => null);
+    // i 20 m della stessa corsa, a parte (22/12: tra i test principali)
+    const t20 = venti(test, esito);
+    if (res?.ok && t20 != null) {
+      await authFetch('/api/training/test', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ test_id: idSalvataggio('sprint_20', null), valore: t20, dettaglio: { ...esito.dettaglio, dalVideo: true, daTest: 'accelerazione' } }),
+      }).catch(() => null);
+    }
     if (res?.ok) { setSalvato('si'); carica(); } else setSalvato('errore');
   };
 
@@ -259,7 +279,7 @@ function TestVideoPage() {
           <section key={g} className="space-y-2">
             <TitoloGruppo>{g}</TitoloGruppo>
             <Elenco>
-              {TEST_VIDEO.filter((t) => t.gruppo === g).map((t) => (
+              {TEST_VIDEO.filter((t) => t.gruppo === g && !t.nascosto).map((t) => (
                 <RigaElenco key={t.id} onClick={() => scegli(t.id)} icona={<Video />} titolo={t.nome} valore={rigaUltimo(t)} />
               ))}
             </Elenco>
@@ -314,6 +334,7 @@ function TestVideoPage() {
             </ol>
           </Card>
           {fase === 'errore' && <Banner tone="danger" title="Analisi non riuscita">{errore}</Banner>}
+          {bloccoCorsa && <Banner tone="warn" title="Oggi niente test di velocità">{bloccoCorsa[0].toUpperCase() + bloccoCorsa.slice(1)}. Se hai un video girato un altro giorno, puoi sceglierlo dalla galleria.</Banner>}
           {/* la registrazione dell'app c'è sempre tranne che per la corsa (orizzontale, 0,5×, 60 o Rallentatore: serve la
               fotocamera del telefono); la guida a voce dove serve il corpo intero, non per le tenute, che si girano anche in
               orizzontale, e non per la caviglia, che si può girare da vicino (15/12, Ste: «perché non mi dà più registra con app?») */}
@@ -323,12 +344,12 @@ function TestVideoPage() {
               etichetta="Registra con l'app" onVideo={(f) => usaVideo(f, true)} />
           )}
           {/* la corsa (20/12): il cronometro dal vivo, come l'app del video di Ste; il video resta come seconda strada */}
-          {test.corsa && (
+          {test.corsa && !bloccoCorsa && (
             <CronometroCorsa tipo={test.corsa} onUsa={usaCronometro}
               vLanciata={(() => { const l = ultimo.get(idSalvataggio('lanciata', null)); return l ? l.valore / 3.6 : null; })()} />
           )}
-          {test.corsa && <p className="text-caption text-muted">Oppure gira un video e lo analizzo dopo: tocchi i tre cinesini sul fotogramma.</p>}
-          {test.fotocamera && (
+          {test.corsa && !bloccoCorsa && <p className="text-caption text-muted">Oppure gira un video e lo analizzo dopo: tocchi i tre cinesini sul fotogramma.</p>}
+          {test.fotocamera && !bloccoCorsa && (
             <label className="block">
               <input type="file" accept="video/*" capture="environment" className="sr-only" onChange={(e) => { usaVideo(e.target.files?.[0], false); e.target.value = ''; }} />
               <span className="flex min-h-[48px] w-full cursor-pointer items-center justify-center gap-2 rounded-btn bg-surface-2 px-5 text-body font-semibold text-app">
@@ -444,7 +465,7 @@ function TestVideoPage() {
           {salvato === 'errore' && <Banner tone="danger" title="Non salvato">Riprova tra poco.</Banner>}
           {salvato === 'si' && (
             <Banner tone="accent" title="Salvato">
-              {livelloTest ? `${fraseDopoIlTest(livelloTest, test.misura.unita)} ` : ''}{test.perLato && !ultimo.get(idSalvataggio(test.id, altroLato)) ? `Ora fai la gamba ${latoTesto(altroLato)}.` : 'Lo trovi nello storico dei test.'}
+              {livelloTest ? `${fraseDopoIlTest(livelloTest, test.misura.unita)} ` : ''}{venti(test, esito) != null ? `Salvato anche il tempo sui 20 metri: ${valoreTesto(testVideoById('sprint_20')!, venti(test, esito)!)}. ` : ''}{test.perLato && !ultimo.get(idSalvataggio(test.id, altroLato)) ? `Ora fai la gamba ${latoTesto(altroLato)}.` : 'Lo trovi nello storico dei test.'}
             </Banner>
           )}
           {test.perLato && dx && sx && <Lati t={test} dx={dx.valore} sx={sx.valore} />}

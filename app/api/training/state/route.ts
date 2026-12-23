@@ -2,10 +2,11 @@ import { calendarioDellaSettimana } from '@/lib/settimanaServer';
 import { FILTRO_CHECKIN_FATTO } from '@/lib/checkinRighe';
 import { NextRequest, NextResponse } from 'next/server';
 import { loadResoconti, loadSquadraPerSettimana } from '@/lib/trainingResocontoServer';
-import { resocontiDaChiedere, squadraMisurata } from '@/lib/trainingResoconto';
+import { altroDellaSettimana, principaliPerSedute, statoPrincipali } from '@/lib/testPrincipali';
+import { addDays, quantoGiocata, resocontiDaChiedere, squadraMisurata } from '@/lib/trainingResoconto';
 import { pianoPerLettura } from '@/lib/trainingLettura';
 import { giorniAllaPartita, giorniDallaPartita } from '@/lib/trainingRulesV2';
-import { candidatiCampo, candidatiForza, candidatiPartenza, PARTENZA_TEST_PER_SEDUTA, candidatiPalestra, GRUPPI_LONTANO, guardrailResistenzaVelocita, inserisciSerieTest, propostaOffSeason, type Guardrail, type GruppoLontano, type RisultatoConData } from '@/lib/trainingRitest';
+import { candidatiCampo, candidatiForza, candidatiPartenza, PARTENZA_TEST_PER_SEDUTA, candidatiPalestra, GRUPPI_LONTANO, guardrailResistenzaVelocita, TEST_VELOCITA_CORTI, TEST_VELOCITA_LUNGHI, velocitaVicinoPartita, inserisciSerieTest, propostaOffSeason, type Guardrail, type GruppoLontano, type RisultatoConData } from '@/lib/trainingRitest';
 import { testPerObiettivi } from '@/lib/testPerObiettivi';
 import { cicloDaiDati, condizioneAtleta, condizioneRiga } from '@/lib/trainingCondizione';
 import { doloreRiga, limitazioniRiga } from '@/lib/trainingDolore';
@@ -14,6 +15,7 @@ import { loadPesiMax } from '@/lib/pesoDisponibileServer';
 import { domandaGradualeDovuta, faseRiga, okPossibili } from '@/lib/doloreFasi';
 import { loadSesso } from '@/lib/sessoServer';
 import { infoTest, progressiTest, recordRecenti } from '@/lib/testProgressi';
+import { testDaIdSalvato } from '@/lib/testVideo';
 import { giorniSquadra } from '@/lib/trainingLoad';
 import { calendarioHash, conflittiCalendario, conflittoRiga } from '@/lib/trainingCalendario';
 import { validatePlan, type PlanSession, type WeekPlan } from '@/lib/trainingEngine';
@@ -298,20 +300,28 @@ export async function GET(request: NextRequest) {
     const settimanaRitest = ciclo.ritestSettimana === true; // M11: dai dati (le due settimane dopo lo scarico, famiglie a fine codici, 8 settimane senza test)
     const campo = setup.attrezzatura.includes('campo');
     const storicoRiepilogo = logsRes.error ? [] : riepilogoEsercizi(logsSerie);
-    const partenza = candidatiPartenza(rowsConData, testPerObiettivi({ focus: focusSetup, attrezzatura: setup.attrezzatura, fase: setup.fase }), { campo, fase: setup.fase });
+    // I test per partire dagli obiettivi più i test principali mai fatti che stanno in una seduta (22/12, lib/testPrincipali)
+    const principaliOpt = { oggi, attrezzatura: setup.attrezzatura };
+    const partenzaIds = [...testPerObiettivi({ focus: focusSetup, attrezzatura: setup.attrezzatura, fase: setup.fase }), ...principaliPerSedute(rowsConData, principaliOpt)];
+    let partenza = candidatiPartenza(rowsConData, partenzaIds, { campo, fase: setup.fase });
+    // Senza test per partire da fare: uno degli altri test a settimana, dentro una seduta se si può (22/12)
+    const altroSeduta = partenza.forza.length + partenza.campo.length === 0 ? altroDellaSettimana(rowsConData, { ...principaliOpt, fase: setup.fase, dove: 'seduta' }) : null;
+    if (altroSeduta) partenza = candidatiPartenza(rowsConData, [altroSeduta.id], { campo, fase: setup.fase, ancheFatti: new Set([altroSeduta.id]), perche: 'il test della settimana: il massimo che riesci, pulito' });
     const dowOggi = oggiDowRome();
     const planStaleFlag = !!lastPlan && lastPlan.week_start < mondayOfThisWeekRome();
     // Il piano come lo vede il ragazzo (lib/trainingLettura, 27/10): resoconti → dolore e limitazioni (M9, punto 4) →
     // aumenti nella settimana (M5) → serie test (nelle settimane di ri-test), in un ordine solo; il piano salvato non cambia
     const vuotoRitest: ReturnType<typeof inserisciSerieTest> = { plan: lastPlan?.plan ?? { sedute: [] }, assegnate: [], inAttesa: [], aggiustamenti: [] };
     let ritestInSeduta = vuotoRitest;
+    // Ha giocato la partita di quella data? (21/12, per i test di velocità nei 2 giorni dopo): senza resoconto sì
+    const giocataIl = (dataPartita: string) => quantoGiocata(resoconti, dataPartita, squadra) !== 'poco';
     let planAdattato = lastPlan;
     if (lastPlan?.plan && !planStaleFlag) {
       const letto = pianoPerLettura(lastPlan.plan, {
         weekStart: lastPlan.week_start, oggi, oggiDow: dowOggi, fatteGiorni: fattiGiorni,
         resoconti, squadra, logs: logsSerie, votiSedute, dolore, statoDolore, limitazioni, feedback: conFeedback, pesiMax,
         ritest: settimanaRitest ? {
-          matchDays: matchDaysEff,
+          matchDays: matchDaysEff, giocataIl,
           candidati: {
             forza: candidatiForza(rowsConData, storicoRiepilogo, oggi),
             palestra: candidatiPalestra(rowsConData, lastPlan.plan, oggi),
@@ -319,7 +329,7 @@ export async function GET(request: NextRequest) {
           },
         } : partenza.forza.length + partenza.campo.length > 0 ? {
           // I test per partire che mancano (Ste, 11/11: «quelli lasciati "non lo so" finiscono nelle sedute»): fino a 2 per seduta
-          matchDays: matchDaysEff, perSeduta: PARTENZA_TEST_PER_SEDUTA,
+          matchDays: matchDaysEff, perSeduta: altroSeduta ? 1 : PARTENZA_TEST_PER_SEDUTA, giocataIl,
           candidati: { forza: partenza.forza, palestra: [], campo: partenza.campo },
         } : null,
       });
@@ -331,13 +341,24 @@ export async function GET(request: NextRequest) {
       fase: setup.fase, checkin: checkinOggi ? { fisico: checkinOggi.fisico, recupero: checkinOggi.recupero } : null,
       giorniSquadra: trainingDaysEff.length, giorniAllaPartita: giorniAllaPartita(dowOggi, matchDaysEff), giorniDallaPartita: giorniDallaPartita(dowOggi, matchDaysEff),
       isDeload: ciclo.isDeload, painHold: profile?.training_pain_hold === true,
-    })])) as Record<GruppoLontano, Guardrail>;
+    })])) as Record<GruppoLontano, Guardrail> & { velocita_corta?: Guardrail };
+    // La velocità corta (T-test) in season per tutti (Ste, 22/12): check-in, dolore e scarico come gli altri
+    lontano.velocita_corta = guardrailResistenzaVelocita({
+      gruppo: 'velocita', obiettivi: focusSetup, corto: true,
+      fase: setup.fase, checkin: checkinOggi ? { fisico: checkinOggi.fisico, recupero: checkinOggi.recupero } : null,
+      giorniSquadra: trainingDaysEff.length, giorniAllaPartita: giorniAllaPartita(dowOggi, matchDaysEff), giorniDallaPartita: giorniDallaPartita(dowOggi, matchDaysEff),
+      isDeload: ciclo.isDeload, painHold: profile?.training_pain_hold === true,
+    });
     const ritest = {
       settimanaRitest,
       partenza: !settimanaRitest && ritestInSeduta.assegnate.length + ritestInSeduta.inAttesa.length > 0, // i test per partire dentro le sedute
+      settimana: !settimanaRitest && !!altroSeduta, // 22/12: è il test della settimana, non un test per partire
       inSeduta: ritestInSeduta.assegnate.map((a) => ({ giorno: a.giorno, id: a.test.id, nome: a.test.nome, gruppo: a.test.gruppo, tipo: a.test.tipo })),
       inAttesa: ritestInSeduta.inAttesa.map((t) => ({ id: t.id, nome: t.nome, gruppo: t.gruppo })),
       lontano, // resistenza, velocità e navetta su richiesta: per gruppo, ok o i motivi del lucchetto
+      // I test di velocità vicino alla partita (21/12): per test, il motivo del lucchetto di oggi o null
+      velocitaOggi: Object.fromEntries([...TEST_VELOCITA_CORTI, ...TEST_VELOCITA_LUNGHI].map((id) => [id,
+        velocitaVicinoPartita(id, dowOggi, matchDaysEff, { giocata: (fa) => giocataIl(addDays(oggi, -fa)) })])) as Record<string, string | null>,
       proposte: propostaOffSeason({ fase: setup.fase, settimanaDelCiclo: ciclo.settimana, settimanaRitest, sedute: planAdattato?.plan?.sedute ?? [], oggiDow: dowOggi, results: rowsConData, oggi, campo }),
     };
     // M8 (26/10): il calendario è cambiato? Le sedute del piano (non fatte, non passate) che non ci stanno più con la
@@ -361,6 +382,19 @@ export async function GET(request: NextRequest) {
         planAdattato = { ...planAdattato, plan: { ...planAdattato.plan, sedute: planAdattato.plan.sedute.map((s: PlanSession) => giorni.has(s.giorno) ? { ...s, avviso_partita: 'Troppo vicina alla partita: saltala o fai la versione leggera.' } : s) } };
       }
     }
+    // I test principali (22/12, lib/testPrincipali): per la pagina dei test. «Hai 10 minuti?»: l'altro test della
+    // settimana a casa, nei giorni senza seduta dell'app, lontano dalla partita, se non ce n'è già uno nelle sedute
+    const principali = statoPrincipali(rowsConData, principaliOpt).map((p) => ({ chiave: p.test.chiave, nome: p.test.nome, ids: p.test.ids, video: p.test.video ?? null, dove: p.test.dove, stato: p.stato, data: p.data }));
+    const sedutaOggi = !planStaleFlag && (planAdattato?.plan?.sedute ?? []).some((x: { giorno: number }) => x.giorno === dowOggi);
+    const prima = giorniAllaPartita(dowOggi, matchDaysEff), dopo = giorniDallaPartita(dowOggi, matchDaysEff);
+    const altroCasa = !settimanaRitest && !altroSeduta && partenza.forza.length + partenza.campo.length === 0 && !sedutaOggi
+      && profile?.training_pain_hold !== true && !statoDolore && prima !== 0 && prima !== 1 && dopo !== 1
+      ? altroDellaSettimana(rowsConData, { ...principaliOpt, fase: setup.fase, dove: 'casa' }) : null;
+    const dieciMinuti = altroCasa ? {
+      id: altroCasa.id, minuti: altroCasa.minuti,
+      nome: altroCasa.video ? (testDaIdSalvato(altroCasa.id)?.test.nome ?? altroCasa.id) : infoTest(altroCasa.id).nome.replace(/ \((destro|sinistro|gamba destra|gamba sinistra)\)$/, ''),
+      href: altroCasa.video ? `/allenamento/test/video?test=${altroCasa.video}` : `/allenamento/test?test=${altroCasa.id}`,
+    } : null;
     const [quotaRiprogrammazioni, quotaPreparatore] = await quote;
     const maxTotLivello = accesso.manuale ? maxSeduteTotali(setup.fase) : sedutePerLivello(accesso.livello, maxSeduteTotali(setup.fase));
     console.log(`training/state: ${Date.now() - t0} ms`);
@@ -384,6 +418,8 @@ export async function GET(request: NextRequest) {
       livelli: (Object.keys(QUALITA_LABEL) as QualitaV2[]).map((q) => ({ qualita: q, label: QUALITA_LABEL[q], livello: livelli[q] ?? fascia, daiTest: testIdsPerQualita(q).some((id) => doneTestIds.has(id)) })),
       ritestMirato,
       ritest,
+      principali,
+      dieciMinuti,
       gradini,
       rombo,
       romboBase: buildRomboBase(rombo),

@@ -65,6 +65,8 @@ export interface TrainingState {
   livelli?: { qualita: string; label?: string; livello: string; daiTest?: boolean }[];
   // I record delle ultime 4 settimane (17/12)
   recordUltimi?: { testId: string; nome: string; unita: string; ultimo: number; miglioramento: number | null; verso: 'max' | 'min'; data: string | null }[];
+  // «Hai 10 minuti?» (22/12): l'altro test della settimana, a casa, nei giorni senza seduta e lontano dalla partita
+  dieciMinuti?: { id: string; nome: string; minuti: number; href: string } | null;
   ritestMirato?: { qualita: string; label: string; famiglie: string[]; tests: { id: string; nome: string }[] }[];
   // Ri-test integrato (26/10): le serie test dentro le sedute della settimana, quelle in attesa, resistenza e velocità (guardrail), proposte off season
   ritest?: { settimanaRitest: boolean; partenza?: boolean; inSeduta: { giorno: number; id: string; nome: string; gruppo: string; tipo: string }[]; inAttesa: { id: string; nome: string; gruppo: string }[]; lontano: Record<string, { ok: boolean; motivi: string[] }>; proposte: { giorno: number; gruppo: string; tests: { id: string; nome: string }[] }[] };
@@ -769,6 +771,11 @@ export default function AllenamentoHub() {
           </Card>
         )}
         {hero}
+        {state.dieciMinuti && (
+          <Elenco className="mb-3">
+            <RigaElenco href={state.dieciMinuti.href} funzione="test" titolo="Hai 10 minuti?" valore={`Un test: ${state.dieciMinuti.nome} · ~${state.dieciMinuti.minuti}'`} />
+          </Elenco>
+        )}
         {posticipoMsg && <p className="text-body-sm text-warning mb-3">{posticipoMsg}</p>}
         {setupIncompleto && (
           <Banner tone="accent" icon={<Settings2 size={20} />} title="Completa il setup" action={{ label: 'Vai al setup', onClick: () => cambiaVista('setup') }} className="mb-3">

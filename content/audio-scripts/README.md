@@ -15,6 +15,10 @@ Documento di passaggio: una sessione nuova deve poter ripartire da qui senza alt
 - **Giorni con audio (46)**: W1 G1 G2 G3 G4 G6(breve) · W2 G1 G2 G3 G4 G6 · W3 G1 G2 G3 G4 G6(breve) · W4 G1 G2 G3 G4 G5 · W5 G1 G2 G3 G4 G6 · W6 G1 G2 G3 G4 · W7 G3 G4 G6(breve) · W8 G1 G2(breve) G3 G4 · W9 G1 G2 · W10 G1 G2 G3 G4 · W11 nessuno · W12 G1 G2 G3 G4. Nessun altro. "Breve" = 1-2 minuti, solo il cuore della pratica. Poi, a parte, 16 audio della Palestra (vedi `docs/audio/revisione-pratiche-audio.md`, che ha anche il perché di ogni sì/no).
 - **Chiavi**: solo variabili d'ambiente, mai in chat, repo o log.
 
+## La pratica del mattino (23/12)
+
+Le 28 frasi della pratica del mattino (`lib/praticaMattino.ts`, `frasiPratica`) sono registrate una per una, `[meditative]`, nel flow `EIhO6bT07sOcCoiEjMvD` (circa 900 crediti). Stanno in `cache/` con il solito id e, tagliate e normalizzate (-16 LUFS, mono 64 kbit/s), in `public/audio/mattino/<id>.mp3`, servite dall'app (non da Supabase). La mappa frase → file è `lib/praticaMattinoAudio.ts`. Una frase nuova o cambiata: generarla con lo stesso prompt, metterla in `cache/`, rifare il file in `public/audio/mattino/` e la riga della mappa; `tests/praticaMattino.test.ts` fallisce finché manca.
+
 ## Stato al 16/12
 
 **Rigenerati il 15-16/12 dopo l'audit del 22/11** (Ste: «fai tutto quello che c'è da fare da parte tua»):
