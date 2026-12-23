@@ -7,7 +7,8 @@ import { useWakeLock } from '@/lib/useWakeLock';
 import { todayItaly } from '@/lib/dateItaly';
 import { trackOnboarding } from '@/lib/onboardingTrack';
 import { markSessionActive } from '@/lib/activeSession';
-import { bip, parla, sblocca, zitto } from '@/lib/voce';
+import { bip, sblocca } from '@/lib/voce';
+import { audioFraseMattino } from '@/lib/praticaMattinoAudio';
 import {
   DURATA_MATTINO_DEFAULT, DURATE_MATTINO, fraseAl, frasiPratica, PRATICHE, praticaDiOggi, praticheAperte, SETTIMANA_SCELTA,
   type DurataMattino,
@@ -18,7 +19,8 @@ import { Button, Chip, Sheet } from '@/components/ui';
  * La pratica del mattino (21/12, Ste): dopo il battito e il check-in, 3 o 5 minuti di respiro normale con la cosa
  * della settimana (`lib/praticaMattino.ts`). Facoltativa: «Oggi no» vale fino a domani. Fatta, conta come un Reset
  * (non si ripropone da solo oggi) e lascia l'evento `pratica_mattino`. Con gli occhi chiusi le frasi le dice la voce
- * del telefono, con un suono leggero quando cambiano.
+ * di Ste (dal 23/12, registrate: `lib/praticaMattinoAudio.ts`; prima la voce del telefono), con un suono leggero quando
+ * cambiano.
  */
 
 export const MATTINO_FATTA = 'mattino.fatta';
@@ -29,6 +31,14 @@ const CHIAVE_SCELTA = 'mattino.scelta';
 const CHIAVE_AUDIO = 'reset.audio';
 const AUDIO_SRC = { nature: '/audio/nature-meditation.mp3', focus: '/audio/focus-meditation.mp3' } as const;
 type Audio = 'nature' | 'focus' | 'mute';
+
+/** La voce di Ste: lo stesso elemento audio per tutte le frasi, sbloccato dal tocco su «Inizia» (iPhone) */
+function dici(el: HTMLAudioElement | null, testo: string) {
+  const src = audioFraseMattino(testo);
+  if (!el || !src) return;
+  el.src = src; el.volume = 1;
+  el.play().catch(() => { /* senza voce: la frase resta sullo schermo */ });
+}
 
 function leggi(k: string): string | null { try { return localStorage.getItem(k); } catch { return null; } }
 function scrivi(k: string, v: string) { try { localStorage.setItem(k, v); } catch { /* niente */ } }
@@ -42,6 +52,7 @@ export default function PraticaMattinoPopup({ settimana, userId, onClose }: { se
   const [trascorsi, setTrascorsi] = useState(0);
   const finisceRef = useRef<number | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const voceRef = useRef<HTMLAudioElement | null>(null);
   const ultimaFrase = useRef<number>(-1);
   useWakeLock(fase === 'pratica');
 
@@ -70,13 +81,14 @@ export default function PraticaMattinoPopup({ settimana, userId, onClose }: { se
     if (frase.da !== ultimaFrase.current) {
       ultimaFrase.current = frase.da;
       if (frase.da > 0) bip(160, 660);
-      if (voce) parla(frase.testo);
+      if (voce) { const t = frase.testo; setTimeout(() => dici(voceRef.current, t), frase.da > 0 ? 400 : 0); }
     }
   }, [fase, frase, voce]);
   useEffect(() => {
     if (fase !== 'pratica' || !finito) return;
     bip(300, 880); setTimeout(() => bip(500, 660), 350);
     audioRef.current?.pause();
+    voceRef.current?.pause();
   }, [fase, finito]);
 
   const suona = (a: Audio) => {
@@ -93,13 +105,15 @@ export default function PraticaMattinoPopup({ settimana, userId, onClose }: { se
     sblocca();
     scrivi(CHIAVE_DURATA, String(durata));
     finisceRef.current = Date.now() + durata * 1000;
-    ultimaFrase.current = -1;
     setTrascorsi(0);
     setFase('pratica');
+    // la prima frase parte dentro il tocco, così il telefono lascia suonare anche le altre
+    const prima = frasiPratica(pratica.id, durata)[0];
+    if (voce && prima) { ultimaFrase.current = prima.da; dici(voceRef.current, prima.testo); } else ultimaFrase.current = -1;
     if (audio !== 'mute') suona(audio);
   };
 
-  const chiudi = () => { zitto(); audioRef.current?.pause(); onClose(); };
+  const chiudi = () => { voceRef.current?.pause(); audioRef.current?.pause(); onClose(); };
 
   const oggiNo = () => {
     scrivi(MATTINO_NO, todayItaly());
@@ -124,6 +138,7 @@ export default function PraticaMattinoPopup({ settimana, userId, onClose }: { se
   return (
     <>
       <audio ref={audioRef} preload="none" playsInline />
+      <audio ref={voceRef} preload="auto" playsInline />
 
       <Sheet open={fase === 'setup'} onClose={oggiNo} closeLabel="Oggi no" eyebrow="Il rituale del mattino" title="La pratica del mattino" subtitle={pratica.titolo}
         footer={<>
@@ -154,7 +169,7 @@ export default function PraticaMattinoPopup({ settimana, userId, onClose }: { se
         </button>
       </Sheet>
 
-      <Sheet open={fase === 'pratica'} fullscreen onClose={() => { zitto(); audioRef.current?.pause(); setFase('setup'); }} closeLabel="Interrompi" title="La pratica del mattino" subtitle={pratica.titolo}>
+      <Sheet open={fase === 'pratica'} fullscreen onClose={() => { voceRef.current?.pause(); audioRef.current?.pause(); setFase('setup'); }} closeLabel="Interrompi" title="La pratica del mattino" subtitle={pratica.titolo}>
         <div className="flex min-h-full flex-col items-center justify-between gap-6 py-4">
           <div className="flex w-full flex-1 flex-col items-center justify-center gap-6">
             <div className="relative h-[200px] w-[200px]">

@@ -60,3 +60,18 @@ describe('pratica del mattino', () => {
     expect(mattinoPerCoach(['2026-12-20', '2026-12-21', '2026-12-21'])).toMatch(/2 mattine su 7/);
   });
 });
+
+describe('La voce di Ste (23/12)', () => {
+  it('ogni frase di ogni pratica ha il suo file registrato', async () => {
+    const { existsSync } = await import('node:fs');
+    const { createHash } = await import('node:crypto');
+    const { AUDIO_FRASI_MATTINO, audioFraseMattino } = await import('@/lib/praticaMattinoAudio');
+    const { frasiPratica, PRATICHE, DURATE_MATTINO } = await import('@/lib/praticaMattino');
+    for (const id of Object.keys(PRATICHE) as (keyof typeof PRATICHE)[]) for (const d of DURATE_MATTINO) for (const f of frasiPratica(id, d)) {
+      const src = audioFraseMattino(f.testo);
+      expect(src, f.testo).not.toBeNull();
+      expect(existsSync(`public${src}`), f.testo).toBe(true);
+      expect(AUDIO_FRASI_MATTINO[f.testo]).toBe(createHash('sha1').update(`[meditative] ${f.testo}`).digest('hex').slice(0, 12));
+    }
+  });
+});
