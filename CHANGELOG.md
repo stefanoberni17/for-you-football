@@ -2,6 +2,14 @@
 
 Storico datato delle modifiche, spostato qui da `CLAUDE.md` il 25/9/2026 (review esterna: "changelog e architettura mescolati"). `CLAUDE.md` descrive com'è fatta l'app; qui c'è come ci si è arrivati. Le voci nuove vanno in cima, con la data e il numero di PR.
 
+
+## 24/12/2026 (sera): la seduta di Ste, quattro errori del piano (non ancora online)
+- `RISULTATI_TEST_MAX` = 1000 in `lib/trainingPlanner.ts`: il planner leggeva solo gli ultimi 60 risultati dei test. Dal 61° sparivano i test base di spinta e tirata, le scale risultavano mai testate e al posto delle sedute sui gradini uscivano i blocchi Everfit.
+- `daSerie` (`lib/trainingAdapt.ts`): il player non manda le ripetizioni quando sono quelle previste, quindi una seduta fatta com'era scritta sembrava un EMOM e il gradino più alto veniva ignorato.
+- `gradinoDaiLog` mette `per_lato`: senza, il player dimezzava le ripetizioni (7 → 4).
+- `senzaDoppioni`: due esercizi della stessa catena che arrivano allo stesso gradino non escono più due volte; il secondo è il gradino sotto con la dose dal test, o esce.
+- Test in `tests/doppioniEPerLato.test.ts`.
+
 ## 2026-12-24 — Le sei correzioni della revisione e il documento da stampare
 
 Ste: «Sistema tutto quello che hai trovato poi fammi un documento stampabile di recap». Le sei cose:

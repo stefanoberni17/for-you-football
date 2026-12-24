@@ -256,6 +256,12 @@ export async function loadSquadra(userId: string): Promise<SquadraSettimana> {
   return (await loadSquadraCompleta(userId)).squadra;
 }
 
+/**
+ * Quanti risultati dei test si leggono. Fino al 24/12 erano 60: dal 61° i test base di spinta e tirata (i più vecchi)
+ * sparivano, le scale risultavano mai testate e le sedute sui gradini non venivano più costruite (caso vero di Ste).
+ */
+export const RISULTATI_TEST_MAX = 1000;
+
 export async function loadPlannerContext(userId: string, opzioni: { feedback?: boolean } = {}): Promise<PlannerContext> {
   // Fisico Base e Medio (3/11): il feedback non rimodula il piano: niente tetto personale né scarico dai dati (resta il
   // ciclo a calendario, la quarta settimana di scarico)
@@ -263,7 +269,7 @@ export async function loadPlannerContext(userId: string, opzioni: { feedback?: b
   const [{ data: profile }, resultsRes, { data: calendar }, completions, { data: pianoRow }, { data: primaTestSession }, { data: ultimaTestSession }, { squadra, partita: partitaAbituale }, focusSetup, preferenzeSetup, resoconti, doloreZona, limitazioni, sesso, statoDolore] = await Promise.all([
     supabaseAdmin.from('profiles').select('training_pain_hold, current_week, training_goals, training_notes, training_fase, training_squadra_durata_min').eq('user_id', userId).maybeSingle(),
     supabaseAdmin.from('training_test_results').select('test_id, valore, livello_calcolato, punteggio_calcolato, created_at, dettaglio')
-      .eq('user_id', userId).order('created_at', { ascending: false }).limit(60),
+      .eq('user_id', userId).order('created_at', { ascending: false }).limit(RISULTATI_TEST_MAX),
     calendarioDellaSettimana(userId).then((c) => ({ data: c })),
     loadFeedbackRecenti(userId),
     supabaseAdmin.from('training_plans').select('plan, richieste')
@@ -290,7 +296,7 @@ export async function loadPlannerContext(userId: string, opzioni: { feedback?: b
   let results = resultsRes.data as { test_id: string; valore: number; livello_calcolato: string; punteggio_calcolato: number; created_at?: string; dettaglio?: Record<string, unknown> | null }[] | null;
   if (resultsRes.error && /dettaglio/.test(resultsRes.error.message)) {
     const r2 = await supabaseAdmin.from('training_test_results').select('test_id, valore, livello_calcolato, punteggio_calcolato, created_at')
-      .eq('user_id', userId).order('created_at', { ascending: false }).limit(60);
+      .eq('user_id', userId).order('created_at', { ascending: false }).limit(RISULTATI_TEST_MAX);
     results = r2.data as typeof results;
   }
 
