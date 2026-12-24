@@ -26,7 +26,6 @@ import type { FocusId } from './trainingRequest';
 import type { FASI } from './trainingSetup';
 type FaseStagione = (typeof FASI)[number];
 import { isSalite } from './trainingVelocita';
-import { PRE_PARTITA_ID } from './trainingRulesV2';
 
 export type QualitaTetto = 'velocita' | 'pliometria' | 'parte_alta' | 'gambe' | 'resistenza';
 export const QUALITA_TETTO: readonly QualitaTetto[] = ['velocita', 'pliometria', 'parte_alta', 'gambe', 'resistenza'];
@@ -49,11 +48,8 @@ export const SCATTI_RAPIDITA_MAX = 4;
 export const SPRINT_MAX_SETTIMANA = 12;
 /** Off season (Ste, 28/10): "si possono fare più di 12 sprint a settimana, diciamo anche 20 massimali", più quelli di riscaldamento. */
 export const SPRINT_MAX_SETTIMANA_OFF_SEASON = 20;
-/** Se in settimana la squadra fa già rapidità e velocità, gli sprint dell'app si dimezzano (24/12: prima lo sapeva solo il prompt). */
-export const SPRINT_MAX_SETTIMANA_CON_SQUADRA = 6;
 /** Il tetto settimanale degli sprint massimali (gli sprint corti fino a 15 m e gli allunghi del riscaldamento non contano). */
-export const sprintMaxSettimana = (fase: FaseStagione, squadraFaVelocita = false): number =>
-  (squadraFaVelocita ? SPRINT_MAX_SETTIMANA_CON_SQUADRA : fase === 'off_season' ? SPRINT_MAX_SETTIMANA_OFF_SEASON : SPRINT_MAX_SETTIMANA);
+export const sprintMaxSettimana = (fase: FaseStagione): number => (fase === 'off_season' ? SPRINT_MAX_SETTIMANA_OFF_SEASON : SPRINT_MAX_SETTIMANA);
 /** Qualità che non vanno in giorni consecutivi quando sono in due giornate (velocità: Ste 16/10; pliometria intensiva: "in giorni non consecutivi"). */
 export const NON_CONSECUTIVE: ReadonlySet<QualitaTetto> = new Set<QualitaTetto>(['velocita', 'pliometria']);
 
@@ -68,7 +64,6 @@ export const COMPLEMENTI: Record<QualitaTetto, readonly QualitaV2[]> = {
 /** Qualità di libreria → qualità con tetto. La velocità si classifica a livello di GIORNATA (vedi `isGiornataRapidita`), non di blocco. */
 export const QUALITA_TETTO_DI: Partial<Record<QualitaV2, QualitaTetto>> = {
   'pliometria-intensiva': 'pliometria', 'forza-parte-alta': 'parte_alta', 'forza-parte-bassa': 'gambe',
-  'forza-esplosiva': 'gambe', // 24/12: prima non contava nel tetto delle gambe, e uscivano quattro giornate
   'resistenza-aerobica': 'resistenza', 'resistenza-metabolico': 'resistenza', 'resistenza-rsa': 'resistenza',
 };
 export const FOCUS_TETTO: Partial<Record<FocusId, QualitaTetto>> = { velocita: 'velocita', pliometria: 'pliometria', parte_alta: 'parte_alta', gambe: 'gambe', resistenza: 'resistenza' };
@@ -117,23 +112,6 @@ export function qualitaTettoDellaGiornata(blocchi: readonly Blocco[]): Set<Quali
  */
 export function isGiornataRapidita(blocchi: readonly Blocco[], velocitaVera: (b: Blocco) => boolean): boolean {
   return blocchi.some(velocitaVera) && !blocchi.some((b) => isSalite(b) || (velocitaVera(b) && b.qualita === 'velocita'));
-}
-
-// ─── Mai più di due giorni di fila con le gambe intense (24/12, revisione prima della prova con i ragazzi) ─────────────
-/** Al massimo due giorni di fila tra forza gambe, esplosiva, salti e velocità; il terzo è altro (parte alta, tecnica, fascia). */
-export const GAMBE_INTENSE_DI_FILA_MAX = 2;
-const GAMBE_INTENSE: ReadonlySet<string> = new Set(['forza-parte-bassa', 'forza-esplosiva', 'pliometria-intensiva', 'velocita']);
-/** Non sono giornate intense: il richiamo del giorno dopo la partita e il blocco pre partita di Ste. */
-const GAMBE_LEGGERE_IDS: ReadonlySet<string> = new Set(['pb-richiamo', PRE_PARTITA_ID]);
-export const giornataGambeIntensa = (blocchi: readonly { id: string; qualita: string }[]): boolean =>
-  blocchi.some((b) => GAMBE_INTENSE.has(b.qualita) && !GAMBE_LEGGERE_IDS.has(b.id));
-/** I giorni che allungano la fila oltre il massimo (dal terzo in poi), 1 = lunedì. */
-export function giorniGambeDiTroppo(sedute: readonly { giorno: number; blocchi?: readonly { id: string; qualita: string }[] | null }[]): number[] {
-  const giorni = new Set(sedute.filter((s) => giornataGambeIntensa(s.blocchi ?? [])).map((s) => Number(s.giorno)));
-  const out: number[] = [];
-  let fila = 0;
-  for (let d = 1; d <= 7; d++) { fila = giorni.has(d) ? fila + 1 : 0; if (fila > GAMBE_INTENSE_DI_FILA_MAX) out.push(d); }
-  return out;
 }
 
 /** Due giorni della settimana sono consecutivi (1 = lunedì … 7 = domenica, la settimana non gira). */

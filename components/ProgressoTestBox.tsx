@@ -50,7 +50,7 @@ export default function ProgressoTestBox({ p, unita, className = '' }: { p: Prog
             Il tuo record: <span className="font-semibold tabular-nums">{conUnita(p.record, unita)}</span>{p.nuovoRecord ? ' (l\'ultima volta)' : ''}
           </p>
           {cambio && (
-            <p className={`text-body-sm flex items-center gap-1.5 ${p.miglioramento !== null && p.miglioramento > 0 && !p.dentroErrore ? 'text-forest-300' : 'text-muted'}`}>
+            <p className={`text-body-sm flex items-center gap-1.5 ${p.miglioramento !== null && p.miglioramento > 0 ? 'text-forest-300' : 'text-muted'}`}>
               <TrendingUp size={14} className="shrink-0" aria-hidden /> {cambio}
             </p>
           )}

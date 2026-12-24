@@ -140,7 +140,7 @@ function gradinoSuccessivo(it: PlanItem, r: RiepilogoEsercizio): PlanItem | null
   }
   const catena = catenaByArea(ex.area);
   const next = catena.find((e) => e.gradino === ex.gradino + 1);
-  if (!next || next.unita !== ex.unita || next.id === 'lat-6') return null; // dopo il Copenhagen a gamba tesa si sale solo di tempo (24/12)
+  if (!next || next.unita !== ex.unita) return null;
   const u = ex.unita === 'secondi' ? '"' : ' reps';
   const out: PlanItem = {
     ...it, esercizio_id: next.id, quantita: Math.max(ex.unita === 'reps' ? 3 : 10, Math.round(it.quantita * GRADINO_SCALA)),

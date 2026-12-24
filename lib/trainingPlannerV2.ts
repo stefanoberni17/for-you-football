@@ -31,7 +31,7 @@ import { riparaPiano } from './trainingRiparazione';
 import { giornataTolta, giorniSenzaSedutaPerCarico, parteDellaViolazione, rinunceDa, violazioneMorbida } from './trainingRinunce';
 import { calcolaMese, MESE_SETTIMANE, meseRigheAtleta, meseTesto, type Mese, type RispostaMese, type SettimanaMese } from './trainingMese';
 import { addDays } from './carta';
-import { caricoMaxPct, contaSprintPesanti, livelloPerQualita, PLIO_INTENSIVA_CONTATTI_MAX, SPRINT_MASSIMALI_IDS, CONVIVENZE_BLOCCHI_VIETATE, CONVIVENZE_SCONSIGLIATE, FINESTRA_PARTITA, giorniAllaPartita, giorniDallaPartita, QUALITA_FISICHE, SPRINT_MAX_VICINO_PARTITA, type ContestoV2 } from './trainingRulesV2';
+import { caricoMaxPct, contaSprintPesanti, SPRINT_MASSIMALI_IDS, CONVIVENZE_BLOCCHI_VIETATE, CONVIVENZE_SCONSIGLIATE, FINESTRA_PARTITA, giorniAllaPartita, giorniDallaPartita, QUALITA_FISICHE, SPRINT_MAX_VICINO_PARTITA, type ContestoV2 } from './trainingRulesV2';
 import { sessoTesto } from './sesso';
 import { TESTS_V2 } from './trainingTestsV2';
 import type { QualitaV2 } from './trainingCatalogV2';
@@ -51,12 +51,12 @@ import { doseRegoleTesto, isEsercizioKettlebell } from './trainingDose';
 import { conQualcosaDaDire, esecuzioneTesto, inDifficolta, type StatoEsecuzione } from './trainingEsecuzione';
 import { conflittiCalendario, ricollocaSedute, sedutaBloccata, type CalendarioSettimana, type ConflittoCalendario } from './trainingCalendario';
 import { esercizioAny } from './trainingExercise';
-import { COMPLEMENTI, complementiTesto, FOCUS_TETTO, GAMBE_INTENSE_DI_FILA_MAX, giorniGambeDiTroppo, giorniConsecutivi, isGiornataRapidita, NON_CONSECUTIVE, qualitaTettoDellaGiornata, RAPIDITA_GIORNATE_MAX, SCATTI_RAPIDITA_MAX, senzaSquadra, sprintMaxSettimana, TETTO_LABEL, tettiTesto, tettoGiornate, type ContestoTetti, type QualitaTetto } from './trainingTetti';
-import { bloccoCopre, bloccoRiscaldamentoVelocita, filtraVelocitaPliometria, isPliometria, isPrePartita, isSalite, isVelocita, isVelocitaPura, limaContatti, limaSaliteInSeason, limaSprint, PRE_PARTITA_ID, SALTO_SPRINT_IDS, SPRINT_CON_PALLA_IDS, RISC_VELOCITA_ID, settimaneAllenamento, settimaneDalleSalite, settimanePliometria, SPRINT_MAX_CON_EMOM, SPRINT_MAX_SEDUTA, VELOCITA_PURA_DOPO_PARTITA_GIORNI, VELOCITA_PURA_METRI, velocitaPliometriaRegola } from './trainingVelocita';
+import { COMPLEMENTI, complementiTesto, FOCUS_TETTO, giorniConsecutivi, isGiornataRapidita, NON_CONSECUTIVE, qualitaTettoDellaGiornata, RAPIDITA_GIORNATE_MAX, SCATTI_RAPIDITA_MAX, senzaSquadra, sprintMaxSettimana, TETTO_LABEL, tettiTesto, tettoGiornate, type ContestoTetti, type QualitaTetto } from './trainingTetti';
+import { bloccoCopre, bloccoRiscaldamentoVelocita, filtraVelocitaPliometria, isPliometria, isPrePartita, isSalite, isVelocita, isVelocitaPura, limaSaliteInSeason, limaSprint, PRE_PARTITA_ID, SALTO_SPRINT_IDS, SPRINT_CON_PALLA_IDS, RISC_VELOCITA_ID, settimaneAllenamento, settimaneDalleSalite, settimanePliometria, SPRINT_MAX_CON_EMOM, SPRINT_MAX_SEDUTA, VELOCITA_PURA_DOPO_PARTITA_GIORNI, VELOCITA_PURA_METRI, velocitaPliometriaRegola } from './trainingVelocita';
 import { esercizioV2ById, LIVELLO_ORDINE } from './trainingCatalogV2';
 import type { Spostamento } from './spostamenti';
 
-export const PLANNER_V2_PROMPT_VERSION = 'v2.57-gambe-di-fila-copenhagen-contatti';
+export const PLANNER_V2_PROMPT_VERSION = 'v2.55-facoltativa-oltre-pavimento';
 /** Piano base: candidati fisici provati per giornata (ognuno passa dal validatore con la settimana fin lì), per obiettivo, e leggeri in coda. */
 const FALLBACK_CANDIDATI_MAX = 18;
 const FALLBACK_PER_OBIETTIVO = 3;
@@ -678,12 +678,6 @@ export function partitaGiocata(ctx: ContextV2, giorno: number, gd: number | null
   if (gd === null || !ctx.base.resoconti?.length) return null;
   return quantoGiocata(ctx.base.resoconti, addGiorni(dataDiGiorno(mondayOfThisWeekRome(), giorno), -gd), ctx.base.squadra);
 }
-/** Questa settimana la squadra fa già rapidità e velocità? Dai giorni descritti nel setup e dai resoconti già dati (24/12). */
-export function squadraFaVelocita(ctx: ContextV2): boolean {
-  const lunedi = mondayOfThisWeekRome();
-  return ctx.base.trainingDays.some((d) => ctx.base.squadra?.[d]?.qualita?.includes('velocita'))
-    || (ctx.base.resoconti ?? []).some((r) => r.tipo === 'squadra' && r.data >= lunedi && (r.qualita ?? []).includes('velocita'));
-}
 /** Quanto resta delle serie di gambe nel giorno `giorno` = il giorno dopo la partita (Ste, 26/10): dal resoconto di ieri, o 40 % senza. */
 export function gambeDopoPartitaCtx(ctx: ContextV2, giorno: number): GambeDopoPartita {
   return gambeDopoPartitaDel(ctx.base.resoconti ?? [], addGiorni(dataDiGiorno(mondayOfThisWeekRome(), giorno), -1), ctx.base.squadra);
@@ -845,7 +839,7 @@ export function expandPiano(p: PianoLLM, ctx: ContextV2): { plan: WeekPlan; erro
   let giornateRapidita = passate.filter((ps) => isGiornataRapidita(blocchiDiSeduta(ps), velocitaVera)).length;
   // Lo sprint da 10 m dell'EMOM di parte alta non entra nel budget settimanale: pesa già come SPRINT_MAX_CON_EMOM (8 → 6 a seduta; review 18/10)
   const sprintContati = (items: readonly PlanItem[]) => contaSprintPesanti(items.filter((it) => it.blocco_id !== PA_EMOM_ID));
-  const sprintMaxSett = sprintMaxSettimana(ctx.setup.fase, squadraFaVelocita(ctx));
+  const sprintMaxSett = sprintMaxSettimana(ctx.setup.fase);
   let sprintSettimana = passate.reduce((a, ps) => a + sprintContati(ps.items), 0);
   const giorniPerQualita = new Map<QualitaTetto, number[]>();
   for (const ps of passate) for (const q of qualitaTettoDellaGiornata(blocchiDiSeduta(ps))) giorniPerQualita.set(q, [...(giorniPerQualita.get(q) ?? []), ps.giorno]);
@@ -1144,11 +1138,7 @@ export function expandPiano(p: PianoLLM, ctx: ContextV2): { plan: WeekPlan; erro
         // Fmax: il base in palestra è in regime di forza massima (finestra partita di 3 giorni, bounds del regime)
         if (b.id === PB_FMAX_ID) its = its.map((it) => (it.carico_kg ? { ...it, regime: 'max' as const } : it));
         // Nordic ed eccentrici mai a meno di 3 giorni dalla partita; B-skip con corsa mai il giorno della partita
-      }
-      { // 24/12: vale per ogni blocco (anche i workout di Ste con il Nordic), e il Nordic esce anche il giorno dopo la partita
-        const g = Number(s.giorno);
-        const dopo = giorniDallaPartita(g, ctx.base.matchDays) === 1 && partitaGiocata(ctx, g, 1) !== 'poco';
-        const al = alleggerisciVicinoPartita(its, giorniAllaPartita(g, ctx.base.matchDays), dopo);
+        const al = alleggerisciVicinoPartita(its, giorniAllaPartita(Number(s.giorno), ctx.base.matchDays));
         its = al.items;
         if (al.note.length) noteMemoria.set(b.id, [noteMemoria.get(b.id), ...al.note].filter(Boolean).join(' · '));
       }
@@ -1210,14 +1200,6 @@ export function expandPiano(p: PianoLLM, ctx: ContextV2): { plan: WeekPlan; erro
       itemsLimati0 = r.items;
       if (r.nota) { const sal = blocchi.find(isSalite)!; noteMemoria.set(sal.id, `${noteMemoria.has(sal.id) ? `${noteMemoria.get(sal.id)} · ` : ''}${r.nota}`); }
     }
-    // Salti (24/12): i contatti della pliometria intensiva dentro il massimo del livello, anche nei blocchi di Ste
-    const maxContatti = PLIO_INTENSIVA_CONTATTI_MAX[livelloPerQualita(ctx.v2, 'pliometria-intensiva')];
-    const contatti = limaContatti(itemsLimati0, maxContatti);
-    if (contatti.tolti > 0) {
-      itemsLimati0 = contatti.items;
-      const plio = blocchi.find((b) => b.qualita === 'pliometria-intensiva') ?? blocchi.find((b) => bloccoCopre(b, ['pliometria-intensiva']));
-      if (plio) noteMemoria.set(plio.id, `${noteMemoria.has(plio.id) ? `${noteMemoria.get(plio.id)} · ` : ''}${contatti.tolti} salti in meno: al massimo ${maxContatti} a seduta`);
-    }
     // Kg dei blocchi dietro il tetto dell'atleta (lib/trainingCarico): senza massimale max 20 kg, con massimale caricoMaxPct
     const { items: itemsLimati, limati: carichiLimati } = limaCarichi(itemsLimati0, ctx.v2);
     if (carichiLimati > 0) {
@@ -1275,9 +1257,6 @@ export function expandPiano(p: PianoLLM, ctx: ContextV2): { plan: WeekPlan; erro
     errors.push(`l'atleta ha chiesto ${nRichieste} giornate a settimana: ne hai messe ${sedute.length} — metti esattamente ${nRichieste} giornate`);
   // Da qui i controlli guardano la SETTIMANA INTERA: in modo "modifica" anche i giorni già passati del piano attuale (29/9)
   const settimana: PlanSession[] = [...passate, ...sedute];
-  // Mai più di due giorni di fila con le gambe intense (24/12); una giornata già passata non si tocca, si sposta quella nuova
-  for (const d of giorniGambeDiTroppo(settimana)) if (sedute.some((s) => s.giorno === d))
-    errors.push(`seduta del giorno ${d}: terzo giorno di fila con gambe, esplosività, salti o velocità — al massimo ${GAMBE_INTENSE_DI_FILA_MAX}: qui metti parte alta, tecnica, fascia o recupero, o sposta la seduta`);
   // Tetto fisico della fase (Ste, 16/9: 3 fisiche + 2 leggere): oltre, le giornate sono SOLO fascia/tecnica/recupero
   const fisiche = settimana.filter((s) => s.tipo === 'fisica' || s.tipo === 'mix').length;
   if (fisiche > ctx.maxSeduteFisiche)
@@ -1410,7 +1389,7 @@ function parteAltaRegola(ctx: ContextV2): string {
   const formatoSett = ctx.base.ciclo.isDeload ? `settimana ${sett} = SCARICO: prima \`${PA_EMOM_ID}\` (l\'EMOM non fa fatica e resta uguale); se c'è una SECONDA seduta di parte alta, \`${PA_SERIE_SHORT_ID}\` (le serie brevi, già ridotte dal server), mai le serie piene (Ste, 16/10)`
     : `settimana ${sett} del ciclo: la seduta a rotazione è a SERIE (\`${PA_SERIE_ID}\`; con tre sedute di parte alta \`${PA_SERIE_PUSH_ID}\` e \`${PA_SERIE_PULL_ID}\`)`;
   return `23. PARTE ALTA DALLE SCALE (blocchi \`pa-*\`, costruiti dal server sui gradini dell'atleta: preferiscili SEMPRE ai blocchi Everfit di forza-parte-alta, che restano per la palestra o come contorno):
-- ${ha(PA_EMOM_ID) ? `\`${PA_EMOM_ID}\` = skill più esplosività: un esercizio al minuto, 2-3 ripetizioni alla massima intensità (spinta e tirata al gradino SOPRA l'ultimo completato${vuoleParteBassa(ctx.obiettivi) ? ', salti da fermo e uno sprint' : ''}), zero fatica. Con 2 o più sedute di parte alta a settimana ce n'è SEMPRE una EMOM. Va bene anche a 2 giorni dalla partita (i salti e lo sprint qui non stancano), non il giorno prima.` : 'EMOM non disponibile (mancano i test delle scale).'}
+- ${ha(PA_EMOM_ID) ? `\`${PA_EMOM_ID}\` = skill più esplosività: un esercizio al minuto, 2-3 ripetizioni alla massima intensità (spinta e tirata al gradino SOPRA l'ultimo testato${vuoleParteBassa(ctx.obiettivi) ? ', salti da fermo e uno sprint' : ''}), zero fatica. Con 2 o più sedute di parte alta a settimana ce n'è SEMPRE una EMOM. Va bene anche a 2 giorni dalla partita (i salti e lo sprint qui non stancano), non il giorno prima.` : 'EMOM non disponibile (mancano i test delle scale).'}
 - ${ha(PA_SERIE_ID) ? `\`${PA_SERIE_ID}\` = serie classiche sull'ultimo gradino completato (3-4 serie al 60-70 % del max, recupero 90"): spinta in due varianti + spinta verticale, tirata + rematore, core, dorsali.` : ''}${ha(PA_SERIE_SHORT_ID) ? ` \`${PA_SERIE_SHORT_ID}\` = le stesse serie in versione breve (una spinta + verticale, una tirata + rematore, core, 3 serie): quando le serie piene non stanno nel tempo massimo usa QUESTA, non un secondo EMOM.` : ''}${ha(PA_SERIE_PUSH_ID) ? ` \`${PA_SERIE_PUSH_ID}\` = focus spinta (3-4 spinta, 1 tirata), \`${PA_SERIE_PULL_ID}\` = focus tirata: con TRE sedute di parte alta usa EMOM + focus spinta + focus tirata; se gli squilibri dicono che la tirata è indietro, la seduta focus va sulla tirata (e viceversa).` : ''}
 - Rotazione sul ciclo di 4 settimane: ${formatoSett}. (Tabata e AMRAP arriveranno: per ora la rotazione è serie/EMOM.)
 - Ogni blocco \`pa-*\` è una seduta intera di parte alta: al massimo uno per giornata, più fascia o tecnica se ci sta nel tempo. Mai due \`pa-*\` nello stesso giorno, mai il giorno prima della partita. **Ogni formato UNA sola volta a settimana** (il validatore rifiuta due \`${PA_EMOM_ID}\`): con due sedute di parte alta, una a serie (breve se serve) e una EMOM.
@@ -1463,7 +1442,7 @@ SICUREZZA
 2. FASE: ${faseTxt}${leggereTxt}
 2b. OBIETTIVI DELL'ATLETA (sezione OBIETTIVI nel messaggio): sono la ragione del piano. Quelli segnati OBBLIGATORIO devono avere almeno un blocco principale della loro qualità nella settimana; il validatore lo controlla. Gli obiettivi vengono PRIMA dei recuperi e delle progressioni.
 2c. Il PRIMO obiettivo è il filo della settimana: con 3 o più giornate fisiche compare in ALMENO 2 (in una come blocco principale, nell'altra anche in versione short o come secondo blocco); il secondo obiettivo almeno una volta, anche come secondo blocco nella stessa giornata del primo se il tempo lo permette; gli altri nei posti che avanzano o nelle giornate leggere. Il primo obiettivo va nelle PRIME giornate fisiche disponibili della settimana (lunedì e mercoledì, non mercoledì e domenica): se poi qualcosa salta, il lavoro principale è già fatto. Esempio con forza parte alta primo e gambe secondo, 3 fisiche + 1 leggera: lunedì parte alta + gambe, mercoledì parte alta + esplosività, venerdì fascia + tecnica, domenica parte alta short + prevenzione.
-${tettiTesto(tettiDi(ctx))}${squadraFaVelocita(ctx) ? `\nLA SQUADRA FA GIÀ VELOCITÀ questa settimana: gli sprint dell'app scendono a ${sprintMaxSettimana(ctx.setup.fase, true)} in tutto (li lima il server) e la giornata di velocità non va il giorno dopo quell'allenamento.` : ''}
+${tettiTesto(tettiDi(ctx))}
 3. L'ASSE PARTITA (le regole le fa rispettare il validatore, ma tu progetta già bene). PRIMA della partita:
 ${finestreTesto()}
    Il giorno PRIMA della partita: solo \`${PRE_PARTITA_ID}\` (20', distanze brevi e poche reps, con la sua attivazione dentro: SENZA \`${RISC_VELOCITA_ID}\` davanti; non conta come giornata di velocità) se ha il campo, oppure tecnica, fascia; nessuna seduta fisica. A 2 giorni dalla partita la velocità va bene ma CORTA (sprint fino a ${VELOCITA_PURA_METRI} m, niente salite) e con poco volume (il server lima a ${SPRINT_MAX_VICINO_PARTITA} sprint). Mai yoga di recupero il giorno prima o il giorno della partita.
@@ -1476,7 +1455,7 @@ COMPOSIZIONE DI UNA GIORNATA (come fa Ste)
 6. Poi 1-2 blocchi principali della giornata (forza parte bassa/alta, pliometria, velocità, resistenza, kettlebell…). Ordine: neuromuscolare (velocità, pliometria, forza) PRIMA del metabolico (resistenza, fartlek).
 7. Tecnica (palleggi, muro, dribbling, tiri, visione) come blocco finale o giornata a sé, se l'atleta ha campo/muro (attrezzatura "campo") e la vuole.
 8. Durata totale della giornata ≤ ${ctx.maxDurata}' (o il tempo massimo chiesto dall'atleta), APERTURA ESCLUSA (sta fuori dal budget: il ragazzo la fa se ha tempo). SOMMA le durate "~N'" dei blocchi PRIMA di scrivere la giornata: riscaldamento velocità (15', solo nelle sedute di sprint) + UN blocco principale che ci stia; un secondo blocco SOLO se la somma resta sotto il massimo. Con 60' spesso ci sta un solo blocco principale pieno: scegli la variante short o rinuncia alla tecnica.
-9. Non ripetere lo stesso blocco principale due giorni di fila. AL MASSIMO ${GAMBE_INTENSE_DI_FILA_MAX} giorni di fila con le gambe intense (forza gambe, esplosività, kettlebell, salti, velocità): il terzo è parte alta, tecnica, fascia o recupero (il validatore rifiuta). VIETATO nello stesso giorno: velocità e resistenza (anche metabolico, RSA); forza massima e resistenza aerobica; RSA e pliometria intensiva. Forza massima seguita da pliometria NON pesante nello stesso giorno va bene (Ste: è sviluppo — la forza prima, pochi contatti dopo).${CONVIVENZE_SCONSIGLIATE.length ? ` SCONSIGLIATO (non vietato): ${CONVIVENZE_SCONSIGLIATE.map(([a, b]) => `${a} e ${b}`).join(', ')}.` : ''}
+9. Non ripetere lo stesso blocco principale due giorni di fila. VIETATO nello stesso giorno: velocità e resistenza (anche metabolico, RSA); forza massima e resistenza aerobica; RSA e pliometria intensiva. Forza massima seguita da pliometria NON pesante nello stesso giorno va bene (Ste: è sviluppo — la forza prima, pochi contatti dopo).${CONVIVENZE_SCONSIGLIATE.length ? ` SCONSIGLIATO (non vietato): ${CONVIVENZE_SCONSIGLIATE.map(([a, b]) => `${a} e ${b}`).join(', ')}.` : ''}
 9b. I blocchi "per portiere" (codice P1) sono SOLO per i portieri (Ste, 16/10: la libreria li mostra solo a loro): se l'atleta è portiere preferiscili, per gli altri ruoli non esistono.
 
 PROGRESSIONE (settimana su settimana)
@@ -1492,13 +1471,13 @@ ADATTAMENTO
 18. SEDUTE DA RECUPERARE (se presenti): sono le sedute FISICHE saltate la settimana scorsa (le giornate leggere saltate non si recuperano). Nel piano automatico di inizio settimana riproponile UGUALI (stessi blocchi, stesso ordine) nei primi giorni utili; contano nel tetto delle sedute e il validatore le controlla. Se invece l'atleta ha fatto una richiesta esplicita ("NUOVA SETTIMANA" nel messaggio), sono un suggerimento: prima gli obiettivi, un recupero entra solo se rispetta i vincoli (tempo per seduta) e avanza spazio.
 19. VINCOLI DELLA RICHIESTA (giorni disponibili, giorni da lasciare liberi, tempo per seduta): sono regole dure, il validatore rifiuta chi le viola.
 20. SQUADRA DESCRITTA (se accanto ai giorni squadra ci sono sforzo e qualità): serve per BILANCIARE, mai per vietare. Le qualità che la squadra lavora già forte (sforzo ≥7) non le raddoppi nella stessa settimana, a meno che siano un focus scelto dall'atleta; il giorno dopo una giornata squadra da 8+ ci si allena comunque, ma con un blocco principale diverso da quello della squadra o in versione short. Quando la squadra copre già un focus, dillo nel messaggio.
-17. CARICO TOTALE (session-RPE, calcolato dai dati): se nel messaggio c'è il TETTO PER PARTE (parte alta, gambe e corsa, tecnica) vale quello: si sale di una seduta a settimana fino alle giornate che ha chiesto; dopo uno stop le sedute oltre la seconda sono FACOLTATIVE (le segna il server). Il TARGET è una guida; carico già alto → settimana uguale o più leggera della precedente. Il tetto lo fa rispettare il validatore: una settimana troppo carica viene rifiutata.
+17. CARICO TOTALE (session-RPE, calcolato dai dati): resta nel TARGET indicato — al massimo +10% sul cronico da una settimana all'altra; ACWR alto/rischio → settimana uguale o più leggera della precedente; dopo 2+ settimane di stop riparti dal 70% del cronico. Il tetto lo fa rispettare il validatore: una settimana troppo carica viene rifiutata.
 22. PIÙ LEGGERO PER BLOCCO: se una giornata va alleggerita senza cambiare blocco (check-in con fatica alta, giorno dopo la partita o dopo una giornata squadra da 8+, carico alto, richiesta "più leggera"), metti l'id del blocco nel campo "leggeri" della seduta: il server riduce le serie (×0.7). Vale solo per i blocchi fisici (forza, esplosività, pliometria, velocità, resistenza), non per fascia/tecnica/recupero. Preferiscilo alla variante short quando la short non esiste.
 21. SQUILIBRI (se presenti nel messaggio: calcolati dai test per lato, dai log per serie e dal rombo, non inventarli): servono a SCEGLIERE tra blocchi equivalenti, mai a violare le regole sopra. Lato più debole nelle GAMBE → la strada per pareggiare è la FASCIA, non le serie in più (Ste, 25/9): se c'è una giornata leggera o spazio, metti un blocco di fascia (marcato [unilaterale]) e tra i blocchi della stessa qualità preferisci quelli [unilaterale]; nel messaggio digli di partire dal lato debole e che la fascia serve a pareggiare (la serie in più su un esercizio la aggiunge il server, al massimo una a seduta). Un lato debole nelle gambe NON dice niente sulla parte alta: non toccare spinta e tirata per quello; tirata indietro → preferisci i blocchi [pull] o [push+pull] a quelli solo [push] (e viceversa se è la spinta a essere indietro); piede debole → nelle giornate di tecnica scegli i blocchi con palleggi/passaggi e digli di usare più il piede debole. Se non ci sono squilibri, non nominarli.
 ${parteAltaRegola(ctx)}
 ${parteBassaRegola(ctx)}
 ${resistenzaRegolaDi(ctx)}
-${velocitaPliometriaRegola({ velocitaETecnica: ctx.obiettivi.includes('velocita') && ctx.obiettivi.includes('tecnica'), sprintSettimana: sprintMaxSettimana(ctx.setup.fase, squadraFaVelocita(ctx)) })}
+${velocitaPliometriaRegola({ velocitaETecnica: ctx.obiettivi.includes('velocita') && ctx.obiettivi.includes('tecnica'), sprintSettimana: sprintMaxSettimana(ctx.setup.fase) })}
 ${fasciaRegola()}${zoneTeseTesto(zoneTeseRicorrenti(ctx.base.feedbackRecenti))}
 ${ctx.kettlebell ? kettlebellTesto(ctx.kettlebell) : '27. KETTLEBELL: non attivo (serve l\'attrezzo e l\'obiettivo "Forza funzionale kettlebell"): non usare esercizi kettlebell sparsi.'}
 ${contestoTecnica(ctx)}
@@ -1644,10 +1623,10 @@ function obiettiviTesto(ctx: ContextV2): string {
 function userPrompt(ctx: ContextV2, richiesta?: string, errori?: string[], precedente?: string): string {
   const b = ctx.base;
   const o = b.checkinOggi; const m = b.checkinMedia7;
-  const checkin = o ? `oggi fisico ${o.fisico ?? '—'}/10 · sonno ${o.sonno ?? '—'}h · recupero ${o.recupero ?? '—'}/10 · mentale ${o.mentale ?? '—'}/10${o.gambe != null ? ` · gambe indolenzite ${o.gambe}/10` : ''}` : 'oggi non fatto';
+  const checkin = o ? `oggi fisico ${o.fisico ?? '—'}/10 · sonno ${o.sonno ?? '—'}h · recupero ${o.recupero ?? '—'}/10 · mentale ${o.mentale ?? '—'}/10` : 'oggi non fatto';
   const media = m ? `; media ${m.giorni}gg: fisico ${m.fisico} · sonno ${m.sonno}h · recupero ${m.recupero} · mentale ${m.mentale}` : '';
   const flags = [
-    isFaticaAlta(o, m) ? '⚠️ OGGI FATICA ALTA' : '',
+    isFaticaAlta(o) ? '⚠️ OGGI FATICA ALTA' : '',
     isTestaAltrove(o) ? '⚠️ OGGI TESTA ALTROVE (stato mentale basso): seduta di oggi semplice, esercizi che conosce, niente massimali né pliometria intensiva — regola 14' : '',
     isPeriodoScarso(m) ? '⚠️ PERIODO CON POCO RECUPERO' : '',
   ].filter(Boolean).join(' · ');
@@ -1945,16 +1924,7 @@ export function fallbackPianoBlocchi(ctx: ContextV2, seme?: { piano: PianoLLM; v
     const giorniTenuti = new Set(tenute.map((x) => x.giorno));
     // Prima TUTTE le giornate buone di Claude, poi le base nei giorni che restano fino al numero chiesto
     const nMax = Math.max(seduteRichieste(ctx) ?? sedute.length, tenute.length);
-    // 24/12: ogni giornata base entra solo se non rompe quelle di Claude (es. terzo giorno di gambe di fila); se le rompe
-    // quel giorno prende una giornata leggera, mai il contrario
-    const riempitivi: SedutaLLM[] = [];
-    for (const x of sedute.filter((y) => !giorniTenuti.has(y.giorno))) {
-      if (riempitivi.length >= nMax - tenute.length) break;
-      const conX = (y: SedutaLLM) => nuovi(tenta([...tenute, ...riempitivi, y].sort((p, q) => p.giorno - q.giorno)).violazioni, prima).length === 0;
-      const prima = tenta([...tenute, ...riempitivi].sort((p, q) => p.giorno - q.giorno)).violazioni;
-      const buona = conX(x) ? x : candidatiLeggeri(x.giorno).slice(0, FALLBACK_LEGGERI_MAX).map((c) => seduta(x.giorno, c, false)).find(conX);
-      if (buona) riempitivi.push(buona);
-    }
+    const riempitivi = sedute.filter((x) => !giorniTenuti.has(x.giorno)).slice(0, Math.max(0, nMax - tenute.length));
     const ibrido = [...tenute, ...riempitivi].sort((x, y) => x.giorno - y.giorno);
     const esitoIbrido = correggi(ibrido, seme?.piano.messaggio || 'La settimana proposta, con qualche giornata sistemata dal preparatore.');
     if (esitoIbrido.plan?.sedute.length) return { plan: conProgressioni(esitoIbrido.plan, ctx, vctx), violazioni: [], tenute: tenute.map((x) => x.giorno), rinunce: esitoIbrido.rinunce };
