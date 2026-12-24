@@ -9,6 +9,7 @@ import { fraseMisura, minutiItalia, misuraDaSalvare, momentoDi } from '@/lib/bat
 import { misureDaRighe } from './BattitoCard';
 import { todayItaly } from '@/lib/dateItaly';
 import { basePrecompilata, haBattito, haCheckin, type RigaCheckinStorico } from '@/lib/checkinRighe';
+import { useCorpoAperto } from './ParteSwitch';
 import { giaSpiegato, segnaSpiegato, SpiegazioneBattito, SpiegazioneCheckin } from './SpiegazioniPrimaVolta';
 
 type BattitoOggi = { bpm: number; rmssd: number | null; qualita: 'buona' | 'media' | 'scarsa' };
@@ -36,6 +37,11 @@ const PRESENCE_LABELS: Record<number, string> = {
   0: 'Mai', 3: 'Qualche volta', 5: 'A momenti', 7: 'Spesso', 10: 'Quasi sempre',
 };
 
+// Gambe indolenzite (24/12, solo a chi usa il Corpo): qui 0 è il voto buono, i colori sono al contrario
+const LEGS_LABELS: Record<number, string> = {
+  0: 'Per niente', 3: 'Un po\'', 5: 'Si sentono', 7: 'Parecchio', 10: 'Faccio fatica a scendere le scale',
+};
+
 function getSliderLabel(value: number, labels: Record<number, string>): string {
   // Trova la label più vicina
   const keys = Object.keys(labels).map(Number).sort((a, b) => a - b);
@@ -59,6 +65,8 @@ export default function DailyCheckinModal({ userId, onComplete, onSkip, battitoI
   const [recoveryQuality, setRecoveryQuality] = useState<number>(5);
   const [mentalState, setMentalState] = useState<number>(5);
   const [presenceYesterday, setPresenceYesterday] = useState<number>(5);
+  const [gambe, setGambe] = useState<number>(2);
+  const corpoAperto = useCorpoAperto();
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState(false);
   // Il battito dal dito (13/12, facoltativo): un minuto con il polpastrello sulla fotocamera dietro
@@ -84,7 +92,7 @@ export default function DailyCheckinModal({ userId, onComplete, onSkip, battitoI
         const base = basePrecompilata(righe, todayItaly());
         if (base) {
           setPhysicalState(base.physicalState); setSleepHours(base.sleepHours); setRecoveryQuality(base.recoveryQuality);
-          setMentalState(base.mentalState); setPresenceYesterday(base.presenceYesterday); setBaseDa(base.date);
+          setMentalState(base.mentalState); setPresenceYesterday(base.presenceYesterday); setGambe(base.gambe); setBaseDa(base.date);
         }
         if (!haCheckin(righe) && !giaSpiegato('checkin')) setSpiegaCheckin(true);
         if (!haBattito(righe) && !giaSpiegato('battito')) setBattitoMai(true);
@@ -132,6 +140,7 @@ export default function DailyCheckinModal({ userId, onComplete, onSkip, battitoI
           recoveryQuality,
           mentalState,
           presenceYesterday,
+          ...(corpoAperto ? { gambeIndolenzite: gambe } : {}),
           ...(battito ? { battito } : {}),
         }),
       });
@@ -288,6 +297,13 @@ export default function DailyCheckinModal({ userId, onComplete, onSkip, battitoI
           <>{recoveryQuality}<span className="text-caption font-semibold text-muted">/10</span></>,
           getSliderLabel(recoveryQuality, RECOVERY_LABELS), getSliderColor(recoveryQuality),
           slider('checkin-recupero', recoveryQuality, setRecoveryQuality),
+        )}
+
+        {corpoAperto && sliderCard(
+          'checkin-gambe', 'Gambe dure',
+          <>{gambe}<span className="text-caption font-semibold text-muted">/10</span></>,
+          getSliderLabel(gambe, LEGS_LABELS), getSliderColor(10 - gambe),
+          slider('checkin-gambe', gambe, setGambe),
         )}
 
         {sliderCard(

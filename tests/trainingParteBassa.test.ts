@@ -33,18 +33,19 @@ describe('gambe dalle scale: i formati composti dal server', () => {
     for (const it of serie.items.slice(0, 3)) { expect(it.serie).toBe(4); expect(it.recupero_sec).toBe(90); }
     expect(serie.items[0].quantita).toBe(12); // 65 % di 18
     const coda = serie.items.slice(3).map((it) => it.esercizio_id);
-    expect(coda).toEqual([A_SKIP_ID, B_SKIP_ID]); // RDL al gradino 3: niente B-skip con corsa
+    expect(coda).toEqual(['fpb-nordic', 'lat-5', A_SKIP_ID, B_SKIP_ID]); // prevenzione (24/12), poi gli skip; RDL al gradino 3: niente B-skip con corsa
     expect(serie.qualita).toBe('forza-parte-bassa');
     expect(serie.famiglia).toBe('Gambe dalle scale');
   });
   it('settimana dispari: la posteriore è il bridge al Nordic eccentrico, con il B-skip con corsa', () => {
     const s = costruisciParteBassa(results, { ...base, settimana: 5 }).find((b) => b.id === PB_SERIE_ID)!;
     expect(s.items.map((it) => it.esercizio_id)).toContain('bridge-7');
+    expect(s.items.map((it) => it.esercizio_id)).not.toContain('fpb-nordic'); // la posteriore è già un eccentrico
     expect(s.items.map((it) => it.esercizio_id)).toContain(B_SKIP_CORSA_ID);
   });
   it('versione breve: squat + posteriore, 3 serie, solo A-skip; richiamo a metà dose in 2 serie', () => {
     const short = pb.find((b) => b.id === PB_SERIE_SHORT_ID)!;
-    expect(short.items.map((it) => it.esercizio_id)).toEqual(['squat-2', 'rdl-3', A_SKIP_ID]);
+    expect(short.items.map((it) => it.esercizio_id)).toEqual(['squat-2', 'rdl-3', 'lat-5', A_SKIP_ID]);
     for (const it of short.items.slice(0, 2)) expect(it.serie).toBe(3);
     expect(short.durataMin).toBeLessThan(serie.durataMin);
     const ric = pb.find((b) => b.id === PB_RICHIAMO_ID)!;

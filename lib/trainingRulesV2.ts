@@ -82,7 +82,7 @@ export const RSA_BLOCCO = { serie: 4, recuperoBloccoMinSec: 120, recuperoBloccoM
 // Conteggio serie × reps senza raddoppio dei lati. Blocchi di Ste: B1 short 48 · B1 69 · B2 96 · PRO1 101 · A1 158.
 // Soglia per LIVELLO su indicazione di Ste (set 2026): B 100 · A 160 · PRO 200.
 export const PLIO_INTENSIVA_CONTATTI = { min: 30, max: 100 } as const; // max = livello B (retrocompatibilità)
-export const PLIO_INTENSIVA_CONTATTI_MAX: Record<LivelloMinV2, number> = { B: 100, A: 160, PRO: 200 };
+export const PLIO_INTENSIVA_CONTATTI_MAX: Record<LivelloMinV2, number> = { B: 100, A: 120, PRO: 140 }; // 24/12: era 160 / 200, gli studi stanno intorno a 80 e non oltre 120; col livello sale la difficoltà del salto, non il numero
 
 /**
  * Sprint MASSIMALI per seduta (Ste, 25/9): 6-8, 6 se nella settimana c'è già l'EMOM della parte alta con lo sprint.
@@ -461,7 +461,7 @@ export function validateSessionV2(items: { it: ItemV2; ex: ExerciseV2 }[], titol
     .filter(({ ex }) => ex.qualita === 'pliometria-intensiva' && ex.unita === 'reps')
     .reduce((acc, { it }) => acc + it.serie * it.quantita, 0);
   const maxContatti = PLIO_INTENSIVA_CONTATTI_MAX[opts.livello ?? 'B'];
-  if (contatti > maxContatti && !opts.trusted) // blocchi di Ste: la dose è sua
+  if (contatti > maxContatti) // 24/12: vale anche sui blocchi di Ste (il server li lima prima: limaContatti)
     errors.push(`seduta "${titolo}": ${contatti} contatti di pliometria intensiva, oltre il massimo ${maxContatti} per il livello ${opts.livello ?? 'B'}`);
   // Sprint massimali: tetto per seduta (Ste, 25/9) — il planner v2 li lima da solo, qui la rete di sicurezza
   // (dal 28/10 il tetto vale sugli sprint oltre 15 m; i corti hanno il loro, le fasce per distanza le applica limaSprint)

@@ -13,6 +13,7 @@ import { notificaSte } from '@/lib/notifyOwner';
 import { generateWeekPlan, PLANNER_MODEL, PLANNER_PROMPT_VERSION, detectPain, mondayOfThisWeekRome, updateTrainingMemory } from '@/lib/trainingPlanner';
 import { generateWeekPlanV2, PLANNER_V2_MODEL, PLANNER_V2_PROMPT_VERSION, loadContextV2, validateCtxFor } from '@/lib/trainingPlannerV2';
 import { componiRichiesta, conSeduteFatte, contaNelTetto, parseRichiesta, PIANI_LIMITE_ATTIVO, PIANI_MAX_SETTIMANA, PIANI_MAX_TOTALI_SETTIMANA, puoPosticipare, seduteFatteDellaSettimana, type Vincoli } from '@/lib/trainingRequest';
+import { GAMBE_INTENSE_DI_FILA_MAX, giorniGambeDiTroppo } from '@/lib/trainingTetti';
 import { validatePlan, type WeekPlan } from '@/lib/trainingEngine';
 import { loadSquadraCompleta, oggiDowRome, todayRome } from '@/lib/trainingPlanner';
 import { giorniPartita } from '@/lib/trainingSquadra';
@@ -271,7 +272,13 @@ export async function PATCH(request: NextRequest) {
     };
     // Il validatore ha l'ultima parola (finestre partita, tetti): il posticipo non le aggira
     const ctx = await loadContextV2(userId);
-    const errori = validatePlan(nuovo, { ...validateCtxFor(ctx), oggiDow: undefined }); // le sedute passate restano: si controlla solo la coerenza (finestre, tetti)
+    // le sedute passate restano: si controlla solo la coerenza (finestre, tetti). Quello che il piano aveva già prima dello
+    // spostamento non lo blocca (24/12: un piano salvato con le regole vecchie)
+    const vctx = { ...validateCtxFor(ctx), oggiDow: undefined };
+    const giaPrima = new Set(validatePlan(plan, vctx));
+    const errori = validatePlan(nuovo, vctx).filter((e) => !giaPrima.has(e));
+    if (giorniGambeDiTroppo(nuovo.sedute).length > giorniGambeDiTroppo(plan.sedute).length)
+      errori.push(`diventerebbero più di ${GAMBE_INTENSE_DI_FILA_MAX} giorni di fila con le gambe`);
     if (errori.length) return NextResponse.json({ error: `Non si può spostare: ${errori[0]}` }, { status: 409 });
 
     const { error } = await supabaseAdmin.from('training_plans').update({ plan: nuovo }).eq('id', planId).eq('user_id', userId);

@@ -534,7 +534,10 @@ export const REGOLE = {
   // Check-in giornaliero (riposo/recupero) → adattamento del carico
   scaricoFisicoMax: 4,           // oggi: fisico ≤ 4 → fatica alta, alleggerire la seduta
   scaricoRecuperoMax: 4,         // oggi: recupero ≤ 4 → fatica alta
-  scaricoSonnoMinOre: 6,         // oggi: sonno < 6h → fatica alta
+  scaricoSonnoMinOre: 6,         // oggi: sonno < 6h → fatica alta, se anche la media della settimana è bassa (24/12)
+  scaricoSonnoNotteOre: 5,       // oggi: sonno < 5h → fatica alta comunque
+  sonnoMediaBuonaOre: 7,         // media 7gg ≥ 7h: una notte storta da 5-6 ore non cambia la seduta
+  scaricoGambeMin: 7,            // oggi: gambe indolenzite ≥ 7 su 10 → fatica alta (migration 047)
   scaricoMentaleMax: 3,          // oggi: mentale ≤ 3 → testa altrove: seduta semplice, niente massimali né plio intensiva (29/9)
   periodoScaricoRecuperoMedia: 5,   // media 7gg recupero ≤ 5 → periodo di scarso recupero
   periodoScaricoSonnoMediaOre: 6.5, // media 7gg sonno < 6.5h → periodo di scarso recupero

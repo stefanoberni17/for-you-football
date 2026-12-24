@@ -304,14 +304,14 @@ export async function loadPlannerContext(userId: string, opzioni: { feedback?: b
 
   // Check-in giornalieri: gli ultimi 14 per la condizione (M11, tetto personale), i primi 7 per la media del prompt
   const { data: checkins14 } = await supabaseAdmin.from('daily_checkin')
-    .select('date, physical_state, sleep_hours, recovery_quality, mental_state')
+    .select('*') // così `gambe_indolenzite` (migration 047) arriva quando c'è
     .eq('user_id', userId).or(FILTRO_CHECKIN_FATTO).order('date', { ascending: false }).limit(14);
   const checkins = (checkins14 || []).slice(0, 7);
   const oggi = todayRome();
   const cOggiRow = (checkins || []).find((c: { date: string }) => c.date === oggi);
   const checkinOggi: CheckinSnapshot | null = cOggiRow ? {
     fisico: cOggiRow.physical_state ?? null, sonno: cOggiRow.sleep_hours != null ? Number(cOggiRow.sleep_hours) : null,
-    recupero: cOggiRow.recovery_quality ?? null, mentale: cOggiRow.mental_state ?? null,
+    recupero: cOggiRow.recovery_quality ?? null, mentale: cOggiRow.mental_state ?? null, gambe: cOggiRow.gambe_indolenzite ?? null,
   } : null;
   let checkinMedia7: PlannerContext['checkinMedia7'] = null;
   if (checkins && checkins.length > 0) {
@@ -491,11 +491,11 @@ export function checkinBlock(ctx: PlannerContext): string {
   const o = ctx.checkinOggi;
   const m = ctx.checkinMedia7;
   const oggiTxt = o
-    ? `oggi fisico ${o.fisico ?? '—'}/10 · sonno ${o.sonno ?? '—'}h · recupero ${o.recupero ?? '—'}/10 · mentale ${o.mentale ?? '—'}/10`
+    ? `oggi fisico ${o.fisico ?? '—'}/10 · sonno ${o.sonno ?? '—'}h · recupero ${o.recupero ?? '—'}/10 · mentale ${o.mentale ?? '—'}/10${o.gambe != null ? ` · gambe indolenzite ${o.gambe}/10` : ''}`
     : 'oggi non ancora fatto';
   const mediaTxt = m ? `media ${m.giorni}gg: fisico ${m.fisico}/10 · sonno ${m.sonno}h · recupero ${m.recupero}/10 · mentale ${m.mentale}/10` : '';
   const flags = [
-    isFaticaAlta(ctx.checkinOggi) ? '⚠️ OGGI FATICA ALTA → alleggerisci o sposta la seduta di oggi' : '',
+    isFaticaAlta(ctx.checkinOggi, ctx.checkinMedia7) ? '⚠️ OGGI FATICA ALTA → alleggerisci o sposta la seduta di oggi' : '',
     isTestaAltrove(ctx.checkinOggi) ? '⚠️ OGGI TESTA ALTROVE (stato mentale basso) → seduta semplice: esercizi che conosce, niente massimali né pliometria intensiva; nel messaggio una riga di incoraggiamento, senza fare lo psicologo (per quello c\'è il Coach nell\'app)' : '',
     isPeriodoScarso(ctx.checkinMedia7) ? '⚠️ PERIODO CON POCO SONNO/RECUPERO → settimana più leggera (meno volume fisico, più tecnica/mobilità)' : '',
   ].filter(Boolean).join('\n');
