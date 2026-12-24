@@ -1,0 +1,97 @@
+# I principi del preparatore, da rivedere (24/12/2026)
+
+Per Ste. Questo è quello che il Corpo fa davvero oggi, preso dal codice e non dai ricordi. Sotto ogni principio che vuoi
+cambiare scrivi **Correzione:** e la frase giusta, anche a parole tue.
+
+Com'è stato controllato: numeri letti nel codice, 941 test automatici, 24 settimane di atleti finti, sei stagioni finte
+da 12 settimane, fonti scientifiche principali riaperte. **Non provato:** piani nuovi scritti da Claude in questa
+revisione (la chiave di prova della sessione è rifiutata). In produzione Claude funziona: l'ultimo piano è del 21/12,
+senza errori.
+
+Voto della scienza: **solida** = più studi, stesso verso · **parziale** = pochi studi, o fatti su professionisti ·
+**scelta tua** = nessuno studio dice quel numero. «Scelta tua» non vuol dire sbagliato: vuol dire che lo tariamo sui ragazzi.
+
+## Come decide
+
+| # | Principio | I numeri | Scienza |
+|---|---|---|---|
+| 1 | **Claude propone, le regole decidono.** Sceglie tra i tuoi blocchi e le sedute composte; dosi, limiti e sicurezza li mette il programma. | Un piano che viola una regola viene corretto o rifiutato | parziale: nessuno studio su un controllo come il nostro |
+| 2 | **Prima gli obiettivi del ragazzo.** Il primo è il filo della settimana. | Con 3 giornate fisiche il primo obiettivo c'è in 2; i primi due sempre presenti | scelta tua |
+| 3 | **Il livello viene dai test**, uno per ogni qualità, non uno solo per tutto. | Base, Avanzato, PRO; senza test si parte da Base | parziale |
+
+## Quanto
+
+| # | Principio | I numeri | Scienza |
+|---|---|---|---|
+| 4 | **Poche sedute fisiche, tutte buone.** | In stagione 3 a settimana, off season 6, preparazione con la squadra 1; più 2 leggere | solida su 1-2 a settimana; la terza è scelta tua |
+| 5 | **Tetti per qualità.** | Velocità 1 (2 off season), salti 2 non di fila, gambe 3, parte alta 3, resistenza 1 in stagione e solo se la chiede, kettlebell 1 | parziale; parte alta 3 è sopra quello che è stato studiato (2) |
+| 6 | **Si sale una seduta alla volta**, contando anche la squadra. Chi comincia fa le giornate che chiede; dopo uno stop quelle oltre la seconda sono facoltative. | Tetto: +30 % sulla media di 4 settimane, o la settimana più carica già fatta | scelta tua. Il +30 % è buon senso: gli studi sull'aumento del carico si contraddicono |
+| 7 | **Il tetto è suo.** Stanco scende, fresco sale. | Stanco −15 %, fresco +15 %, dalle ultime 2 settimane | direzione parziale, numeri scelta tua |
+| 8 | **Lo scarico lo chiedono i dati**, la quarta settimana è la rete. Meno serie, stessa intensità. | Serie al 60 %; mai due scarichi a meno di 3 settimane | la forma sì, le percentuali sono scelta tua |
+
+## Quando: la partita
+
+| # | Principio | I numeri | Scienza |
+|---|---|---|---|
+| 9 | **Il giorno prima: niente di pesante.** Solo il tuo blocco pre partita, tecnica leggera, fascia. | 20 minuti, massimo 10 tiri | parziale |
+| 10 | **Due giorni prima: velocità corta sì**, poca. | Fino a 30 metri, massimo 6 sprint | parziale, su professionisti e con sprint quasi al massimo |
+| 11 | **Il giorno dopo: gambe ridotte da quanto ha giocato**, niente velocità, salti, resistenza. Parte alta sì. | Serie al 40 % se partita intera; 50, 60, 75 % se ha giocato meno | solida che dopo 48-72 ore non si è recuperato; le percentuali sono scelta tua. La parte alta il giorno dopo non rallenta il recupero |
+| 12 | **Forza massima e Nordic lontani dalla partita**; resistenza a metà tra le due. | Forza massima da 4 giorni prima, Nordic da 3, resistenza da 2 dopo a 3 prima | solida / parziale |
+
+## Come si progredisce
+
+| # | Principio | I numeri | Scienza |
+|---|---|---|---|
+| 13 | **Contano le ripetizioni fatte più del voto.** Quello che ha fatto diventa la base; il passo in più dopo 2 sedute facili di fila. | +1-2 ripetizioni, +5-10 secondi, +2,5 % di peso, kettlebell +4 kg | solida l'idea; i passi sono scelta tua |
+| 14 | **A corpo libero si cambia esercizio, non si fanno 50 ripetizioni.** Raggiunta la soglia si passa al gradino dopo. | Lavoro al 65 % del suo massimo | solida: la forza vera arriva con poche ripetizioni difficili |
+| 15 | **Prima pulito, poi pesante.** «Non riesco», o «faccio fatica» 2 volte, fa scendere. | −15 % di peso o −20 % di ripetizioni; si risale dopo 2 volte «ok» | scelta tua, di buon senso |
+| 16 | **Pesi di partenza prudenti**, dal peso corporeo; poi salgono con quello che solleva. | Senza test massimo circa 20 kg per partire; con i test 60, 70 o 90 % secondo età ed esperienza | parziale |
+| 17 | **Velocità e salti: pochi e da freschi.** Recupero completo, mai con la resistenza lo stesso giorno. | 6-8 sprint, 12 a settimana (20 off season); salti da Base per 4 settimane | parziale |
+
+## Il corpo che parla
+
+| # | Principio | I numeri | Scienza |
+|---|---|---|---|
+| 18 | **Dolore a fasce, mai diagnosi.** 1-3 si alleggerisce la zona; 4-6 si ferma la zona; 7 o più si ferma tutto e si riparte a passi. Consiglio: fisioterapista o medico. | Serie −30 %, pesi −20 %; ripresa graduale di almeno una settimana | parziale (gli studi accettano fino a 5/10 sui tendini): siamo più prudenti |
+| 19 | **Com'è andata con la squadra e in partita cambia la settimana.** | Fatica 9-10 o un fastidio con la squadra: 2 giorni più leggeri; partita da 10: il giorno dopo solo recupero | direzione parziale, soglie scelta tua |
+| 20 | **I test dentro le sedute**, mai tutti insieme. Velocità: non il giorno prima né nei 2 dopo la partita. | In stagione solo forza in automatico; un ri-test dopo almeno 4 settimane | parziale |
+| 21 | **Fascia e rolling per arrivare sciolti**, facoltativi, fuori dal tempo della seduta. | 9 o 19 minuti | il rolling scalda e scioglie un po'; non fa recuperare prima |
+
+## Cosa non torna
+
+**Da sistemare prima di darlo ai ragazzi (serve il tuo sì, il Campo è congelato):**
+
+- **A. Troppi giorni di gambe di fila.** Il controllo guarda velocità e salti ognuno per conto suo. In off season, nella
+  settimana costruita dalle sole regole (quella di riserva, quando Claude non passa), escono così: velocità, salti,
+  velocità, gambe, salti da lunedì a venerdì; oppure quattro giorni di gambe di fila a un ragazzo con un ginocchio a 2/10.
+  La «Forza Esplosiva» non conta nel tetto delle 3 giornate di gambe. *Proposta:* al massimo 2 giorni di fila tra gambe,
+  esplosiva, salti e velocità; l'esplosiva entra nel tetto delle gambe. In stagione non è mai successo nelle prove.
+- **B. Copenhagen e Nordic spariti.** I tuoi «Forza Parte Bassa» B1-B4 hanno tutti il Copenhagen. Appena il ragazzo fa i
+  test, l'app li sostituisce con le sedute sui suoi gradini, che non ce l'hanno. Il Nordic arriva solo in cima alla scala.
+  In 72 settimane finte, costruite dalle sole regole: zero volte tutti e due. Claude può ancora scegliere un blocco che li ha, ma non è garantito. *Proposta:* il Copenhagen (ginocchio piegato per i Base) in fondo alla
+  seduta di gambe a serie, 2 serie per lato; il Nordic, solo la discesa, 2 serie da 4 per chi è Avanzato, mai a meno di 3
+  giorni dalla partita.
+  Gli studi: Nordic nei dilettanti, infortuni ai flessori 0,25 contro 0,8 ogni 1000 ore, ma una rianalisi è più cauta.
+  Copenhagen, −41 % di problemi all'inguine, con 3 volte a settimana in preparazione e poi 1; altri studi non lo confermano.
+
+**Possono aspettare i dati dei ragazzi:**
+
+- C. «Pliometria A1» ha 170 contatti: gli studi stanno intorno a 80, il nostro stesso tetto è 160 e sui tuoi blocchi non si applica.
+- D. Gli sprint fatti con la squadra non si tolgono dai 12 a settimana: lo sa Claude, il controllo no.
+- E. Nel check-in manca «gambe indolenzite», e il sonno guarda la singola notte sotto le 6 ore più che la settimana.
+- F. Un miglioramento piccolo in un test può essere solo errore di misura: andrebbe detto.
+
+**Già corretto oggi:** chi superava di molto il programma (plank, dorsali, skip) dopo due settimane tornava indietro; due
+frasi del preparatore rimaste alle regole vecchie.
+
+**Una rettifica sulla ricerca di ottobre:** diceva che il +30 % è «il solo segnale» sostenuto dai dati. La revisione
+citata conclude che i risultati si contraddicono. Il numero resta, come scelta tua.
+
+## Fonti riaperte oggi
+
+Rønnestad 2011 (una seduta a settimana mantiene la forza) · Wang 2026 (forza, scatto e salto) · Buchheit 2023 (sprint due
+giorni prima) · Silva 2018 (recupero dopo la partita) · Abaïdia 2017 (parte alta il giorno dopo) · Ramirez-Campillo 2022
+(circa 80 salti a seduta) · van Dyk 2019 e van der Horst 2015 (Nordic) · Harøy 2019 e revisione 2024 (Copenhagen) ·
+Impellizzeri 2021 e Fredette 2022 (carico) · Silbernagel 2007 (dolore). Le altre sono in
+`docs/ricerca-metodo-2026-10.md` e oggi non le ho riaperte. Quasi tutte parlano di professionisti o giovani d'élite.
+Quasi nessuna parla di dilettanti che si allenano da soli con un'app.

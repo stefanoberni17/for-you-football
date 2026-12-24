@@ -75,6 +75,25 @@ describe('stagione simulata (27/10): i bug trovati', () => {
     expect(prossimaDose(item('squat-1', 20), giusta(20)).cambiata).toBe(false);
   });
 
+  it('chi supera di molto il programma non torna indietro (24/12: 22" → 27" → 42" → 27", in ciclo)', () => {
+    const tenuta = (righe: SetLogRow[]) => righe.map((x) => ({ ...x, unita: 'secondi' }));
+    let prevista = 22;
+    const dosi: number[] = [];
+    for (let i = 0; i < 8; i++) {
+      const fatta = prevista + 5;
+      const r = riepilogoEsercizi(tenuta([...log('s2', 3, 'lomb-1', prevista, [fatta, fatta, fatta], 4), ...log('s1', 10, 'lomb-1', prevista, [fatta, fatta, fatta], 4)]))[0];
+      const d = prossimaDose(item('lomb-1', 22), r);
+      expect(d.quantita).toBeGreaterThanOrEqual(prevista);
+      expect(d.quantita).toBeLessThanOrEqual(44); // mai oltre il doppio del programma
+      prevista = d.quantita; dosi.push(prevista);
+    }
+    expect(dosi.at(-1)).toBeGreaterThan(40);
+    // «giusta» a 42": resta lì, non torna a 22"; sui salti una dose lontana dal programma non si trascina
+    const giuste = (id: string, p: number) => [...log('s2', 3, id, p, [p, p, p], 6), ...log('s1', 10, id, p, [p, p, p], 6)];
+    expect(prossimaDose(item('lomb-1', 22), riepilogoEsercizi(tenuta(giuste('lomb-1', 42)))[0]).quantita).toBe(42);
+    expect(prossimaDose(item('fesp-salto-in-lungo-da-fermo', 5), riepilogoEsercizi(giuste('fesp-salto-in-lungo-da-fermo', 10))[0]).quantita).toBe(5);
+  });
+
   it('gradino dai log: chi si allena già sul gradino sopra riparte da lì, con la sua dose; l\'EMOM non conta', () => {
     const base = item('push-1', 11, { blocco_id: 'pa-serie', adattamento: 'gradino' });
     const serie = riepilogoEsercizi(log('s1', 4, 'push-2', 8, [10, 10, 10], 4));
