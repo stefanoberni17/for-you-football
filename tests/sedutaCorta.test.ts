@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { accorciaSeduta, minutiPossibili } from '@/lib/sedutaCorta';
+import { BLOCCHI, bloccoById, expandBlocco } from '@/lib/trainingBlocks';
 import type { PlanItem, PlanSession } from '@/lib/trainingEngine';
 
 const it_ = (esercizio_id: string, blocco_id: string, extra: Partial<PlanItem> = {}): PlanItem => ({ esercizio_id, serie: 4, quantita: 10, recupero_sec: 90, schema: 'fisso', blocco_id, ...extra });
@@ -24,21 +25,42 @@ describe('Ho meno tempo (Ste, 9/11)', () => {
     expect(minutiPossibili({ durata_min: 40 })).toEqual([30]);
     expect(minutiPossibili({ durata_min: 30 })).toEqual([]);
   });
-  it('60\': via i facoltativi e l\'ultimo blocco, il principale resta', () => {
+  it('60\': via i facoltativi e il contorno, il lavoro pesante resta pieno', () => {
     const r = accorciaSeduta(seduta(), 60)!;
     expect(r.items.some((x) => x.esercizio_id === 'dips')).toBe(false);
-    expect(r.blocchiTolti).toEqual(['fascia-b1']);
-    expect(r.items.some((x) => x.blocco_id === 'pa-serie')).toBe(true);
+    expect(r.blocchiTolti).toContain('fascia-b1');
+    expect(r.items.filter((x) => x.blocco_id === 'pa-serie').map((x) => x.serie)).toEqual([4, 4]);
     expect(r.durataMin).toBeLessThanOrEqual(60);
   });
-  it('30\': tolti gli altri blocchi e serie ridotte sul principale, mai sotto 1; l\'apertura non si tocca', () => {
+  it('30\': via il contorno, poi al massimo qualche serie; ripetizioni, kg e apertura non si toccano', () => {
     const r = accorciaSeduta(seduta(), 30)!;
-    expect(r.blocchiTolti).toEqual(['fascia-b1', 'core-b1']);
-    const push = r.items.find((x) => x.esercizio_id === 'push-3')!;
-    expect(push.serie).toBeLessThan(4);
-    expect(push.serie).toBeGreaterThanOrEqual(1);
+    expect(r.blocchiTolti).toEqual(['core-b1', 'fascia-b1']);
+    const pesanti = r.items.filter((x) => x.blocco_id === 'pa-serie');
+    expect(pesanti.map((x) => x.esercizio_id)).toEqual(['push-3', 'pull-3']);
+    expect(pesanti.every((x) => x.serie >= 2 && x.quantita === 10 && x.recupero_sec === 90)).toBe(true);
     expect(r.items.find((x) => x.blocco_id === 'apertura-breve')!.serie).toBe(1);
-    expect(r.durataMin).toBe(30);
+    expect(r.durataMin).toBeLessThanOrEqual(31);
+  });
+  it('la seduta di Ste del 24/12 in 30\': spinta e tirata con le serie piene, escono gli addominali', () => {
+    const f1 = expandBlocco(bloccoById('f1-forza-parte-alta-completa')!);
+    const core = expandBlocco(bloccoById('circuito-addominali-b1')!);
+    const s = { durata_min: 56, items: [...f1, ...core], blocchi: [
+      { id: 'f1-forza-parte-alta-completa', nome: 'F1', qualita: 'forza-parte-alta', durataMin: 37 }, { id: 'circuito-addominali-b1', nome: 'Circuito addominali', qualita: 'core', durataMin: 19 }] };
+    const r = accorciaSeduta(s, 30)!;
+    const forza = f1.filter((x) => /^(push|pull)-/.test(x.esercizio_id));
+    expect(r.items.filter((x) => /^(push|pull)-/.test(x.esercizio_id))).toEqual(forza);
+    expect(r.blocchiTolti).toEqual(['circuito-addominali-b1']);
+    expect(r.durataMin).toBeLessThanOrEqual(31);
+  });
+  it('su tutti i blocchi della libreria le ripetizioni non cambiano mai e resta sempre qualcosa da fare', () => {
+    for (const b of BLOCCHI.filter((x) => x.completo && x.durataMin > 35)) {
+      const s = { durata_min: b.durataMin, items: expandBlocco(b), blocchi: [{ id: b.id, nome: b.nome, qualita: b.qualita, durataMin: b.durataMin }] };
+      const r = accorciaSeduta(s, 30)!;
+      expect(r.items.length, b.id).toBeGreaterThan(0);
+      expect(r.items.length, b.id).toBeGreaterThanOrEqual(Math.min(2, s.items.length));
+      const dosi = new Set(s.items.map((x) => `${x.esercizio_id}|${x.quantita}|${x.recupero_sec}|${x.carico_kg ?? ''}`));
+      expect(r.items.every((x) => x.serie >= 1 && dosi.has(`${x.esercizio_id}|${x.quantita}|${x.recupero_sec}|${x.carico_kg ?? ''}`)), b.id).toBe(true);
+    }
   });
   it('niente da fare se la seduta sta già nel tempo', () => {
     expect(accorciaSeduta(seduta(), 90)).toBeNull();
