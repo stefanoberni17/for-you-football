@@ -107,20 +107,22 @@ function sogliaRaggiuntaInSeduta(ex: { area: string; gradino: number; unita: str
  * ferma (3×8 per tre settimane anche facendone 10) e, scaduti quei log (4 settimane), si tornava indietro. Il gradino
  * diventa definitivo quando la soglia raggiunta in seduta scrive il risultato (come il test).
  */
-function gradinoDaiLog(it: PlanItem, byEx: ReadonlyMap<string, RiepilogoEsercizio>): PlanItem | null {
+function gradinoDaiLog(it: PlanItem, byEx: ReadonlyMap<string, RiepilogoEsercizio>, inSeduta: ReadonlySet<string>): PlanItem | null {
   if (it.schema && it.schema !== 'fisso') return null;
   const ex = esercizioById(it.esercizio_id);
   if (!ex || !AREE_CATENA.has(ex.area)) return null;
   if (it.unita && it.unita !== ex.unita) return null;
   // Solo i log delle SERIE: l'EMOM lavora apposta sul gradino sopra con 2-3 ripetizioni al minuto, non è il gradino delle serie
   const sopra = catenaByArea(ex.area).filter((e) => e.gradino > ex.gradino && e.unita === ex.unita && byEx.get(e.id)?.ultimaSeduta.daSerie).sort((a, b) => b.gradino - a.gradino)[0];
-  if (!sopra) return null;
+  // Quel gradino è già nella seduta: questa è la variante sotto, per fare volume, e resta lì (24/12)
+  if (!sopra || inSeduta.has(sopra.id)) return null;
   const r = byEx.get(sopra.id)!;
   if (r.ultimaSeduta.unita && r.ultimaSeduta.unita !== sopra.unita) return null;
   const q = Math.round(r.ultimaSeduta.quantitaPrevista);
   if (!(q > 0)) return null;
   const out: PlanItem = { ...it, esercizio_id: sopra.id, quantita: q, adattamento: 'gradino', nota: `Il tuo gradino: ${sopra.nome} (ci lavori dalle ultime sedute).` };
-  if (!sopra.perLato) delete out.per_lato;
+  // Le ripetizioni nei log sono PER LATO: senza il segno il player le dimezzava (7 → 4, caso vero di Ste del 24/12)
+  if (sopra.perLato) out.per_lato = true; else delete out.per_lato;
   return out;
 }
 
@@ -240,13 +242,14 @@ function alGradino(it: PlanItem, scale: Map<AreaForza, LadderState | null>): Pla
 export function adattaItems(items: PlanItem[], ctx: ContestoProgressione): PlanItem[] {
   const byEx = new Map(ctx.storico.map((r) => [r.esercizioId, r]));
   const scale = scaleAtleta(ctx.results);
+  const inSeduta = new Set(items.map((x) => x.esercizio_id));
   let latoExtra = 0;
   const latoDebole: Lato | null = ctx.squilibri?.latoDebole ?? null;
-  return items.map((it) => {
+  const adattati = items.map((it) => {
     // Prima il gradino dell'atleta (dai test), poi i log sull'esercizio vero
     let out = (!it.adattamento && alGradino(it, scale)) || it;
     // Già su un gradino più alto della stessa catena (dai log): si riparte da lì (27/10)
-    if ((!out.adattamento || out.adattamento === 'gradino') && !ctx.doseFissa?.(out)) out = gradinoDaiLog(out, byEx) ?? out;
+    if ((!out.adattamento || out.adattamento === 'gradino') && !ctx.doseFissa?.(out)) out = gradinoDaiLog(out, byEx, inSeduta) ?? out;
     const r = byEx.get(out.esercizio_id);
     if (r && (!out.adattamento || out.adattamento === 'gradino') && !ctx.doseFissa?.(out)) {
       const base = out.adattamento === 'gradino' ? { ...out, adattamento: undefined, nota: undefined } : out;
@@ -264,6 +267,38 @@ export function adattaItems(items: PlanItem[], ctx: ContestoProgressione): PlanI
     }
     return out;
   });
+  return senzaDoppioni(items, adattati, scale, byEx);
+}
+
+/**
+ * Due esercizi diversi della stessa catena (trazioni con elastico e rematore) arrivano tutti e due al gradino dell'atleta:
+ * lo stesso esercizio usciva due volte di fila (24/12). Il secondo diventa il gradino sotto, con la dose dal suo test
+ * (volume pulito, come nelle sedute sui gradini); senza un test sotto, o dal terzo in poi, esce. I doppioni già scritti
+ * così nel blocco di Ste (stesso esercizio in partenza) restano.
+ */
+function senzaDoppioni(prima: PlanItem[], dopo: PlanItem[], scale: Map<AreaForza, LadderState | null>, byEx: ReadonlyMap<string, RiepilogoEsercizio>): PlanItem[] {
+  const visti = new Map<string, string>(); // esercizio in seduta → esercizio da cui veniva
+  const out: PlanItem[] = [];
+  dopo.forEach((it, i) => {
+    const origine = prima[i].esercizio_id;
+    const da = visti.get(it.esercizio_id);
+    if (da === undefined) visti.set(it.esercizio_id, origine);
+    if (da === undefined || da === origine || it.test_in_seduta || (it.schema && it.schema !== 'fisso')) { out.push(it); return; }
+    const ex = esercizioById(it.esercizio_id);
+    const sotto = ex && (LADDER_AREE as string[]).includes(ex.area)
+      ? [...(scale.get(ex.area as AreaForza)?.points ?? [])].filter((p) => p.gradino < ex.gradino && p.unita === ex.unita && p.valore >= p.soglia && !visti.has(p.esercizioId)).sort((a, b) => b.gradino - a.gradino)[0]
+      : undefined;
+    const t = sotto ? esercizioById(sotto.esercizioId) : null;
+    if (!sotto || !t) return;
+    const { nota: _n, adattamento: _a, per_lato: _p, ...resto } = it;
+    void _n; void _a; void _p;
+    const base: PlanItem = { ...resto, esercizio_id: t.id, quantita: Math.min(30, Math.max(t.unita === 'reps' ? 3 : 10, Math.round(sotto.valore * GRADINO_DOSE_PCT))), ...(t.perLato ? { per_lato: true } : {}) };
+    const r = byEx.get(t.id);
+    const conLog = r && !r.esecuzione?.saliBloccato ? adattaDose(base, r) : null;
+    visti.set(t.id, origine);
+    out.push({ ...(conLog ?? base), adattamento: 'gradino', nota: [`Un gradino sotto, per fare volume pulito: ${t.nome} (dal test: ${sotto.valore}).`, conLog?.nota].filter(Boolean).join(' ') });
+  });
+  return out;
 }
 
 /** Applica gli adattamenti a tutto il piano, seduta per seduta; `valida` ricontrolla la seduta adattata (null = ok). */
@@ -272,7 +307,7 @@ export function adattaPiano(plan: WeekPlan, ctx: ContestoProgressione, valida: (
   const sedute = plan.sedute.map((s) => {
     if (!s.items?.length) return s;
     const items = adattaItems(s.items, ctx);
-    if (items.every((it, i) => it === s.items[i])) return s;
+    if (items.length === s.items.length && items.every((it, i) => it === s.items[i])) return s;
     const nuova: PlanSession = { ...s, items };
     if (valida(nuova).length) return s;   // l'adattamento non passa il validatore: resta la base
     adattate++;

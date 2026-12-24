@@ -62,7 +62,7 @@ export interface RiepilogoEsercizio {
     quantitaPrevista: number;     // media
     quantitaFatta: number;        // media (fallback: prevista)
     fatteSerie: number[];         // quantità fatta serie per serie (per la soglia del gradino, 18/10)
-    daSerie?: boolean;            // l'ultima seduta era a serie (il player manda le fatte); l'EMOM manda una riga senza fatte (27/10)
+    daSerie?: boolean;            // l'ultima seduta era a serie; l'EMOM manda una riga sola con i giri (27/10, 24/12)
     caricoKg: number | null;      // carico usato (media)
     caricoPrevistoKg: number | null; // carico prescritto (media): il "programma" per la dose quando l'item del piano non c'è
     rpeMedio: number | null;
@@ -124,7 +124,9 @@ export function riepilogoEsercizi(logs: SetLogRow[]): RiepilogoEsercizio[] {
       quantitaPrevista: media(previste(last)),
       quantitaFatta: media(fatte(last)),
       fatteSerie: fatte(last),
-      daSerie: last.some((r) => r.quantita_fatta != null),
+      // Il player lascia vuote le «fatte» uguali al previsto (24/12): una seduta a serie si riconosce anche
+      // da più serie segnate; l'EMOM manda UNA riga con il numero dei giri
+      daSerie: last.some((r) => r.quantita_fatta != null) || new Set(last.map((r) => r.serie)).size > 1,
       caricoKg: lastCarico.length ? media(lastCarico) : null,
       caricoPrevistoKg: lastCaricoPrevisto.length ? media(lastCaricoPrevisto) : null,
       rpeMedio: lastRpe.length ? media(lastRpe) : null,

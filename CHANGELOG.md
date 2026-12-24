@@ -2,6 +2,13 @@
 
 Storico datato delle modifiche, spostato qui da `CLAUDE.md` il 25/9/2026 (review esterna: "changelog e architettura mescolati"). `CLAUDE.md` descrive com'è fatta l'app; qui c'è come ci si è arrivati. Le voci nuove vanno in cima, con la data e il numero di PR.
 
+## 24/12/2026 (sera): la seduta di Ste, quattro errori del piano
+- `RISULTATI_TEST_MAX` = 1000 in `lib/trainingPlanner.ts`: il planner leggeva solo gli ultimi 60 risultati dei test. Dal 61° sparivano i test base di spinta e tirata, le scale risultavano mai testate e al posto delle sedute sui gradini uscivano i blocchi Everfit.
+- `daSerie` (`lib/trainingAdapt.ts`): il player non manda le ripetizioni quando sono quelle previste, quindi una seduta fatta com'era scritta sembrava un EMOM e il gradino più alto veniva ignorato.
+- `gradinoDaiLog` mette `per_lato`: senza, il player dimezzava le ripetizioni (7 → 4).
+- `senzaDoppioni`: due esercizi della stessa catena che arrivano allo stesso gradino non escono più due volte; il secondo è il gradino sotto con la dose dal test, o esce.
+- Test in `tests/doppioniEPerLato.test.ts`.
+
 ## 2026-12-23 — La pratica del mattino con la voce di Ste
 
 Ste: «nelle pratiche della mattina dopo il check-in dovremmo usare la mia voce, non quella del sistema». Le 28 frasi di `frasiPratica` (tutte le pratiche, 3 e 5 minuti) registrate con ElevenLabs come gli audio del percorso (voce «Stef», `eleven_v4`, registro `[meditative]`, circa 900 crediti), silenzi tolti in testa e in coda, normalizzate a -16 LUFS, mono 64 kbit/s, 2' in tutto, 1 MB: `public/audio/mattino/<id>.mp3` (id = sha1 di «[meditative] frase», lo stesso della cache in `content/audio-scripts/_build/cache`). `lib/praticaMattinoAudio.ts` lega ogni frase al suo file; `PraticaMattinoPopup` le suona con un elemento audio sbloccato dal tocco su «Inizia» (la prima frase parte lì, così l'iPhone lascia suonare le altre), 0,4" dopo il suono leggero; la voce del telefono non si usa più. Senza il file la frase resta solo sullo schermo. Il test in `tests/praticaMattino.test.ts` controlla che ogni frase abbia il suo file: se una frase cambia, va registrata di nuovo.
