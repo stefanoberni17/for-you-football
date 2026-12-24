@@ -176,14 +176,15 @@ export default function DailyCheckinModal({ userId, onComplete, onSkip, battitoI
     valueColor: string,
     input: React.ReactNode,
   ) => (
-    <Card variant="raised" padding="none" className="px-4 py-2">
+    <Card variant="raised" padding="none" className={`px-4 ${corpoAperto ? 'py-1.5' : 'py-2'}`}>
       <div className="flex items-baseline gap-2">
         <label htmlFor={id} className="text-label font-semibold text-muted uppercase tracking-wide shrink-0">{title}</label>
         <span className="text-body-sm text-app truncate flex-1 min-w-0">{description}</span>
         <span className={`font-display text-title-3 font-bold tabular-nums shrink-0 ${valueColor}`}>{display}</span>
       </div>
       {/* lo slider resta alto 44 px (tap), ma entra nel padding della card: la card è più bassa */}
-      <div className="-my-1.5">{input}</div>
+      {/* con il Corpo i cursori sono sei (24/12): card ancora più basse, così il foglio resta in una schermata */}
+      <div className={corpoAperto ? '-my-2.5' : '-my-1.5'}>{input}</div>
     </Card>
   );
 
@@ -246,7 +247,7 @@ export default function DailyCheckinModal({ userId, onComplete, onSkip, battitoI
             if (m?.rmssd != null) calcolaAndamento(m.bpm, m.rmssd);
           }} />
       ) : (
-      <div className="space-y-2">
+      <div className={corpoAperto ? 'space-y-1.5' : 'space-y-2'}>
         {spiegaCheckin && <SpiegazioneCheckin onCapito={() => { segnaSpiegato('checkin'); setSpiegaCheckin(false); }} />}
         {fotocameraOk && (
           <Card variant="raised" padding="none" className="px-4 py-3">

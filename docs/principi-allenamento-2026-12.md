@@ -59,6 +59,12 @@ Voto della scienza: **solida** = più studi, stesso verso · **parziale** = poch
 
 ## Cosa non torna
 
+**Sistemato il 24/12, su richiesta di Ste (A-F):** A mai più di 2 giorni di fila con le gambe intense, e l'esplosiva conta
+come gambe; B Copenhagen e Nordic in fondo alle sedute di gambe; C salti a seduta 100 / 120 / 140, anche sulle sedute di
+Ste; D sprint dell'app a 6 se la squadra fa già velocità; E «Gambe dure» nel check-in e sonno guardato sulla settimana;
+F niente «nuovo record» dentro l'errore del test. I dettagli in `CHANGELOG.md`. Tutte le regole, una per una e con lo
+spazio per correggere, in `docs/regole-allenamento-da-revisionare.pdf`. Qui sotto le note di com'era prima.
+
 **Da sistemare prima di darlo ai ragazzi (serve il tuo sì, il Campo è congelato):**
 
 - **A. Troppi giorni di gambe di fila.** Il controllo guarda velocità e salti ognuno per conto suo. In off season, nella
