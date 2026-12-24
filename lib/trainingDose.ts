@@ -58,6 +58,20 @@ export function unitaDiEsercizio(id: string): string | null {
   return esercizioById(id)?.unita ?? esercizioV2ById(id)?.unita ?? null;
 }
 
+/** Oltre il doppio del programma la dose non sale (e un numero segnato oltre il doppio non si prende per buono). */
+export const DOSE_MAX_MULTIPLO = 2;
+/** Salti, sprint e gesti esplosivi: lì contano i contatti, una dose lontana dal programma non si trascina. */
+const QUALITA_ESPLOSIVE = new Set(['pliometria-intensiva', 'velocita', 'forza-esplosiva']);
+
+/**
+ * L'ultima dose prevista vale come punto di partenza? Entro il 35 % dal programma sì; SOPRA vale fino al doppio, perché ci si
+ * arriva salendo (24/12, stagione simulata: 22" → 27" → 42", poi la dose fatta veniva scartata e si tornava a 27", in ciclo).
+ */
+function doseDaTenere(da: number, prog: number, esercizioId: string): boolean {
+  if (Math.abs(da - prog) <= Math.max(2, prog * (PROGRESSIONE_MAX_DRIFT + 0.05))) return true;
+  return da > prog && da <= prog * DOSE_MAX_MULTIPLO && !QUALITA_ESPLOSIVE.has(esercizioV2ById(esercizioId)?.qualita ?? '');
+}
+
 /** Il "programma" ricavato dall'ultima seduta nei log (per hint e prompt, quando l'item del piano non c'è). */
 export function programmaDaiLog(r: RiepilogoEsercizio): ProgrammaDose {
   const u = r.ultimaSeduta;
@@ -133,11 +147,11 @@ export function prossimaDose(programma: ProgrammaDose, r: RiepilogoEsercizio | n
     // il tetto sul programma (+30 %) non può stare sotto una dose già dimostrata più un passo
     const prog = programma.quantita;
     // (con i programmi piccoli, 2-5 ripetizioni, il 35 % è meno di una ripetizione: almeno 2 di scarto, stagione simulata 27/10)
-    const prevista = ultima.quantitaPrevista > 0 && Math.abs(ultima.quantitaPrevista - prog) <= Math.max(2, prog * (PROGRESSIONE_MAX_DRIFT + 0.05)) ? ultima.quantitaPrevista : prog;
-    const fatta = ultima.quantitaFatta > 0 && ultima.quantitaFatta <= prog * 2 ? ultima.quantitaFatta : prevista;
+    const prevista = ultima.quantitaPrevista > 0 && doseDaTenere(ultima.quantitaPrevista, prog, programma.esercizio_id) ? ultima.quantitaPrevista : prog;
+    const fatta = ultima.quantitaFatta > 0 && ultima.quantitaFatta <= prog * DOSE_MAX_MULTIPLO ? ultima.quantitaFatta : prevista;
     const da = verso === 1 ? Math.max(prevista, fatta) : Math.min(prevista, fatta);
     const dimostrata = verso === 1 && fatta > prevista ? Math.round(conferma ? fatta : fatta + passoDose(fatta, unita, 1)) : 0;
-    const capUnita = unita === 'reps' ? ACCESSORI_CORPO_LIBERO_REPS_MAX : SECONDI_MAX;
+    const capUnita = Math.min(unita === 'reps' ? ACCESSORI_CORPO_LIBERO_REPS_MAX : SECONDI_MAX, Math.max(prog + 2, prog * DOSE_MAX_MULTIPLO));
     // (mai sotto la dose prescritta e fatta l'ultima volta: con il verdetto SALI/CONFERMA non si torna indietro)
     const tetto = Math.min(capUnita, Math.max(Math.round(prog * (1 + PROGRESSIONE_MAX_DRIFT)), dimostrata, verso === 1 ? Math.min(prevista, fatta) : 0));
     const pavimento = Math.max(unita === 'reps' ? 1 : 5, Math.round(prog * PAVIMENTO_PCT));
@@ -185,8 +199,8 @@ function tieniDallUltima(programma: ProgrammaDose, r: RiepilogoEsercizio, base: 
   if (unita !== 'reps' && unita !== 'secondi') return base;
   const prog = programma.quantita;
   const da = u.quantitaPrevista;
-  if (!da || da <= 0 || da === prog || !vicina(da, prog)) return base;
-  const tetto = Math.min(unita === 'reps' ? ACCESSORI_CORPO_LIBERO_REPS_MAX : SECONDI_MAX, Math.round(prog * (1 + PROGRESSIONE_MAX_DRIFT)));
+  if (!da || da <= 0 || da === prog || !doseDaTenere(da, prog, programma.esercizio_id)) return base;
+  const tetto = Math.min(unita === 'reps' ? ACCESSORI_CORPO_LIBERO_REPS_MAX : SECONDI_MAX, Math.max(Math.round(prog * (1 + PROGRESSIONE_MAX_DRIFT)), da));
   if (da > prog) { const q = Math.min(tetto, da); return q === prog ? base : { ...base, quantita: q, cambiata: true, motivo: `tieni ${fmtDose(q, unita)}: l'ultima volta era giusta` }; }
   const su = Math.min(prog, da + passoDose(da, unita, 1));
   if (su >= prog) return { ...base, motivo: `torni a ${fmtDose(prog, unita)}: l'ultima volta a ${fmtDose(da, unita)} era giusta` };

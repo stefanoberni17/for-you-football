@@ -24,7 +24,7 @@ import { getAuthUser } from '@/lib/auth';
 import { accessoCampo, messaggiPreparatore, riprogrammazioni } from '@/lib/trainingAccess';
 import { NOME_LIVELLO, sedutePerLivello } from '@/lib/listino';
 import { getConsents } from '@/lib/consent';
-import { LADDER_AREE, buildAmrapCircuit, buildRombo, buildRomboBase, fasciaFromResults, isFaticaAlta, ladderForArea, placementFromResults, type TestResultRow } from '@/lib/trainingEngine';
+import { LADDER_AREE, buildAmrapCircuit, buildRombo, buildRomboBase, fasciaFromResults, isFaticaAlta, ladderForArea, mediaSonno7, placementFromResults, type TestResultRow } from '@/lib/trainingEngine';
 import { cicloInfo, famigliaBlocco, loadCaricoInput, todayRome, mondayOfThisWeekRome, oggiDowRome } from '@/lib/trainingPlanner';
 import { calcolaCarico, caricoSquadraStimato, partiRighe, STATO_LABEL } from '@/lib/trainingLoad';
 import { giorniPartita } from '@/lib/trainingSquadra';
@@ -101,10 +101,10 @@ export async function GET(request: NextRequest) {
       // "Il tuo setup" (migration 017) — se le colonne non esistono ancora, setup = default
       supabaseAdmin.from('profiles').select(SETUP_SELECT).eq('user_id', userId).maybeSingle(),
       // Check-in di oggi → flag fatica alta (la seduta del giorno propone lo scarico)
-      supabaseAdmin.from('daily_checkin').select('physical_state, sleep_hours, recovery_quality, mental_state')
+      supabaseAdmin.from('daily_checkin').select('*')
         .eq('user_id', userId).eq('date', todayRome()).or(FILTRO_CHECKIN_FATTO).maybeSingle(),
       // Gli ultimi 14 check-in: la condizione dell'atleta per il tetto personale (M11, 26/10)
-      supabaseAdmin.from('daily_checkin').select('date, physical_state, recovery_quality')
+      supabaseAdmin.from('daily_checkin').select('date, physical_state, recovery_quality, sleep_hours')
         .eq('user_id', userId).or(FILTRO_CHECKIN_FATTO).order('date', { ascending: false }).limit(14),
       calendarioDellaSettimana(userId).then((c) => ({ data: c })),
       getConsents(userId),
@@ -208,6 +208,7 @@ export async function GET(request: NextRequest) {
       sonno: cOggi.sleep_hours != null ? Number(cOggi.sleep_hours) : null,
       recupero: cOggi.recovery_quality ?? null,
       mentale: cOggi.mental_state ?? null,
+      gambe: cOggi.gambe_indolenzite ?? null,
     } : null;
 
     let ciclo = cicloInfo(
@@ -449,7 +450,7 @@ export async function GET(request: NextRequest) {
       completions,
       checkinOggi,
       storicoSerie,
-      faticaAlta: isFaticaAlta(checkinOggi),
+      faticaAlta: isFaticaAlta(checkinOggi, mediaSonno7(checkins14 || [])),
       setup,
       setupDisponibile,
       // Consensi (migration 021): l'hub mostra 'Prima di iniziare' finché mancano

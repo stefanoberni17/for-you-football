@@ -29,13 +29,24 @@ describe('progressoTest', () => {
   });
 
   it('nei tempi meno è meglio', () => {
-    const p = progressoTest('t2-50m', [r('t2-50m', 7.9, '2026-12-15'), r('t2-50m', 8.1, '2026-11-15')])!;
+    const p = progressoTest('t2-50m', [r('t2-50m', 7.9, '2026-12-15'), r('t2-50m', 8.4, '2026-11-15')])!;
     expect(p.livello).toBe('avanzato');
     expect(p.nuovoRecord).toBe(true);
-    expect(p.miglioramento).toBe(0.2);
+    expect(p.miglioramento).toBe(0.5);
     expect(p.prossimo).toEqual({ livello: 'pro', soglia: 7, manca: 0.9 });
     expect(fraseProssimo(p, 'secondi')).toBe('0,9 s in meno per PRO');
-    expect(fraseMiglioramento(p, 'secondi')).toBe("0,2 s in meno dall'ultima volta");
+    expect(fraseMiglioramento(p, 'secondi')).toBe("0,5 s in meno dall'ultima volta");
+  });
+
+  it('dentro l\'errore di misura non è un progresso (24/12): né record né «in meno», ma il record scritto si aggiorna', () => {
+    const p = progressoTest('t2-50m', [r('t2-50m', 7.9, '2026-12-15'), r('t2-50m', 8.1, '2026-11-15')])!;
+    expect(p).toMatchObject({ dentroErrore: true, nuovoRecord: false, record: 7.9 });
+    expect(fraseMiglioramento(p, 'secondi')).toMatch(/Come l'ultima volta/);
+    const salto = (v: number) => progressoTest('t2-broad-jump-dx', [r('t2-broad-jump-dx', v, '2026-12-15'), r('t2-broad-jump-dx', 200, '2026-11-15')])!;
+    expect(salto(210).nuovoRecord).toBe(false);
+    expect(salto(222).nuovoRecord).toBe(true);
+    // i piegamenti non hanno un errore di misura: ogni ripetizione in più conta
+    expect(progressoTest('test-push', [r('test-push', 21, '2026-12-15'), r('test-push', 20, '2026-11-15')])!.nuovoRecord).toBe(true);
   });
 
   it('un risultato peggiore non toglie il record e si dice piano', () => {

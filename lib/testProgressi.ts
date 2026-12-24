@@ -55,6 +55,24 @@ export const NOTA_VIDEO = 'Dal video la misura cambia un po\' con il telefono, l
 export const LIVELLI: TestLivello[] = ['base', 'intermedio', 'avanzato', 'pro'];
 export const LIVELLO_NOME: Record<TestLivello, string> = { base: 'Base', intermedio: 'Intermedio', avanzato: 'Avanzato', pro: 'PRO' };
 
+/**
+ * Quanto può cambiare un test solo per errore di misura (24/12): sotto, non è un progresso né un passo indietro. Salto in
+ * lungo, navetta e sprint a mano dalla ricerca del 20/10 (docs/ricerca-metodo-2026-10.md §9); gli altri sono prudenza, da
+ * tarare con le prove ripetute. `pct` sul risultato prima, `val` nell'unità del test. I test senza riga: conta ogni cambio.
+ */
+export const ERRORE_TEST: Record<string, { pct?: number; val?: number }> = {
+  't2-broad-jump': { pct: 10 }, 't2-ankle-jump': { pct: 10 }, 't2-navetta-30': { pct: 10 },
+  't2-50m': { pct: 5 }, 't2-t-sprint': { pct: 5 }, 't2-1km': { pct: 3 }, 't2-3km': { pct: 3 },
+  'video:cmj': { val: 2 }, 'video:salto_una_gamba': { val: 2 }, 'video:drop_jump': { pct: 10 }, 'video:pogo': { pct: 10 },
+  'video:accelerazione': { val: 0.06 }, 'video:sprint_20': { val: 0.06 }, 'video:lanciata': { pct: 3 }, 'video:caviglia': { val: 3 },
+};
+/** L'errore di misura di un test nella sua unità, dato il risultato prima; 0 se non ce n'è uno. */
+export function erroreDelTest(testId: string, precedente: number): number {
+  const e = ERRORE_TEST[testId.replace(/-(dx|sx)$/, '')];
+  if (!e) return 0;
+  return e.val ?? Math.abs(precedente) * ((e.pct ?? 0) / 100);
+}
+
 /** Una riga salvata, dalla più recente */
 export interface RigaTest { test_id: string; valore: number; created_at?: string | null; dettaglio?: Record<string, unknown> | null }
 
@@ -84,6 +102,8 @@ export interface ProgressoTest {
   miglioramento: number | null;
   /** Lo stesso in percentuale sul precedente */
   miglioramentoPct: number | null;
+  /** Il cambio sta dentro l'errore di misura del test: è come l'ultima volta (24/12) */
+  dentroErrore: boolean;
   /** Il livello è salito rispetto al risultato prima */
   livelloSalito: boolean;
 }
@@ -183,15 +203,19 @@ export function progressoTest(testId: string, righe: RigaTest[], opts: { sesso?:
 
   const prima = mie.slice(1).map((r) => Number(r.valore));
   const record = mie.reduce((b, r) => (meglio(Number(r.valore), b, verso) ? Number(r.valore) : b), ultimo);
-  const nuovoRecord = !regole.scelte && prima.length > 0 && prima.every((v) => meglio(ultimo, v, verso));
+  // «Nuovo record» solo se batte il migliore di prima di più dell'errore di misura (24/12); il record scritto si aggiorna sempre
+  const miglioreDiPrima = prima.reduce<number | null>((b, v) => (b === null || meglio(v, b, verso) ? v : b), null);
+  const nuovoRecord = !regole.scelte && miglioreDiPrima !== null && meglio(ultimo, miglioreDiPrima, verso)
+    && Math.abs(ultimo - miglioreDiPrima) >= erroreDelTest(testId, miglioreDiPrima) - 1e-9;
   const miglioramento = !regole.scelte && precedente !== null ? arrotonda(verso === 'max' ? ultimo - precedente : precedente - ultimo) : null;
   const miglioramentoPct = miglioramento !== null && precedente ? Math.round((miglioramento / Math.abs(precedente)) * 100) : null;
+  const dentroErrore = miglioramento !== null && miglioramento !== 0 && precedente !== null && Math.abs(ultimo - precedente) < erroreDelTest(testId, precedente) - 1e-9;
   const pPrec = precedenteR ? punteggioDi(precedenteR) : null;
   const livelloSalito = !!livello && pPrec !== null && LIVELLI.indexOf(livello) > LIVELLI.indexOf(livelloDi(pPrec));
 
   return {
     testId, volte: mie.length, ultimo, data: ultimoR.created_at ?? null, verso, livello, livelloMax: regole.tetto, dalVideo: regole.dalVideo, punteggio, prossimo, barra,
-    record: regole.scelte ? ultimo : record, nuovoRecord, precedente, miglioramento, miglioramentoPct, livelloSalito,
+    record: regole.scelte ? ultimo : record, nuovoRecord, precedente, miglioramento, miglioramentoPct, dentroErrore, livelloSalito,
   };
 }
 
@@ -253,6 +277,7 @@ export function fraseProssimo(p: ProgressoTest, unita: string): string | null {
 /** «+2 ripetizioni dall'ultima volta» / «0,08 s in meno dall'ultima volta». null alla prima volta o se è uguale */
 export function fraseMiglioramento(p: ProgressoTest, unita: string): string | null {
   if (p.miglioramento === null || p.miglioramento === 0) return null;
+  if (p.dentroErrore) return 'Come l\'ultima volta: la differenza è troppo piccola per dirlo';
   const v = Math.abs(p.miglioramento);
   if (p.miglioramento > 0) {
     return p.verso === 'min' ? `${conUnita(v, unita)} in meno dall'ultima volta` : `+${conUnita(v, unita)} dall'ultima volta`;

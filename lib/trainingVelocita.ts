@@ -142,6 +142,28 @@ export function limaSprint(items: PlanItem[], max: number, opts: { tutti?: boole
   return tolti ? { items: out, tolti, perDistanza } : { items, tolti: 0, perDistanza: 0 };
 }
 
+// ─── Contatti della pliometria intensiva (24/12) ─────────────────────────────
+const isPlioContatti = (it: PlanItem) => { const ex = esercizioV2ById(it.esercizio_id); return ex?.qualita === 'pliometria-intensiva' && ex.unita === 'reps'; };
+export const contaContatti = (items: readonly PlanItem[]) => items.filter(isPlioContatti).reduce((a, it) => a + it.serie * it.quantita, 0);
+/** Oltre il massimo si tolgono serie dalla coda (almeno una per esercizio), poi ripetizioni: vale anche sui blocchi di Ste. */
+export function limaContatti(items: PlanItem[], max: number): { items: PlanItem[]; tolti: number } {
+  const prima = contaContatti(items);
+  if (prima <= max) return { items, tolti: 0 };
+  const out = items.map((it) => ({ ...it }));
+  const idx = out.map((it, i) => ({ it, i })).filter(({ it }) => isPlioContatti(it)).map(({ i }) => i).reverse();
+  for (const leva of ['serie', 'quantita'] as const) {
+    let ridotto = true;
+    while (contaContatti(out) > max && ridotto) {
+      ridotto = false;
+      for (const i of idx) {
+        if (contaContatti(out) <= max) break;
+        if (out[i][leva] > (leva === 'serie' ? 1 : 2)) { out[i][leva] -= 1; out[i].nota = `Salti ridotti: al massimo ${max} contatti a seduta.`; ridotto = true; }
+      }
+    }
+  }
+  return { items: out, tolti: prima - contaContatti(out) };
+}
+
 // ─── Salite Sprint in season (Ste, 26/10: "dai 6 ai 12 sprint, 20-30 m, recupero completo") ──────────────────
 /** Gli sprint in salita (non gli allunghi in salita della resistenza, `met-salite-allungo`). */
 export const SALITE_SPRINT_IDS: ReadonlySet<string> = new Set(['vel-salite-sprint', 'vel-sprint-e-salite-forza-esplosiva']);

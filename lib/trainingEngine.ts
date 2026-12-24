@@ -52,20 +52,31 @@ export function scoreTest(testId: string, valore: number, sesso?: Sesso | null):
 
 // ─── Check-in giornaliero → adattamento carico ──────────────────────────────
 
-export interface CheckinSnapshot { fisico: number | null; sonno: number | null; recupero: number | null; mentale: number | null }
+export interface CheckinSnapshot { fisico: number | null; sonno: number | null; recupero: number | null; mentale: number | null; /** gambe indolenzite 0-10, 10 = molto (migration 047) */ gambe?: number | null }
 
-/** Oggi la fatica è troppa? (check-in: fisico/recupero bassi o poco sonno) */
-export function isFaticaAlta(c: CheckinSnapshot | null): boolean {
+/**
+ * Oggi la fatica è troppa? Fisico o recupero bassi, gambe molto indolenzite, o poco sonno. Sul sonno (24/12) conta la
+ * settimana più della singola notte: sotto 5 ore sempre, sotto 6 solo se anche la media è sotto 7 (o non c'è ancora).
+ */
+export function isFaticaAlta(c: CheckinSnapshot | null, media?: { sonno: number; giorni: number } | null): boolean {
   if (!c) return false;
   return (c.fisico !== null && c.fisico <= REGOLE.scaricoFisicoMax)
     || (c.recupero !== null && c.recupero <= REGOLE.scaricoRecuperoMax)
-    || (c.sonno !== null && c.sonno < REGOLE.scaricoSonnoMinOre);
+    || (c.gambe != null && c.gambe >= REGOLE.scaricoGambeMin)
+    || (c.sonno !== null && (c.sonno < REGOLE.scaricoSonnoNotteOre
+      || (c.sonno < REGOLE.scaricoSonnoMinOre && !(media && media.giorni >= 3 && media.sonno >= REGOLE.sonnoMediaBuonaOre))));
 }
 
 /** Oggi la testa è altrove? (check-in: stato mentale ≤ 3 — non è fatica, ma la seduta va semplice) */
 export function isTestaAltrove(c: CheckinSnapshot | null): boolean {
   if (!c) return false;
   return c.mentale !== null && c.mentale <= REGOLE.scaricoMentaleMax;
+}
+
+/** La media del sonno degli ultimi 7 check-in (righe dalla più recente), per `isFaticaAlta`; null senza dati. */
+export function mediaSonno7(righe: readonly { sleep_hours?: number | string | null }[]): { sonno: number; giorni: number } | null {
+  const v = righe.slice(0, 7).filter((r) => r.sleep_hours != null).map((r) => Number(r.sleep_hours)).filter(Number.isFinite);
+  return v.length ? { sonno: v.reduce((a, b) => a + b, 0) / v.length, giorni: v.length } : null;
 }
 
 /** Periodo prolungato con poco sonno/recupero? (medie ultimi 7 giorni) */
