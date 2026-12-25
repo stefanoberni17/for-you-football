@@ -61,10 +61,10 @@ export async function POST(request: NextRequest) {
     if (!userId) {
       return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
     }
-    const { physicalState, sleepHours, recoveryQuality, mentalState, presenceYesterday } = body;
+    const { physicalState, sleepHours, recoveryQuality, mentalState, presenceYesterday, gambeIndolenzite } = body;
 
     // Validazione 0-10 per i campi numerici
-    const numFields = { physicalState, recoveryQuality, mentalState, presenceYesterday };
+    const numFields = { physicalState, recoveryQuality, mentalState, presenceYesterday, gambeIndolenzite };
     for (const [key, val] of Object.entries(numFields)) {
       if (val !== null && val !== undefined && (typeof val !== 'number' || val < 0 || val > 10)) {
         return NextResponse.json({ error: `${key} deve essere un numero tra 0 e 10` }, { status: 400 });
@@ -90,6 +90,13 @@ export async function POST(request: NextRequest) {
     }
 
     if (error) throw error;
+
+    // Gambe indolenzite (migration 047, solo a chi usa il Corpo): scritte a parte, senza la colonna il check-in resta salvato
+    if (typeof gambeIndolenzite === 'number') {
+      const { error: errG } = await supabaseAdmin.from('daily_checkin').update({ gambe_indolenzite: Math.round(gambeIndolenzite) })
+        .eq('user_id', userId).eq('date', todayDate());
+      if (errG) console.warn('gambe indolenzite non salvate (migration 047?):', errG.message);
+    }
 
     // Il battito dal dito (migration 044, facoltativo): scritto a parte, così senza la colonna il check-in resta salvato.
     // Si scrive solo se c'è: un secondo salvataggio senza misura non cancella quella di prima.

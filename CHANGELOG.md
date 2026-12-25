@@ -2,7 +2,8 @@
 
 Storico datato delle modifiche, spostato qui da `CLAUDE.md` il 25/9/2026 (review esterna: "changelog e architettura mescolati"). `CLAUDE.md` descrive com'è fatta l'app; qui c'è come ci si è arrivati. Le voci nuove vanno in cima, con la data e il numero di PR.
 
-## 25/12/2026: meno tempo su una seduta, via gli esercizi meno importanti
+
+## 25/12/2026: meno tempo su una seduta, via gli esercizi meno importanti (PR #204)
 Ste: «con sedute più corte si tagliano gli esercizi meno importanti, si tengono quelli più pesanti, non bisogna diminuire reps ma al massimo serie». `accorciaSeduta` in `lib/sedutaCorta.ts` riscritta: prima toglieva i blocchi interi e poi abbassava le serie di tutti in proporzione.
 
 ## 24/12/2026 (sera): la seduta di Ste, quattro errori del piano (PR #203)
@@ -11,6 +12,23 @@ Ste: «con sedute più corte si tagliano gli esercizi meno importanti, si tengon
 - `gradinoDaiLog` mette `per_lato`: senza, il player dimezzava le ripetizioni (7 → 4).
 - `senzaDoppioni`: due esercizi della stessa catena che arrivano allo stesso gradino non escono più due volte; il secondo è il gradino sotto con la dose dal test, o esce.
 - Test in `tests/doppioniEPerLato.test.ts`.
+
+## 2026-12-24 — Le sei correzioni della revisione e il documento da stampare
+
+Ste: «Sistema tutto quello che hai trovato poi fammi un documento stampabile di recap». Le sei cose:
+
+- **Gambe di fila:** al massimo 2 giorni tra forza gambe, esplosiva, kettlebell, salti e velocità (`giorniGambeDiTroppo` in `lib/trainingTetti.ts`, controllo in `expandPiano` e nello spostamento di una seduta); la forza esplosiva conta nelle 3 giornate di gambe. Nel piano ibrido le giornate aggiunte dalle regole non fanno più uscire quelle di Claude.
+- **Copenhagen e Nordic** in coda a `pb-serie` e `pb-fmax`, il solo Copenhagen in `pb-serie-short` (`prevenzione` in `lib/trainingParteBassa.ts`): Copenhagen 2 × 15" per lato, Nordic in discesa 2 × 4 da Avanzato, mai nello scarico, a meno di 3 giorni dalla partita o il giorno dopo (`alleggerisciVicinoPartita`, ora su ogni blocco).
+- **Salti a seduta:** 100 / 120 / 140 (erano 100 / 160 / 200), anche sui blocchi di Ste (`limaContatti` in `lib/trainingVelocita.ts`).
+- **Sprint della squadra:** se la squadra fa già velocità gli sprint dell'app scendono a 6 a settimana (`squadraFaVelocita`).
+- **Check-in:** «Gambe dure» per chi usa il Corpo (migration 047, `daily_checkin.gambe_indolenzite`; senza, il check-in si salva come prima), da 7 in su la seduta di oggi si può fare più leggera; sul sonno conta la settimana, una notte sola solo sotto le 5 ore.
+- **Errore dei test:** `ERRORE_TEST` in `lib/testProgressi.ts`, sotto quello «come l'ultima volta» e niente «nuovo record».
+
+`PLANNER_V2_PROMPT_VERSION = 'v2.57-gambe-di-fila-copenhagen-contatti'`. Test in `tests/revisioneRegole2412.test.ts`. Il documento: `docs/regole-allenamento-da-revisionare.pdf`, 104 regole numerate con chi le ha decise e lo spazio per correggere, le scale e le soglie dei test; si rigenera con `npx tsx scripts/documento-regole.mts` (i numeri vengono dalle costanti). Trovato e non cambiato: Hollow Rocks, Dragon Flag, Alternating Superman e Arch Rocks hanno soglia 60, che è quella dei secondi, ma sono a ripetizioni: la decide Ste.
+
+## 2026-12-24 — Revisione delle regole del Corpo prima della prova con i ragazzi
+
+Ste: «controllare se le logiche di gestione del trainer… segue tutte le nostre linee guida e se anche i relativi studi scientifici a supporto sono ok… i principali principi così revisiono anche io». Il documento da correggere è `docs/principi-allenamento-2026-12.md`. Corretto: chi superava di molto il programma a corpo libero o a tempo tornava indietro (stagione simulata: 22" → 27" → 42" → 27", in ciclo); ora la dose resta, mai oltre il doppio del programma, salti e sprint esclusi (`doseDaTenere`, `DOSE_MAX_MULTIPLO` in `lib/trainingDose.ts`, test in `tests/trainingStagione.test.ts`). Nel prompt del planner due frasi rimaste indietro: dopo uno stop le sedute oltre la seconda sono facoltative (prima «70 % del cronico»), l'EMOM lavora sopra l'ultimo gradino completato (prima «testato»); `v2.56-carico-e-gradino-allineati`. Da decidere con Ste: giorni di gambe di fila, Copenhagen e Nordic nelle sedute composte.
 
 ## 2026-12-23 — La pratica del mattino con la voce di Ste
 
