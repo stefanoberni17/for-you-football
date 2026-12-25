@@ -23,9 +23,9 @@ export function checkinFatto(c: RigaCheckinValori | null | undefined): boolean {
   return [c.physical_state, c.sleep_hours, c.recovery_quality, c.mental_state].some((v) => v !== null && v !== undefined);
 }
 
-export interface RigaCheckinStorico extends RigaCheckinValori { date: string; presence_yesterday?: number | null; gambe_indolenzite?: number | null; battito_bpm?: number | null; battito_sera_bpm?: number | null }
+export interface RigaCheckinStorico extends RigaCheckinValori { date: string; presence_yesterday?: number | null; battito_bpm?: number | null; battito_sera_bpm?: number | null }
 
-export interface BaseCheckin { date: string; physicalState: number; sleepHours: number; recoveryQuality: number; mentalState: number; presenceYesterday: number; gambe: number }
+export interface BaseCheckin { date: string; physicalState: number; sleepHours: number; recoveryQuality: number; mentalState: number; presenceYesterday: number }
 
 const intero = (v: unknown, def: number, min = 0, max = 10) => {
   const n = Number(v);
@@ -47,7 +47,6 @@ export function basePrecompilata(righe: readonly RigaCheckinStorico[], oggi: str
     recoveryQuality: intero(prima.recovery_quality, 5),
     mentalState: intero(prima.mental_state, 5),
     presenceYesterday: intero(prima.presence_yesterday, 5),
-    gambe: intero(prima.gambe_indolenzite, 2),
   };
 }
 

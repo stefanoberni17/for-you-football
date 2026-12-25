@@ -88,7 +88,7 @@ describe('check-in con i voti dell\'ultima volta', () => {
       { date: '2026-12-18', physical_state: 7, sleep_hours: '8.0', recovery_quality: 6, mental_state: 8, presence_yesterday: 7 },
       { date: '2026-12-19', physical_state: null, sleep_hours: null, recovery_quality: null, mental_state: null, battito_bpm: 52 },
     ];
-    expect(basePrecompilata(righe, '2026-12-19')).toEqual({ date: '2026-12-18', physicalState: 7, sleepHours: 8, recoveryQuality: 6, mentalState: 8, presenceYesterday: 7, gambe: 2 });
+    expect(basePrecompilata(righe, '2026-12-19')).toEqual({ date: '2026-12-18', physicalState: 7, sleepHours: 8, recoveryQuality: 6, mentalState: 8, presenceYesterday: 7 });
     expect(basePrecompilata(righe.slice(2), '2026-12-19')).toBeNull();
     expect(haCheckin(righe.slice(2))).toBe(false);
     expect(haBattito(righe.slice(0, 2))).toBe(false);

@@ -71,21 +71,6 @@ export const SALTI_PB = ['fesp-salto-in-lungo-da-fermo', 'fesp-salto-in-alto-da-
 /** Gradini alti del bridge (eccentrici e Nordic): mai a meno di 3 giorni dalla partita, mai nello scarico */
 export const NORDIC_IDS: ReadonlySet<string> = new Set(['bridge-6', 'bridge-7', 'bridge-8']);
 export const NORDIC_FINESTRA_PARTITA = 3;
-/** Il Nordic dei blocchi di Ste e quello di prevenzione (id del catalogo v2, fuori dalla scala del bridge). */
-export const NORDIC_V2_IDS: ReadonlySet<string> = new Set(['fpb-nordic', 'fpb-nordic-hamstring']);
-/**
- * Prevenzione in coda alle sedute di gambe a serie (24/12): i blocchi di Ste "Forza Parte Bassa" hanno tutti il Copenhagen,
- * le sedute composte che li sostituiscono non l'avevano, e il Nordic arrivava solo in cima alla scala del bridge.
- * Dosi basse: 2 × 15-20" per lato; Nordic solo discesa 2 × 4 da Avanzato, mai nello scarico, a meno di 3 giorni dalla
- * partita o il giorno dopo (`alleggerisciVicinoPartita`), mai se la catena posteriore è già un eccentrico.
- */
-export const COPENHAGEN_FACILE_ID = 'lat-4';
-export const COPENHAGEN_ID = 'lat-5';
-export const COPENHAGEN_SERIE = 2;
-export const COPENHAGEN_SEC = 15;
-export const NORDIC_PREVENZIONE_ID = 'fpb-nordic';
-export const NORDIC_SERIE = 2;
-export const NORDIC_REPS = 4;
 export const NORDIC_SOSTITUTO_ID = 'bridge-5';
 const BRIDGE_MAX_GRADINO_SCARICO = 5;
 
@@ -169,18 +154,6 @@ export function skipChiusura(gradinoPosteriore: number, posteriore: Posteriore, 
   return out;
 }
 
-/** Copenhagen (ginocchio sul rialzo in B, piede da A) e, da A, il Nordic solo in discesa. */
-function prevenzione(o: OpzioniParteBassa, posteriore: string | undefined, opts: { nordic?: boolean } = {}): BloccoItem[] {
-  const out: BloccoItem[] = [];
-  if (opts.nordic !== false && o.livello !== 'B' && !o.isDeload && !(posteriore && NORDIC_IDS.has(posteriore))) {
-    const n = v2Item(NORDIC_PREVENZIONE_ID, NORDIC_SERIE, NORDIC_REPS, PB_SERIE_RECUPERO_SEC, 'Prevenzione, dietro la coscia: solo la discesa, più lenta che puoi, poi risali con le mani. Le prime volte il giorno dopo tira: è normale.');
-    if (n) out.push(n);
-  }
-  const c = esercizioById(o.livello === 'B' ? COPENHAGEN_FACILE_ID : COPENHAGEN_ID);
-  if (c) out.push(v1Item(c, COPENHAGEN_SERIE, COPENHAGEN_SEC, 'secondi', 45, 'Prevenzione, interno coscia: corpo in linea, senza forzare. Se senti fastidio all\'inguine, non semplice fatica, fermati.'));
-  return out;
-}
-
 function durataSerie(items: BloccoItem[]): number {
   const sec = items.reduce((a, it) => a + it.serie * ((it.unita === 'secondi' ? it.quantita : 40) + it.recupero_sec) * (it.perLato ? 1.6 : 1), 0);
   return Math.round(sec / 60) + 5;
@@ -230,13 +203,13 @@ export function costruisciParteBassa(results: TestResultRow[], o: OpzioniParteBa
   if (g.affondi) serieItems.push(itemSerie(g.affondi, 'affondi', nSerie, PB_SERIE_RECUPERO_SEC));
   if (gPost) serieItems.push(itemSerie(gPost, postUsata, nSerie, PB_SERIE_RECUPERO_SEC));
   if (serieItems.length >= 2) {
-    out.push(blocco(PB_SERIE_ID, 'Gambe: serie', [...serieItems, ...prevenzione(o, gPost?.ex.id), ...skipChiusura(gradinoPost, postUsata)], o,
+    out.push(blocco(PB_SERIE_ID, 'Gambe: serie', [...serieItems, ...skipChiusura(gradinoPost, postUsata)], o,
       `Serie classiche sui tuoi gradini: squat, affondi e ${LABEL[postUsata]} (questa settimana: ${postUsata === 'rdl' ? 'catena posteriore alta, anca e glutei' : 'catena posteriore bassa, glutei e femorali'}), poi gli skip. Recupero pieno, si spinge sulle ripetizioni.`));
     // Versione breve: squat + posteriore, 3 serie, recupero pieno solo sullo squat, A-skip
     const breve = [g.squat ? itemSerie(g.squat, 'squat', 3, PB_SERIE_RECUPERO_SEC) : null, gPost ? itemSerie(gPost, postUsata, 3, PB_SERIE_RECUPERO_BREVE_SEC) : null]
       .filter((it): it is BloccoItem => !!it);
     if (breve.length >= 2) {
-      out.push(blocco(PB_SERIE_SHORT_ID, 'Gambe: serie (versione breve)', [...breve, ...prevenzione(o, gPost?.ex.id, { nordic: false }), ...skipChiusura(gradinoPost, postUsata, { soloA: true })], o,
+      out.push(blocco(PB_SERIE_SHORT_ID, 'Gambe: serie (versione breve)', [...breve, ...skipChiusura(gradinoPost, postUsata, { soloA: true })], o,
         `Le serie sui tuoi gradini in versione breve: squat e ${LABEL[postUsata]}, 3 serie, A-skip. Per le giornate corte.`));
     }
     // Richiamo del giorno dopo la partita: metà dose, 2 serie, niente eccentrici né corsa
@@ -261,7 +234,7 @@ export function costruisciParteBassa(results: TestResultRow[], o: OpzioniParteBa
       if (base) {
         const accessori = [g.affondi ? itemSerie(g.affondi, 'affondi', 2, PB_SERIE_RECUPERO_BREVE_SEC, 0.75) : null, gPost ? itemSerie(gPost, postUsata, 2, PB_SERIE_RECUPERO_BREVE_SEC, 0.75) : null]
           .filter((it): it is BloccoItem => !!it).map((it) => ({ ...it, nota: `${it.nota} Accessorio dopo il base: due serie.` }));
-        out.push(blocco(PB_FMAX_ID, 'Gambe: forza massima in palestra', [base, ...accessori, ...prevenzione(o, gPost?.ex.id), ...skipChiusura(gradinoPost, postUsata)], o,
+        out.push(blocco(PB_FMAX_ID, 'Gambe: forza massima in palestra', [base, ...accessori, ...skipChiusura(gradinoPost, postUsata)], o,
           `Un esercizio base a rotazione (questa settimana ${esercizioV2ById(id)?.nome}) in regime di forza massima, poi affondi e ${LABEL[postUsata]} dai tuoi gradini come accessori, skip in chiusura. Solo con il massimale stimato dai test in palestra.`,
           { attrezzatura: ['palestra'], tags: ['gambe', 'scale', 'palestra', 'fmax'] }));
       }
@@ -336,18 +309,12 @@ export function gruppoParteBassa(id: string): string {
  * Nordic ed eccentrici (bridge 6-8) a meno di 3 giorni dalla partita: al loro posto il hamstring bridge sul rialzo
  * (gradino 5) con la stessa dose. Gli skip con corsa vanno via il giorno dopo la partita.
  */
-export function alleggerisciVicinoPartita<T extends Pick<PlanItem, 'esercizio_id' | 'nota'>>(items: T[], giorniPartita: number | null, giornoDopo = false): { items: T[]; note: string[] } {
-  if (giorniPartita === null && !giornoDopo) return { items, note: [] };
+export function alleggerisciVicinoPartita<T extends Pick<PlanItem, 'esercizio_id' | 'nota'>>(items: T[], giorniPartita: number | null): { items: T[]; note: string[] } {
+  if (giorniPartita === null) return { items, note: [] };
   const note: string[] = [];
   const out: T[] = [];
   for (const it of items) {
-    const vicino = giorniPartita !== null && giorniPartita < NORDIC_FINESTRA_PARTITA;
-    // Il Nordic del catalogo (blocchi di Ste e prevenzione, 24/12) esce e basta: la catena posteriore nella seduta c'è già
-    if (NORDIC_V2_IDS.has(it.esercizio_id) && (vicino || giornoDopo)) {
-      note.push(giornoDopo && !vicino ? 'Nordic tolto: ieri c\'è stata la partita' : `Nordic tolto: mai a meno di ${NORDIC_FINESTRA_PARTITA} giorni dalla partita`);
-      continue;
-    }
-    if (NORDIC_IDS.has(it.esercizio_id) && vicino) {
+    if (NORDIC_IDS.has(it.esercizio_id) && giorniPartita < NORDIC_FINESTRA_PARTITA) {
       const sost = esercizioById(NORDIC_SOSTITUTO_ID);
       if (sost) {
         out.push({ ...it, esercizio_id: sost.id, nota: `al posto di ${esercizioById(it.esercizio_id)?.nome ?? it.esercizio_id}: eccentrici e Nordic mai a meno di ${NORDIC_FINESTRA_PARTITA} giorni dalla partita` });
