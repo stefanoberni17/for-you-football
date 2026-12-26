@@ -3,6 +3,9 @@
 Storico datato delle modifiche, spostato qui da `CLAUDE.md` il 25/9/2026 (review esterna: "changelog e architettura mescolati"). `CLAUDE.md` descrive com'è fatta l'app; qui c'è come ci si è arrivati. Le voci nuove vanno in cima, con la data e il numero di PR.
 
 
+## 26/12/2026: meno tempo, le giornate di fascia e tecnica (non ancora online)
+Ste: «secondo me erano più importanti gli esercizi con la palla e fascia oggi». La sua «Fascia e palla» da 47' in 30' perdeva tutto il blocco con la palla: senza lavoro pesante la regola toglieva dal fondo. Ora escono prima i doppioni e il massaggio, poi gli esercizi senza palla, per ultima la palla; nei tiri escono prima passaggi e dribbling. Gli esercizi a tempo contano i minuti veri, destra e sinistra (i 30' di oggi erano 44'). Da vedere: 46 blocchi della libreria dichiarano almeno un quarto di tempo in meno.
+
 ## 25/12/2026: meno tempo su una seduta, via gli esercizi meno importanti (PR #204)
 Ste: «con sedute più corte si tagliano gli esercizi meno importanti, si tengono quelli più pesanti, non bisogna diminuire reps ma al massimo serie». `accorciaSeduta` in `lib/sedutaCorta.ts` riscritta: prima toglieva i blocchi interi e poi abbassava le serie di tutti in proporzione.
 

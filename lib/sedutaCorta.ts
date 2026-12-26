@@ -9,6 +9,11 @@
  *      lavoro della seduta, poi il resto del lavoro leggero, poi le seconde varianti (la seconda spinta, la seconda tirata);
  *   3. solo se ancora non basta una serie in meno, a partire dall'ultimo esercizio, mai sotto 2;
  *   4. poi gli ultimi esercizi pesanti (ne restano almeno 2), e solo alla fine una serie sola.
+ * Nelle giornate senza lavoro pesante (fascia, tecnica) conta altro (Ste, 26/12: «erano più importanti gli esercizi con la
+ * palla e fascia oggi»: la seduta «Fascia e palla» a 30' perdeva tutto il blocco con la palla): escono prima lo stesso
+ * esercizio ripetuto e il massaggio o la mobilità, poi il contorno, poi gli esercizi senza palla, per ultimi quelli con la
+ * palla, sempre dal blocco (o dal tema) che ha ancora più minuti. Gli esercizi a tempo contano i minuti veri del player, destra
+ * e sinistra comprese: la durata scritta sul blocco ne contava una sola (30' erano 44').
  * Le ripetizioni, i kg e il recupero non cambiano mai. L'apertura facoltativa sta già fuori dal tempo e resta saltabile dal
  * player. Vale solo per oggi, sul telefono: il piano salvato non cambia e non conta come rigenerazione. Le serie test restano.
  */
@@ -30,7 +35,7 @@ export const PESANTI_MIN_CORTA = 2;
 /** Quello che serve di un item (la pagina della seduta ha il suo tipo). */
 export interface ItemCorto {
   esercizio_id: string; blocco_id?: string; facoltativo?: string; test_in_seduta?: unknown; serie: number; quantita: number; recupero_sec: number;
-  schema?: string; emom_gruppo?: string; per_lato?: boolean; unita?: 'reps' | 'secondi' | 'minuti' | 'metri';
+  schema?: string; emom_gruppo?: string; per_lato?: boolean; lato_extra?: string; nota?: string; adattamento?: string; unita?: 'reps' | 'secondi' | 'minuti' | 'metri';
 }
 
 export interface SedutaCorta<T extends ItemCorto = ItemCorto> {
@@ -73,6 +78,16 @@ function pesoTempo(it: ItemCorto): number {
   return it.serie * (lavoro * (it.per_lato ? 2 : 1) + it.recupero_sec);
 }
 
+/** Minuti di una serie dal cronometro del player (solo esercizi a tempo): sotto questi non si va. */
+function minutiCronometro(it: ItemCorto): number {
+  if (it.schema === 'emom') return 0;
+  const u = unitaItem(it, esercizioAny(it.esercizio_id));
+  if (u !== 'secondi' && u !== 'minuti') return 0;
+  return ((u === 'minuti' ? it.quantita * 60 : it.quantita) * (it.per_lato ? 2 : 1) + it.recupero_sec) / 60;
+}
+const conPalla = (id: string, qualita: string) => qualita.startsWith('tecnica-') || /pallina|palla|palleggi/.test(id);
+const massaggioOMobilita = (id: string, qualita: string) => id.startsWith('risc-') || qualita === 'mobilita-recupero';
+
 export function accorciaSeduta<T extends ItemCorto>(s: Seduta<T>, minuti: number, nomeBlocco: (nome: string) => string = (n) => n): SedutaCorta<T> | null {
   if (!(minuti > 0) || s.durata_min <= minuti) return null;
   const righe: string[] = [];
@@ -91,8 +106,11 @@ export function accorciaSeduta<T extends ItemCorto>(s: Seduta<T>, minuti: number
   }
   const serie = new Map<T, number>(attivi.map((it) => [it, it.serie]));
   const scala = s.durata_min / ([...perSerie].reduce((a, [it, m]) => a + m * it.serie, 0) || 1);
-  const durata = () => [...serie].reduce((a, [it, n]) => a + n * (perSerie.get(it) ?? 0), 0) * scala;
-  const sta = () => durata() <= minuti + 0.5;
+  for (const [it, m] of perSerie) perSerie.set(it, Math.max(m * scala, minutiCronometro(it)));
+  const senzaExtra = new Set<T>(); // la serie in più sul lato debole, tolta prima di un esercizio intero
+  const extra = (it: T) => (it.lato_extra && !senzaExtra.has(it) ? (perSerie.get(it) ?? 0) / 2 : 0);
+  const durata = () => [...serie].reduce((a, [it, n]) => a + n * (perSerie.get(it) ?? 0) + extra(it), 0);
+  const sta = () => durata() <= minuti + 1;
 
   // Il lavoro della seduta: il blocco più pesante (a parità il primo)
   const peso = (q: string) => RPE_QUALITA[q as QualitaV2] ?? 5;
@@ -101,8 +119,20 @@ export function accorciaSeduta<T extends ItemCorto>(s: Seduta<T>, minuti: number
   const visti = new Set<string>();
   /** 3 = pesante (primo del suo gruppo) · 2 = seconda variante pesante · 1 = lavoro leggero della seduta · 0 = contorno. */
   const importanza = new Map<T, number>();
+  // Giornata leggera: 0 = ripetuto, massaggio, mobilità · 1 = contorno · 2 = lavoro senza palla · 3 = con la palla
+  const leggera = !PESANTI.has(principale?.qualita ?? '') && !attivi.some((it) => PESANTI.has(qualitaItem(it.esercizio_id).qualita));
+  const giaVisti = new Set<string>();
   for (const it of attivi) {
     const { qualita, gruppo } = qualitaItem(it.esercizio_id);
+    if (leggera) {
+      const ripetuto = giaVisti.has(it.esercizio_id); giaVisti.add(it.esercizio_id);
+      const diScarico = principale?.qualita === 'mobilita-recupero';
+      importanza.set(it, ripetuto || (!diScarico && massaggioOMobilita(it.esercizio_id, qualita)) ? 0
+        : principale?.id === 'te-tiro' ? (qualita === 'tecnica-tiro' ? 3 : 2) // nei tiri escono prima passaggi e dribbling (Ste, 26/10)
+        : conPalla(it.esercizio_id, qualita) ? 3
+        : principale && qualita !== principale.qualita && it.blocco_id !== principale.id ? 1 : 2);
+      continue;
+    }
     const delPrincipale = !principale || it.blocco_id === principale.id;
     if (PESANTI.has(qualita)) { importanza.set(it, visti.has(gruppo) || !delPrincipale ? 2 : 3); visti.add(gruppo); }
     else importanza.set(it, delPrincipale && !PESANTI.has(principale?.qualita ?? '') ? 1 : 0);
@@ -115,12 +145,21 @@ export function accorciaSeduta<T extends ItemCorto>(s: Seduta<T>, minuti: number
   // 2. i meno importanti, dall'ultimo
   const restano = () => attivi.filter((it) => serie.has(it));
   const inUsoReale = () => restano().filter((it) => it.blocco_id !== RISC_VELOCITA_ID && !isPausaTraSerie(it.esercizio_id));
-  for (const livello of [0, 1, 2]) {
+  /** Da dove togliere: nelle giornate pesanti dall'ultimo; in quelle leggere dal tema (o dal blocco) con più minuti. */
+  const prossimo = (livello: number): T | undefined => {
+    const cand = restano().reverse().filter((x) => importanza.get(x) === livello && !fisso(x));
+    if (!leggera || livello === 0) return cand[0];
+    const tema = (x: T) => { const q = qualitaItem(x.esercizio_id).qualita; return q.startsWith('tecnica-') ? q : x.blocco_id ?? ''; };
+    const minutiTema = (x: T) => restano().filter((y) => tema(y) === tema(x)).reduce((a, y) => a + serie.get(y)! * perSerie.get(y)!, 0);
+    return cand.sort((a, b) => minutiTema(b) - minutiTema(a))[0];
+  };
+  for (const livello of leggera ? [0, 1, 2, 3] : [0, 1, 2]) {
     while (!sta()) {
-      const it = restano().reverse().find((x) => importanza.get(x) === livello && !fisso(x));
+      const it = prossimo(livello);
       if (!it || inUsoReale().length <= PESANTI_MIN_CORTA) break;
       togli(it);
     }
+    if (livello === 0 && !sta()) for (const it of restano()) if (it.lato_extra) senzaExtra.add(it);
   }
   // Il riscaldamento degli sprint serve solo se gli sprint ci sono ancora
   if (!restano().some((it) => qualitaItem(it.esercizio_id).qualita === 'velocita' && it.blocco_id !== RISC_VELOCITA_ID) && restano().some((it) => it.blocco_id !== RISC_VELOCITA_ID)) {
@@ -153,7 +192,7 @@ export function accorciaSeduta<T extends ItemCorto>(s: Seduta<T>, minuti: number
   if ([...serie].every(([it, n]) => n === it.serie)) {
     const rimetti = tolti.filter((it) => it.facoltativo !== 'togli' && it.blocco_id !== RISC_VELOCITA_ID && restano().some((x) => x.blocco_id === it.blocco_id)).reverse()
       .sort((a, b) => importanza.get(b)! - importanza.get(a)!);
-    for (const it of rimetti) if (durata() + it.serie * perSerie.get(it)! * scala <= minuti + 0.5) { serie.set(it, it.serie); tolti.splice(tolti.indexOf(it), 1); }
+    for (const it of rimetti) if (durata() + it.serie * perSerie.get(it)! + extra(it) <= minuti + 1) { serie.set(it, it.serie); tolti.splice(tolti.indexOf(it), 1); }
   }
   // Una pausa tra le serie senza niente dopo non serve
   const lista = restano();
@@ -161,13 +200,17 @@ export function accorciaSeduta<T extends ItemCorto>(s: Seduta<T>, minuti: number
 
   const items = s.items.filter((it) => isApertura(it.blocco_id) || serie.has(it)).map((it) => {
     const n = serie.get(it);
-    return n === undefined || n === it.serie ? it : { ...it, serie: n };
+    if (n === undefined || (n === it.serie && !senzaExtra.has(it))) return it;
+    return { ...it, serie: n, ...(senzaExtra.has(it) ? { lato_extra: undefined, ...(it.adattamento === 'lato' ? { adattamento: undefined, nota: undefined } : {}) } : {}) };
   });
   const blocchiTolti = blocchi.filter((b) => s.items.some((it) => it.blocco_id === b.id) && !items.some((it) => it.blocco_id === b.id)).map((b) => b.id);
   for (const id of blocchiTolti) righe.push(`Oggi salti: ${nomeBlocco(blocchi.find((b) => b.id === id)!.nome)}.`);
-  const singoli = [...new Set(tolti.filter((it) => !blocchiTolti.includes(it.blocco_id ?? '') && !isPausaTraSerie(it.esercizio_id)).map((it) => esercizioAny(it.esercizio_id)?.nome ?? it.esercizio_id))];
-  if (singoli.length > 4) righe.push(`Via ${singoli.length} esercizi meno importanti, restano quelli più pesanti.`);
+  const ancora = new Set(items.map((it) => it.esercizio_id));
+  const ripetuti = [...new Set(tolti.filter((it) => ancora.has(it.esercizio_id)).map((it) => esercizioAny(it.esercizio_id)?.nome ?? it.esercizio_id))];
+  const singoli = [...new Set(tolti.filter((it) => !ancora.has(it.esercizio_id)).filter((it) => !blocchiTolti.includes(it.blocco_id ?? '') && !isPausaTraSerie(it.esercizio_id)).map((it) => esercizioAny(it.esercizio_id)?.nome ?? it.esercizio_id))];
+  if (singoli.length > 4) righe.push(`Via ${singoli.length} esercizi meno importanti, restano ${leggera ? 'quelli che contano di più oggi' : 'quelli più pesanti'}.`);
   else if (singoli.length) righe.push(`Via ${singoli.length === 1 ? 'l\'esercizio meno importante' : 'gli esercizi meno importanti'}: ${singoli.join(', ')}.`);
+  if (ripetuti.length) righe.push(`Una volta sola invece di più: ${ripetuti.join(', ')}.`);
   const conMeno = [...serie].filter(([it, n]) => n < it.serie).length;
   righe.push(conMeno ? `Qualche serie in meno su ${conMeno === 1 ? 'un esercizio' : `${conMeno} esercizi`}, le ripetizioni restano quelle.` : 'Sul resto serie e ripetizioni restano piene.');
   return { items, blocchiTolti, durataMin: Math.max(1, Math.round(durata())), righe };

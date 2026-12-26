@@ -109,6 +109,7 @@ Quasi nessuna parla di dilettanti che si allenano da soli con un'app.
    settimana dopo aver recuperato dalla partita, o qualche giorno prima della prossima, con i limiti di adesso. Il giorno prima
    degli sprint niente forza massima di gambe né salti intensi. Nella seduta gli sprint per primi, dopo il riscaldamento. Se al
    mattino è stanco o ha le gambe dure, quel giorno niente sprint: si spostano o si saltano.
-2. **Nordic: a inizio seduta** (24/12), dopo il riscaldamento o dopo una serie assistita. **Copenhagen:** in attesa.
+2. **Nordic: a inizio seduta** (24/12), dopo il riscaldamento o dopo una serie assistita. **Copenhagen: ok il 26/12**, ma a inizio seduta come il
+   Nordic e con un test per capire il livello (soglia e dose da confermare).
 3. Salti a seduta · 4. Sprint con la squadra · 5. Check-in, gambe dure e sonno · 6. Record nei test: da chiedere.
 7. Dose quando non chiude le ripetizioni (ripartire da quelle fatte o un passo sotto): da chiedere.

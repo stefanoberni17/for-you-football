@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { accorciaSeduta, minutiPossibili } from '@/lib/sedutaCorta';
 import { BLOCCHI, bloccoById, expandBlocco } from '@/lib/trainingBlocks';
+import { costruisciTecnica } from '@/lib/trainingTecnicaComposta';
 import type { PlanItem, PlanSession } from '@/lib/trainingEngine';
 
 const it_ = (esercizio_id: string, blocco_id: string, extra: Partial<PlanItem> = {}): PlanItem => ({ esercizio_id, serie: 4, quantita: 10, recupero_sec: 90, schema: 'fisso', blocco_id, ...extra });
@@ -51,6 +52,33 @@ describe('Ho meno tempo (Ste, 9/11)', () => {
     expect(r.items.filter((x) => /^(push|pull)-/.test(x.esercizio_id))).toEqual(forza);
     expect(r.blocchiTolti).toEqual(['circuito-addominali-b1']);
     expect(r.durataMin).toBeLessThanOrEqual(31);
+  });
+  it('la seduta «Fascia e palla» di Ste del 26/12 in 30\': la palla resta, escono i doppioni e il massaggio', () => {
+    const blocchi = ['fascia-foundations-1b', 'fascia-foundation-tecnica-a2-short'].map((id) => bloccoById(id)!);
+    const s = { durata_min: 47, items: blocchi.flatMap((b) => expandBlocco(b)), blocchi: blocchi.map((b) => ({ id: b.id, nome: b.nome, qualita: b.qualita, durataMin: b.durataMin })) };
+    s.items = s.items.map((x, i) => (i === 1 ? { ...x, lato_extra: 'dx' as const, adattamento: 'lato' as const, nota: 'Una serie in più a destra' } : x));
+    const r = accorciaSeduta(s, 30)!;
+    const ids = r.items.map((x) => x.esercizio_id);
+    expect(r.blocchiTolti).toEqual([]);
+    expect(ids).toEqual(['fasc-toes-up-down', 'fasc-towel-curls', 'fasc-fy-towe-slrdl', 'fasc-equilibrio-1-pallina-tennis-fascia-tecnica', 'fasc-equilibrio-2-pallina-da-tennis-fascia-tecnica', 'fasc-palleggi-con-pallina-da-tennis']);
+    expect(r.items[0].lato_extra).toBeUndefined();
+    expect(r.items[0].nota).toBeUndefined();
+    // i minuti veri del cronometro, destra e sinistra comprese
+    const veri = r.items.reduce((a, x) => a + x.serie * (x.quantita * (x.per_lato ? 2 : 1) + x.recupero_sec), 0) / 60;
+    expect(veri).toBeLessThanOrEqual(31);
+    expect(Math.abs(r.durataMin - veri)).toBeLessThanOrEqual(1);
+  });
+  it('tecnica: tutto con la palla, resta ogni tema; nella seduta di tiri escono prima passaggi e dribbling', () => {
+    for (const livello of ['B', 'A', 'PRO'] as const) for (const b of costruisciTecnica({ livello, attrezzatura: ['campo', 'muro'], inCoppia: false, minuti: 60 })) {
+      const s = { durata_min: b.durataMin, items: expandBlocco(b), blocchi: [{ id: b.id, nome: b.nome, qualita: b.qualita, durataMin: b.durataMin }] };
+      const r = accorciaSeduta(s, 30);
+      if (!r) continue;
+      expect(r.items.length, `${livello} ${b.id}`).toBeGreaterThanOrEqual(2);
+      if (b.id === 'te-tiro') {
+        const tiri = (l: PlanItem[]) => l.filter((x) => x.esercizio_id.startsWith('ttir-')).map((x) => x.esercizio_id);
+        expect(tiri(r.items), livello).toEqual(tiri(s.items));
+      }
+    }
   });
   it('su tutti i blocchi della libreria le ripetizioni non cambiano mai e resta sempre qualcosa da fare', () => {
     for (const b of BLOCCHI.filter((x) => x.completo && x.durataMin > 35)) {
