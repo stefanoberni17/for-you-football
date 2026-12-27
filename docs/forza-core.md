@@ -50,3 +50,15 @@ alternano: una settimana A, una B.
 
 Proposto da Claude, da confermare: in ogni seduta di forza almeno un esercizio dietro; nella A entra nel contorno (ponte sul rialzo o
 lombari), nella B è già un core e nel contorno si aggiungono i lombari. Nel mese, nel contorno, due esercizi dietro per ogni esercizio davanti.
+
+## La seduta completa di forza, detta da Ste (27/12, terza risposta)
+
+Riscaldamento, poi tre parti in quest'ordine:
+
+1. **Core:** 2 o 3 esercizi di forza massimale, a giri come sopra.
+2. **Potenza fluida:** soprattutto kettlebell, dallo swing in su. Allena insieme forza e coordinazione, cioè imparare a indirizzare la forza
+   che si produce. Ste dirà quali esercizi preferisce.
+3. **Complementari a fine seduta:** polpacci, caviglie, core, eccetera.
+
+Proposto da Claude, da confermare: parte 2 con 2 esercizi, 3 serie da 5-6 ripetizioni veloci (per lato quando serve), recupero 1'-1'30", ci si
+ferma quando il gesto rallenta. Seduta intera circa un'ora; con 45 minuti esce il giro leggero dei core, con 30 restano core e uno di potenza.
