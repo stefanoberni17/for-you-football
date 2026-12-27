@@ -126,3 +126,5 @@ Com'è oggi, controllato nel codice:
 Proposta di Claude, da discutere: (1) dopo ogni check-in, seduta o resoconto l'app rilegge i giorni che restano e sceglie tra lasciare, alleggerire, spostare o
 scambiare, dicendo il perché; (2) un profilo di quanto regge (poco, normale, tanto) che parte da normale e cambia piano, guardando come sta e se migliora
 nelle settimane con più e con meno lavoro.
+
+Le regole complete della lettura del ragazzo (oggi, settimana, andamento, quanto regge) sono in `docs/lettura-360.md`.
