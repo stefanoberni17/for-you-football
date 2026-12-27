@@ -86,7 +86,7 @@ export function avvisoDiOggi(o: { storico: readonly CheckinGiorno[]; oggi: strin
   const e = energia(c);
   const bassoFisso = (c.fisico != null && c.fisico <= REGOLE.scaricoFisicoMax) || (c.recupero != null && c.recupero <= REGOLE.scaricoRecuperoMax);
   const eIlSuoSolito = conf != null && conf.quanto === 'no';
-  if (conf?.quanto === 'molto' || (bassoFisso && !eIlSuoSolito && e != null)) motivi.push('sei molto più scarico del solito');
+  if (conf?.quanto === 'molto' || (bassoFisso && !eIlSuoSolito && e != null)) motivi.push('hai molta meno energia del solito');
   if (c.gambe != null && c.gambe >= REGOLE.scaricoGambeMin) motivi.push('hai le gambe pesanti');
   if (c.sonno != null && c.sonno < REGOLE.scaricoSonnoNotteOre) motivi.push('hai dormito poco');
   if (!motivi.length) return null;
@@ -117,13 +117,13 @@ export function domandaStanchezza(o: { storico: readonly CheckinGiorno[]; oggi: 
 export type TipoStanchezza = 'spossato' | 'meno_forza' | 'muscoli';
 export type Cambiato = 'sonno' | 'squadra' | 'pensieri' | 'malato' | 'niente';
 export const TIPI_STANCHEZZA: { id: TipoStanchezza; label: string; sotto: string }[] = [
-  { id: 'spossato', label: 'Spossato', sotto: 'stanco in tutto il corpo, scarico in generale' },
+  { id: 'spossato', label: 'Spossatezza', sotto: 'in tutto il corpo, poca energia in generale' },
   { id: 'meno_forza', label: 'Meno forza', sotto: 'i muscoli hanno meno energia' },
-  { id: 'muscoli', label: 'Muscoli affaticati', sotto: 'indolenziti o con qualche fastidio' },
+  { id: 'muscoli', label: 'Muscoli affaticati', sotto: 'indolenziti, o con qualche fastidio' },
 ];
 export const COSA_E_CAMBIATO: { id: Cambiato; label: string }[] = [
   { id: 'sonno', label: 'Dormo poco' }, { id: 'squadra', label: 'La squadra ha spinto di più' }, { id: 'pensieri', label: 'Scuola, lavoro o pensieri' },
-  { id: 'malato', label: 'Sono stato male' }, { id: 'niente', label: 'Niente' },
+  { id: 'malato', label: 'Malanno o febbre' }, { id: 'niente', label: 'Niente' },
 ];
 export const SENSAZIONI_PER_IMPARARE = 3; // (*) dopo 3 volte che spinge come al solito, «spossato» da solo pesa meno
 
@@ -224,7 +224,7 @@ export function provaSeduta(o: { logs: readonly SetLogRow[]; sessionKey: string;
   if (core.length) {
     if (peggio >= 2) return { esito: 'vera', core, testo: 'Oggi gli esercizi importanti ti sono costati più del solito. Alleggerisco le sedute pesanti che restano questa settimana.' };
     if (peggio === 1) return { esito: 'da_rivedere', core, testo: 'Un esercizio è andato peggio del solito, da solo non dice molto. Guardiamo la prossima seduta.' };
-    return { esito: 'sensazione', core, testo: 'Ti sentivi stanco, ma hai spinto come sempre. Andiamo avanti così.' };
+    return { esito: 'sensazione', core, testo: 'Sentivi stanchezza, ma hai spinto come sempre. Andiamo avanti così.' };
   }
   const prima = (o.votiPrima ?? []).slice(-6);
   if (o.votoSeduta != null && prima.length >= 3) {
@@ -321,11 +321,11 @@ export function letturaSettimana(o: { logs: readonly SetLogRow[]; storico: reado
   const cause = cercaCausa(o);
   const esito = (decisione: DecisioneSettimana, volume: VolumeSettimana, testo: string): LetturaSettimana => ({ decisione, volume, core, stanchezza, cause, testo });
   const sale = stanchezza === 'un_po' || stanchezza === 'molto';
-  if (o.dopoScarico && (stanchezza === 'molto' || o.confermata || core === 'scendono')) return esito('torna_al_retto', 'giu', 'Dopo lo scarico non sei ancora tornato al tuo solito. Ripartiamo dall\'ultimo carico che reggevi bene.');
-  if (o.confermata || (core === 'scendono' && stanchezza === 'molto')) return esito('scarica', 'giu', 'Gli esercizi importanti calano e sei più stanco. Anticipiamo la settimana leggera.');
+  if (o.dopoScarico && (stanchezza === 'molto' || o.confermata || core === 'scendono')) return esito('torna_al_retto', 'giu', 'Dopo la settimana leggera la stanchezza è ancora lì. Ripartiamo dall\'ultimo carico che reggevi bene.');
+  if (o.confermata || (core === 'scendono' && stanchezza === 'molto')) return esito('scarica', 'giu', 'Gli esercizi importanti calano e la stanchezza sale. Anticipiamo la settimana leggera.');
   if (core === 'scendono' && sale) return esito('chiedi', 'fermo', 'Gli esercizi importanti calano. Prima di cambiare ti chiedo come stai.');
   if (core === 'scendono') return esito(stanchezza === 'non_si_vede' ? 'chiedi' : 'passo_indietro', 'fermo', 'Un passo indietro sugli esercizi che non vengono, il resto resta com\'è.');
-  if (stanchezza === 'molto') return esito('chiedi', 'fermo', 'Sei molto più stanco del solito, ma gli esercizi reggono. Prima di cambiare ti chiedo come stai.');
+  if (stanchezza === 'molto') return esito('chiedi', 'fermo', 'La stanchezza è molto sopra il tuo solito, ma gli esercizi reggono. Prima di cambiare ti chiedo come stai.');
   if (core === 'salgono' && cause.includes('sonno')) return esito('aumenta', 'fermo', 'Stai salendo, ma stai dormendo poco. Il lavoro resta questo: prova ad andare a letto un po\' prima.');
   if (core === 'salgono') return esito('aumenta', 'su', sale ? 'Stai salendo. Un po\' di stanchezza in più è normale: stai lavorando.' : 'Stai salendo e stai bene. Si aumenta.');
   if (core === 'fermi') {

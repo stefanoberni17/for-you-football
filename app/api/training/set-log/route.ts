@@ -3,6 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 import { getAuthUser } from '@/lib/auth';
 import { puoScrivereCampo } from '@/lib/trainingAccess';
 import { isEsecuzione } from '@/lib/trainingEsecuzione';
+import { verificaPrimoCore } from '@/lib/letturaServer';
 
 const supabaseAdmin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co',
@@ -74,6 +75,11 @@ export async function POST(request: NextRequest) {
       // Migration 019 non applicata: non rompere la seduta
       if (/training_set_logs/.test(error.message)) return NextResponse.json({ success: false, skipped: 'migration_019' });
       return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+    // Ultima serie del primo core: se si era detto spossato e va peggio del solito, si propone qui la versione leggera (27/12)
+    if (b.verifica === true) {
+      const proponiLeggera = await verificaPrimoCore(userId, row.session_key, esercizioId).catch(() => false);
+      return NextResponse.json({ success: true, proponiLeggera });
     }
     return NextResponse.json({ success: true });
   } catch (err) {

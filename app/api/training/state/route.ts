@@ -1,3 +1,4 @@
+import { leggeraQuestaSettimana } from '@/lib/letturaServer';
 import { calendarioDellaSettimana } from '@/lib/settimanaServer';
 import { FILTRO_CHECKIN_FATTO } from '@/lib/checkinRighe';
 import { NextRequest, NextResponse } from 'next/server';
@@ -71,6 +72,7 @@ export async function GET(request: NextRequest) {
     const conFeedback = accesso.manuale || accesso.regole.feedback;
     const quote = Promise.all([riprogrammazioni(userId, accesso), messaggiPreparatore(userId, accesso)]);
 
+    const leggera = conFeedback ? leggeraQuestaSettimana(userId).catch(() => null) : Promise.resolve(null);
     const t0 = Date.now();
     // Tutte le letture che non dipendono l'una dall'altra partono INSIEME (20/10, Ste: "ci mette molto a caricare il
     // Fisico"): prima erano sette giri in fila (test → log → completamenti → setup → check-in → calendario… → feedback).
@@ -450,6 +452,7 @@ export async function GET(request: NextRequest) {
       completions,
       checkinOggi,
       storicoSerie,
+      leggeraProposta: await leggera, // 27/12: la seduta ha confermato la stanchezza, o è stato male
       faticaAlta: isFaticaAlta(checkinOggi, mediaSonno7(checkins14 || [])),
       setup,
       setupDisponibile,

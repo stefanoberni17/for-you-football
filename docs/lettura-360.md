@@ -50,7 +50,7 @@ avrebbero mai fatto scattare niente in 97 e 79 giorni. Con la soglia personale s
 - Al massimo una volta a settimana. I due giorni dopo la partita si confrontano con gli altri dopo partita.
 
 **Il pop-up** (riscritto con Ste, 27/12), subito dopo il check-in: «Negli ultimi giorni hai segnalato di essere più stanco del solito. Che tipo di stanchezza è?»
-- **Spossato:** stanco in tutto il corpo, scarico in generale.
+- **Spossatezza:** in tutto il corpo, poca energia in generale.
 - **Meno forza:** i muscoli hanno meno energia.
 - **Muscoli affaticati:** indolenziti o con qualche fastidio. (Se è un dolore preciso si apre la scheda del dolore, come adesso.)
 
@@ -159,7 +159,7 @@ In quest'ordine:
 
 ## A che punto è (27/12)
 
-Il motore è scritto e provato, sul ramo di lavoro, non online e non ancora collegato alle pagine: `lib/letturaRagazzo.ts` (le regole), `lib/coreForza.ts` (gli esercizi core), `lib/letturaSimulazione.ts` con
+Il motore è scritto e provato, sul ramo di lavoro, non online: `lib/letturaRagazzo.ts` (le regole), `lib/coreForza.ts` (gli esercizi core), `lib/letturaSimulazione.ts` con
 `scripts/prova-lettura.mts` (cinque ragazzi finti), 26 test in `tests/letturaRagazzo.test.ts`.
 
 **La prova sui ragazzi finti** (16 settimane, media di 60 estrazioni; il lavoro parte da 100). Il corpo dei ragazzi l'ho inventato io: la prova dice se le regole ragionano bene, non se i numeri sono giusti.
@@ -179,7 +179,15 @@ Il motore è scritto e provato, sul ramo di lavoro, non online e non ancora coll
 - Se la domanda nasce dagli esercizi che calano decide sempre la seduta, qualunque cosa risponda.
 - Due volte lo stesso esercizio si confrontano solo se dose e peso si somigliano; se il programma chiedeva meno e l'ha fatto tutto non è un calo; i numeri impossibili si scartano.
 
-**Ancora da fare:** salvare domande e risposte (migration), il pop-up dopo il check-in, la proposta dopo il primo core nel player, il collegamento con lo scarico e con il tetto del planner, le parole al preparatore e al Coach.
+**Attaccato all'app il 27/12, sul ramo di lavoro (non online, migration 048 da applicare):**
+- Dopo «Salva» del check-in, solo a chi ha il Corpo: l'avviso sulla seduta pesante di oggi, o le due domande (`components/StanchezzaPopup.tsx`, `/api/training/lettura`, `lib/letturaServer.ts`).
+- «Più leggera» nella pagina della seduta: i core con meno serie, via sprint e salti intensi (`lib/letturaSedute.ts`; prima toglieva una serie a tutto).
+- Con la spossatezza, dopo l'ultima serie del primo core l'app propone di alleggerire il resto, se è andato peggio del solito.
+- A fine seduta la risposta: era una sensazione, è vera, o si guarda la prossima. Se è vera, le sedute pesanti della settimana partono già leggere e il ragazzo può rimetterle normali.
+- Le domande escono solo dove il feedback rimodula la settimana (Fisico Pro e accesso a mano), come deciso il 3/11. L'avviso di oggi a tutti.
+
+**Ancora da fare:** lo scarico anticipato che passa dalle domande, il tetto personale («quanto regge» e «meno ma più pesante») nel planner al posto del più o meno 15 per cento, le parole al preparatore e al Coach, il battito.
+Il tetto si collega meglio insieme alle nuove sedute di forza, perché decide quante serie e quanti esercizi. La proposta dopo il primo core va provata su un telefono con una seduta vera.
 
 ## Cosa cambia rispetto a oggi nell'app
 

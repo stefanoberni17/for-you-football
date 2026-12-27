@@ -16,7 +16,7 @@ type BattitoOggi = { bpm: number; rmssd: number | null; qualita: 'buona' | 'medi
 
 interface DailyCheckinModalProps {
   userId: string;
-  onComplete: () => void;
+  onComplete: () => void | Promise<void>;
   onSkip: () => void;
   /** Il battito già misurato oggi fuori dal check-in (I tuoi dati, 15/12). */
   battitoIniziale?: BattitoOggi | null;
@@ -145,7 +145,7 @@ export default function DailyCheckinModal({ userId, onComplete, onSkip, battitoI
         }),
       });
       if (!res.ok) throw new Error('checkin failed');
-      onComplete();
+      await onComplete(); // il bottone resta in attesa finché non c'è la schermata dopo
     } catch {
       // Il check-in NON è stato salvato: dirlo, non chiudere come se lo fosse.
       setSaveError(true);

@@ -7,6 +7,7 @@ import {
   andamentoCore, andamentoStanchezza, avvisoDiOggi, battitoFuoriDalSolito, cercaCausa, confronta, domandaStanchezza, dopoIlPrimoCore, dopoLaRisposta,
   letturaSettimana, provaSeduta, quantoRegge, sensazioniDiFila, solitoPrima, type CheckinGiorno, type SettimanaRetta,
 } from '@/lib/letturaRagazzo';
+import { isSedutaPesante, versioneLeggera } from '@/lib/letturaSedute';
 import { RAGAZZI, simula } from '@/lib/letturaSimulazione';
 
 const OGGI = '2026-03-02'; // lunedì
@@ -156,5 +157,20 @@ describe('cinque ragazzi finti, 16 settimane', () => {
   it('chi si dice sempre stanco ma spinge non viene frenato', () => { expect(media('ale', (e) => (e.decisioni.scarica ?? 0) + (e.decisioni.torna_al_retto ?? 0))).toBeLessThan(0.3); });
   it('chi si affatica presto resta molto più fresco che con lo stesso aumento per tutti', () => {
     for (const id of ['tom', 'max']) expect(media(id, (e) => e.piccoDebito)).toBeLessThan(media(id, (e) => e.piccoDebito, false) * 0.35);
+  });
+});
+
+describe('la seduta più leggera', () => {
+  const it4 = (id: string, serie = 4, schema?: string) => ({ esercizio_id: id, serie, schema });
+  it('i core restano con meno serie, sprint e salti intensi escono, l\'EMOM non si tocca', () => {
+    const l = versioneLeggera([it4('vel-giro-180-piegamento-e-sprint'), it4('plioi-squat-jump', 3), it4('fpb-squat'), it4('push-7', 3), it4('core-6', 3), it4('pull-5', 3, 'emom')]);
+    expect(l.map((x) => [x.esercizio_id, x.serie])).toEqual([['fpb-squat', 3], ['push-7', 2], ['core-6', 2], ['pull-5', 3]]);
+  });
+  it('una seduta solo di sprint resta, con meno serie; fascia e tecnica non sono pesanti', () => {
+    expect(versioneLeggera([it4('plioi-squat-jump', 4)])).toEqual([it4('plioi-squat-jump', 2)]);
+    expect(isSedutaPesante({ tipo: 'fisica', items: [it4('fpb-squat')] })).toBe(true);
+    expect(isSedutaPesante({ tipo: 'tecnica', items: [it4('fpb-squat')] })).toBe(false);
+    expect(isSedutaPesante({ tipo: 'fisica', items: [it4('core-6')] })).toBe(false);
+    expect(isSedutaPesante(null)).toBe(false);
   });
 });

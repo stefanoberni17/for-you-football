@@ -9,6 +9,7 @@ import { feedbackDaRpe } from '@/lib/trainingMemoriaBlocchi';
 import { dataDiGiorno } from '@/lib/trainingResoconto';
 import { risultatiDallaSeduta, type RisultatoConData } from '@/lib/trainingRitest';
 import type { SetLogRow } from '@/lib/trainingAdapt';
+import { chiudiProva } from '@/lib/letturaServer';
 
 const supabaseAdmin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://placeholder.supabase.co',
@@ -106,7 +107,10 @@ export async function POST(request: NextRequest) {
       await supabaseAdmin.from('profiles').update({ training_pain_hold: true }).eq('user_id', userId);
     }
 
-    return NextResponse.json({ success: true, painHold, ...(skipped ? { skipped } : {}) });
+    // Si era detto più stanco del solito: cosa hanno detto gli esercizi (27/12, lib/letturaRagazzo)
+    const lettura = await chiudiProva(userId, sessionKey, rpe).catch(() => null);
+
+    return NextResponse.json({ success: true, painHold, lettura, ...(skipped ? { skipped } : {}) });
   } catch (err) {
     console.error('training/complete error:', err);
     return NextResponse.json({ error: 'internal' }, { status: 500 });

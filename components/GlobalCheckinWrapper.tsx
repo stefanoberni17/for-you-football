@@ -11,6 +11,7 @@ import { trackOnboarding } from '@/lib/onboardingTrack';
 import { checkinFatto } from '@/lib/checkinRighe';
 import { momentoDi } from '@/lib/battito';
 import { daProporre } from '@/lib/praticaMattino';
+import StanchezzaPopup, { type LetturaMattino } from './StanchezzaPopup';
 import PraticaMattinoPopup, { MATTINO_FATTA, MATTINO_NO } from './PraticaMattinoPopup';
 
 export default function GlobalCheckinWrapper({ children }: { children: React.ReactNode }) {
@@ -22,6 +23,7 @@ export default function GlobalCheckinWrapper({ children }: { children: React.Rea
   // La pratica del mattino (21/12): dopo il check-in, a chi fa il percorso della Mente
   const [percorso, setPercorso] = useState<{ settimana: number } | null>(null);
   const [showPratica, setShowPratica] = useState(false);
+  const [lettura, setLettura] = useState<LetturaMattino | null>(null); // 27/12: la stanchezza, solo quando serve e a chi ha il Corpo
   const [battitoOggi, setBattitoOggi] = useState<{ bpm: number; rmssd: number | null; qualita: 'buona' | 'media' } | null>(null);
 
   const skipPages = ['/login', '/register', '/reset-password', '/onboarding', '/pricing', '/beta-complete', '/riattiva', '/completa-profilo', '/scopri'];
@@ -102,8 +104,18 @@ export default function GlobalCheckinWrapper({ children }: { children: React.Rea
     // sessione (e quando si transita da skip-page → app).
   }, [shouldShow]);
 
-  const handleComplete = () => {
+  const handleComplete = async () => {
+    // Dopo il check-in: l'avviso sulla seduta di oggi o la domanda sulla stanchezza (al massimo 3 secondi di attesa)
+    const l = await Promise.race([
+      authFetch('/api/training/lettura').then((r) => (r.ok ? r.json() : null)).catch(() => null),
+      new Promise<null>((ok) => setTimeout(() => ok(null), 3000)),
+    ]) as LetturaMattino | null;
     setShowCheckin(false);
+    if (l && (l.avviso || l.domanda)) { setLettura(l); return; }
+    dopoLaLettura();
+  };
+
+  const dopoLaLettura = () => {
     const oggi = todayItaly();
     let fatta = false, no = false;
     try { fatta = localStorage.getItem(MATTINO_FATTA) === oggi; no = localStorage.getItem(MATTINO_NO) === oggi; } catch { /* niente */ }
@@ -133,6 +145,7 @@ export default function GlobalCheckinWrapper({ children }: { children: React.Rea
           battitoIniziale={battitoOggi}
         />
       )}
+      {shouldShow && lettura && <StanchezzaPopup lettura={lettura} onClose={() => { setLettura(null); dopoLaLettura(); }} />}
       {shouldShow && showPratica && userId && percorso && (
         <PraticaMattinoPopup settimana={percorso.settimana} userId={userId} onClose={() => { setShowPratica(false); setCheckinDone(true); }} />
       )}

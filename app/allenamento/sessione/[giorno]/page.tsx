@@ -16,6 +16,8 @@ import { useMeditation } from '@/components/MeditationContext';
 import { hasActiveAccess } from '@/lib/checkAccess';
 import { notaSpostamento, type Spostamento } from '@/lib/spostamenti';
 import { accorciaSeduta, minutiPossibili } from '@/lib/sedutaCorta';
+import { isCore } from '@/lib/coreForza';
+import { isSedutaPesante, versioneLeggera } from '@/lib/letturaSedute';
 import { conteggiPerBlocco } from '@/lib/trainingSaltati';
 import { fraseCosaPortare } from '@/lib/sedutaAttrezzi';
 import { PRE_PARTITA_ID } from '@/lib/trainingRulesV2';
@@ -35,6 +37,7 @@ type Phase = 'preview' | 'playing' | 'feedback' | 'done';
  */
 const FINE_MAX_MS = 3 * 24 * 3600 * 1000;
 const fineKey = (planId: string, giorno: number) => `trainingSessionFine:${planId}#${giorno}`;
+const leggeraKey = (planId: string, giorno: number) => `seduta.leggera:${planId}#${giorno}`; // 'tutta' o l'indice da cui è leggera: la ripresa ritrova gli stessi esercizi
 const cortaKey = (planId: string, giorno: number) => `seduta.corta:${planId}#${giorno}`;
 interface FineSospesa { blocchiSaltati: string[]; durataSec: number | null; at: number; conteggi?: Record<string, { fatti: number; totali: number }> }
 
@@ -59,7 +62,11 @@ export default function SessionePage() {
   const [sessione, setSessione] = useState<PlanSession | null>(null);
   const [painHold, setPainHold] = useState(false);
   const [faticaAlta, setFaticaAlta] = useState(false); // dal check-in di oggi
-  const [scarico, setScarico] = useState(false); // alleggerisci: −1 serie sugli esercizi
+  const [scarico, setScarico] = useState(false); // «Più leggera» (27/12, lib/letturaSedute): core con meno serie, via sprint e salti intensi
+  const [leggeraDa, setLeggeraDa] = useState<number | null>(null); // durante la seduta: da quale esercizio in poi
+  const [proponiLeggera, setProponiLeggera] = useState<number | null>(null);
+  const [motivoLeggera, setMotivoLeggera] = useState<string | null>(null);
+  const [testoLettura, setTestoLettura] = useState<string | null>(null);
   const [alreadyDone, setAlreadyDone] = useState(false);
   const [minutiOggi, setMinutiOggi] = useState<number | null>(null); // «Ho meno tempo» (Ste, 9/11): solo oggi, sul telefono
   const [futura, setFutura] = useState(false); // 19/12: una seduta dei giorni dopo: niente «Hai meno tempo oggi?»
@@ -101,6 +108,13 @@ export default function SessionePage() {
       // Piano di una settimana passata: non si aprono più le sue sedute
       const s = data.planStale ? null : (data.plan?.plan?.sedute || []).find((x: PlanSession) => x.giorno === giorno);
       setSessione(s || null);
+      if (data.leggeraProposta?.motivo && isSedutaPesante(s)) { setMotivoLeggera(data.leggeraProposta.motivo); setScarico(true); }
+      if (data.plan?.id) {
+        try {
+          const l = localStorage.getItem(leggeraKey(data.plan.id, giorno));
+          if (l === 'tutta') setScarico(true); else if (l === 'no') setScarico(false); else if (l && Number(l) >= 0) { setScarico(false); setLeggeraDa(Number(l)); }
+        } catch { /* no-op */ }
+      }
       setPlanId(data.plan?.id || null);
       setStorico(data.storicoSerie || {});
       const cc = data.calendarioConflitti as { righe: string[]; giorni: number[] } | null | undefined;
@@ -163,7 +177,8 @@ export default function SessionePage() {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ plan_id: planId, giorno, rpe: rpeSeduta ?? undefined, blocchi, note: note.trim() || undefined, durata_reale_sec: durataSec ?? undefined }),
       });
-      if (res.ok) { try { localStorage.removeItem(fineKey(planId, giorno)); localStorage.removeItem(cortaKey(planId, giorno)); } catch { /* no-op */ } }
+      if (res.ok) { const d = await res.json().catch(() => null); setTestoLettura(d?.lettura?.testo ?? null); }
+      if (res.ok) { try { localStorage.removeItem(fineKey(planId, giorno)); localStorage.removeItem(cortaKey(planId, giorno)); localStorage.removeItem(leggeraKey(planId, giorno)); } catch { /* no-op */ } }
       setPhase('done');
     } finally { setSending(false); }
   };
@@ -202,10 +217,19 @@ export default function SessionePage() {
   // «Ho meno tempo» (Ste, 9/11, lib/sedutaCorta): via i facoltativi, poi i blocchi dall'ultimo, poi le serie
   const corta = minutiOggi ? accorciaSeduta(sessione, minutiOggi, nomeBloccoAtleta) : null;
   const itemsBase = corta?.items ?? sessione.items;
-  // Modalità scarico: −1 serie su tutto tranne gli EMOM (mai sotto 1)
-  const itemsEffettivi = scarico
-    ? itemsBase.map((it) => (it.schema === 'emom' ? it : { ...it, serie: Math.max(1, it.serie - 1) }))
+  // «Più leggera»: tutta dall'inizio, o dal prossimo esercizio se si decide dopo il primo core (quelli già fatti non cambiano)
+  const itemsEffettivi = scarico ? versioneLeggera(itemsBase)
+    : leggeraDa !== null ? [...itemsBase.slice(0, leggeraDa), ...versioneLeggera(itemsBase.slice(leggeraDa))]
     : itemsBase;
+  const primoCore = itemsBase.findIndex((it) => isCore(it.esercizio_id));
+
+  const segnaLeggera = (v: 'tutta' | 'no' | number) => { if (planId) { try { localStorage.setItem(leggeraKey(planId, giorno), String(v)); } catch { /* no-op */ } } };
+  const accettaLeggera = () => {
+    // Dal prossimo esercizio in poi: quello che sta facendo adesso non cambia sotto le mani
+    let da = proponiLeggera ?? 0;
+    try { const p = storageKey ? JSON.parse(localStorage.getItem(storageKey) ?? 'null') as PlayerProgress | null : null; if (p) da = Math.max(da, p.itemIdx + 1); } catch { /* no-op */ }
+    segnaLeggera(da); setLeggeraDa(da); setProponiLeggera(null);
+  };
 
   if (phase === 'playing') {
     // Layer FISSO a schermo intero sopra la tab bar (z-[60] > z-50): niente 100vh/100dvh da azzeccare,
@@ -213,19 +237,33 @@ export default function SessionePage() {
     // sotto e uno slot sticky dentro uno scroller con padding: i pulsanti finivano tagliati, Ste 21 e 25/9.)
     return (
       <div className="fixed inset-0 z-[60] bg-app flex flex-col" style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }} role="dialog" aria-modal="true" aria-label="Seduta in corso">
+        {proponiLeggera !== null && proponiLeggera < itemsBase.length && (
+          <div className="absolute inset-0 z-10 bg-black/70 flex items-end justify-center p-4" style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }} role="alertdialog" aria-label="Seduta più leggera">
+            <Card variant="raised" className="w-full max-w-md">
+              <p className="font-display text-title-2 font-bold text-app mb-1">Oggi ti costa più del solito</p>
+              <p className="text-body text-muted mb-4">Sentivi stanchezza, e il primo esercizio lo conferma. Ti propongo di alleggerire il resto: gli esercizi importanti restano, con meno serie.</p>
+              <Button size="lg" fullWidth onClick={accettaLeggera}>Alleggerisci il resto</Button>
+              <Button variant="ghost" fullWidth onClick={() => setProponiLeggera(null)}>Vado avanti così</Button>
+            </Card>
+          </div>
+        )}
         <TrainingSessionPlayer
           items={itemsEffettivi}
-          titolo={scarico ? `${sessione.titolo} (scarico)` : sessione.titolo}
+          titolo={scarico ? `${sessione.titolo} (più leggera)` : sessione.titolo}
           storageKey={storageKey}
           initialProgress={resume ? savedProgress : null}
           blocchi={sessione.blocchi}
           conMentale={conMentale}
           onSetLog={(log: SetLogInput) => {
             if (!planId) return;
+            // Ultima serie del primo core: il server guarda se va peggio del solito, solo per chi si era detto spossato
+            const pc = itemsBase[primoCore];
+            const verifica = !scarico && leggeraDa === null && !!pc && log.esercizio_id === pc.esercizio_id && log.serie >= pc.serie && log.rpe !== null;
             authFetch('/api/training/set-log', {
               method: 'POST', headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ plan_id: planId, giorno, ...log }),
-            }).catch(() => { /* fire-and-forget: la seduta non si ferma */ });
+              body: JSON.stringify({ plan_id: planId, giorno, ...log, verifica }),
+            }).then(async (r) => { if (verifica && r.ok && (await r.json()).proponiLeggera) setProponiLeggera(primoCore + 1); })
+              .catch(() => { /* fire-and-forget: la seduta non si ferma */ });
           }}
           onTestResult={(r) => {
             // Ri-test in seduta (26/10): skill → punto della scala, test → batteria, lift → massimale (peso × reps)
@@ -264,7 +302,7 @@ export default function SessionePage() {
             <>
               <div className="mx-auto mb-4 w-16 h-16 rounded-full bg-forest-500/15 flex items-center justify-center"><Check size={32} className="text-forest-400" aria-hidden /></div>
               <h1 className="font-display text-title-1 font-bold text-app mb-2">Seduta fatta</h1>
-              <p className="text-body text-muted mb-8">Segnata sul piano. Quello che hai detto serve a calibrare la settimana prossima.</p>
+              <p className="text-body text-muted mb-8">{testoLettura ?? 'Segnata sul piano. Quello che hai detto serve a calibrare la settimana prossima.'}</p>
               <Button size="lg" fullWidth onClick={() => router.push('/allenamento')}>Torna all&apos;allenamento</Button>
             </>
           ) : (
@@ -469,12 +507,12 @@ export default function SessionePage() {
             </p>
           </Card>
         )}
-        {faticaAlta && isFisica && !alreadyDone && !painHold && (
+        {(faticaAlta || motivoLeggera) && isFisica && !alreadyDone && !painHold && (
           <Card variant="warn" padding="sm" className="mb-4">
-            <p className="text-body-sm text-app leading-relaxed mb-3">Dal check-in di oggi sei scarico. Più leggera = una serie in meno per esercizio.</p>
+            <p className="text-body-sm text-app leading-relaxed mb-3">{motivoLeggera ?? 'Dal check-in di oggi hai poca energia.'} Più leggera: gli esercizi importanti restano con meno serie, sprint e salti intensi no. Decidi tu.</p>
             <div className="grid grid-cols-2 gap-2">
-              <Chip size="lg" selected={!scarico} onClick={() => setScarico(false)} className="w-full">Normale</Chip>
-              <Chip size="lg" tone="warn" selected={scarico} onClick={() => setScarico(true)} className="w-full">Più leggera</Chip>
+              <Chip size="lg" selected={!scarico} onClick={() => { segnaLeggera('no'); setScarico(false); }} className="w-full">Normale</Chip>
+              <Chip size="lg" tone="warn" selected={scarico} onClick={() => { segnaLeggera('tutta'); setScarico(true); }} className="w-full">Più leggera</Chip>
             </div>
           </Card>
         )}
