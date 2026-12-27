@@ -135,3 +135,6 @@ inizio seduta. Quindi Copenhagen nel riscaldamento e Nordic tra i pesanti da fre
 **Decimo tipo: forza di base ed esercizi complementari, tipo prevenzione** (Ste, 27/12). Movimenti semplici da 8-15 ripetizioni più il lavoro su
 piede, equilibrio, interno coscia, anca, polpacci e tibiali. Freschezza libera. Verso il ragazzo si dice «complementari», mai «previene».
 Tabella di tutti gli esercizi da correggere: `docs/parte-bassa-tabella.md`.
+
+**Ricerca del 27/12** su richiesta di Ste (piramide inversa, sedute da 20-25 minuti con 1-2 ripetizioni massimali al minuto, ordine e
+percentuali, forza a corpo libero): `docs/ricerca-forza-2026-12.md`. In fondo dieci decisioni che aspettano la sua risposta. Niente nel codice.
