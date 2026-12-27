@@ -43,25 +43,37 @@ avrebbero mai fatto scattare niente in 97 e 79 giorni. Con la soglia personale s
   - 2 check-in di fila MOLTO sotto il suo solito: almeno 2 volte la sua oscillazione, e mai meno di 1,5 punti;
   - 4 check-in su 5 chiaramente sotto: almeno 1 volta la sua oscillazione, e mai meno di 1 punto;
   - gli esercizi core scendono (vedi passo 3), anche se dice di stare bene.
+- Ste conferma (27/12): per chi dà sempre gli stessi voti un punto in meno, ripetuto più giorni, conta già; per chi oscilla molto lo stesso punto conta meno.
 - Perché non un numero uguale per tutti: di due persone con 97 e 79 giorni di check-in, il giorno peggiore è 1,9 e 1,7 punti sotto il loro solito. Per loro 1,5 è già tanto; chi oscilla di
   più ha bisogno di uno scarto più grande.
 - Provato sui check-in veri (sola lettura): le domande sarebbero uscite in 3 settimane su 24, 2 su 19 e 2 su 12.
 - Al massimo una volta a settimana. I due giorni dopo la partita si confrontano con gli altri dopo partita.
 
-**Il pop-up**, subito dopo il check-in: «Negli ultimi giorni sei più stanco del solito. Ti faccio quattro domande, così capisco se è la stanchezza giusta.»
-1. Dove la senti? Muscoli · Tutto il corpo · Testa · Un dolore preciso (quest'ultimo apre la scheda del dolore, come adesso)
-2. Quando ti scaldi, passa? Sì · Un po' · No
-3. Hai voglia di allenarti? Sì · Così così · No
-4. È cambiato qualcosa? Dormo poco · La squadra ha spinto di più · Scuola, lavoro o pensieri · Sono stato male · Niente
+**Il pop-up** (riscritto con Ste, 27/12), subito dopo il check-in: «Negli ultimi giorni hai segnalato di essere più stanco del solito. Che tipo di stanchezza è?»
+- **Spossato:** stanco in tutto il corpo, scarico in generale.
+- **Meno forza:** i muscoli hanno meno energia.
+- **Muscoli affaticati:** indolenziti o con qualche fastidio. (Se è un dolore preciso si apre la scheda del dolore, come adesso.)
 
-**Cosa decide:**
-- **Stanchezza fisiologica** (muscoli, scaldandosi passa, ha voglia): si va avanti. «È normale: sei nella terza settimana di spinta. La prossima si scarica.»
-- **Da ammorbidire** (almeno 2 tra: tutto il corpo o testa, scaldandosi non passa, non ha voglia, dorme poco; oppure i core che scendono più uno di questi) (*): propone di alleggerire o spostare le
-  sedute pesanti rimaste. Il ragazzo conferma.
-- **In mezzo:** si alleggerisce solo la prossima seduta pesante, e dopo 2 giorni si guarda di nuovo.
-- **È stato male:** niente sedute pesanti finché non sta bene. Se ha febbre, non ci si allena.
-- Se chiude il pop-up senza rispondere non cambia niente: resta la scelta «normale o più leggera» nella seduta.
-- Le risposte le legge anche il preparatore, e il Coach quando c'entra la testa.
+Poi una sola altra domanda: «È cambiato qualcosa?» Dormo poco · La squadra ha spinto di più · Scuola, lavoro o pensieri · Sono stato male · Niente.
+Le domande «scaldandoti passa?» e «hai voglia?» sono tolte: la risposta la dà la seduta.
+
+**Quanto pesano (Ste):** contano tutte e tre. Muscoli affaticati e meno forza pesano meno nelle settimane di spinta: è normale. La spossatezza pesa di più, perché non lascia spingere bene. Ma va capito se è una
+sensazione o è vera, e lo dicono gli esercizi.
+
+**Cosa succede dopo:**
+- **Muscoli affaticati o meno forza, in settimana di spinta:** si va avanti. «È normale: stai lavorando. La settimana di scarico arriva tra poco.» Se succede nella settimana di scarico o subito dopo, pesa come la spossatezza.
+- **Spossato:** la settimana non cambia subito. Si guarda la prossima seduta (sotto).
+- **È stato male:** niente sedute pesanti finché non sta bene. Con la febbre non ci si allena.
+- Se chiude senza rispondere non cambia niente.
+
+**La prova della seduta.** Si confrontano gli esercizi core di oggi con le ultime volte (stesso esercizio, stesso peso): ripetizioni fatte e voto.
+- **Spinge come al solito e il voto è come al solito:** era una sensazione. Non si tocca niente. «Ti sentivi spossato, ma oggi hai spinto come sempre.»
+- **Fa meno ripetizioni, o lo stesso lavoro con un voto più alto di almeno 1, su almeno 2 core** (*): è vera. Si alleggeriscono le sedute pesanti rimaste nella settimana, e si cerca la causa.
+- **Solo un esercizio su due è peggiorato:** si guarda anche la seduta dopo.
+- Proposta di Claude, da confermare: con la spossatezza la seduta parte normale e si decide già dopo il primo core. Se va come al solito si continua, se va peggio l'app propone la versione leggera in quel momento.
+- Se un esercizio non ha storico vale il voto della seduta.
+
+**L'app impara:** se un ragazzo si è detto spossato più volte e ha sempre spinto come al solito, le volte dopo quella risposta da sola pesa meno (*: dopo 3 volte). Se invece aveva ragione, pesa di più.
 
 **La partita:** se il venerdì è ancora molto sotto il solito, il venerdì diventa corto e leggero, senza sprint né salti. Se per 2 partite su 3 arriva stanco, la seconda metà della settimana ha meno lavoro.
 
@@ -151,5 +163,6 @@ In quest'ordine:
 ## Da decidere con Ste
 
 1. ~~Quante settimane di spinta~~ deciso: 3 di spinta e 1 di scarico.
-2. Le quattro domande del pop-up: vanno bene, ne cambia qualcuna?
-3. Il resto dei numeri con (*), uno alla volta.
+2. ~~Le domande del pop-up~~ decise: il tipo di stanchezza e cosa è cambiato, poi decide la seduta.
+3. Con la spossatezza la seduta pesante parte normale e si decide dopo il primo core?
+4. Il resto dei numeri con (*), uno alla volta.
