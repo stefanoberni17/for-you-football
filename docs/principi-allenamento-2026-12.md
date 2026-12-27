@@ -138,3 +138,17 @@ Tabella di tutti gli esercizi da correggere: `docs/parte-bassa-tabella.md`.
 
 **Ricerca del 27/12** su richiesta di Ste (piramide inversa, sedute da 20-25 minuti con 1-2 ripetizioni massimali al minuto, ordine e
 percentuali, forza a corpo libero): `docs/ricerca-forza-2026-12.md`. In fondo dieci decisioni che aspettano la sua risposta. Niente nel codice.
+
+**Struttura della seduta di forza, detta da Ste (27/12).** Riscaldamento (mobilità, Copenhagen, wall sit). Poi 2-3 esercizi core, il principale
+per primo: per ognuno una serie al 50 % del peso allenante, massimo 6-8 ripetizioni, e subito dopo la serie massimale (esempio squat: 50 kg × 6,
+poi 100 kg × 3-4). Si passa al core dopo e si fa lo stesso. Solo quando tutte le massimali sono fatte si torna indietro a completare le serie
+più leggere (altre 2 per esercizio), poi il contorno. Con 3 core una massimale ciascuno, con 2 core due ciascuno: 3-4 massimali a seduta.
+Vale anche per parte bassa e parte alta insieme: per la forza a 360 gradi i core sono di zone diverse (squat, panca, trazione zavorrata), così
+non si va mai a sfinimento su un gruppo muscolare. Sostituisce l'ordine della tabella nella ricerca (tutte le serie di un esercizio di fila).
+
+Controllato negli studi: tutto il corpo o diviso, la forza sale uguale a parità di serie (Ramos-Campo 2024, 14 studi, 392 persone); alternare
+panca e squat ogni 4 minuti tiene le ripetizioni di squat come 8 minuti di pausa (Yamazaki, 13 persone, solo riassunto). Nessuno studio trovato
+su «tutte le massimali prima, poi le serie leggere». Avvicinamento: 6 ripetizioni all'80 % del peso allenante hanno dato uno squat più veloce
+di 6 al 40 %; nella panca il meglio è stato farne due, 40 e 80 % (Ribeiro 2020, 40 persone, serie all'80 % del massimale).
+Proposto da Claude, da confermare: una seconda serie di avvicinamento all'80 % × 2; squat e stacco massimali non nella stessa seduta;
+con poco tempo escono prima il contorno, poi le serie più leggere, mai le massimali.
