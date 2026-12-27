@@ -127,3 +127,9 @@ ogni esercizio una scala come trazioni e piegamenti, così a corpo libero si sal
 polpaccio), attrezzo con il suo gradino. Percentuali sulle serie e su quattro famiglie (forza, potenza, salti, velocità), non su nove tipi.
 Seduta: circa 60 % focus, 25 % secondo lavoro, 15 % contorno. Nordic tra i pesanti possibili anche un po' affaticati, Copenhagen tra il
 contorno (Ste il 24-26/12 li voleva a inizio seduta: da richiedere). La correzione delle sedute corte del 26/12 aspetta queste etichette.
+
+**Risposta di Ste (27/12) sulla freschezza.** Velocità più fresca di tutto; forza massima quasi uguale (si allena il gesto massimale o il
+peso); pliometria intensiva e forza esplosiva alla pari, un gradino sotto; potenza dopo, non per forza da freschi; estensiva abbastanza
+fresca ma gestibile se è poca; rapidità, dinamici e isometria in qualsiasi momento. Isometria breve (30", massimo 1') come riscaldamento, a
+inizio seduta. Quindi Copenhagen nel riscaldamento e Nordic tra i pesanti da freschi: torna quello che aveva detto il 24 e il 26/12.
+Tabella di tutti gli esercizi da correggere: `docs/parte-bassa-tabella.md`.
