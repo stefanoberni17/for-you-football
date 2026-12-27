@@ -85,14 +85,14 @@ libero, l'ingresso alla pliometria intensiva per chi comincia (oggi sono tutti e
 | 16 | Loaded Squat to 90° | palestra | davanti | B |  |
 | 17 | Leg Press | palestra | davanti | B |  |
 | 18 | Bulgarian Split Squat | palestra | davanti | B | con i manubri |
-| 19 | Assisted Pistol Squat | corpo libero | davanti | — · squat 4 |  |
+| 19 | Assisted Pistol Squat | corpo libero | davanti | squat 4 |  |
 | 20 | Pistol Squat | corpo libero | davanti | A · squat 5 |  |
-| 21 | Elevated or Weighted Pistol Squat | corpo libero | davanti | — · squat 6 |  |
-| 22 | Shrimp Squat | corpo libero | davanti | — · affondi 7 |  |
+| 21 | Elevated or Weighted Pistol Squat | corpo libero | davanti | squat 6 |  |
+| 22 | Shrimp Squat | corpo libero | davanti | affondi 7 |  |
 | 23 | Barbell Deadlift | palestra | dietro | A |  |
 | 24 | Romanian Deadlift | palestra | dietro | B |  |
 | 25 | Hip Thrust | palestra | dietro | B |  |
-| 26 | Deficit Single-Leg RDL | corpo libero | dietro | — · rdl 6 |  |
+| 26 | Deficit Single-Leg RDL | corpo libero | dietro | rdl 6 |  |
 | 27 | Eccentric Single-Leg Hamstring Bridge | corpo libero | dietro | A · bridge 6 |  |
 | 28 | Nordic Hamstring (Eccentric) | corpo libero | dietro | B · bridge 7 | solo la discesa: frenata al massimo |
 | 29 | Nordic Hamstring Curl | corpo libero | dietro | A · bridge 8 |  |
@@ -188,7 +188,7 @@ libero, l'ingresso alla pliometria intensiva per chi comincia (oggi sono tutti e
 | 77 | Walking Lunge | corpo libero | davanti | B · affondi 2 |  |
 | 78 | ATG Lunge | corpo libero | davanti | A · affondi 6 |  |
 | 79 | Lateral Step-Up on Bench (FY) | corpo libero | davanti | A |  |
-| 80 | Single-Leg RDL with Towel | corpo libero | dietro | — · rdl 4 |  |
+| 80 | Single-Leg RDL with Towel | corpo libero | dietro | rdl 4 |  |
 | 81 | Single-Leg RDL with Jumps and Header | palestra | dietro | A | stacco e poi salti: dinamico o potenza? |
 | 82 | Single-Leg RDL Series with Two Single-Leg Jumps | palestra | dietro | A | come sopra |
 | 83 | Heel Bridge with Ball at the Knee | corpo libero | dietro | A | anche core |
@@ -206,8 +206,8 @@ libero, l'ingresso alla pliometria intensiva per chi comincia (oggi sono tutti e
 | 88 | Isometric Lunge Hold | corpo libero | davanti | B |  |
 | 89 | Isometric Lunge Hold (Heel Raised) | corpo libero | davanti | A |  |
 | 90 | Isometric Runner's Lunge | corpo libero | davanti | B | oggi è fascia |
-| 91 | Copenhagen Plank, Knee Bent | corpo libero | interno coscia | — · laterale 4 |  |
-| 92 | Copenhagen Plank, Straight Leg | corpo libero | interno coscia | — · laterale 5 |  |
+| 91 | Copenhagen Plank, Knee Bent | corpo libero | interno coscia | laterale 4 |  |
+| 92 | Copenhagen Plank, Straight Leg | corpo libero | interno coscia | laterale 5 |  |
 | 93 | Isometric Wall Push (Front) | corpo libero | tutto | B | oggi è parte alta: è la posizione dello sprint |
 | 94 | Isometric Wall Push (Lateral, Inner Leg) | corpo libero | tutto | B | come sopra |
 | 95 | Isometric Wall Push (Lateral, Outer Leg) | corpo libero | tutto | B | come sopra |
@@ -219,12 +219,12 @@ libero, l'ingresso alla pliometria intensiva per chi comincia (oggi sono tutti e
 | N. | Esercizio | Attrezzo | Zona | Livello · gradino | Dubbio |
 |---|---|---|---|---|---|
 | 96 | Bodyweight Squat | corpo libero | davanti | B · squat 1 |  |
-| 97 | Paused Squat (3" at the Bottom) | corpo libero | davanti | — · squat 2 |  |
-| 98 | Box Pistol Squat | corpo libero | davanti | — · squat 3 |  |
+| 97 | Paused Squat (3" at the Bottom) | corpo libero | davanti | squat 2 |  |
+| 98 | Box Pistol Squat | corpo libero | davanti | squat 3 |  |
 | 99 | Goblet Squat | kettlebell | davanti | B |  |
 | 100 | Paused Tempo Squat (FY) | palestra | davanti | B |  |
 | 101 | Lunge in Place | corpo libero | davanti | B · affondi 1 |  |
-| 102 | Controlled Reverse Lunge (2") | corpo libero | davanti | — · affondi 3 |  |
+| 102 | Controlled Reverse Lunge (2") | corpo libero | davanti | affondi 3 |  |
 | 103 | Bodyweight Bulgarian Split Squat | corpo libero | davanti | B · affondi 4 |  |
 | 104 | ATG Split Squat | corpo libero | davanti | A · affondi 5 |  |
 | 105 | Patrick Step-Down | corpo libero | davanti | B |  |
@@ -233,14 +233,14 @@ libero, l'ingresso alla pliometria intensiva per chi comincia (oggi sono tutti e
 | 108 | Sissy Squat | corpo libero | davanti | PRO |  |
 | 109 | Reverse Nordic | corpo libero | davanti | A |  |
 | 110 | Knee Extension | corpo libero | davanti | B | serve un elastico |
-| 111 | Bodyweight Romanian Deadlift | corpo libero | dietro | — · rdl 1 |  |
-| 112 | Kickstand RDL | corpo libero | dietro | — · rdl 2 |  |
-| 113 | Single-Leg RDL | corpo libero | dietro | — · rdl 3 |  |
-| 114 | Single-Leg RDL, Knee Bent | corpo libero | dietro | — · rdl 5 |  |
-| 115 | Glute Bridge | corpo libero | dietro | — · bridge 1 |  |
-| 116 | Glute Bridge with 3" Hold at the Top | corpo libero | dietro | — · bridge 2 |  |
+| 111 | Bodyweight Romanian Deadlift | corpo libero | dietro | rdl 1 |  |
+| 112 | Kickstand RDL | corpo libero | dietro | rdl 2 |  |
+| 113 | Single-Leg RDL | corpo libero | dietro | rdl 3 |  |
+| 114 | Single-Leg RDL, Knee Bent | corpo libero | dietro | rdl 5 |  |
+| 115 | Glute Bridge | corpo libero | dietro | bridge 1 |  |
+| 116 | Glute Bridge with 3" Hold at the Top | corpo libero | dietro | bridge 2 |  |
 | 117 | Single-Leg Glute Bridge | corpo libero | dietro | A · bridge 3 |  |
-| 118 | Single-Leg Hip Thrust, Shoulders Elevated | corpo libero | dietro | — · bridge 4 |  |
+| 118 | Single-Leg Hip Thrust, Shoulders Elevated | corpo libero | dietro | bridge 4 |  |
 | 119 | Single-Leg Hamstring Bridge, Heel Elevated | corpo libero | dietro | A · bridge 5 |  |
 | 120 | Calf Raise | corpo libero | polpaccio | B |  |
 | 121 | Wall Tibialis Raise | corpo libero | polpaccio | B | tibiali |
