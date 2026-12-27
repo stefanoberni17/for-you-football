@@ -12,7 +12,7 @@ esempio «38 plio intensiva, 54 dinamico, 86 via». La colonna Dubbio segna dove
 | 3 | Pliometria intensiva e forza esplosiva, alla pari | alta |
 | 4 | Potenza | meglio, non obbligatoria |
 | 5 | Pliometria estensiva | abbastanza; se è poca si mette dove serve |
-| 6 | Rapidità, dinamici, isometria | libera |
+| 6 | Rapidità, dinamici, isometria, forza di base | libera |
 
 L'isometria breve (30 secondi, 1 minuto al massimo) è anche riscaldamento: va a inizio seduta.
 
@@ -212,9 +212,9 @@ libero, l'ingresso alla pliometria intensiva per chi comincia (oggi sono tutti e
 | 94 | Isometric Wall Push (Lateral, Inner Leg) | corpo libero | tutto | B | come sopra |
 | 95 | Isometric Wall Push (Lateral, Outer Leg) | corpo libero | tutto | B | come sopra |
 
-### Forza di base (il tipo che manca)
+### Forza di base
 
-**Freschezza: libera.** Movimenti semplici, 8-15 ripetizioni controllate. Non stanno bene in nessuno dei tuoi nove tipi: propongo di aggiungere questo. Serve a chi comincia, al contorno e per imparare il gesto prima di caricarlo.
+**Freschezza: libera.** Movimenti semplici, 8-15 ripetizioni controllate. Decimo tipo, aggiunto da Ste il 27/12. Serve a chi comincia, al contorno e per imparare il gesto prima di caricarlo.
 
 | N. | Esercizio | Attrezzo | Zona | Livello · gradino | Dubbio |
 |---|---|---|---|---|---|

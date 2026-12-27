@@ -132,4 +132,5 @@ contorno (Ste il 24-26/12 li voleva a inizio seduta: da richiedere). La correzio
 peso); pliometria intensiva e forza esplosiva alla pari, un gradino sotto; potenza dopo, non per forza da freschi; estensiva abbastanza
 fresca ma gestibile se è poca; rapidità, dinamici e isometria in qualsiasi momento. Isometria breve (30", massimo 1') come riscaldamento, a
 inizio seduta. Quindi Copenhagen nel riscaldamento e Nordic tra i pesanti da freschi: torna quello che aveva detto il 24 e il 26/12.
+**Forza di base è il decimo tipo** (Ste, 27/12): movimenti semplici da 8-15 ripetizioni, freschezza libera.
 Tabella di tutti gli esercizi da correggere: `docs/parte-bassa-tabella.md`.
