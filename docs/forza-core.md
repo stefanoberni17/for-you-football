@@ -1,6 +1,6 @@
 # Forza completa: gli esercizi core per zona (bozza del 27/12/2026)
 
-Per Ste. **Da correggere: nell'app non è cambiato niente.** Struttura della seduta già decisa il 27/12: riscaldamento, 3 giri, contorno.
+Per Ste. **Core approvati da Ste il 27/12, con le correzioni qui sotto. Nell'app non è cambiato niente.** Struttura della seduta già decisa il 27/12: riscaldamento, 3 giri, contorno.
 
 | Giro | Cosa |
 |---|---|
@@ -28,12 +28,25 @@ alternano: una settimana A, una B.
 | Core | Palestra | Manubri a casa | Kettlebell | Corpo libero |
 |---|---|---|---|---|
 | **A1. Gambe davanti** | Barbell Back Squat | Bulgarian Split Squat | Bulgarian Split Squat con kettlebell (nuovo); per chi comincia Goblet Squat | scala squat fino al Pistol con peso |
-| **A2. Spinta in avanti** | Barbell Bench Press | Dumbbell Floor Press (nuovo); con la panca Incline Dumbbell Press | Kettlebell Floor Press (nuovo) | scala piegamenti fino a One-Arm |
+| **A2. Spinta in avanti** | Barbell Bench Press | Dumbbell Floor Press (nuovo); con la panca Incline Dumbbell Press | **FYF Kettlebell Push-Up** (scelta di Ste, al posto del Floor Press) | scala piegamenti fino a One-Arm e One-Arm Decline |
 | **A3. Tirata in alto** | Weighted Pull-Up (nuovo) | con la sbarra Pull-Up, manubrio tra i piedi; senza, One-Arm Dumbbell Row (nuovo) | con la sbarra Pull-Up con kettlebell; senza, Gorilla Row | con la sbarra scala trazioni fino a One-Arm; senza, Inverted Row sotto al tavolo |
-| **B1. Gambe dietro** | Barbell Deadlift; per chi impara Romanian Deadlift | Single-Leg RDL con manubri (nuovo) | Single-Leg RDL con kettlebell (nuovo) | scala ponte fino al Nordic |
+| **B1. Gambe dietro** | Barbell Deadlift; per chi impara Romanian Deadlift | Single-Leg RDL con manubri (nuovo) | Single-Leg RDL con kettlebell (nuovo) | Single-Leg Elevated Hamstring Bridge (tenuta o 6-10 ripetizioni, poi peso sul bacino) o Nordic |
 | **B2. Spinta in alto** | Barbell Overhead Press | Standing Dumbbell Overhead Press | Kettlebell Clean and Press | Pike Push-Up → piedi rialzati → verticale in discesa → Handstand Push-Up |
 | **B3. Tirata in avanti** | Barbell Row | One-Arm Dumbbell Row (nuovo) | Gorilla Row | Australian Pull-Up o Inverted Row, poi a un braccio (nuovo) |
 
 - **Peso che non basta** (tipico a casa): una gamba o un braccio alla volta, poi discesa in 3-5 secondi. Mai arrivare a 15-20 ripetizioni.
 - **Tirata senza sbarra né pesi**: è il punto debole, il rematore sotto al tavolo diventa presto facile. La sbarra è il primo acquisto da consigliare.
 - **Attrezzatura nel setup**: oggi manca la voce «Manubri a casa», i manubri contano come palestra. Va aggiunta.
+
+## Correzioni di Ste (27/12)
+
+- **Spinta a corpo libero:** scala dei piegamenti fino a un braccio declinati. Con il kettlebell il FYF Kettlebell Push-Up: un braccio con
+  un'ampiezza di movimento molto grande.
+- **Tirata:** per la forza dei dorsali serve la sbarra, e va consigliato di comprarla o trovarla. Senza, Gorilla Row con il kettlebell per la
+  tirata orizzontale; senza niente, dorso a terra o con gli elastici, dicendo che la forza non sale allo stesso modo.
+- **Gambe dietro:** alternativa a stacco e Nordic, il ponte a una gamba con il tallone sul rialzo. Di solito in tenuta, anche dinamico da
+  6-10 ripetizioni, con il peso sul bacino per salire. Per Ste è il più vicino alla corsa.
+- **Priorità alla catena posteriore** in tutte le sedute, anche con lavori non massimali: lombari, estensioni, ponti, a corpo libero.
+
+Proposto da Claude, da confermare: in ogni seduta di forza almeno un esercizio dietro; nella A entra nel contorno (ponte sul rialzo o
+lombari), nella B è già un core e nel contorno si aggiungono i lombari. Nel mese, nel contorno, due esercizi dietro per ogni esercizio davanti.
