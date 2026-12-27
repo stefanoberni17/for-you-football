@@ -160,3 +160,6 @@ pesanti con poco recupero, ma per un calciatore non serve: si cerca la forza mas
 occupato non si considera: si organizzano i ragazzi.
 Proposto da Claude, da confermare: giro 1 avvicinamento e massimale, giro 2 seconda massimale, giro 3 una serie sola più leggera; la seconda
 massimale con lo stesso peso se la prima è uscita pulita con almeno 1 ripetizione di riserva, altrimenti 5 % in meno.
+
+**Struttura approvata da Ste (27/12: «così mi piace molto di più, proverei a impostarli in questo modo»).** Core per zona e alternative, da
+correggere: `docs/forza-core.md`.
