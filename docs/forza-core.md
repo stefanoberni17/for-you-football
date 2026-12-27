@@ -92,3 +92,14 @@ riserva, quella costruita dalle sole regole (senza Claude), su tre ragazzi finti
 - **Manca:** la seduta di forza completa con i core (oggi gambe e parte alta sono sempre in giorni diversi) e le ripetizioni basse (oggi squat a corpo libero
   3 × 20 e nessuna massimale); la potenza con il kettlebell dopo i core.
 - **Da correggere:** con obiettivi gambe e parte alta il venerdì, due giorni prima della partita, esce la seduta di gambe piena.
+
+**Caso 1, risposta di Ste (27/12).** Il lunedì resta di forza vera per la parte alta: le gambe sono stanche ma i dolori più forti arrivano due giorni
+dopo, quindi il giorno dopo la partita (o il giorno stesso, dopo la partita) è il momento buono, soprattutto per chi ha tanti allenamenti. In più qualche
+complementare per le gambe, dinamico e senza sovraccarichi. In questo caso parte alta e parte bassa si dividono: la seduta con tutto il corpo
+insieme resta per chi ha poche sedute.
+- **Lunedì:** forza parte alta, più complementari leggeri per le gambe.
+- **Mercoledì:** forza pesante per le gambe, se le gambe stanno bene. Se no si sposta a giovedì, che è a 3 giorni dalla partita.
+- **Giovedì** (se le gambe sono state fatte mercoledì): richiamo di parte alta, se serve. Due volte parte alta, una volta gambe.
+
+Proposto da Claude, da confermare: il richiamo di parte alta di venerdì invece di giovedì, nella seduta corta a 1-2 ripetizioni al minuto (due stazioni di
+parte alta, salti e sprint corti). Se le gambe pesanti sono slittate a giovedì, venerdì solo parte alta, senza sprint né salti.
