@@ -135,5 +135,14 @@ scegliere giovedì, tutto il corpo, senza esagerare.
   potenza; un complementare dietro. Circa 40 minuti. Niente sprint né salti: li fa la squadra, e venerdì si allena. Settimana A e settimana B alternate.
 - Se le gambe al mattino sono dure, i core di gambe si alleggeriscono e restano spinta e tirata.
 
-**Caso 3: stessa settimana, DUE sedute. Ricavato dalle risposte di Ste, da confermare:** lunedì parte alta pesante più dinamici per le gambe; giovedì gambe pesanti
+**Caso 3: stessa settimana, DUE sedute. Confermato da Ste (27/12):** lunedì parte alta pesante più dinamici per le gambe; giovedì gambe pesanti
 con una sola serie massimale, più un richiamo corto di parte alta se c'è tempo.
+
+**La regola che esce dai tre casi in stagione** (vale per ogni giorno di partita, contando i giorni):
+1. Il giorno dopo la partita: parte alta pesante, gambe solo dinamiche e senza pesi.
+2. Da tre a quattro giorni prima della partita: gambe pesanti, quando sono pronte. A tre giorni una sola serie massimale.
+3. Due giorni prima: seduta corta, parte alta e poi sprint e salti, con meno metri e meno volume.
+4. Con una seduta sola: tutto il corpo a tre o quattro giorni dalla partita, senza esagerare.
+
+**Caso 4: off season, senza squadra, QUATTRO sedute. Proposta di Claude, da correggere:** lunedì forte (pochi sprint o salti da freschi, core A, un kettlebell), martedì leggera (dinamici,
+catena posteriore, complementari), giovedì forte (salti, core B, un kettlebell), sabato leggera o sprint se è la qualità scelta.
