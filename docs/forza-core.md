@@ -128,3 +128,12 @@ scambiare, dicendo il perché; (2) un profilo di quanto regge (poco, normale, ta
 nelle settimane con più e con meno lavoro.
 
 Le regole complete della lettura del ragazzo (oggi, settimana, andamento, quanto regge) sono in `docs/lettura-360.md`.
+
+**Caso 2: partita domenica, squadra martedì, mercoledì e venerdì, UNA seduta con l'app. Risposta di Ste (27/12):** una seduta sola è difficile, ma dovendo
+scegliere giovedì, tutto il corpo, senza esagerare.
+- Proposta di Claude per «senza esagerare», da confermare: 3 core (gambe, spinta, tirata) con UNA serie massimale ciascuno, niente giro leggero; un esercizio di
+  potenza; un complementare dietro. Circa 40 minuti. Niente sprint né salti: li fa la squadra, e venerdì si allena. Settimana A e settimana B alternate.
+- Se le gambe al mattino sono dure, i core di gambe si alleggeriscono e restano spinta e tirata.
+
+**Caso 3: stessa settimana, DUE sedute. Ricavato dalle risposte di Ste, da confermare:** lunedì parte alta pesante più dinamici per le gambe; giovedì gambe pesanti
+con una sola serie massimale, più un richiamo corto di parte alta se c'è tempo.
