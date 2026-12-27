@@ -70,7 +70,7 @@ sensazione o è vera, e lo dicono gli esercizi.
 - **Spinge come al solito e il voto è come al solito:** era una sensazione. Non si tocca niente. «Ti sentivi spossato, ma oggi hai spinto come sempre.»
 - **Fa meno ripetizioni, o lo stesso lavoro con un voto più alto di almeno 1, su almeno 2 core** (*): è vera. Si alleggeriscono le sedute pesanti rimaste nella settimana, e si cerca la causa.
 - **Solo un esercizio su due è peggiorato:** si guarda anche la seduta dopo.
-- Proposta di Claude, da confermare: con la spossatezza la seduta parte normale e si decide già dopo il primo core. Se va come al solito si continua, se va peggio l'app propone la versione leggera in quel momento.
+- Deciso (Ste, 27/12: «ci sta, mi piace»): con la spossatezza la seduta parte normale e si decide già dopo il primo core. Se va come al solito si continua, se va peggio l'app propone la versione leggera in quel momento.
 - Se un esercizio non ha storico vale il voto della seduta.
 
 **L'app impara:** se un ragazzo si è detto spossato più volte e ha sempre spinto come al solito, le volte dopo quella risposta da sola pesa meno (*: dopo 3 volte). Se invece aveva ragione, pesa di più.
@@ -164,5 +164,5 @@ In quest'ordine:
 
 1. ~~Quante settimane di spinta~~ deciso: 3 di spinta e 1 di scarico.
 2. ~~Le domande del pop-up~~ decise: il tipo di stanchezza e cosa è cambiato, poi decide la seduta.
-3. Con la spossatezza la seduta pesante parte normale e si decide dopo il primo core?
-4. Il resto dei numeri con (*), uno alla volta.
+3. ~~Spossato con la seduta pesante~~ deciso: parte normale e si decide dopo il primo core.
+4. I numeri con (*) partono così e si tarano con i primi ragazzi.
