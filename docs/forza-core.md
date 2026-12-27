@@ -62,3 +62,19 @@ Riscaldamento, poi tre parti in quest'ordine:
 
 Proposto da Claude, da confermare: parte 2 con 2 esercizi, 3 serie da 5-6 ripetizioni veloci (per lato quando serve), recupero 1'-1'30", ci si
 ferma quando il gesto rallenta. Seduta intera circa un'ora; con 45 minuti esce il giro leggero dei core, con 30 restano core e uno di potenza.
+
+## Più sedute a settimana (Ste, 27/12, quarta risposta)
+
+Chi ha più sedute le spezza: giorni in cui si spinge molto (forza massima e potenza, anche più brevi) alternati a giorni di dinamici e
+complementari. Con 4 sedute: 2 forti e 2 leggere. In mezzo vanno pliometria, forza esplosiva e sprint. Si fanno esempi per giorni di
+allenamento e allenamenti con la squadra, Ste li corregge e da lì si scrivono le regole.
+
+Esempi proposti da Claude, da correggere. Idea comune: le cose che chiedono freschezza stanno insieme nei giorni forti (prima pochi sprint o
+salti, poi i core), nei giorni leggeri niente di massimale; un giorno forte non ne segue mai un altro.
+
+- **Off season, senza squadra, 4 sedute:** lunedì forte A (3-4 sprint corti, broad jump, core A, un kettlebell); martedì leggera (dinamici,
+  catena posteriore, complementari); giovedì forte B (salto in alto, qualche sprint, core B, un kettlebell); venerdì o sabato leggera.
+- **In stagione, partita domenica, squadra martedì e giovedì, 3 sedute:** lunedì leggera (parte alta, complementari, niente gambe pesanti);
+  mercoledì forte (core, uno di potenza); venerdì corta da 20-25' a 1-2 ripetizioni al minuto (salti, sprint fino a 20 m, due di parte alta).
+- **In stagione, partita domenica, squadra 3 volte, 1 seduta:** il giorno libero più lontano dalle partite, forte e corta: qualche salto,
+  poi i core, A e B a settimane alterne.
