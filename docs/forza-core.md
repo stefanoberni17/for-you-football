@@ -103,3 +103,6 @@ insieme resta per chi ha poche sedute.
 
 Proposto da Claude, da confermare: il richiamo di parte alta di venerdì invece di giovedì, nella seduta corta a 1-2 ripetizioni al minuto (due stazioni di
 parte alta, salti e sprint corti). Se le gambe pesanti sono slittate a giovedì, venerdì solo parte alta, senza sprint né salti.
+
+Regola di oggi da aprire: `FINESTRA_FORZA_MAX = 3` vieta la forza massima da 3 giorni prima della partita in giù, quindi con la partita domenica il giovedì è
+fuori. Ste lo vuole possibile quando mercoledì le gambe non sono pronte. Proposta: a 3 giorni una sola massimale invece di due, niente giro leggero.
