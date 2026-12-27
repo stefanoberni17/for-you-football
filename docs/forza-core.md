@@ -78,3 +78,17 @@ salti, poi i core), nei giorni leggeri niente di massimale; un giorno forte non 
   mercoledì forte (core, uno di potenza); venerdì corta da 20-25' a 1-2 ripetizioni al minuto (salti, sprint fino a 20 m, due di parte alta).
 - **In stagione, partita domenica, squadra 3 volte, 1 seduta:** il giorno libero più lontano dalle partite, forte e corta: qualche salto,
   poi i core, A e B a settimane alterne.
+
+## Metodo di lavoro (Ste, 27/12)
+
+Un caso alla volta, partendo dalle regole che l'app ha già: si definisce solo quello che manca e si fanno piccole correzioni.
+
+**Caso 1: in stagione, partita domenica, squadra martedì e giovedì, 3 sedute (lunedì, mercoledì, venerdì).** Provato oggi con la settimana di
+riserva, quella costruita dalle sole regole (senza Claude), su tre ragazzi finti:
+
+- **Resta com'è:** giorno dopo la partita niente gambe pesanti; mercoledì il giorno migliore per spingere; a due giorni dalla partita sprint corti e
+  pochi; tetti di sprint e salti; apertura facoltativa; resoconto e check-in che alleggeriscono.
+- **Con «Tutto, in equilibrio»:** lunedì parte alta, mercoledì gambe, venerdì velocità corta. È già vicina all'idea di Ste.
+- **Manca:** la seduta di forza completa con i core (oggi gambe e parte alta sono sempre in giorni diversi) e le ripetizioni basse (oggi squat a corpo libero
+  3 × 20 e nessuna massimale); la potenza con il kettlebell dopo i core.
+- **Da correggere:** con obiettivi gambe e parte alta il venerdì, due giorni prima della partita, esce la seduta di gambe piena.
