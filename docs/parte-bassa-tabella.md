@@ -12,7 +12,7 @@ esempio «38 plio intensiva, 54 dinamico, 86 via». La colonna Dubbio segna dove
 | 3 | Pliometria intensiva e forza esplosiva, alla pari | alta |
 | 4 | Potenza | meglio, non obbligatoria |
 | 5 | Pliometria estensiva | abbastanza; se è poca si mette dove serve |
-| 6 | Rapidità, dinamici, isometria, forza di base | libera |
+| 6 | Rapidità, dinamici, isometria, forza di base e complementari | libera |
 
 L'isometria breve (30 secondi, 1 minuto al massimo) è anche riscaldamento: va a inizio seduta.
 
@@ -52,7 +52,7 @@ libero, l'ingresso alla pliometria intensiva per chi comincia (oggi sono tutti e
 
 ## 4. Gli esercizi, uno per uno
 
-122 righe. Gli esercizi doppi nel catalogo sono uniti in una riga. B = base, A = avanzato, PRO; «squat 5» = gradino 5 della scala squat.
+137 righe. Gli esercizi doppi nel catalogo sono uniti in una riga. B = base, A = avanzato, PRO; «squat 5» = gradino 5 della scala squat.
 
 ### Velocità
 
@@ -212,9 +212,9 @@ libero, l'ingresso alla pliometria intensiva per chi comincia (oggi sono tutti e
 | 94 | Isometric Wall Push (Lateral, Inner Leg) | corpo libero | tutto | B | come sopra |
 | 95 | Isometric Wall Push (Lateral, Outer Leg) | corpo libero | tutto | B | come sopra |
 
-### Forza di base
+### Forza di base e complementari
 
-**Freschezza: libera.** Movimenti semplici, 8-15 ripetizioni controllate. Decimo tipo, aggiunto da Ste il 27/12. Serve a chi comincia, al contorno e per imparare il gesto prima di caricarlo.
+**Freschezza: libera.** Movimenti semplici, 8-15 ripetizioni controllate. Decimo tipo, aggiunto da Ste il 27/12: comprende anche i complementari, tipo prevenzione (piede, equilibrio, interno coscia, anca, polpacci e tibiali). Dal 123 in poi: esercizi che oggi stanno sotto la fascia. Serve a chi comincia, al contorno e per imparare il gesto prima di caricarlo.
 
 | N. | Esercizio | Attrezzo | Zona | Livello · gradino | Dubbio |
 |---|---|---|---|---|---|
@@ -245,3 +245,18 @@ libero, l'ingresso alla pliometria intensiva per chi comincia (oggi sono tutti e
 | 120 | Calf Raise | corpo libero | polpaccio | B |  |
 | 121 | Wall Tibialis Raise | corpo libero | polpaccio | B | tibiali |
 | 122 | Farmer's Walk | palestra | tutto | B |  |
+| 123 | Big Toe and Toes Alternating | corpo libero | piede | B |  |
+| 124 | Toes Up and Down | corpo libero | piede | B |  |
+| 125 | Towel Curls | corpo libero | piede | B | serve un asciugamano |
+| 126 | Towel Figure 8 with the Foot | corpo libero | piede | B | serve un asciugamano |
+| 127 | Towel Leg Swing (Single-Leg Balance) | corpo libero | equilibrio | B | serve un asciugamano |
+| 128 | Tennis Ball Balance 1 | corpo libero | equilibrio | B | anche visione |
+| 129 | Tennis Ball Balance 2 | corpo libero | equilibrio | B | anche visione |
+| 130 | Tennis Ball Balance 3 | corpo libero | equilibrio | B | anche visione |
+| 131 | Balance Circuit on Skimmy | corpo libero | equilibrio | A | serve lo skimmy |
+| 132 | Strengthening and Prevention: Adductors, Abductors, Glutes, Core | corpo libero | interno coscia | B | video guidato |
+| 133 | Strengthening and Prevention: Hip and Pelvis Rotation | corpo libero | anca | B | video guidato |
+| 134 | Band Exercises: Prevention and Mobility (Video) | piccoli attrezzi | anca | B | video guidato |
+| 135 | Yoga Sequence - Adductors and Groin Strengthening | corpo libero | interno coscia | B | sequenza yoga |
+| 136 | Yoga Sequence - Adductors and Groin Strengthening (Advanced) | corpo libero | interno coscia | B | sequenza yoga |
+| 137 | Yoga Sequence - Quadriceps and Adductors Strengthening (Advanced) | corpo libero | interno coscia | B | sequenza yoga |
