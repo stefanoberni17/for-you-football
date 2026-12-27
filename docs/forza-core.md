@@ -106,3 +106,23 @@ parte alta, salti e sprint corti). Se le gambe pesanti sono slittate a giovedì,
 
 Regola di oggi da aprire: `FINESTRA_FORZA_MAX = 3` vieta la forza massima da 3 giorni prima della partita in giù, quindi con la partita domenica il giovedì è
 fuori. Ste lo vuole possibile quando mercoledì le gambe non sono pronte. Proposta: a 3 giorni una sola massimale invece di due, niente giro leggero.
+
+**Venerdì (Ste, 27/12):** parte alta, poi sprint e salti, con meno distanza e meno volume. Vale anche se le gambe pesanti sono slittate a giovedì; in quel
+caso, proposta di Claude: dose minima e solo se al mattino le gambe stanno bene.
+
+## La cosa che conta di più, prima di darla ai ragazzi (Ste, 27/12)
+
+L'app deve essere dinamica come un preparatore: segue i principi e adatta tutto alla persona, al suo livello e a quanto carico regge nel tempo. C'è chi con tanto
+volume rende di più e chi con lo stesso volume resta affaticato. Deve leggere tutti i feedback (singoli esercizi, fine seduta, e soprattutto i check-in di ogni
+giorno, dolori e fastidi) e riadattare in fretta la settimana. **Va finita prima della prova con i ragazzi e di renderla pubblica.**
+
+Com'è oggi, controllato nel codice:
+- **C'è:** dosi per esercizio da voti, ripetizioni e «Com'è venuto?»; aumenti in settimana se era facile; dolore per zona che cambia subito il piano;
+  resoconto di squadra e partita che cambia le sedute dopo; stanco o fresco sulle ultime 2 settimane (più o meno 15 % di carico); scarico deciso dai dati.
+- **Manca 1:** il check-in del mattino non cambia da solo la seduta di oggi né i giorni dopo (entra solo quando la settimana viene costruita, e segnala la fatica).
+- **Manca 2:** una seduta dell'app votata molto dura cambia le settimane dopo, non i giorni dopo.
+- **Manca 3:** non c'è una memoria lunga di quanto volume regge quel ragazzo: il tetto guarda solo due settimane e si muove uguale per tutti.
+
+Proposta di Claude, da discutere: (1) dopo ogni check-in, seduta o resoconto l'app rilegge i giorni che restano e sceglie tra lasciare, alleggerire, spostare o
+scambiare, dicendo il perché; (2) un profilo di quanto regge (poco, normale, tanto) che parte da normale e cambia piano, guardando come sta e se migliora
+nelle settimane con più e con meno lavoro.
