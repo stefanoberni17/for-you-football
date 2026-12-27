@@ -152,3 +152,11 @@ su «tutte le massimali prima, poi le serie leggere». Avvicinamento: 6 ripetizi
 di 6 al 40 %; nella panca il meglio è stato farne due, 40 e 80 % (Ribeiro 2020, 40 persone, serie all'80 % del massimale).
 Proposto da Claude, da confermare: una seconda serie di avvicinamento all'80 % × 2; squat e stacco massimali non nella stessa seduta;
 con poco tempo escono prima il contorno, poi le serie più leggere, mai le massimali.
+
+**Correzioni di Ste (27/12, seconda risposta), valgono queste.** Una sola serie di avvicinamento, al 60-70 % del peso allenante con meno
+ripetizioni (3-5: numero di Claude): niente seconda serie all'80 %, diventerebbe una piramide a salire. Girando tra zone diverse (squat, panca,
+trazione) le serie massimali possono essere 2 per esercizio, perché intanto quel muscolo recupera. Così si allena meno a reggere carichi
+pesanti con poco recupero, ma per un calciatore non serve: si cerca la forza massimale, il resto si allena in campo. Che l'attrezzo sia
+occupato non si considera: si organizzano i ragazzi.
+Proposto da Claude, da confermare: giro 1 avvicinamento e massimale, giro 2 seconda massimale, giro 3 una serie sola più leggera; la seconda
+massimale con lo stesso peso se la prima è uscita pulita con almeno 1 ripetizione di riserva, altrimenti 5 % in meno.
