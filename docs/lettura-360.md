@@ -154,6 +154,29 @@ In quest'ordine:
 - Prova con ragazzi finti di carattere diverso: chi regge tanto, chi si stanca subito, chi si dice sempre stanco, chi dice sempre bene, chi dorme poco. Poi sui dati veri.
 - Oggi il feedback rimodula la settimana solo nel Fisico Pro (scelta del 3/11). Da confermare che resti così.
 
+## A che punto è (27/12)
+
+Il motore è scritto e provato, sul ramo di lavoro, non online e non ancora collegato alle pagine: `lib/letturaRagazzo.ts` (le regole), `lib/coreForza.ts` (gli esercizi core), `lib/letturaSimulazione.ts` con
+`scripts/prova-lettura.mts` (cinque ragazzi finti), 26 test in `tests/letturaRagazzo.test.ts`.
+
+**La prova sui ragazzi finti** (16 settimane, media di 60 estrazioni; il lavoro parte da 100). Il corpo dei ragazzi l'ho inventato io: la prova dice se le regole ragionano bene, non se i numeri sono giusti.
+- **Regge tantissimo:** arriva a circa 155, nessun freno.
+- **Si affatica presto:** l'app si ferma intorno a 130, poi cresce con chili e ripetizioni. Con lo stesso aumento per tutti (+10 % a settimana di spinta) sarebbe andato molto oltre, e la forza sarebbe salita poco più della metà.
+- **Si dice sempre stanco ma spinge:** l'app chiede circa due volte, vede che spinge e non lo frena.
+- **Dice sempre che va tutto bene ma cala:** se ne accorge dagli esercizi, non dai check-in, e si ferma intorno a 130.
+- **Dorme poco per tre settimane:** il lavoro resta fermo finché non dorme meglio, poi riprende a salire.
+
+**Regole corrette grazie alla prova:**
+- Si aggiunge lavoro solo dopo 2 settimane rette allo STESSO lavoro (prima saliva ogni settimana).
+- Core fermi anche se sta già lavorando di più: non manca volume, non se ne aggiunge.
+- Se dorme poco il lavoro non sale, anche se gli esercizi vanno bene.
+- Dopo il campanello non valgono le settimane dello stesso giro di spinta: la fatica arriva in ritardo.
+- L'app ricorda per 4 mesi dove si è fermato e non risale oltre: da lì si cresce con chili e ripetizioni.
+- Se la domanda nasce dagli esercizi che calano decide sempre la seduta, qualunque cosa risponda.
+- Due volte lo stesso esercizio si confrontano solo se dose e peso si somigliano; se il programma chiedeva meno e l'ha fatto tutto non è un calo; i numeri impossibili si scartano.
+
+**Ancora da fare:** salvare domande e risposte (migration), il pop-up dopo il check-in, la proposta dopo il primo core nel player, il collegamento con lo scarico e con il tetto del planner, le parole al preparatore e al Coach.
+
 ## Cosa cambia rispetto a oggi nell'app
 
 - Lo scarico oggi può partire da solo anche prima della quarta settimana (voti medi da 8, un blocco votato «duro» due volte di fila, carico salito in fretta). In una settimana di spinta voti alti sono normali:
