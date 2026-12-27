@@ -31,7 +31,7 @@ const CORE_LUN = ['fpa-panca-piana-con-bilanciere', 'fpa-rematore-con-bilanciere
 const CORE_MER = ['fpb-squat', 'fpb-stacco-rumeno'];
 const KG: Record<string, number> = { 'fpa-panca-piana-con-bilanciere': 60, 'fpa-rematore-con-bilanciere': 55, 'fpb-squat': 80, 'fpb-stacco-rumeno': 80 };
 
-export interface Esito { righe: string[]; domande: number; prove: Record<string, number>; decisioni: Record<string, number>; lavoroFinale: number; piccoDebito: number; debitoFinale: number; forza: number; avvisi: number; cause: string[] }
+export interface Esito { righe: string[]; domande: number; prove: Record<string, number>; decisioni: Record<string, number>; lavoroFinale: number; qualita: boolean; piccoDebito: number; debitoFinale: number; forza: number; avvisi: number; cause: string[] }
 
 export function simula(r: Ragazzo, settimane = 16, adatta = true, seme = 0): Esito {
   const d = dado(seme * 7919 + r.id.split('').reduce((a, c) => a * 31 + c.charCodeAt(0), 7));
@@ -39,7 +39,7 @@ export function simula(r: Ragazzo, settimane = 16, adatta = true, seme = 0): Esi
   const lunedi1 = '2026-01-05';
   const storico: L.CheckinGiorno[] = []; const logs: SetLogRow[] = []; const partite: string[] = [];
   const passate: L.SettimanaRetta[] = []; const esitiSpossato: L.EsitoSeduta[] = [];
-  const e: Esito = { righe: [], domande: 0, prove: {}, decisioni: {}, lavoroFinale: 1, piccoDebito: 0, debitoFinale: 0, forza: 0, avvisi: 0, cause: [] };
+  const e: Esito = { righe: [], domande: 0, prove: {}, decisioni: {}, lavoroFinale: 1, qualita: false, piccoDebito: 0, debitoFinale: 0, forza: 0, avvisi: 0, cause: [] };
   let debito = 0; let forza = 0; let lavoro = 1; let scaricoTra = 3; let ultimaDomanda: string | null = null;
   // Quattro settimane prima, normali: l'app impara il suo solito
   for (let g = -28; g < 0; g++) storico.push(checkin(addDays(lunedi1, g), 0, 0));
@@ -99,7 +99,7 @@ export function simula(r: Ragazzo, settimane = 16, adatta = true, seme = 0): Esi
     const dom = addDays(lun, 6);
     const l = L.letturaSettimana({ logs, storico, oggi: dom, dopoScarico: scarico, confermata, cambiato, lavoroSalito: L.lavoroSalito(passate), caricoAppSalito: passate.length > 1 && eff > passate[passate.length - 2].lavoro * 1.15 });
     const ven = [4, 5, 6].map((g) => L.confronta(storico, addDays(lun, g), partite)).filter((x) => x !== null);
-    passate.push({ lunedi: lun, lavoro: eff, scarico, coreScesi: l.core === 'scendono', frescoAllaPartita: ven.length ? ven.filter((x) => x!.quanto === 'molto').length < 2 : null, campanello: l.decisione === 'scarica' || l.decisione === 'torna_al_retto', senzaFrutti: l.core === 'fermi' && L.lavoroSalito([...passate, { lunedi: lun, lavoro: eff, scarico, coreScesi: false, frescoAllaPartita: null, campanello: false }]) });
+    passate.push({ lunedi: lun, lavoro: eff, scarico, coreScesi: l.core === 'scendono', frescoAllaPartita: ven.length ? ven.filter((x) => x!.quanto === 'molto').length < 2 : null, campanello: l.decisione === 'scarica' || l.decisione === 'torna_al_retto', piuStanco: l.stanchezza === 'un_po' || l.stanchezza === 'molto', senzaFrutti: l.core === 'fermi' && L.lavoroSalito([...passate, { lunedi: lun, lavoro: eff, scarico, coreScesi: false, frescoAllaPartita: null, campanello: false }]) });
     e.decisioni[l.decisione] = (e.decisioni[l.decisione] ?? 0) + 1;
     if (['scarica', 'chiedi', 'torna_al_retto'].includes(l.decisione)) e.cause.push(...l.cause);
     e.righe.push(`S${String(w).padStart(2)} ${scarico ? 'scarico' : `spinta ${spinta}`} · lavoro ${eff.toFixed(2)} (regge ${r.regge}) · fatica vera ${debito.toFixed(2)} · forza ${forza.toFixed(1)} · core ${l.core}, stanchezza ${l.stanchezza} → ${l.decisione} (${l.volume})${l.cause.length ? ` [${l.cause.join(', ')}]` : ''}${eventi.length ? `\n      ${eventi.join(' · ')}` : ''}`);
@@ -108,8 +108,8 @@ export function simula(r: Ragazzo, settimane = 16, adatta = true, seme = 0): Esi
     if (!adatta) { if (!scarico) lavoro *= 1.1; continue; }
     if (l.decisione === 'scarica' && !scarico) scaricoTra = 0;
     const q = L.quantoRegge(passate);
-    if (q.tetto != null) lavoro = l.volume === 'su' ? q.tetto : Math.min(lavoro, q.tetto);
-    e.lavoroFinale = lavoro;
+    if (q.tetto != null) lavoro = l.volume === 'su' || q.modo === 'qualita' ? q.tetto : Math.min(lavoro, q.tetto);
+    e.lavoroFinale = lavoro; e.qualita = q.modo === 'qualita';
   }
   e.debitoFinale = debito; e.forza = forza;
   return e;

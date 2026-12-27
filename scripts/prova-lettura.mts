@@ -11,7 +11,7 @@ if (volte) { // la stessa storia con tante estrazioni diverse: quanto è stabile
   const m = (x: number[]) => x.reduce((a, b) => a + b, 0) / x.length;
   for (const r of RAGAZZI) {
     const e = Array.from({ length: volte }, (_, i) => simula(r, sett, true, i + 1)); const f = Array.from({ length: volte }, (_, i) => simula(r, sett, false, i + 1));
-    console.log(`${r.id} (${r.chi}): regge ${r.regge}, lavoro finale ${m(e.map((x) => x.lavoroFinale)).toFixed(2)} · domande ${m(e.map((x) => x.domande)).toFixed(1)} · avvisi ${m(e.map((x) => x.avvisi)).toFixed(1)} · fatica massima ${m(e.map((x) => x.piccoDebito)).toFixed(2)} (uguale per tutti ${m(f.map((x) => x.piccoDebito)).toFixed(2)}) · forza ${m(e.map((x) => x.forza)).toFixed(1)} (${m(f.map((x) => x.forza)).toFixed(1)}) · scarichi anticipati o passi indietro ${m(e.map((x) => (x.decisioni.scarica ?? 0) + (x.decisioni.torna_al_retto ?? 0))).toFixed(1)}`);
+    console.log(`${r.id} (${r.chi}): regge ${r.regge}, lavoro finale ${m(e.map((x) => x.lavoroFinale)).toFixed(2)} · meno ma più pesante ${m(e.map((x) => (x.qualita ? 100 : 0))).toFixed(0)} % · domande ${m(e.map((x) => x.domande)).toFixed(1)} · avvisi ${m(e.map((x) => x.avvisi)).toFixed(1)} · fatica massima ${m(e.map((x) => x.piccoDebito)).toFixed(2)} (uguale per tutti ${m(f.map((x) => x.piccoDebito)).toFixed(2)}) · forza ${m(e.map((x) => x.forza)).toFixed(1)} (${m(f.map((x) => x.forza)).toFixed(1)}) · scarichi anticipati o passi indietro ${m(e.map((x) => (x.decisioni.scarica ?? 0) + (x.decisioni.torna_al_retto ?? 0))).toFixed(1)}`);
   }
   process.exit(0);
 }

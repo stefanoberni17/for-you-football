@@ -124,6 +124,9 @@ In quest'ordine:
 - Si parte da quello che fa davvero, non da un numero uguale per tutti.
 - Dopo 2 settimane rette bene si sale: una cosa alla volta, prima la qualità (kg, ripetizioni, gradino), poi una o due serie sui core, poi una seduta in più se ha dato i giorni (*).
 - Dopo un campanello si torna all'ultima settimana retta bene, e da lì si risale più piano.
+- **Chi si affatica presto (Ste, 27/12): meno volume, quindi meno serie e meno esercizi, e più attenzione ad aumentare il peso o le progressioni.** Scatta quando si è fermato per fatica in due giri di spinta (*):
+  il lavoro scende del 15 per cento sotto quello che reggeva (*). Via prima i complementari, poi il giro leggero dei core, poi un esercizio di potenza. I core restano pesanti.
+  Dopo 6 settimane di spinta rette bene si riprova ad aggiungere un poco (*). Chi è fermo ma fresco non c'entra: lì si cambia esercizio.
 - Prende il posto del più o meno 15 per cento uguale per tutti che c'è adesso. Restano i limiti di sicurezza di oggi (aumento massimo della settimana, sprint, salti, partita).
 - Al ragazzo non si dà un'etichetta. Si dice cosa succede: «Tre settimane rette bene: aggiungiamo una serie».
 
@@ -161,7 +164,8 @@ Il motore è scritto e provato, sul ramo di lavoro, non online e non ancora coll
 
 **La prova sui ragazzi finti** (16 settimane, media di 60 estrazioni; il lavoro parte da 100). Il corpo dei ragazzi l'ho inventato io: la prova dice se le regole ragionano bene, non se i numeri sono giusti.
 - **Regge tantissimo:** arriva a circa 155, nessun freno.
-- **Si affatica presto:** l'app si ferma intorno a 130, poi cresce con chili e ripetizioni. Con lo stesso aumento per tutti (+10 % a settimana di spinta) sarebbe andato molto oltre, e la forza sarebbe salita poco più della metà.
+- **Si affatica presto:** l'app si ferma intorno a 130, poi toglie lavoro (circa 115) e lo fa crescere con chili e ripetizioni. Su un ragazzo seguito per 28 settimane la forza è salita di 10,7 contro 9,0 della versione che si
+  fermava soltanto, con meno fatica addosso. Con lo stesso aumento per tutti (+10 % a settimana di spinta) la forza sarebbe salita poco più della metà.
 - **Si dice sempre stanco ma spinge:** l'app chiede circa due volte, vede che spinge e non lo frena.
 - **Dice sempre che va tutto bene ma cala:** se ne accorge dagli esercizi, non dai check-in, e si ferma intorno a 130.
 - **Dorme poco per tre settimane:** il lavoro resta fermo finché non dorme meglio, poi riprende a salire.

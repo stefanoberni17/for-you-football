@@ -133,6 +133,12 @@ describe('quanto regge', () => {
     const poi = quantoRegge([...s, ...sett([11.9, 11.9]).map((x, i) => ({ ...x, lunedi: addDays('2026-01-05', (7 + i) * 7) }))]);
     expect(poi.tetto!).toBeLessThanOrEqual(13 * 0.95 + 0.01);
   });
+  it('si ferma per fatica in due giri: meno lavoro ma più pesante; fermo ma fresco no', () => {
+    const giri = (o: Partial<SettimanaRetta>) => sett([10, 10, 11, 6, 11, 11, 12, 6], { 2: { senzaFrutti: true, ...o }, 3: { scarico: true }, 6: { senzaFrutti: true, ...o }, 7: { scarico: true } });
+    const stanco = quantoRegge(giri({ piuStanco: true }));
+    expect(stanco.modo).toBe('qualita'); expect(stanco.tetto!).toBeLessThan(10);
+    expect(quantoRegge(giri({ piuStanco: false })).modo).toBe('volume');
+  });
   it('più lavoro senza frutti non conta come retto', () => { expect(quantoRegge(sett([10, 10, 12], { 2: { senzaFrutti: true } })).retta).toBe(10); });
 });
 
