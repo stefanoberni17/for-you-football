@@ -27,23 +27,48 @@ avrebbero mai fatto scattare niente in 97 e 79 giorni. Con la soglia personale s
 
 ## Passo 1. Oggi: un check-in storto
 
-- Un solo giorno storto, i giorni prima normali: la settimana non cambia. Subito dopo il check-in l'app lo dice: «Oggi hai le gambe pesanti e hai dormito poco. Avresti
+- Un solo giorno storto (gambe molto pesanti, poco sonno), i giorni prima normali: la settimana non cambia. Subito dopo il check-in l'app lo dice: «Oggi hai le gambe pesanti e hai dormito poco. Avresti
   la seduta di gambe: ti propongo di alleggerirla».
 - Sceglie il ragazzo, nella pagina della seduta: normale o più leggera. (La scelta c'è già; mancano l'avviso subito dopo il check-in e una versione leggera fatta bene.)
 - Più leggera vuol dire: restano gli esercizi core con meno serie, escono sprint, salti intensi e la seconda massimale. Mai solo «una serie in meno a tutto».
 - Se la seduta di oggi è già leggera, nessun avviso.
 - Il dolore comanda sempre, come adesso.
 
-## Passo 2. Questa settimana: due giorni di fila sotto il solito
+## Passo 2. Questa settimana: prima si chiede, poi si decide (corretto da Ste, 27/12)
 
-- Due check-in di fila sotto il suo solito, oppure una seduta votata 9 o 10 e il giorno dopo ancora giù: l'app guarda i giorni che restano.
-- Prima prova a spostare o scambiare: la seduta pesante va al giorno dopo, se resta a 3 giorni dalla partita. Se non ci sta, la alleggerisce. Non aggiunge mai niente per recuperare.
-- Anche qui propone e dice il perché. Il ragazzo conferma o tiene la sua.
-- Il giorno dopo la partita e quello dopo ancora essere giù è atteso: conta solo se è peggio delle altre volte.
-- Se il venerdì è ancora sotto il solito, il venerdì diventa corto e leggero, senza sprint né salti.
-- Se per 2 partite su 3 arriva stanco (venerdì, sabato e mattina della partita), la settimana dopo la seconda metà ha meno lavoro, anche se gli esercizi vanno bene.
+**La stanchezza che sale durante le settimane di spinta è normale.** Fa parte del gioco: conta quanto è diversa dal solito e per quanti giorni.
 
-## Passo 3. L'andamento: ogni lunedì, sulle ultime 3-4 settimane
+- Un po' sotto il suo solito, anche per 2 giorni: niente. Nessun avviso, nessuna modifica.
+- Si aprono le domande solo in questi casi (*):
+  - 2 check-in di fila MOLTO sotto il suo solito: almeno 2 volte la sua oscillazione, e mai meno di 1,5 punti;
+  - 4 check-in su 5 chiaramente sotto: almeno 1 volta la sua oscillazione, e mai meno di 1 punto;
+  - gli esercizi core scendono (vedi passo 3), anche se dice di stare bene.
+- Perché non un numero uguale per tutti: di due persone con 97 e 79 giorni di check-in, il giorno peggiore è 1,9 e 1,7 punti sotto il loro solito. Per loro 1,5 è già tanto; chi oscilla di
+  più ha bisogno di uno scarto più grande.
+- Provato sui check-in veri (sola lettura): le domande sarebbero uscite in 3 settimane su 24, 2 su 19 e 2 su 12.
+- Al massimo una volta a settimana. I due giorni dopo la partita si confrontano con gli altri dopo partita.
+
+**Il pop-up**, subito dopo il check-in: «Negli ultimi giorni sei più stanco del solito. Ti faccio quattro domande, così capisco se è la stanchezza giusta.»
+1. Dove la senti? Muscoli · Tutto il corpo · Testa · Un dolore preciso (quest'ultimo apre la scheda del dolore, come adesso)
+2. Quando ti scaldi, passa? Sì · Un po' · No
+3. Hai voglia di allenarti? Sì · Così così · No
+4. È cambiato qualcosa? Dormo poco · La squadra ha spinto di più · Scuola, lavoro o pensieri · Sono stato male · Niente
+
+**Cosa decide:**
+- **Stanchezza fisiologica** (muscoli, scaldandosi passa, ha voglia): si va avanti. «È normale: sei nella terza settimana di spinta. La prossima si scarica.»
+- **Da ammorbidire** (almeno 2 tra: tutto il corpo o testa, scaldandosi non passa, non ha voglia, dorme poco; oppure i core che scendono più uno di questi) (*): propone di alleggerire o spostare le
+  sedute pesanti rimaste. Il ragazzo conferma.
+- **In mezzo:** si alleggerisce solo la prossima seduta pesante, e dopo 2 giorni si guarda di nuovo.
+- **È stato male:** niente sedute pesanti finché non sta bene. Se ha febbre, non ci si allena.
+- Se chiude il pop-up senza rispondere non cambia niente: resta la scelta «normale o più leggera» nella seduta.
+- Le risposte le legge anche il preparatore, e il Coach quando c'entra la testa.
+
+**La partita:** se il venerdì è ancora molto sotto il solito, il venerdì diventa corto e leggero, senza sprint né salti. Se per 2 partite su 3 arriva stanco, la seconda metà della settimana ha meno lavoro.
+
+## Passo 3. L'andamento: ogni lunedì
+
+**Il ritmo: 3 settimane di spinta e 1 di scarico** (Ste, 27/12). Nell'app c'è già come regola di fondo: la quarta settimana è di scarico, saltata se il ragazzo è fresco. Dentro le 3 settimane la fatica
+può salire un po' ogni settimana. Il confronto giusto è tra settimane uguali: la terza di spinta con la terza del ciclo prima, e soprattutto **dopo lo scarico deve tornare al suo solito**.
 
 Due domande, sempre insieme.
 
@@ -56,10 +81,11 @@ Due domande, sempre insieme.
 
 Cosa fa l'app:
 1. **Salgono e la stanchezza non peggiora:** direzione giusta, si aumenta.
-2. **Salgono ma la stanchezza peggiora:** sta lavorando tanto. Il carico resta lì, non si aggiunge. Dopo 2 settimane così, la terza è di scarico (*, da decidere con Ste).
+2. **Salgono e la stanchezza sale un po':** è il caso normale delle settimane di spinta. Si va avanti con l'aumento previsto, e la quarta si scarica. Se sale molto, domande (passo 2).
 3. **Fermi e la stanchezza è normale:** non è stanchezza. Si cambia stimolo: variante dell'esercizio, ripetizioni, un po' più di volume.
 4. **Scendono ma la stanchezza è normale:** prima si guarda «Com'è venuto?», i salti di seduta e i dolori. Un passo indietro su quell'esercizio, il resto resta.
-5. **Scendono e la stanchezza peggiora:** campanello d'allarme. Settimana più leggera subito, si cerca la causa e glielo si dice.
+5. **Scendono e la stanchezza sale:** campanello d'allarme. Domande subito, e se confermano si anticipa lo scarico e si cerca la causa.
+   **Dopo lo scarico la stanchezza non è tornata al suo solito, o i core non risalgono:** è il segnale più serio. Non si riparte a spingere: si torna all'ultimo carico che reggeva bene.
 6. **Si dice sempre stanco, ma è il suo solito e gli esercizi salgono:** è il suo modo di votare. Non si toglie niente.
 
 Il caso opposto del 6: dice sempre «tutto bene», ma i voti sugli esercizi salgono e le ripetizioni scendono. Vincono gli esercizi: vale il caso 5 e l'app gli chiede come sta davvero.
@@ -91,7 +117,7 @@ In quest'ordine:
 
 ## Come parla
 
-- Al massimo un avviso al giorno, e sempre con il motivo e con cosa cambia.
+- Al massimo un avviso al giorno, e sempre con il motivo e con cosa cambia. Nel dubbio si chiede, non si decide al posto suo.
 - Il consiglio sul sonno una volta a settimana al massimo.
 - Quando le cose vanno bene si dice anche quello.
 - Se mancano i dati (niente check-in o niente voti) l'app non aumenta oltre la progressione normale degli esercizi, e gli dice perché.
@@ -116,7 +142,14 @@ In quest'ordine:
 - Prova con ragazzi finti di carattere diverso: chi regge tanto, chi si stanca subito, chi si dice sempre stanco, chi dice sempre bene, chi dorme poco. Poi sui dati veri.
 - Oggi il feedback rimodula la settimana solo nel Fisico Pro (scelta del 3/11). Da confermare che resti così.
 
+## Cosa cambia rispetto a oggi nell'app
+
+- Lo scarico oggi può partire da solo anche prima della quarta settimana (voti medi da 8, un blocco votato «duro» due volte di fila, carico salito in fretta). In una settimana di spinta voti alti sono normali:
+  questi segnali aprono le domande, non lo scarico.
+- «Stanco sulle ultime 2 settimane» oggi toglie il 15 per cento a tutti, da solo. Diventa il confronto con il suo solito più le domande.
+
 ## Da decidere con Ste
 
-1. Se gli esercizi salgono ma la stanchezza peggiora, per quante settimane lo si lascia spingere prima dello scarico? (proposta: 2)
-2. Il resto dei numeri con (*), uno alla volta.
+1. ~~Quante settimane di spinta~~ deciso: 3 di spinta e 1 di scarico.
+2. Le quattro domande del pop-up: vanno bene, ne cambia qualcuna?
+3. Il resto dei numeri con (*), uno alla volta.
