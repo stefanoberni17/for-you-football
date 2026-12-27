@@ -113,3 +113,17 @@ Quasi nessuna parla di dilettanti che si allenano da soli con un'app.
    Nordic e con un test per capire il livello (soglia e dose da confermare).
 3. Salti a seduta · 4. Sprint con la squadra · 5. Check-in, gambe dure e sonno · 6. Record nei test: da chiedere.
 7. Dose quando non chiude le ripetizioni (ripartire da quelle fatte o un passo sotto): da chiedere.
+
+## Come comporre le sedute di forza, parte bassa (in discussione con Ste, 26-27/12; niente nel codice)
+
+**Detto da Ste.** 2-3 esercizi fondamentali (i più pesanti: potenza, forza massima) all'inizio, il contorno dopo; con poco tempo
+restano gli esercizi del focus di quel giorno. Gli esercizi si dividono in nove tipi: isometria, forza massima, potenza, dinamici,
+forza esplosiva, pliometria intensiva, pliometria estensiva, rapidità, velocità. Si lavora su tutti, con priorità in percentuale nella
+seduta, nella settimana, nel mese e nel periodo. Tre livelli di freschezza: da freschi (inizio seduta, giorno più fresco), pesanti ma
+possibili anche un po' affaticati, contorno sempre possibile. Ogni tipo ha varianti a corpo libero, con i pesi e con il kettlebell, e
+ogni esercizio una scala come trazioni e piegamenti, così a corpo libero si sale senza aggiungere solo volume.
+
+**Proposto da Claude, da confermare.** Ogni esercizio con quattro etichette: tipo, freschezza, zona (davanti, dietro, interno coscia,
+polpaccio), attrezzo con il suo gradino. Percentuali sulle serie e su quattro famiglie (forza, potenza, salti, velocità), non su nove tipi.
+Seduta: circa 60 % focus, 25 % secondo lavoro, 15 % contorno. Nordic tra i pesanti possibili anche un po' affaticati, Copenhagen tra il
+contorno (Ste il 24-26/12 li voleva a inizio seduta: da richiedere). La correzione delle sedute corte del 26/12 aspetta queste etichette.
