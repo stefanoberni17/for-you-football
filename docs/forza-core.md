@@ -225,3 +225,10 @@ Gli altri esercizi con il kettlebell (Figure 8, Cross Chop, Windmill, High Pull,
   - non lo conosce: niente test, 4 settimane di 3 serie da 5-8 per imparare, poi il test.
 - **Regola di oggi da cambiare:** i chili sono limitati al 60 % del massimale a chi non ha esperienza o ha meno di 18 anni, al 70 % agli altri, al 90 % solo ad avanzati e PRO con esperienza. Una serie da 3-4 è intorno al 85-90 %, quindi oggi quasi
   nessuno potrebbe farla. Deve decidere il test di quell'esercizio. Per i minorenni il limite resta finché Ste non decide diversamente.
+
+**Deciso da Ste (28/12, sera):**
+- Test sui core: serie pesante da 3-5, poi si stima il massimale.
+- **Il limite sui chili va cambiato per tutti, minorenni compresi:** decide il test dell'esercizio, non l'età.
+- **Tanti esercizi dinamici:** una buona percentuale in tutti i programmi, è un principio di base.
+- **Riscaldamento:** anche esercizi di coordinazione con la pallina da tennis, come quelli per la fascia. Li deve registrare Ste.
+- **In futuro:** al ri-test guardare anche la velocità delle ripetizioni. Per la potenza si usano gli stessi esercizi con meno carico e il massimo impegno.
