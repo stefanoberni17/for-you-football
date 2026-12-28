@@ -184,3 +184,6 @@ Si sale solo dentro la stessa seduta: un «facile» = spingi di più, due di fil
 - Più di 8: prima forza e un mantenimento leggero di aerobica, poi parte la scala da 8.
 - Volume di resistenza: 2 giornate a settimana, dalla metà in poi la seconda diventa più corta o in campo con la palla. Chi arriva fermo da tanto fa una settimana in più di aerobica; chi si è sempre allenato una in meno.
 - Dentro la fase aerobica le serie non contengono più il metabolico.
+
+**Rimandato (Ste, 28/12):** la preparazione è un capitolo a parte, con una sessione dedicata. Da definire insieme: alcune possibilità pronte in base alle settimane che ha il ragazzo; come la chiede (data in cui ricomincia la
+squadra, giorni, tempo); vacanze e pause in mezzo; cosa fare con 4 settimane (resistenza alla velocità sì o no). Quello scritto sopra è la base di partenza.
