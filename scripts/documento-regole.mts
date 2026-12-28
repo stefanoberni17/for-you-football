@@ -1,11 +1,12 @@
 /**
- * Il documento da stampare con tutte le regole del Corpo, anche quelle decise ma non ancora costruite (24/12, rifatto il 28/12, Ste: «un documento stampabile di recap e leggibile da
- * parte mia dove posso revisionare bene tutte le logiche e le regole»). I numeri vengono dalle costanti del codice, non
- * sono riscritti a mano: `npx tsx scripts/documento-regole.mts` → docs/regole-allenamento-da-revisionare.pdf.
- * Le frasi si aggiornano qui quando cambia una regola.
+ * Le regole del Corpo da rileggere e commentare, anche quelle decise ma non ancora costruite (24/12; dal 28/12 una pagina
+ * invece del PDF, Ste: «il pdf funziona davvero malissimo, facciamo un artefatto così faccio i commenti un po' alla volta»).
+ * I numeri vengono dalle costanti del codice, non sono riscritti a mano: `npx tsx scripts/documento-regole.mts` mette i dati
+ * nel modello `scripts/regole-pagina.html` → docs/regole-allenamento.html, che si pubblica come artefatto. I voti e i
+ * commenti di Ste stanno nel database dell'artefatto (raccolta `voti`, un documento per chiave), le mie risposte in `risposte`.
+ * La chiave di una regola è il suo titolo: se cambia il titolo, dare la chiave vecchia con `k`.
  */
 import { readFileSync, writeFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 process.env.NEXT_PUBLIC_SUPABASE_URL ??= 'https://placeholder.supabase.co';
 process.env.SUPABASE_SERVICE_ROLE_KEY ??= 'placeholder';
 process.env.ANTHROPIC_API_KEY ??= 'documento';
@@ -48,21 +49,31 @@ const REG = CAT.REGOLE;
 
 // ─── Righe ──────────────────────────────────────────────────────────────────
 type Chi = 'tu' | 'studi' | 'mia' | 'tu+studi' | 'mia+studi';
-const CHI: Record<Chi, string> = { tu: 'Tu', studi: 'Studi', mia: 'Mia', 'tu+studi': 'Tu + studi', 'mia+studi': 'Mia + studi' };
+const CHI: Record<Chi, string> = { tu: 'Decisa da te', studi: 'Dagli studi', mia: 'Proposta mia', 'tu+studi': 'Decisa da te, con gli studi', 'mia+studi': 'Proposta mia, dagli studi' };
 let n = 0; let nuove = 0;
-const miei: { n: number; t: string }[] = [];
-/** Una regola: titolo in grassetto, spiegazione, chi l'ha decisa, `nuova` = decisa ma non ancora online */
-const r = (titolo: string, testo: string, chi: Chi, o: { nuova?: boolean } = {}) => {
+let mie = 0;
+type Tabella = { k: string; titolo: string; nota?: string; nuova?: boolean; tipo: 'pila' | 'scorri' | 'elenco'; testa?: string[]; righe: string[][] };
+type Regola = { k: string; n: number; titolo: string; testo: string; chi: string; mia: boolean; nuova: boolean };
+type Sezione = { titolo: string; intro: string; regole: Regola[]; tabelle: Tabella[] };
+const chiavi = new Set<string>();
+const chiave = (t: string) => {
+  const k = t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 80);
+  if (chiavi.has(k)) throw new Error(`chiave doppia: ${k}`);
+  chiavi.add(k);
+  return k;
+};
+/** Una regola: titolo, spiegazione, chi l'ha decisa, `nuova` = decisa ma non ancora online, `k` = chiave vecchia se cambia il titolo */
+const r = (titolo: string, testo: string, chi: Chi, o: { nuova?: boolean; k?: string } = {}): Regola => {
   n++;
   if (o.nuova) nuove++;
-  if (chi.startsWith('mia')) miei.push({ n, t: titolo });
-  return `<tr class="${chi.startsWith('mia') ? 'mia' : ''}"><td class="n">${n}</td><td class="t"><b>${titolo}</b>${o.nuova ? ' <span class="nuova">non ancora nell\'app</span>' : ''}<br>${testo}</td><td class="c">${CHI[chi]}</td><td class="v"><i></i> Ok<br><i></i> Cambia</td><td class="nota"></td></tr>`;
+  if (chi.startsWith('mia')) mie++;
+  return { k: chiave(o.k ?? titolo), n, titolo, testo, chi: CHI[chi], mia: chi.startsWith('mia'), nuova: !!o.nuova };
 };
-const sez = (titolo: string, intro: string, righe: string[]) =>
-  `<section><table class="regole"><thead><tr><td colspan="5" class="capo"><h2>${titolo}</h2></td></tr><tr class="etichette"><th></th><th>Regola</th><th>Chi l'ha decisa</th><th>Voto</th><th>La tua correzione</th></tr></thead><tbody>${intro ? `<tr class="intro"><td colspan="5">${intro}</td></tr>` : ''}${righe.join('')}</tbody></table></section>`;
+const sez = (titolo: string, intro: string, regole: Regola[], tabelle: Tabella[] = []): Sezione => ({ titolo: titolo.replace(/^\d+\. /, ''), intro, regole, tabelle });
+const tab = (titolo: string, tipo: Tabella['tipo'], testa: string[] | undefined, righe: string[][], nota?: string, nuova = false): Tabella => ({ k: chiave(`tabella ${titolo}`), titolo, tipo, testa, righe, nota, nuova });
 
 const tetti = T.TETTO_GIORNATE;
-const corpo: string[] = [];
+const corpo: Sezione[] = [];
 
 
 corpo.push(sez('1. I principi', 'Quello che vale sempre, prima di ogni numero.', [
@@ -86,7 +97,6 @@ corpo.push(sez('2. Come nasce la settimana', 'Ogni lunedì, alla prima apertura,
   r('Quello che ha fatto resta', `Se rifà la settimana, le sedute già fatte non si toccano e contano nei limiti. Può rifarla ${RQ.PIANI_MAX_SETTIMANA} volte a settimana.`, 'tu'),
   r('Se Claude non passa', 'Si tengono le sue giornate buone e le altre le costruiscono le regole. Se manca qualcosa di quello che voleva, glielo diciamo. Mai una «settimana base» uguale per tutti.', 'tu'),
 ]));
-const cel = (t: string) => { const k = t.startsWith('No') ? 'no' : t === 'Sì' ? 'si' : 'po'; return `<td class="${k}">${t}</td>`; };
 const g = RC.GAMBE_DOPO_PARTITA;
 const righePartita: [string, string[]][] = [
   ['Gambe pesanti (core)', ['Una sola massimale', 'No', 'No', 'No', 'Meglio di no', 'Sì, se stanno bene']],
@@ -99,12 +109,13 @@ const righePartita: [string, string[]][] = [
   ['Tecnica', ['Sì', 'Sì', `Leggera, max ${TC.TIRI_MAX_GIORNO_PRIMA} tiri`, 'Palleggi e passaggi', 'Sì', 'Sì']],
   ['Fascia e rolling', ['Sì', 'Sì', 'Sì', 'Sì', 'Sì', 'Sì']],
 ];
-const calendario = `<div class="intero"><h3>Il calendario intorno alla partita</h3><table class="cal"><thead><tr><th></th><th>3 giorni prima</th><th>2 giorni prima</th><th>Il giorno prima</th><th>Il giorno dopo</th><th>2 giorni dopo</th><th>3 giorni dopo</th></tr></thead><tbody>${righePartita.map(([a, b]) => `<tr><th>${a}</th>${b.map(cel).join('')}</tr>`).join('')}</tbody></table><p class="intro">Il giorno della partita: nessuna seduta dell'app. Le prime quattro righe sono nuove, non ancora nell'app. Segna direttamente le caselle da cambiare.</p></div>`;
-const esempi = `<div class="intero"><h3>La settimana in stagione, con la partita la domenica</h3><table class="cal es"><thead><tr><th>Squadra</th><th>Sedute</th><th>Lunedì</th><th>Mercoledì</th><th>Giovedì</th><th>Venerdì</th></tr></thead><tbody>
-<tr><th>2 volte (mar, gio)</th><td>3</td><td>Parte alta pesante, gambe dinamiche senza pesi</td><td>Gambe pesanti, se stanno bene</td><td>Squadra. Le gambe pesanti vengono qui se mercoledì non erano pronte</td><td>Corta: parte alta, poi sprint e salti, meno metri e meno volume</td></tr>
-<tr><th>3 volte (mar, mer, ven)</th><td>2</td><td>Parte alta pesante, gambe dinamiche senza pesi</td><td>Squadra</td><td>Gambe pesanti con una massimale, richiamo corto di parte alta se c'è tempo</td><td>Squadra</td></tr>
-<tr><th>3 volte (mar, mer, ven)</th><td>1</td><td>Riposo</td><td>Squadra</td><td>Tutto il corpo senza esagerare: 3 core con una massimale, una potenza, un esercizio dietro</td><td>Squadra</td></tr>
-</tbody></table><p class="intro">Tre casi decisi insieme. L'app conta i giorni dalla partita, non i nomi: con la partita il sabato tutto si sposta di un giorno.</p></div>`;
+const calendario = tab('Il calendario intorno alla partita', 'scorri', ['', '3 giorni prima', '2 giorni prima', 'Il giorno prima', 'Il giorno dopo', '2 giorni dopo', '3 giorni dopo'], righePartita.map(([a, b]) => [a, ...b]),
+  'Il giorno della partita: nessuna seduta dell\'app. Le prime quattro righe sono nuove, non ancora nell\'app.', true);
+const esempi = tab('Tre settimane con la partita la domenica', 'pila', ['Squadra', 'Sedute con l\'app', 'Lunedì', 'Mercoledì', 'Giovedì', 'Venerdì'], [
+  ['Martedì e giovedì', '3', 'Parte alta pesante, gambe dinamiche senza pesi', 'Gambe pesanti, se stanno bene', 'Squadra. Le gambe pesanti vengono qui se mercoledì non erano pronte', 'Corta: parte alta, poi sprint e salti, meno metri e meno volume'],
+  ['Martedì, mercoledì e venerdì', '2', 'Parte alta pesante, gambe dinamiche senza pesi', 'Squadra', 'Gambe pesanti con una massimale, richiamo corto di parte alta se c\'è tempo', 'Squadra'],
+  ['Martedì, mercoledì e venerdì', '1', 'Riposo', 'Squadra', 'Tutto il corpo senza esagerare: 3 core con una massimale, una potenza, un esercizio dietro', 'Squadra'],
+], 'I tre casi decisi insieme. L\'app conta i giorni dalla partita, non i nomi: con la partita il sabato tutto si sposta di un giorno.', true);
 corpo.push(sez('3. La settimana in stagione', '', [
   r('Il giorno dopo la partita: parte alta pesante', 'Le gambe sono stanche, ma i dolori più forti arrivano due giorni dopo. È il momento buono, soprattutto per chi ha tanti allenamenti. Per le gambe solo dinamici, senza pesi.', 'tu+studi', { nuova: true }),
   r('Le gambe pesanti quando sono pronte', 'A 4 giorni dalla partita. Se quel mattino non stanno bene si spostano a 3 giorni, con una sola serie massimale invece di due e senza giro leggero. Oggi a 3 giorni l\'app la vieta.', 'tu', { nuova: true }),
@@ -116,21 +127,21 @@ corpo.push(sez('3. La settimana in stagione', '', [
   r('Velocità lunga dopo la partita', `Sprint oltre ${V.VELOCITA_PURA_METRI} metri mai prima di ${V.VELOCITA_PURA_DOPO_PARTITA_GIORNI + 1} giorni dalla partita giocata tutta. Se ha giocato meno di ${RC.PARTITA_INTERA_MINUTI} minuti con poca fatica, da 2 giorni dopo si può.`, 'tu'),
   r('Resistenza a metà settimana', `Da ${RE.RE_DOPO_PARTITA} giorni dopo a ${RE.RE_FINESTRA_PRIMA} giorni prima. Con la partita la domenica: da martedì a giovedì, meglio mercoledì.`, 'tu'),
   r('Il giorno prima', 'Il tuo blocco pre partita da 20 minuti, tecnica leggera facoltativa, fascia.', 'tu'),
-]) + esempi + calendario);
+], [esempi, calendario]));
 
-const offs = `<div class="intero"><h3>La settimana di off season, 5 giorni</h3><table class="cal es"><tbody>
-<tr><th>Giorno 1</th><td>Fascia, mobilità, riscaldamento, plio estensiva, sprint, forza, tecnica</td></tr>
-<tr><th>Giorno 2</th><td>Fascia, mobilità, resistenza, tecnica</td></tr>
-<tr><th>Giorno 3</th><td>Mobilità, fascia, forza parte alta, gambe dinamiche e leggere, tecnica</td></tr>
-<tr><th>Giorno 4</th><td>Fascia, mobilità, resistenza (più leggera, esercizi in campo), tecnica</td></tr>
-<tr><th>Giorno 5</th><td>Mobilità, fascia, plio e rapidità o velocità sul corto, forza, tecnica</td></tr>
-</tbody></table><p class="intro">Decisa da te il 28/12. Dipende da cosa vuole allenare. Non ancora nell'app.</p></div>`;
+const offs = tab('La settimana di off season, 5 giorni', 'elenco', undefined, [
+  ['Giorno 1', 'Fascia, mobilità, riscaldamento, plio estensiva, sprint, forza, tecnica'],
+  ['Giorno 2', 'Fascia, mobilità, resistenza, tecnica'],
+  ['Giorno 3', 'Mobilità, fascia, forza parte alta, gambe dinamiche e leggere, tecnica'],
+  ['Giorno 4', 'Fascia, mobilità, resistenza più leggera con esercizi in campo, tecnica'],
+  ['Giorno 5', 'Mobilità, fascia, plio e rapidità o velocità sul corto, forza, tecnica'],
+], 'Decisa da te il 28/12. Dipende da cosa vuole allenare.', true);
 corpo.push(sez('4. Off season e preparazione', 'La preparazione avrà un capitolo suo, da fare insieme: settimane a disposizione, vacanze in mezzo, come la chiede il ragazzo.', [
   r('Prima il volume, poi la qualità', 'Le prime settimane più volume e resistenza aerobica. Poi lavori sempre più brevi, meno resistenza, e più forza, esplosività e velocità. Anche la forza parte graduale.', 'tu', { nuova: true }),
   r('L\'ordine della resistenza', 'Aerobica, poi metabolico, poi resistenza alla velocità. Oggi l\'app non ha un ordine nel tempo.', 'tu', { nuova: true }),
   r('Se le settimane sono poche si taglia la fine', '8 settimane: 3 aerobica, 3 metabolico, 2 resistenza alla velocità. 6 settimane: 3, 2, 1. Con 4 o 5 niente resistenza alla velocità. Con 2 o 3 quasi solo aerobica. L\'ultima sempre più leggera.', 'mia', { nuova: true }),
   r('Chi ha meno di 5 giorni', '4 giorni: esce il giorno 4. 3 giorni: restano 1, 2 e 5, con la parte alta dentro.', 'mia', { nuova: true }),
-]) + offs);
+], [offs]));
 
 corpo.push(sez('5. La seduta di forza', 'Circa un\'ora. Prende il posto delle sedute «a serie» di oggi, quelle da 3-4 serie al 65 % del massimo.', [
   r('Il riscaldamento', 'Mobilità e tenute brevi: Copenhagen e wall sit da 30 secondi, massimo 1 minuto. Anche esercizi di coordinazione con la pallina da tennis, quando li avrai registrati.', 'tu', { nuova: true }),
@@ -155,14 +166,15 @@ const CORE: [string, string, string, string, string][] = [
   ['B. Spinta in alto', 'Barbell Overhead Press', 'Standing Overhead Press', 'Clean and Press', 'Pike Push-Up, fino alla verticale'],
   ['B. Tirata in avanti', 'Barbell Row', 'One-Arm Dumbbell Row', 'Gorilla Row', 'Australian Pull-Up, poi a un braccio'],
 ];
-const tabCore = `<div class="intero"><h3>I sei core e le alternative</h3><table class="cal es"><thead><tr><th></th><th>Palestra</th><th>Manubri a casa</th><th>Kettlebell</th><th>Corpo libero</th></tr></thead><tbody>${CORE.map((x) => `<tr><th>${x[0]}</th>${x.slice(1).map((y) => `<td>${y}</td>`).join('')}</tr>`).join('')}</tbody></table><p class="intro">Nel setup manca «Manubri a casa». Alcuni esercizi non sono in catalogo e servirà un video: li elenco quando li aggiungo.</p></div>`;
+const tabCore = tab('I sei core e le alternative', 'pila', ['Zona', 'Palestra', 'Manubri a casa', 'Kettlebell', 'Corpo libero'], CORE.map((x) => [...x]),
+  'Nel setup manca «Manubri a casa». Per gli esercizi che non sono in catalogo servirà un video: te li elenco quando li aggiungo.', true);
 corpo.push(sez('6. Gli esercizi core', 'Sono quelli su cui si misura se il ragazzo sta salendo.', [
   r('Uno per zona', 'Il più pesante che riesce a fare pulito con quello che ha.', 'tu', { nuova: true }),
   r('Se il peso non basta', 'Una gamba o un braccio alla volta, poi la discesa in 3-5 secondi. Mai arrivare a 15-20 ripetizioni.', 'mia', { nuova: true }),
   r('Per tirare serve la sbarra', 'Gli si consiglia di comprarla o trovarla. Senza, Gorilla Row, o dorso a terra e con gli elastici, dicendo che la forza non sale allo stesso modo.', 'tu', { nuova: true }),
   r('Dietro, senza bilanciere', 'Il ponte a una gamba con il tallone sul rialzo: in tenuta, o 6-10 ripetizioni, poi con il peso sul bacino. È il più vicino alla corsa.', 'tu', { nuova: true }),
   r('Il Nordic è un core', 'Da fresco, a inizio seduta, dopo il riscaldamento o una serie assistita. Mai a meno di 3 giorni dalla partita.', 'tu', { nuova: true }),
-]) + tabCore);
+], [tabCore]));
 
 corpo.push(sez('7. La potenza', '', [
   r('Prima il kettlebell', 'Poi la palla medica, con lanci in rotazione e slam. Girata e stacco e girata con manubri o bilanciere solo per chi li sa già fare: sono complessi.', 'tu', { nuova: true }),
@@ -179,11 +191,11 @@ const FRESCO: [string, string, string][] = [
   ['4', 'Potenza', 'Meglio, non obbligatoria'], ['5', 'Pliometria estensiva', 'Abbastanza; se è poca si mette dove serve'],
   ['6', 'Rapidità, dinamici, isometria, forza di base e complementari', 'Libera'],
 ];
-const tabFresco = `<div class="intero"><h3>Chi va prima</h3><table class="cal es"><thead><tr><th></th><th>Tipo di esercizio</th><th>Freschezza che serve</th></tr></thead><tbody>${FRESCO.map((x) => `<tr><th>${x[0]}</th><td>${x[1]}</td><td>${x[2]}</td></tr>`).join('')}</tbody></table></div>`;
-corpo.push(sez('8. Cosa si fa da freschi', 'Ogni esercizio ha un tipo, dieci in tutto. L\'elenco completo delle gambe, da correggere, è in docs/parte-bassa-tabella.md.', [
+const tabFresco = tab('Chi va prima', 'elenco', undefined, FRESCO.map(([a, b, c]) => [a, `${b}. ${c}`]), undefined, true);
+corpo.push(sez('8. Cosa si fa da freschi', 'Ogni esercizio ha un tipo, dieci in tutto. L\'elenco completo degli esercizi di gambe è a parte, lo rivediamo dopo queste.', [
   r('Sprint solo da freschi', 'Per primi nella seduta, dopo il riscaldamento. Il giorno prima niente forza massima di gambe né salti intensi.', 'tu', { nuova: true }),
   r('Se è stanco o ha le gambe dure, niente sprint', 'Quel giorno si spostano o si saltano.', 'tu', { nuova: true }),
-]) + tabFresco);
+], [tabFresco]));
 
 corpo.push(sez('9. I test sui core e i chili', '', [
   r('Un test per ogni core che usa', 'Si sale di peso e si fa una serie pesante da 3-5 pulite, con una di riserva. Il massimale lo stima l\'app. A corpo libero vale il gradino più duro che viene pulito.', 'tu', { nuova: true }),
@@ -319,76 +331,30 @@ corpo.push(sez('23. Ragazze', '', [
 const AREE: [string, string][] = [['spinta', 'Spinta'], ['tirata', 'Tirata'], ['core', 'Core'], ['lombari', 'Dorsali'], ['squat', 'Squat'], ['affondi', 'Affondi'], ['rdl', 'Stacco'], ['bridge', 'Ponte']];
 const scale = AREE.map(([a, label]) => {
   const es = CAT.ESERCIZI.filter((e) => e.area === a).sort((x, y) => x.gradino - y.gradino);
-  return `<div class="scala"><h3>${label}</h3><ol>${es.map((e) => {
+  return tab(`Scala ${label.toLowerCase()}`, 'elenco', undefined, es.map((e, i) => {
     const s = EN.sogliaGradino(a as never, e.gradino);
-    const tempoSuReps = (a === 'core' || a === 'lombari') && e.unita === 'reps';
-    return `<li>${e.nome} <b>${s}${e.unita === 'secondi' ? '"' : ''}${tempoSuReps ? ' (?)' : ''}</b>${e.perLato ? ' <small>per lato</small>' : ''}</li>`;
-  }).join('')}</ol></div>`;
-}).join('');
+    const dubbio = (a === 'core' || a === 'lombari') && e.unita === 'reps';
+    return [String(i + 1), `${e.nome}: ${s} ${e.unita === 'secondi' ? 'secondi' : 'ripetizioni'}${e.perLato ? ' per lato' : ''}${dubbio ? ' (è troppo: scrivimi il numero giusto)' : ''}`];
+  }));
+});
 const numero = (v: number | null, u: string, rel?: boolean) => v == null ? '·' : rel ? it(v) : u === 'secondi' && v >= 150 ? `${Math.floor(v / 60)}'${String(Math.round(v % 60)).padStart(2, '0')}"` : it(v);
 const UN: Record<string, string> = { reps: 'ripetizioni', secondi: 'secondi', cm: 'cm', kg: '× peso corporeo', punti: 'punti', gradi: 'gradi', 'km/h': 'km/h', rsi: 'RSI' };
-const rigaTest = (nome: string, u: string, m: { intermedio: number; avanzato: number; pro: number | null }, f: { intermedio: number; avanzato: number; pro: number | null }, rel = false, verso = 'max') => {
-  const uguale = JSON.stringify(m) === JSON.stringify(f);
-  const v = (s: typeof m) => [s.intermedio, s.avanzato, s.pro].map((x) => `<td>${numero(x, u, rel)}</td>`).join('');
-  return `<tr><th>${nome}</th><td class="u">${rel ? UN.kg : UN[u] ?? u}${verso === 'min' ? ', meno è meglio' : ''}</td>${v(m)}${uguale ? '<td colspan="3" class="ug">uguale</td>' : v(f)}<td class="nota"></td></tr>`;
+type Soglie = { intermedio: number; avanzato: number; pro: number | null };
+type RigaTest = { k: string; nome: string; unita: string; m: string[]; f: string[] | null };
+const righeTest: RigaTest[] = [];
+const rigaTest = (nome: string, u: string, m: Soglie, f: Soglie, rel = false, verso = 'max'): RigaTest => {
+  const v = (s: Soglie) => [s.intermedio, s.avanzato, s.pro].map((x) => numero(x, u, rel));
+  return { k: chiave(`test ${nome}`), nome, unita: `${rel ? UN.kg : UN[u] ?? u}${verso === 'min' ? ', meno è meglio' : ''}`, m: v(m), f: JSON.stringify(m) === JSON.stringify(f) ? null : v(f) };
 };
-const righeTest: string[] = [];
 for (const t of CAT.TESTS.filter((x) => !x.scelte && !x.id.endsWith('-sx'))) righeTest.push(rigaTest(t.nome.replace('(destro)', '(per lato)'), t.unita as string, t.soglie, SX.soglieTest(t.id, t.soglie, 'F')));
 for (const t of T2.TESTS_V2.filter((x) => x.perLato !== 'sx')) righeTest.push(rigaTest(t.perLato ? t.nome.replace(/ \([^)]*\)?$/, '').replace(/ ?(destr[ao]|dx)$/i, '') + ' (per lato)' : t.nome, t.unita, t.soglie, SX.soglieTest(t.id, t.soglie, 'F'), !!t.lift, t.verso));
 const VID: Record<string, [string, string, string]> = { drop_jump: ['Drop jump, dal video', 'rsi', 'max'], pogo: ['Pogo, dal video', 'rsi', 'max'], salto_una_gamba: ['Salto su una gamba, dal video', 'cm', 'max'], caviglia: ['Mobilità della caviglia, dal video', 'gradi', 'max'], accelerazione: ['10 metri, dal video', 'secondi', 'min'], sprint_20: ['20 metri, dal video', 'secondi', 'min'], lanciata: ['Velocità lanciata, dal video', 'km/h', 'max'], cmj: ['Salto da fermo (CMJ), dal video', 'cm', 'max'] };
 for (const [k, [nome, u, verso]] of Object.entries(VID)) { const s = TP.SOGLIE_VIDEO[k]; righeTest.push(rigaTest(nome, u, s.M as never, s.F as never, false, verso)); }
 
-const font = (f: string) => `data:font/woff2;base64,${readFileSync(`app/fonts/${f}`).toString('base64')}`;
 const oggi = new Date().toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Rome' });
-const html = `<!doctype html><html lang="it"><head><meta charset="utf-8"><title>Le regole dell'allenamento</title><style>
-@font-face{font-family:Outfit;src:url(${font('outfit-latin-wght.woff2')}) format('woff2');font-weight:100 900}
-@page{size:A4;margin:14mm 12mm 15mm}
-*{box-sizing:border-box}body{font-family:Outfit,sans-serif;font-size:10.4pt;line-height:1.38;color:#15201b;margin:0}
-h1{font-size:27pt;line-height:1.1;margin:0 0 3mm;font-weight:700}h2{font-size:15.5pt;margin:0 0 1.5mm;color:#0f6b44;font-weight:650;break-after:avoid}h3{font-size:11.5pt;margin:4mm 0 1.5mm;break-after:avoid}
-p{margin:0 0 2.5mm}.intro{color:#46554d;break-after:avoid}
-section{margin:0 0 8mm}
-table{width:100%;border-collapse:collapse}thead{display:table-header-group}tr{break-inside:avoid}
-.regole th{font-size:8pt;text-align:left;color:#5d6b64;font-weight:500;border-bottom:1.2pt solid #15201b;padding:0 1.5mm 1mm}
-.regole td{border-bottom:.5pt solid #b9c4be;padding:2mm 1.5mm;vertical-align:top}
-.regole td.capo{border:0;padding:0}.regole tr.intro{break-after:avoid}.regole tr.intro td{padding:1.5mm;color:#46554d}.regole .n{width:9mm;font-weight:700;color:#0f6b44}.regole .t b{font-weight:650}.regole .c{width:17mm;font-size:8.6pt}.regole .v{width:18mm;font-size:8.8pt;white-space:nowrap;line-height:1.75}
-.regole .nota{width:52mm;border-left:.5pt solid #b9c4be}.regole tr.mia .c{font-weight:700}
-.regole tr.mia td.n{box-shadow:inset 1.6mm 0 0 #e0a100;padding-left:2.6mm}
-.v i,.box{display:inline-block;width:3.4mm;height:3.4mm;border:.8pt solid #15201b;vertical-align:-.5mm;margin-right:.8mm}
-.nuova{font-size:7.8pt;font-weight:600;background:#dcefe5;color:#0b5636;border-radius:2mm;padding:.2mm 1.6mm;white-space:nowrap}
-.cal th,.cal td{border:.5pt solid #9aa8a1;padding:1.15mm 1.2mm;font-size:8.8pt;text-align:center;vertical-align:middle}.cal tbody th{text-align:left;font-weight:600;width:33mm}.cal thead th{font-weight:600}
-.cal.es td{text-align:left}.cal.es tbody th{width:32mm}.cal .si{background:#e3f3ea}.cal .no{background:#f0f0f0;color:#5b5b5b}.cal .po{background:#fff2cc}
-.intero{break-inside:avoid;margin:5mm 0 8mm}.intero .intro{break-after:auto;margin-top:1.5mm}.scale{columns:2;column-gap:8mm}.scala{break-inside:avoid;margin-bottom:4mm}.scala h3{margin-top:0}.scala ol{margin:0;padding-left:6mm}.scala li{margin:.6mm 0}.scala small{color:#5d6b64}
-.test th,.test td{border-bottom:.5pt solid #b9c4be;padding:1.3mm 1.2mm;font-size:8.9pt;text-align:center}.test tbody th,.test .u{text-align:left}.test tbody th{font-weight:600}.test .u{color:#46554d;font-size:8.2pt}.test thead th{font-weight:600}.test .ug{color:#5d6b64}.test .nota{width:30mm;border-left:.5pt solid #b9c4be}
-.come{border:1pt solid #15201b;padding:4mm 5mm;margin:5mm 0}.come p:last-child{margin:0}
-ul{margin:0 0 3mm;padding-left:5mm}li{margin:.8mm 0}.pagina{break-before:page}
-.righe div{border-bottom:.6pt solid #9aa8a1;height:9mm}.prime{columns:2;column-gap:8mm}
-</style></head><body>
-<h1>Le regole dell'allenamento</h1>
-<p>For You Football, il Corpo. Per Ste, da rileggere e correggere. ${oggi}.</p>
-<div class="come"><p><b>Come usarlo.</b> Ogni regola ha un numero. Segna Ok o Cambia e scrivi accanto quella giusta, anche a parole tue. Poi mandami una foto delle pagine, o solo i numeri con la correzione: «42: fino a 5 serie».</p>
-<p><b>Chi l'ha decisa.</b> <b>Tu</b>: me l'hai detta tu. <b>Studi</b>: viene dalla ricerca. <b>Mia</b>: proposta o numero scelto da me, che non hai ancora confermato (riga con la barra gialla).</p>
-<p><b>Cosa c'è già.</b> Le righe con <span class="nuova">non ancora nell'app</span> sono decise o proposte, ma il ragazzo oggi non le vede: %%NUOVE%% su %%TUTTE%%. Tutte le altre sono già in funzione, e i loro numeri sono letti dal programma.</p></div>
-%%PRIME%%
-${corpo.join('')}
-<section class="pagina"><h2>Le scale</h2><p class="intro">Il numero in grassetto è la soglia: quando la fa, passa all'esercizio dopo. I secondi hanno il segno ". Dove c'è (?) sono 60 ripetizioni, il numero dei secondi applicato alle ripetizioni: è troppo, scrivimi quello giusto.</p><div class="scale">${scale}</div></section>
-<section class="pagina"><h2>Le soglie dei test</h2><p class="intro">Da quale risultato si è Intermedi, Avanzati, PRO. I massimali sono in rapporto al peso corporeo: 1,3 vuol dire 1,3 volte il suo peso. Intermedio qui è il primo traguardo: per gli allenamenti vale ancora Base. I Two-Touch Wall Passes (muro a due tocchi) hanno numeri scelti da me, da confermare.</p>
-<table class="test"><thead><tr><th></th><th></th><th colspan="3">Ragazzi</th><th colspan="3">Ragazze</th><th>Correzione</th></tr><tr><th></th><th></th><th>Int.</th><th>Av.</th><th>PRO</th><th>Int.</th><th>Av.</th><th>PRO</th><th></th></tr></thead><tbody>${righeTest.join('')}</tbody></table></section>
-<section class="pagina"><h2>Quanto fidarsi</h2><ul>
-<li><b>Solido:</b> una o due sedute di forza a settimana bastano per mantenere e migliorare; dopo una partita servono 2-3 giorni per tornare come prima; la forza vera arriva con poche ripetizioni difficili.</li>
-<li><b>Così così:</b> sprint corti due giorni prima della partita, parte alta il giorno dopo, Nordic, Copenhagen, quanti salti a seduta. Pochi studi, spesso su professionisti.</li>
-<li><b>Nessuno lo sa:</b> le percentuali precise, il +30 %, quanto scendere da stanchi, tutte le massimali prima e le serie leggere dopo. Si tarano sui ragazzi veri.</li></ul>
-<p>Quasi tutti gli studi parlano di professionisti o giovani d'élite. Quasi nessuno di dilettanti che si allenano da soli con un'app. Le fonti sono in docs/ricerca-metodo-2026-10.md, docs/ricerca-forza-2026-12.md e docs/lettura-360.md.</p>
-<p><b>Come sono state provate.</b> Le regole già nell'app: test automatici e stagioni finte da 12 settimane. La lettura della stanchezza: cinque ragazzi finti di carattere diverso, da 16 a 40 settimane. La nuova seduta di forza e le settimane nuove: ancora niente, vanno prima costruite.</p>
-<h2 style="margin-top:8mm">Cosa manca, secondo te</h2><div class="righe">${'<div></div>'.repeat(14)}</div></section>
-</body></html>`;
-const prime = `<section><h2>Se hai poco tempo, guarda queste</h2><p class="intro">Sono le proposte e i numeri scelti da me che non hai ancora confermato.</p><ul class="prime">${miei.map((m) => `<li><b>${m.n}.</b> ${m.t}</li>`).join('')}</ul></section>`;
-const pagina = html.replace('%%PRIME%%', prime).replace('%%NUOVE%%', String(nuove)).replace('%%TUTTE%%', String(n)).replace(/(\d) %/g, '$1\u00a0%');
-
-const { chromium } = createRequire(import.meta.url)('playwright');
-const b = await chromium.launch();
-const p = await b.newPage();
-await p.setContent(pagina, { waitUntil: 'load' });
-await p.evaluate(() => document.fonts.ready);
-await p.pdf({ path: 'docs/regole-allenamento-da-revisionare.pdf', format: 'A4', printBackground: true, preferCSSPageSize: true, displayHeaderFooter: true, headerTemplate: '<span></span>', footerTemplate: '<div style="font-size:8px;width:100%;text-align:center;color:#555;font-family:sans-serif">Le regole dell\'allenamento · pagina <span class="pageNumber"></span> di <span class="totalPages"></span></div>' });
-await b.close();
-console.log(`${n} regole, ${nuove} non ancora nell'app, ${miei.length} scelte da confermare → docs/regole-allenamento-da-revisionare.pdf`);
+const dati = { oggi, sezioni: [...corpo, sez('24. Le scale', 'Il numero è la soglia: quando la fa, passa all\'esercizio dopo.', [], scale)], test: righeTest };
+const json = JSON.stringify(dati).replace(/(\d) %/g, '$1\u00a0%').replace(/</g, '\\u003c');
+const modello = readFileSync('scripts/regole-pagina.html', 'utf8');
+if (!modello.includes('"%%DATI%%"')) throw new Error('nel modello manca il posto dei dati');
+writeFileSync('docs/regole-allenamento.html', modello.replace('"%%DATI%%"', () => json));
+console.log(`${n} regole, ${nuove} non ancora nell'app, ${mie} da confermare, ${righeTest.length} test → docs/regole-allenamento.html`);
