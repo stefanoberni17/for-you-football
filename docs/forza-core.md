@@ -187,3 +187,24 @@ Si sale solo dentro la stessa seduta: un «facile» = spingi di più, due di fil
 
 **Rimandato (Ste, 28/12):** la preparazione è un capitolo a parte, con una sessione dedicata. Da definire insieme: alcune possibilità pronte in base alle settimane che ha il ragazzo; come la chiede (data in cui ricomincia la
 squadra, giorni, tempo); vacanze e pause in mezzo; cosa fare con 4 settimane (resistenza alla velocità sì o no). Quello scritto sopra è la base di partenza.
+
+## La potenza con il kettlebell (Ste, 28/12)
+
+Dopo i core. Quattro gradini, si sale quando il gesto è pulito:
+1. **Swing** a due mani, poi a una mano: basilare, ma fondamentale se fatto bene.
+2. **Clean, Clean and Press, Rotational Swing.**
+3. **Rotational Clean, Snatch** (anche in ginocchio): più complessi.
+4. **Squat Jump con kettlebell:** da aggiungere. Non è nel catalogo, serve il video. Salto con peso: proposta di Claude, conta tra i salti intensi della settimana e non si fa a due giorni dalla partita né il giorno dopo.
+
+Gli altri esercizi con il kettlebell (Figure 8, Cross Chop, Windmill, High Pull, Gorilla Row, Bent-Over Row con rotazione) sono contorno. Oggi nel catalogo Rotational Swing sta con gli avanzati e Snatch con gli intermedi: da invertire.
+
+## Punti ancora aperti sulla forza (proposte di Claude, 28/12)
+
+1. Seconda massimale: stesso peso se la prima è pulita con almeno 1 ripetizione di riserva, altrimenti 5 % in meno.
+2. Quando si può fare la massimale: dopo 4 settimane sull'esercizio con 3 serie da 5-8 pulite. Prima niente massimali.
+3. Potenza: 1 esercizio in stagione, 2 in off season; 3 serie da 5-6 veloci, 1'-1'30" di recupero; ci si ferma quando il gesto rallenta.
+4. Dietro sempre: in ogni seduta di forza almeno un esercizio per la catena posteriore; nel mese, nel contorno, due dietro per ogni davanti.
+5. Contorno: 2-3 esercizi a fine seduta, uno dietro o lombari, uno polpacci o caviglia, uno core. 2-3 serie.
+6. Meno tempo: 60 minuti tutta; 45 via il giro leggero e un contorno; 30 solo i core e una potenza.
+7. Copenhagen nel riscaldamento: test 30" per lato con il ginocchio piegato; se riesce pulito si passa a gamba tesa.
+8. Seduta leggera (dinamici): 4-5 esercizi a corpo libero o con pesi leggeri, 3 serie da 8-12, voto massimo 6, niente massimali: affondi, ponti, single leg RDL, rematori leggeri, core.
