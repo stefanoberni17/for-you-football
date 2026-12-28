@@ -208,3 +208,20 @@ Gli altri esercizi con il kettlebell (Figure 8, Cross Chop, Windmill, High Pull,
 6. Meno tempo: 60 minuti tutta; 45 via il giro leggero e un contorno; 30 solo i core e una potenza.
 7. Copenhagen nel riscaldamento: test 30" per lato con il ginocchio piegato; se riesce pulito si passa a gamba tesa.
 8. Seduta leggera (dinamici): 4-5 esercizi a corpo libero o con pesi leggeri, 3 serie da 8-12, voto massimo 6, niente massimali: affondi, ponti, single leg RDL, rematori leggeri, core.
+
+**Risposte di Ste (28/12):**
+- **3, potenza:** anche con manubri o bilanciere (girata, stacco e girata), ma sono complessi: preferisce kettlebell, oppure palla medica con rotazioni e slam. Quindi prima kettlebell, poi palla medica; bilanciere solo per chi lo sa già fare.
+  In catalogo della palla medica ci sono solo Lateral Throw e Russian Twist: mancano Slam, Rotational Slam, Rotational Throw. La palla medica oggi sta in «piccoli attrezzi»: serve una voce sua nel setup, insieme ai manubri a casa.
+- **2, massimali:** dipende dal livello di partenza. Chi ha già esperienza e test buoni può farle subito. Ste propone di fare i test almeno sugli esercizi core.
+- Sugli altri punti nessuna correzione: valgono come proposti, salvo cambi quando rilegge il file delle regole.
+
+**I test sui core (proposta di Claude, 28/12):**
+- Un test per ogni core che userà. In palestra ci sono già squat, stacco rumeno, panca, spinta in alto e trazione con zavorra; mancano stacco da terra e rematore. A corpo libero ci sono le scale.
+- Come: niente massimale vero. Si sale di peso e si fa una serie pesante da 3-5 pulite, con una ripetizione di riserva; il massimale lo calcola l'app. A corpo libero, il gradino più duro che viene pulito per 3-5.
+- Quando: dentro le prime sedute, al posto della prima massimale. Seduta A: squat, panca, trazione. Seduta B: stacco, spinta in alto, rematore. Chi i suoi numeri li sa già li scrive. Vale la strada che c'è già per i test per partire.
+- Si decide per ogni esercizio, non per la persona:
+  - ha esperienza e test da intermedio in su: massimali subito;
+  - ha esperienza ma il test è sotto: 2-3 settimane di 3 serie da 5, poi massimali;
+  - non lo conosce: niente test, 4 settimane di 3 serie da 5-8 per imparare, poi il test.
+- **Regola di oggi da cambiare:** i chili sono limitati al 60 % del massimale a chi non ha esperienza o ha meno di 18 anni, al 70 % agli altri, al 90 % solo ad avanzati e PRO con esperienza. Una serie da 3-4 è intorno al 85-90 %, quindi oggi quasi
+  nessuno potrebbe farla. Deve decidere il test di quell'esercizio. Per i minorenni il limite resta finché Ste non decide diversamente.
