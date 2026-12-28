@@ -144,5 +144,26 @@ con una sola serie massimale, più un richiamo corto di parte alta se c'è tempo
 3. Due giorni prima: seduta corta, parte alta e poi sprint e salti, con meno metri e meno volume.
 4. Con una seduta sola: tutto il corpo a tre o quattro giorni dalla partita, senza esagerare.
 
-**Caso 4: off season, senza squadra, QUATTRO sedute. Proposta di Claude, da correggere:** lunedì forte (pochi sprint o salti da freschi, core A, un kettlebell), martedì leggera (dinamici,
-catena posteriore, complementari), giovedì forte (salti, core B, un kettlebell), sabato leggera o sprint se è la qualità scelta.
+## Off season e preparazione (Ste, 28/12)
+
+Dipende da cosa vuole allenare. La settimana completa di Ste, 5 giorni:
+1. Fascia, mobilità, riscaldamento, plio estensiva, sprint, forza, tecnica.
+2. Fascia, mobilità, resistenza (prima aerobica, poi sempre più gli altri tipi), tecnica.
+3. Mobilità, fascia, forza parte alta, forza gambe dinamica e leggera, tecnica.
+4. Fascia, mobilità, resistenza (seduta più leggera, esercizi in campo), tecnica.
+5. Mobilità, fascia, plio e rapidità o velocità sul corto, forza, tecnica.
+
+**Le settimane:** le prime con più volume e resistenza aerobica; poi lavori sempre più brevi, fino a resistenza alla velocità e infine metabolico. La forza parte graduale. Con il passare delle settimane scendono il lavoro
+e il volume di resistenza, e si va verso forza, esplosività, velocità: più qualità, meno volume.
+
+**Confronto con i suoi programmi su Everfit** (già salvati in `docs/everfit-programs.json`: Preparazione Estiva Completa Base 8 settimane, PRO con palestra 5 settimane, 4 settimane, due Off Season):
+- Coincidono: resistenza tanta nelle prime 3-4 settimane, poi sprint, salite, plio e rapidità; fascia in testa ogni giorno; tecnica quasi ogni giorno.
+- Base (4 giornate): settimane 1-2 ripetute, fartlek e salite lunghe; 3-4 fartlek, prime salite sprint, plio, salite metabolico; 5-6 sprint, metabolico, resistenza con la palla; 7-8 resistenza alla velocità, plio con rapidità, tiro. Test in 1 e in 8.
+- PRO (5 giornate più yoga): forza gambe in palestra 1 volta a settimana, parte alta 1-2, fartlek nelle prime 3 settimane, dalla quarta plio due volte e salite sprint.
+- Diversi: su Everfit il metabolico comincia in settimana 4-5 e la resistenza alla velocità in 7-8. Nel messaggio di Ste l'ordine è il contrario. Da chiedere.
+- Su Everfit c'è una sesta giornata di yoga di recupero, che nella settimana nuova manca.
+
+**Cosa fa già l'app:** la resistenza a serie (aerobica, metabolico, resistenza alla velocità), mai insieme agli sprint; fascia in testa; tecnica composta; tetto 120 minuti. **Cosa manca:** le fasi della preparazione (oggi ogni settimana ha le stesse
+regole), la forza che parte graduale, e la data in cui ricomincia la squadra, per sapere quante settimane ci sono.
+
+**Meno di 5 giorni (proposta di Claude, da confermare):** si toglie per ultimo quello che ha scelto di allenare. 4 giorni: via il giorno 4. 3 giorni: 1, 2 e 5, con la parte alta dentro il giorno 1 o il 5.
