@@ -167,3 +167,20 @@ e il volume di resistenza, e si va verso forza, esplosività, velocità: più qu
 regole), la forza che parte graduale, e la data in cui ricomincia la squadra, per sapere quante settimane ci sono.
 
 **Meno di 5 giorni (proposta di Claude, da confermare):** si toglie per ultimo quello che ha scelto di allenare. 4 giorni: via il giorno 4. 3 giorni: 1, 2 e 5, con la parte alta dentro il giorno 1 o il 5.
+
+### La scala della resistenza (28/12)
+
+**Ordine deciso da Ste:** aerobica, poi metabolico, poi resistenza alla velocità. Va adattato a quante settimane ha il ragazzo.
+
+**Oggi nell'app una scala nel tempo non c'è.** Ci sono tre sedute separate, tutte disponibili dalla prima settimana di off season:
+- a serie: 4, 5 o 6 minuti per base, avanzato, PRO, recupero 3' o 2'; da 2-3 serie fino a 4-5. Dentro ruotano fartlek, palla e metabolico, quindi il metabolico può uscire anche la prima settimana;
+- metabolico: stesso formato, 30"/30" e 15"/15";
+- resistenza alla velocità: serie da 4 ripetizioni da 20-30", 3' tra le serie, da 2 a 3 serie, solo off season.
+Si sale solo dentro la stessa seduta: un «facile» = spingi di più, due di fila = una serie in più, «duro» = una in meno.
+
+**Proposta di Claude, da correggere.** Si contano le settimane fino a quando ricomincia la squadra. Se sono poche si taglia la fine, mai l'inizio: la resistenza alla velocità la farà la squadra. L'ultima settimana è sempre più leggera.
+- 8 settimane: 3 aerobica, 3 metabolico, 2 resistenza alla velocità. 6 settimane: 3, 2, 1.
+- 4-5 settimane: 2-3 aerobica, 2 metabolico, niente resistenza alla velocità (nel PRO da 5 settimane di Ste infatti non c'è). 2-3 settimane: aerobica, e metabolico solo nell'ultima.
+- Più di 8: prima forza e un mantenimento leggero di aerobica, poi parte la scala da 8.
+- Volume di resistenza: 2 giornate a settimana, dalla metà in poi la seconda diventa più corta o in campo con la palla. Chi arriva fermo da tanto fa una settimana in più di aerobica; chi si è sempre allenato una in meno.
+- Dentro la fase aerobica le serie non contengono più il metabolico.
