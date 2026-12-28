@@ -64,6 +64,14 @@ article{padding:20px 0;border-bottom:1px solid var(--riga);max-width:760px}
 article.larga{max-width:none}
 article h3 small{color:var(--blutesto);font-size:inherit;font-weight:700;margin-right:8px;font-variant-numeric:tabular-nums}
 article>p{margin-top:6px;max-width:65ch}
+details{margin-top:12px;max-width:640px}
+summary{display:inline-flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-weight:600;color:var(--blutesto);list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"";width:8px;height:8px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+details[open] summary::after{transform:translateY(2px) rotate(-135deg)}
+details ul{list-style:none;margin:0 0 4px;padding:2px 0 2px 14px;border-left:3px solid var(--riga)}
+details li+li{margin-top:10px}
+details b{font-weight:600}
 .tag{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:14px;color:var(--muto)}
 .tag span{padding:2px 10px;border-radius:12px;background:var(--piano)}
 .tag .mia{background:var(--giallo);color:var(--ink);font-weight:500}
@@ -108,7 +116,7 @@ th{text-align:left;font-weight:600}
 <body>
 <header><div>
 <h1>Le regole dell'allenamento</h1>
-<p>Tocca Ok o Cambia e scrivi quello che vuoi. Si salva da solo: fermati e riprendi quando ti va.</p>
+<p>Tocca Ok o Cambia e scrivi quello che vuoi. «Nel dettaglio» apre come funziona, con gli esempi. Si salva da solo: fermati e riprendi quando ti va.</p>
 <div class="avanti"><b id="fatte">0</b><span id="diquante"></span></div>
 <div class="barra" aria-hidden="true"><i id="b-ok" style="width:0"></i><i id="b-cambia" style="width:0"></i></div>
 </div></header>
@@ -184,6 +192,7 @@ function avviso(t) { $('avviso').hidden = !t; $('avviso').firstElementChild.text
 document.addEventListener('visibilitychange', () => { if (document.hidden) Object.keys(P).forEach(salva); });
 
 // ─── Disegno di una voce
+const dettagliAperti = new Set();
 const cella = (t) => t.startsWith('No') ? 'no' : t === 'Sì' ? 'si' : 'po';
 function tabella(t) {
   if (t.vista === 'elenco') return `<ul class="elenco">${t.righe.map((r) => `<li><b>${esc(r[0])}</b><span>${esc(r[1])}</span></li>`).join('')}</ul>`;
@@ -194,12 +203,18 @@ function soglie(t) {
   const riga = (n, v) => `<tr><th scope="row">${n}</th>${v.map((x) => `<td>${esc(x)}</td>`).join('')}</tr>`;
   return `<table class="soglie"><thead><tr><th scope="col">${esc(t.unita)}</th><th scope="col">Intermedio</th><th scope="col">Avanzato</th><th scope="col">PRO</th></tr></thead><tbody>${t.f ? riga('Ragazzi', t.m) + riga('Ragazze', t.f) : riga('Tutti', t.m)}</tbody></table>`;
 }
+const ETI = /^(Esempio[^:]{0,40}|Esempi[^:]{0,20}|Oggi nell'app|Eccezione[^:]{0,20}|Attenzione|Manca|Margine|Cosa scrive|Come cambierà|Da correggere)(:| )/;
+function dettaglio(v) {
+  if (!v.dettaglio || !v.dettaglio.length) return '';
+  const riga = (t) => { const i = t.indexOf(':'); return ETI.test(t) && i > 0 && i < 60 ? `<b>${esc(t.slice(0, i + 1))}</b>${esc(t.slice(i + 1))}` : esc(t); };
+  return `<details${dettagliAperti.has(v.k) ? ' open' : ''}><summary>Nel dettaglio</summary><ul>${v.dettaglio.map((t) => `<li>${riga(t)}</li>`).join('')}</ul></details>`;
+}
 function voce(k) {
   const v = V[k], test = v.tipo === 'test';
   const tag = (v.chi || v.nuova) ? `<div class="tag">${v.chi ? `<span class="${v.mia ? 'mia' : ''}">${esc(v.chi)}</span>` : ''}${v.nuova ? '<span>Non ancora nell\'app</span>' : ''}</div>` : '';
   return `<article data-k="${k}"${v.vista === 'pila' || v.vista === 'scorri' ? ' class="larga"' : ''}>
 <h3>${v.n ? `<small>${v.n}</small>` : ''}${esc(v.titolo)}</h3>
-${v.testo ? `<p>${esc(v.testo)}</p>` : ''}${v.tipo === 'tabella' ? tabella(v) : ''}${test ? soglie(v) : ''}${v.nota ? `<p class="intro">${esc(v.nota)}</p>` : ''}${tag}
+${v.testo ? `<p>${esc(v.testo)}</p>` : ''}${v.tipo === 'tabella' ? tabella(v) : ''}${test ? soglie(v) : ''}${v.nota ? `<p class="intro">${esc(v.nota)}</p>` : ''}${tag}${dettaglio(v)}
 <div class="risposta" hidden><b>Risposta di Claude</b><span></span></div>
 <div class="voto">${test ? '' : '<button type="button" data-v="ok">Ok</button><button type="button" data-v="cambia">Cambia</button>'}<button type="button" data-v="nota" aria-expanded="false">Commenta</button><span class="stato" aria-live="polite"></span></div>
 <textarea id="nota-${k}" hidden aria-label="Commento su ${esc(v.titolo)}" placeholder="Scrivi come la vuoi, anche a parole tue"></textarea>
@@ -275,6 +290,7 @@ function mostra() {
 }
 addEventListener('hashchange', () => { aperte.clear(); mostra(); const n = document.querySelector('nav'); scrollTo(0, Math.min(scrollY, 1e9)); scrollTo(0, vista === 'indice' ? 0 : n.previousElementSibling.offsetHeight); });
 
+main.addEventListener('toggle', (e) => { const a = e.target.closest && e.target.closest('article'); if (a && e.target.tagName === 'DETAILS') dettagliAperti[e.target.open ? 'add' : 'delete'](a.dataset.k); }, true);
 main.addEventListener('click', async (e) => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.id === 'copia') {
@@ -294,7 +310,7 @@ main.addEventListener('input', (e) => {
     const q = e.target.value.trim().toLowerCase(), ul = main.querySelector('.indice'), t = $('trovate');
     ul.hidden = q.length > 1; main.querySelector('.riprendi').style.display = q.length > 1 ? 'none' : '';
     if (q.length < 2) { t.innerHTML = ''; return; }
-    const ks = tutte.filter((k) => { const v = V[k]; return [v.titolo, v.testo, v.nota, ...(v.righe || []).flat()].join(' ').toLowerCase().includes(q); });
+    const ks = tutte.filter((k) => { const v = V[k]; return [v.titolo, v.testo, v.nota, ...(v.righe || []).flat(), ...(v.dettaglio || [])].join(' ').toLowerCase().includes(q); });
     t.innerHTML = ks.length ? gruppi(ks) : '<p class="vuoto">Nessuna regola con questa parola.</p>';
     aggiornaTutte(); return;
   }

@@ -41,6 +41,8 @@ const TP = await import('../lib/testProgressi');
 const PR = await import('../lib/testPrincipali');
 const RQ = await import('../lib/trainingRequest');
 const RP = await import('../lib/rpeScala');
+const TV = await import('../lib/testVideo');
+const { DETTAGLI, dettaglioScala } = await import('./regole-dettagli');
 
 const pct = (x: number) => `${Math.round(x * 100)} %`;
 const meno = (x: number) => `${Math.round((1 - x) * 100)} %`;
@@ -52,8 +54,8 @@ type Chi = 'tu' | 'studi' | 'mia' | 'tu+studi' | 'mia+studi';
 const CHI: Record<Chi, string> = { tu: 'Decisa da te', studi: 'Dagli studi', mia: 'Proposta mia', 'tu+studi': 'Decisa da te, con gli studi', 'mia+studi': 'Proposta mia, dagli studi' };
 let n = 0; let nuove = 0;
 let mie = 0;
-type Tabella = { k: string; titolo: string; nota?: string; nuova?: boolean; tipo: 'pila' | 'scorri' | 'elenco'; testa?: string[]; righe: string[][] };
-type Regola = { k: string; n: number; titolo: string; testo: string; chi: string; mia: boolean; nuova: boolean };
+type Tabella = { k: string; titolo: string; nota?: string; nuova?: boolean; tipo: 'pila' | 'scorri' | 'elenco'; testa?: string[]; righe: string[][]; dettaglio: string[] };
+type Regola = { k: string; n: number; titolo: string; testo: string; chi: string; mia: boolean; nuova: boolean; dettaglio: string[] };
 type Sezione = { titolo: string; intro: string; regole: Regola[]; tabelle: Tabella[] };
 const chiavi = new Set<string>();
 const chiave = (t: string) => {
@@ -62,15 +64,27 @@ const chiave = (t: string) => {
   chiavi.add(k);
   return k;
 };
+/** Le righe di «Nel dettaglio» (scripts/regole-dettagli.ts): ogni voce deve averle, se manca la pagina non si costruisce */
+const usati = new Set<string>();
+const dett = (k: string): string[] => {
+  const d = DETTAGLI[k];
+  if (!d?.length) throw new Error(`manca il dettaglio di: ${k}`);
+  usati.add(k);
+  return d;
+};
 /** Una regola: titolo, spiegazione, chi l'ha decisa, `nuova` = decisa ma non ancora online, `k` = chiave vecchia se cambia il titolo */
 const r = (titolo: string, testo: string, chi: Chi, o: { nuova?: boolean; k?: string } = {}): Regola => {
   n++;
   if (o.nuova) nuove++;
   if (chi.startsWith('mia')) mie++;
-  return { k: chiave(o.k ?? titolo), n, titolo, testo, chi: CHI[chi], mia: chi.startsWith('mia'), nuova: !!o.nuova };
+  const k = chiave(o.k ?? titolo);
+  return { k, n, titolo, testo, dettaglio: dett(k), chi: CHI[chi], mia: chi.startsWith('mia'), nuova: !!o.nuova };
 };
 const sez = (titolo: string, intro: string, regole: Regola[], tabelle: Tabella[] = []): Sezione => ({ titolo: titolo.replace(/^\d+\. /, ''), intro, regole, tabelle });
-const tab = (titolo: string, tipo: Tabella['tipo'], testa: string[] | undefined, righe: string[][], nota?: string, nuova = false): Tabella => ({ k: chiave(`tabella ${titolo}`), titolo, tipo, testa, righe, nota, nuova });
+const tab = (titolo: string, tipo: Tabella['tipo'], testa: string[] | undefined, righe: string[][], nota?: string, nuova = false, d?: string[]): Tabella => {
+  const k = chiave(`tabella ${titolo}`);
+  return { k, titolo, tipo, testa, righe, nota, nuova, dettaglio: d ?? dett(k) };
+};
 
 const tetti = T.TETTO_GIORNATE;
 const corpo: Sezione[] = [];
@@ -335,21 +349,33 @@ const scale = AREE.map(([a, label]) => {
     const s = EN.sogliaGradino(a as never, e.gradino);
     const dubbio = (a === 'core' || a === 'lombari') && e.unita === 'reps';
     return [String(i + 1), `${e.nome}: ${s} ${e.unita === 'secondi' ? 'secondi' : 'ripetizioni'}${e.perLato ? ' per lato' : ''}${dubbio ? ' (è troppo: scrivimi il numero giusto)' : ''}`];
-  }));
+  }), undefined, false, dettaglioScala(a, { nome: es[0].nome, soglia: EN.sogliaGradino(a as never, es[0].gradino), secondi: es[0].unita === 'secondi' }, es[es.length - 1].nome));
 });
 const numero = (v: number | null, u: string, rel?: boolean) => v == null ? '·' : rel ? it(v) : u === 'secondi' && v >= 150 ? `${Math.floor(v / 60)}'${String(Math.round(v % 60)).padStart(2, '0')}"` : it(v);
 const UN: Record<string, string> = { reps: 'ripetizioni', secondi: 'secondi', cm: 'cm', kg: '× peso corporeo', punti: 'punti', gradi: 'gradi', 'km/h': 'km/h', rsi: 'RSI' };
 type Soglie = { intermedio: number; avanzato: number; pro: number | null };
-type RigaTest = { k: string; nome: string; unita: string; m: string[]; f: string[] | null };
+type RigaTest = { k: string; nome: string; unita: string; m: string[]; f: string[] | null; dettaglio: string[] };
 const righeTest: RigaTest[] = [];
-const rigaTest = (nome: string, u: string, m: Soglie, f: Soglie, rel = false, verso = 'max'): RigaTest => {
+const rigaTest = (nome: string, u: string, m: Soglie, f: Soglie, d: string[], rel = false, verso = 'max'): RigaTest => {
   const v = (s: Soglie) => [s.intermedio, s.avanzato, s.pro].map((x) => numero(x, u, rel));
-  return { k: chiave(`test ${nome}`), nome, unita: `${rel ? UN.kg : UN[u] ?? u}${verso === 'min' ? ', meno è meglio' : ''}`, m: v(m), f: JSON.stringify(m) === JSON.stringify(f) ? null : v(f) };
+  return { k: chiave(`test ${nome}`), nome, unita: `${rel ? UN.kg : UN[u] ?? u}${verso === 'min' ? ', meno è meglio' : ''}`, m: v(m), f: JSON.stringify(m) === JSON.stringify(f) ? null : v(f), dettaglio: d };
 };
-for (const t of CAT.TESTS.filter((x) => !x.scelte && !x.id.endsWith('-sx'))) righeTest.push(rigaTest(t.nome.replace('(destro)', '(per lato)'), t.unita as string, t.soglie, SX.soglieTest(t.id, t.soglie, 'F')));
-for (const t of T2.TESTS_V2.filter((x) => x.perLato !== 'sx')) righeTest.push(rigaTest(t.perLato ? t.nome.replace(/ \([^)]*\)?$/, '').replace(/ ?(destr[ao]|dx)$/i, '') + ' (per lato)' : t.nome, t.unita, t.soglie, SX.soglieTest(t.id, t.soglie, 'F'), !!t.lift, t.verso));
+/** Come si fa il test: i passi che legge il ragazzo, più il margine sotto cui non è un progresso */
+const comeSiFa = (id: string, t: { protocollo?: string; passi?: string[]; inserisci?: string }): string[] => {
+  const e = TP.ERRORE_TEST[id.replace(/-(dx|sx)$/, '')];
+  const margine = e ? [`Margine: un cambio sotto ${e.val != null ? `${it(e.val)} ${id === 'video:caviglia' ? 'gradi' : /accelerazione|sprint/.test(id) ? 'secondi' : 'cm'}` : `il ${it(e.pct ?? 0)} %`} vale «come l'ultima volta».`] : [];
+  const d = [t.protocollo ?? '', ...(t.passi ?? []), t.inserisci ? `Cosa scrive: ${t.inserisci}` : '', ...margine].filter(Boolean);
+  if (!d.length) throw new Error(`test senza passi: ${id}`);
+  return d;
+};
+for (const t of CAT.TESTS.filter((x) => !x.scelte && !x.id.endsWith('-sx'))) righeTest.push(rigaTest(t.nome.replace('(destro)', '(per lato)'), t.unita as string, t.soglie, SX.soglieTest(t.id, t.soglie, 'F'), comeSiFa(t.id, t)));
+for (const t of T2.TESTS_V2.filter((x) => x.perLato !== 'sx')) righeTest.push(rigaTest(t.perLato ? t.nome.replace(/ \([^)]*\)?$/, '').replace(/ ?(destr[ao]|dx)$/i, '') + ' (per lato)' : t.nome, t.unita, t.soglie, SX.soglieTest(t.id, t.soglie, 'F'), comeSiFa(t.id, t), !!t.lift, t.verso));
 const VID: Record<string, [string, string, string]> = { drop_jump: ['Drop jump, dal video', 'rsi', 'max'], pogo: ['Pogo, dal video', 'rsi', 'max'], salto_una_gamba: ['Salto su una gamba, dal video', 'cm', 'max'], caviglia: ['Mobilità della caviglia, dal video', 'gradi', 'max'], accelerazione: ['10 metri, dal video', 'secondi', 'min'], sprint_20: ['20 metri, dal video', 'secondi', 'min'], lanciata: ['Velocità lanciata, dal video', 'km/h', 'max'], cmj: ['Salto da fermo (CMJ), dal video', 'cm', 'max'] };
-for (const [k, [nome, u, verso]] of Object.entries(VID)) { const s = TP.SOGLIE_VIDEO[k]; righeTest.push(rigaTest(nome, u, s.M as never, s.F as never, false, verso)); }
+const videoDi = (k: string) => {
+  const t = TV.TEST_VIDEO.find((x) => x.id === (k === 'sprint_20' ? 'accelerazione' : k));
+  return { protocollo: t?.cosa, passi: [...(t?.telefono ? [`Telefono: ${t.telefono}`] : []), ...(t?.passi ?? [])] };
+};
+for (const [k, [nome, u, verso]] of Object.entries(VID)) { const s = TP.SOGLIE_VIDEO[k]; righeTest.push(rigaTest(nome, u, s.M as never, s.F as never, comeSiFa(`video:${k}`, videoDi(k)), false, verso)); }
 
 const oggi = new Date().toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Rome' });
 const dati = { oggi, sezioni: [...corpo, sez('24. Le scale', 'Il numero è la soglia: quando la fa, passa all\'esercizio dopo.', [], scale)], test: righeTest };
@@ -357,4 +383,6 @@ const json = JSON.stringify(dati).replace(/(\d) %/g, '$1\u00a0%').replace(/</g, 
 const modello = readFileSync('scripts/regole-pagina.html', 'utf8');
 if (!modello.includes('"%%DATI%%"')) throw new Error('nel modello manca il posto dei dati');
 writeFileSync('docs/regole-allenamento.html', modello.replace('"%%DATI%%"', () => json));
+const avanzano = Object.keys(DETTAGLI).filter((k) => !usati.has(k));
+if (avanzano.length) throw new Error(`dettagli senza regola: ${avanzano.join(', ')}`);
 console.log(`${n} regole, ${nuove} non ancora nell'app, ${mie} da confermare, ${righeTest.length} test → docs/regole-allenamento.html`);

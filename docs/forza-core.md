@@ -232,3 +232,9 @@ Gli altri esercizi con il kettlebell (Figure 8, Cross Chop, Windmill, High Pull,
 - **Tanti esercizi dinamici:** una buona percentuale in tutti i programmi, è un principio di base.
 - **Riscaldamento:** anche esercizi di coordinazione con la pallina da tennis, come quelli per la fascia. Li deve registrare Ste.
 - **In futuro:** al ri-test guardare anche la velocità delle ripetizioni. Per la potenza si usano gli stessi esercizi con meno carico e il massimo impegno.
+
+## Da correggere, trovato scrivendo i dettagli (28/12)
+
+- **Chili usati in più:** il piano dice 20, il ragazzo ne usa 40 e vota 6. La volta dopo trova ancora 20 (`tieniDallUltima` in `lib/trainingDose.ts` legge il peso previsto, non quello usato); passa a 41 solo dopo 2 volte facili di fila. Deve ripartire subito da 40.
+- **Voti alti sulle massimali:** un 9 o 10 su una serie da 3 è normale, ma oggi da 9,5 la dose scende. Per i core serve una regola basata sulle ripetizioni fatte e sulla riserva.
+- **Dopo uno stop** non c'è una riduzione delle serie: sono facoltative le sedute dalla terza in poi e basta.
