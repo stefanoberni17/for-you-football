@@ -57,6 +57,15 @@ Tutte SOLO su richiesta esplicita di Ste, con rilettura subito dopo.
   `author` (id profilo) e `team` (id team): senza `author` risponde `E_FORBIDDEN`;
   `modality`/`muscle_groups`/`movement_patterns` nel payload danno `E_UNPROCESSABLE_ENTITY`
   ("Modality is not allowed"): si lasciano fuori e si impostano dall'app se servono.
+  **Dal 28/12 sono obbligatori** `modality` (Conditioning `66013e83b117d35345209b00`, Strength `66013e83b117d35345209b04`) o almeno un
+  muscolo, e `share: 0`: senza risponde 422 o 400. L'id del nuovo esercizio sta in `data.exercise._id`.
+- **Seduta nuova sul calendario** (`assignment/add`, 28/12): partire da una seduta vera e mandare solo i campi necessari, altrimenti 500.
+  Sezione: `type`, `format`, `title`, `note`, `attachments`, `exercise_references`, `exercises`. Esercizio: `exercise` (id), `exercise_instance`
+  (`title`, `exercise`, `category_type`, `fields`, `equipments`, `picture`, `link`, `video`, `videoLink`, `instructions`, `body_part`), `alternatives`,
+  `tempo`, `each_side`, `note`, `training_sets`. Cambiando esercizio si riscrivono TUTTI i campi dell'istanza, anche quelli vuoti:
+  altrimenti resta il video dell'esercizio di prima.
+- Caricare prima una seduta sola, rileggerla e confrontarla con una vera, poi le altre.
+- Il token si salva come credenziale dell'ambiente (header `x-access-token`): negli script `EVERFIT_ACCESS_TOKEN=proxy-injected`.
 - **Workout in libreria**: `POST /api/workout/v2/add` con `title`, `description`, `sections[]`
   (stessa forma delle `sections` di `GET /api/workout/v2/detail/<id>`, senza `_id`), `tags[]`,
   `share: 0`, `author`. Rilettura: `GET /api/workout/v2/detail/<id>`.
