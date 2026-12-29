@@ -56,7 +56,7 @@ import { bloccoCopre, bloccoRiscaldamentoVelocita, filtraVelocitaPliometria, isP
 import { esercizioV2ById, LIVELLO_ORDINE } from './trainingCatalogV2';
 import type { Spostamento } from './spostamenti';
 
-export const PLANNER_V2_PROMPT_VERSION = 'v2.57-gambe-di-fila-copenhagen-contatti';
+export const PLANNER_V2_PROMPT_VERSION = 'v2.58-quattro-giudizi';
 /** Piano base: candidati fisici provati per giornata (ognuno passa dal validatore con la settimana fin lì), per obiettivo, e leggeri in coda. */
 const FALLBACK_CANDIDATI_MAX = 18;
 const FALLBACK_PER_OBIETTIVO = 3;
@@ -1512,7 +1512,7 @@ COMPOSIZIONE DI UNA GIORNATA (come fa Ste)
 9b. I blocchi "per portiere" (codice P1) sono SOLO per i portieri (Ste, 16/10: la libreria li mostra solo a loro): se l'atleta è portiere preferiscili, per gli altri ruoli non esistono.
 
 PROGRESSIONE (settimana su settimana)
-10. MEMORIA DEI BLOCCHI (sezione nel messaggio, calcolata dal server): per ogni famiglia già fatta nelle settimane precedenti il codice di questa settimana è GIÀ deciso dai giudizi dell'atleta ("facile" 2 volte di fila sullo stesso codice → codice successivo o da short a full; "facile" una volta o "giusto" → stesso; "duro" o voto ≥ 9 → short o codice precedente; mai saltare un codice; Fascia Foundation avanza dopo 2 settimane, Pliometria resta in B almeno 4, 2 se ai test dei salti è avanzato). Se usi quella famiglia, usa SOLO gli id indicati: un id diverso viene sostituito dal server. Puoi sempre scegliere un'altra famiglia. Famiglie mai fatte: parti dal codice più basso disponibile per il livello dell'atleta (B1 → B2 → B3; short → full).
+10. MEMORIA DEI BLOCCHI (sezione nel messaggio, calcolata dal server): per ogni famiglia già fatta nelle settimane precedenti il codice di questa settimana è GIÀ deciso dai giudizi dell'atleta ("facile" 2 volte di fila sullo stesso codice → codice successivo o da short a full; "facile" una volta, "giusto" o "impegnativo" → stesso; "molto duro" o voto ≥ 9 → short o codice precedente; mai saltare un codice; Fascia Foundation avanza dopo 2 settimane, Pliometria resta in B almeno 4, 2 se ai test dei salti è avanzato). Se usi quella famiglia, usa SOLO gli id indicati: un id diverso viene sostituito dal server. Puoi sempre scegliere un'altra famiglia. Famiglie mai fatte: parti dal codice più basso disponibile per il livello dell'atleta (B1 → B2 → B3; short → full).
 11. SCARICO (solo se nel messaggio c'è ⚠️ DELOAD, con il perché): lo decidono i DATI (26/10), non la data — rapporto carico recente/abituale sopra 1,3 da due settimane, voti delle sedute in media ≥ 8, una famiglia "duro" due volte di fila, oppure la quarta settimana del ciclo come rete (saltata se l'atleta è fresco); mai due scarichi a meno di 3 settimane. Scegli varianti short e nel messaggio di' il perché in una riga (il server riduce anche le serie). Se c'è "scarico RINVIATO", settimana normale.
 12. Settimana di ri-test ("ri-test dovuto" nel messaggio, con il perché: le due settimane dopo lo scarico, una famiglia a fine codici o 8 settimane senza test): piano NORMALE. I test di forza e tecnica NON sono una giornata a parte: il server mette una serie test dentro le sedute (una per seduta, sul gradino da sbloccare); tu non devi aggiungere niente. Resistenza e velocità si testano solo in off season o su richiesta: non proporli.
 

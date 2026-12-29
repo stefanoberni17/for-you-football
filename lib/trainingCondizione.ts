@@ -18,7 +18,7 @@
  */
 import { addDays } from './carta';
 import { ACWR_SOGLIE, type SettimanaCarico } from './trainingLoad';
-import { dataRoma, VOTO_SEDUTA_DURO } from './trainingMemoriaBlocchi';
+import { dataRoma, VOTO_SEDUTA_DURO, type Giudizio } from './trainingMemoriaBlocchi';
 import { RESOCONTO_PROPOSTA_DELTA } from './trainingResoconto';
 import { RITEST_RECENTE_GIORNI } from './trainingRitest';
 import { SEDUTA_FACILE_MAX } from './rpeScala';
@@ -44,7 +44,7 @@ export interface SedutaCondizione {
   completed_at: string;
   rpe?: number | null;
   feedback?: string | null;                                   // facile | ok | duro (le sedute senza voto 1-10)
-  feedback_blocchi?: { id: string; giudizio?: 'facile' | 'ok' | 'duro' | null }[] | null;
+  feedback_blocchi?: { id: string; giudizio?: Giudizio | null }[] | null;
 }
 export interface ResocontoCondizione { data: string; rpe: number; rpe_previsto?: number | null }
 
@@ -171,7 +171,7 @@ const settimaneTra = (daLunedi: string, aLunedi: string) => Math.round((new Date
 export const contaPerLaFatica = (id: string): boolean => !id.startsWith('te-') && !(bloccoById(id)?.qualita ?? '').startsWith('tecnica');
 
 export function famiglieDureDiFila(sedute: readonly SedutaCondizione[], famiglia: InputScarico['famiglia'], n = SCARICO_DURO_DI_FILA, finestra?: { lunedi: string }): string[] {
-  const perFamiglia = new Map<string, ('facile' | 'ok' | 'duro')[]>();
+  const perFamiglia = new Map<string, Giudizio[]>();
   const da = finestra ? addDays(finestra.lunedi, -SCARICO_DURO_FINESTRA_GIORNI) : null;
   const ordinate = [...sedute].filter((s) => !finestra || (dataRoma(s.completed_at) >= da! && dataRoma(s.completed_at) < finestra.lunedi)).sort((a, b) => b.completed_at.localeCompare(a.completed_at));
   for (const s of ordinate) {

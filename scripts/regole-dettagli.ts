@@ -899,7 +899,7 @@ export const DETTAGLI: Record<string, string[]> = {
   ],
   'prima-il-ritmo-poi-le-serie': [
     'Conta il giudizio a fine seduta sul blocco di resistenza, nelle settimane prima di questa.',
-    'Esempio: facile (stesse 3 serie, «spingi di più»), facile (4 serie), giusto (4), duro (3).',
+    'Esempio: facile (stesse 3 serie, «spingi di più»), facile (4 serie), giusto (4), molto duro (3). «Impegnativo» lascia le serie come sono.',
     'Mai sotto le serie di partenza. Un voto della seduta da 9 in su vale come duro.',
     'Con la scala della preparazione questa regola resterà dentro ogni fase.',
   ],
@@ -945,7 +945,7 @@ export const DETTAGLI: Record<string, string[]> = {
     'Quando viene pulito esce da solo.',
   ],
   'si-ricomincia-da-capo': [
-    'Il codice sale con «facile» e anche con «giusto». Con «duro» resta lì.',
+    'Il codice sale con «facile» e anche con «giusto». Con «impegnativo» o «molto duro» resta lì.',
     'Esempio palleggi: Base 1, 2, 3, poi Avanzato 1, 2, 3, 4. Poi si torna a Base 1 con una serie in più.',
     'Se dopo 8 settimane è a metà scala torna lo stesso alle basi: era il tuo programma da 12 settimane.',
     'Attenzione: per un ragazzo già bravo tornare a Base 1 può essere noioso. Se vuoi, si può ripartire dal primo del suo livello.',
@@ -968,6 +968,7 @@ export const DETTAGLI: Record<string, string[]> = {
   'le-zone-tese': [
     `Le zone: ${F.ZONE_FASCIA.join(', ')}. Poi dice com'è: ok, teso o fastidio.`,
     'Il preparatore la usa per scegliere quale seduta di fascia mettere. Nessuna modifica automatica.',
+    'Negli esercizi per piede e caviglia, a «Dove l\'hai sentito?» ci sono anche coscia e gluteo: se lo sente fin lì la catena sta lavorando bene. Dal 29/12, non ancora online.',
     'Con «fastidio» almeno 2 volte l\'app consiglia di parlarne con chi lo segue o con un medico.',
   ],
   'yoga': [
@@ -985,8 +986,9 @@ export const DETTAGLI: Record<string, string[]> = {
     'Il livello apre le sedute e decide quante serie. Non decide i chili.',
   ],
   'quando-passa-al-codice-dopo': [
-    'Il giudizio si dà a fine seduta, un tocco per ogni blocco: facile, giusto, duro.',
-    'Esempio: B1 facile, B1 facile, B2 giusto, B2 duro, B2 breve facile, B2 breve facile, B2 intero.',
+    'Il voto si dà a fine seduta, un tocco per ogni blocco: facile, giusto, impegnativo, molto duro. Quattro voti dal 29/12, non ancora online: oggi sono tre.',
+    '«Impegnativo» vuol dire giusto, ma ha chiesto tanto: resta sullo stesso codice. Solo «molto duro» fa tornare indietro.',
+    'Esempio: B1 facile, B1 facile, B2 giusto, B2 molto duro, B2 breve facile, B2 breve facile, B2 intero.',
     'Vale per ogni famiglia di sedute per conto suo. Il codice cambia solo il lunedì, non a metà settimana.',
     'Eccezione: fascia, tecnica e salti hanno le loro regole.',
     'Se Claude sceglie un codice diverso il programma lo sostituisce.',
@@ -994,7 +996,7 @@ export const DETTAGLI: Record<string, string[]> = {
   'l-assaggio-del-livello-sopra': [
     'Vale se la seduta sopra non ha esercizi riservati a chi ha già quel livello.',
     'Esempio: B3 facile per 2 settimane, poi A1 con 3 serie al posto di 4, per 2 settimane, poi A1 intero.',
-    'Se è «duro» torna a B3.',
+    'Se è «molto duro» torna a B3. Se è «impegnativo» resta con le serie ridotte.',
     'A quel punto l\'app gli dice quali test rifare.',
     'La fascia non ha assaggio: ricomincia la scala.',
   ],

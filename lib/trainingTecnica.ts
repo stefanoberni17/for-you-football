@@ -13,7 +13,7 @@
 import { bloccoById, type Blocco } from './trainingBlocks';
 import { esercizioV2ById } from './trainingCatalogV2';
 import type { SetLogRow } from './trainingAdapt';
-import { dataRoma, lunediDi, VOTO_SEDUTA_DURO, type FeedbackPerMemoria, type Giudizio, type MemoriaFamiglia } from './trainingMemoriaBlocchi';
+import { dataRoma, GIUDIZIO_LABEL, lunediDi, VOTO_SEDUTA_DURO, type FeedbackPerMemoria, type Giudizio, type MemoriaFamiglia } from './trainingMemoriaBlocchi';
 import { punteggioRisultato, type TestResultRow } from './trainingEngine';
 
 export const TECNICA_CICLO_SETTIMANE = 8;
@@ -90,6 +90,7 @@ export function calcolaMemoriaTecnica(feedback: FeedbackPerMemoria[], disponibil
     const fineCiclo = settimane > 0 && settimane % TECNICA_CICLO_SETTIMANE === 0;
     const next = ids.slice(pos + 1).find(disponibile);
     if (u.giudizio === 'duro') { prossimoId = chiave(u.blocco.id); motivo = 'l\'ultima volta è stato duro: stesso codice'; }
+    else if (u.giudizio === 'impegnativo') { prossimoId = chiave(u.blocco.id); motivo = 'l\'ultima volta è stato impegnativo: stesso codice, si sale quando è giusto'; }
     else if (fineCiclo && primo && primo !== chiave(u.blocco.id)) { prossimoId = primo; passo = 'ritorno'; serieExtra = true; motivo = `${settimane} settimane sulla scala: si riportano le basi, primo codice con una serie in più`; }
     else if (!next) {
       if (primo && primo !== chiave(u.blocco.id)) { prossimoId = primo; passo = 'ritorno'; serieExtra = true; motivo = 'finita la scala: si riparte dal primo codice con una serie in più'; }
@@ -239,7 +240,7 @@ export function tecnicaTesto(m: MemoriaTecnica, disponibili: Blocco[], priorita:
   const scala = (nome: ScalaTecnica) => SCALE_TECNICA[nome].filter((id) => disp.has(id)).map((id) => `[${id}]`).join(' → ');
   const righe = (Object.keys(SCALE_TECNICA) as ScalaTecnica[]).map((nome) => {
     const mem = m.scale[nome];
-    return `- ${nome}: ${scala(nome) || 'nessun blocco disponibile'}${mem ? ` — ultima volta "${mem.ultimo.nome}" (${mem.data}, ${mem.giudizio === 'ok' ? 'giusto' : mem.giudizio}) → questa settimana ${mem.ammessi.map((id) => `[${id}]`).join(' o ')} (${mem.motivo})` : ' — mai fatta: parti dal primo'}`;
+    return `- ${nome}: ${scala(nome) || 'nessun blocco disponibile'}${mem ? ` — ultima volta "${mem.ultimo.nome}" (${mem.data}, ${GIUDIZIO_LABEL[mem.giudizio]}) → questa settimana ${mem.ammessi.map((id) => `[${id}]`).join(' o ')} (${mem.motivo})` : ' — mai fatta: parti dal primo'}`;
   });
   const mazzo = MAZZO.filter((id) => disp.has(id));
   const mazzoTxt = mazzo.length ? `- Mazzo del quinto giorno (uno a rotazione, mai lo stesso tipo due settimane di fila): ${mazzo.map((id) => `[${id}]`).join(' · ')}${m.mazzo ? ` — la settimana scorsa "${m.mazzo.ultimo.nome}" (${m.mazzo.tipo}): questa settimana un tipo diverso` : ''}` : '';

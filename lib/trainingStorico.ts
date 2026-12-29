@@ -3,6 +3,7 @@
  * serie, risultati dei test, resoconti) alle liste che la pagina /allenamento/storico mostra. Puro, niente DB:
  * la lettura sta in app/api/training/storico/route.ts. Solo i dati del ragazzo, solo lettura.
  */
+import { GIUDIZIO_LABEL, type Giudizio } from './trainingMemoriaBlocchi';
 import { DAY_NAMES } from './constants';
 import type { WeekPlan } from './trainingEngine';
 import { esercizioAny } from './trainingExercise';
@@ -51,7 +52,6 @@ export interface Storico {
 }
 
 const media1 = (xs: number[]) => (xs.length ? Math.round((xs.reduce((a, b) => a + b, 0) / xs.length) * 10) / 10 : 0);
-const GIUDIZIO_LABEL: Record<string, string> = { facile: 'facile', ok: 'giusto', duro: 'duro' };
 
 export function testInfo(id: string): { nome: string; unita: string; verso: 'max' | 'min' } {
   // Gradino della scala skill (6/11): "skill:push-4" → il nome dell'esercizio, non l'id
@@ -87,11 +87,11 @@ export function costruisciStorico(input: {
     const p = c.plan_id ? planById.get(c.plan_id) : undefined;
     const s = p?.plan.sedute.find((x) => x.giorno === giorno);
     const blocchi = (c.feedback_blocchi?.length ? c.feedback_blocchi : (s?.blocchi ?? []).map((b) => ({ id: b.id, nome: b.nome })))
-      .map((b) => ({ id: b.id, nome: nomeBloccoAtleta(b.nome ?? b.id), giudizio: 'giudizio' in b && b.giudizio ? (GIUDIZIO_LABEL[b.giudizio] ?? b.giudizio) : null, zone: ('zone' in b && b.zone) ? b.zone : [], stato: ('stato' in b && b.stato) ? b.stato : null }));
+      .map((b) => ({ id: b.id, nome: nomeBloccoAtleta(b.nome ?? b.id), giudizio: 'giudizio' in b && b.giudizio ? (GIUDIZIO_LABEL[b.giudizio as Giudizio] ?? b.giudizio) : null, zone: ('zone' in b && b.zone) ? b.zone : [], stato: ('stato' in b && b.stato) ? b.stato : null }));
     return {
       data: romeDate(c.completed_at), dataProgrammata: c.data_programmata ? String(c.data_programmata).slice(0, 10) : null, ritardo: giorniDiRitardo(c),
       giorno: s ? DAY_NAMES[s.giorno] : '', titolo: s?.titolo ? nomeBloccoAtleta(s.titolo) : 'Seduta', tipo: s?.tipo ?? '',
-      blocchi, voto: c.rpe ?? null, feedback: c.feedback ? (GIUDIZIO_LABEL[c.feedback] ?? c.feedback) : null, nota: c.note ?? null,
+      blocchi, voto: c.rpe ?? null, feedback: c.feedback ? (GIUDIZIO_LABEL[c.feedback as Giudizio] ?? c.feedback) : null, nota: c.note ?? null,
       durataRealeMin: durataRealeMin(c), durataPianoMin: s?.durata_min ? s.durata_min + (s.apertura_min || 0) : null, recupero: !!s?.recupero,
     };
   }).sort((a, b) => b.data.localeCompare(a.data));

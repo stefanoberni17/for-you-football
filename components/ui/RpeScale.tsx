@@ -28,8 +28,8 @@ const FRASI: Record<RpeTipo, string[]> = {
   ],
   seduta: [
     'Una passeggiata', 'Molto leggera', 'Leggera', 'Tranquilla',
-    'Giusta, finita bene', 'Impegnativa', 'Dura', 'Molto dura',
-    'Al limite', 'Massimo: svuotato',
+    'Leggera, ne avevi ancora', 'Giusta, finita bene', 'Impegnativa', 'Molto impegnativa',
+    'Molto dura', 'Massimo: svuotato',
   ],
   sforzo: [
     'Leggerissimo', 'Molto leggero', 'Leggero', 'Tranquillo',
@@ -51,7 +51,7 @@ const FRASI: Record<RpeTipo, string[]> = {
 };
 const ANCORE: Record<RpeTipo, [string, string, string, string]> = {
   serie: ['facile', 'giusta', 'dura', 'al limite'], tempo: ['facile', 'giusta', 'dura', 'al limite'],
-  seduta: ['facile', 'giusta', 'dura', 'al limite'],
+  seduta: ['facile', 'giusta', 'impegnativa', 'molto dura'], // le stesse parole dei voti sui blocchi (29/12)
   sforzo: ['leggero', 'medio', 'duro', 'al limite'], tecnica: ['pulito', 'riuscito', 'difficile', 'non riesce'],
   giudizio: ['male', 'così così', 'bene', 'benissimo'],
 };

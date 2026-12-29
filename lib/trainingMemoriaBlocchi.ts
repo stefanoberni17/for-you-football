@@ -20,7 +20,14 @@ import { BLOCCHI, bloccoById, bloccoHaSoloLivelloSopra } from './trainingBlocks'
 import { LIVELLO_ORDINE, type LivelloMinV2, type QualitaV2 } from './trainingCatalogV2';
 import { isParteAlta } from './trainingParteAlta';
 
-export type Giudizio = 'facile' | 'ok' | 'duro';
+/**
+ * I quattro giudizi di fine seduta (Ste, 29/12: «una sessione impegnativa ma giusta la metti giusta come una non troppo
+ * impegnativa»). `ok` si legge «Giusto», `duro` «Molto duro». `impegnativo` tiene il codice come «giusto» (non torna
+ * indietro) ma non fa salire dove «giusto» basta: scale di tecnica, prova del livello sopra, tiri.
+ */
+export type Giudizio = 'facile' | 'ok' | 'impegnativo' | 'duro';
+export const GIUDIZI: readonly Giudizio[] = ['facile', 'ok', 'impegnativo', 'duro'];
+export const GIUDIZIO_LABEL: Record<Giudizio, string> = { facile: 'facile', ok: 'giusto', impegnativo: 'impegnativo', duro: 'molto duro' };
 /** Il codice successivo (o da short a full) solo dopo N "facile" DI FILA sullo stesso codice (Ste, 18/10: "se facile per 2 sessioni di fila"; prima bastava uno). */
 export const FACILI_DI_FILA = 2;
 /** Pliometria per chi è avanzato ai test dei salti (Ste, 18/10: "se nei test è avanzato e le prime 2 settimane risultano semplici si può aumentare"): settimane minime in B / al livello prima di salire. */
@@ -80,7 +87,7 @@ const FAMIGLIE_ESCLUSE = new Set(['test', 'riscaldamento']);
  */
 export const VOTO_SEDUTA_DURO = 9;
 /** Giudizio dal voto della seduta: "facile" fino a SEDUTA_FACILE_MAX (Ste, 25/10: 5; prima 4), "duro" da VOTO_SEDUTA_DURO. */
-export const feedbackDaRpe = (rpe: number): Giudizio => (rpe <= SEDUTA_FACILE_MAX ? 'facile' : rpe >= VOTO_SEDUTA_DURO ? 'duro' : 'ok');
+export const feedbackDaRpe = (rpe: number): 'facile' | 'ok' | 'duro' => (rpe <= SEDUTA_FACILE_MAX ? 'facile' : rpe >= VOTO_SEDUTA_DURO ? 'duro' : 'ok');
 
 /** Chiave del codice: la short e la soft sono varianti dello stesso codice. */
 /** "-short", "-soft" e "-in-season" (Ste, 16/10: la versione in stagione è la variante più corta dello stesso codice) sono lo stesso codice. */
@@ -203,6 +210,8 @@ export function calcolaMemoriaBlocchi(
       if (u.giudizio === 'duro') {
         if (prev && (disponibile(prev.full) || disponibile(prev.short))) { prossimo = disponibile(prev.full) ? prev.full : prev.short; passo = 'indietro'; motivo = 'la prova del livello sopra è stata dura: si torna al codice prima'; fuoriLivello = false; }
         else { prossimo = u.blocco; passo = 'assaggio'; leggero = true; motivo = 'la prova del livello sopra è stata dura: resta a dose ridotta'; }
+      } else if (u.giudizio === 'impegnativo' && nSettCodice >= ASSAGGIO_SETTIMANE) {
+        prossimo = u.blocco; passo = 'assaggio'; leggero = true; motivo = 'la prova del livello sopra è ancora impegnativa: resta a dose ridotta';
       } else if (nSettCodice >= ASSAGGIO_SETTIMANE) {
         prossimo = u.blocco; passo = 'promosso'; motivo = `prova del livello sopra superata (${nSettCodice} settimane): dose piena; per andare oltre serve il ri-test`;
       } else {
@@ -247,7 +256,7 @@ export function calcolaMemoriaBlocchi(
         if (prev && (disponibile(prev.full) || disponibile(prev.short))) { prossimo = disponibile(prev.full) ? prev.full : prev.short; passo = 'indietro'; motivo = 'l\'ultima volta è stato duro: codice precedente'; }
         else stesso('duro, ma è già il codice più basso della famiglia');
       }
-    } else stesso('l\'ultima volta è stato giusto: stesso codice');
+    } else stesso(`l'ultima volta è stato ${GIUDIZIO_LABEL[u.giudizio]}: stesso codice`);
     if (!prossimo) continue;
     const gp = scala.find((x) => x.chiave === chiaveCodice(prossimo!.id))!;
     const ammessi = passo === 'full' || passo === 'short' || passo === 'assaggio' ? [prossimo.id]
@@ -329,7 +338,6 @@ export function notaPasso(passo: Passo): string | null {
   }
 }
 
-const GIUDIZIO_TXT: Record<Giudizio, string> = { facile: 'facile', ok: 'giusto', duro: 'duro' };
 
 /** Blocchi del livello sopra entrati per assaggio/promozione: vanno aggiunti ai disponibili dell'atleta. */
 export function blocchiFuoriLivello(memoria: MemoriaBlocchi): Blocco[] {
@@ -345,6 +353,6 @@ export function famiglieAlTetto(memoria: MemoriaBlocchi): MemoriaFamiglia[] {
 export function memoriaBlocchiTesto(memoria: MemoriaBlocchi): string {
   const righe = Object.values(memoria).sort((a, b) => a.famiglia.localeCompare(b.famiglia));
   if (!righe.length) return '';
-  const lines = righe.map((m) => `- ${m.famiglia}: ultima volta "${m.ultimo.nome}" [${m.ultimo.id}] (${m.data}, ${GIUDIZIO_TXT[m.giudizio]}) → questa settimana ${m.ammessi.map((id) => `[${id}]`).join(' o ')} (${m.motivo})`);
+  const lines = righe.map((m) => `- ${m.famiglia}: ultima volta "${m.ultimo.nome}" [${m.ultimo.id}] (${m.data}, ${GIUDIZIO_LABEL[m.giudizio]}) → questa settimana ${m.ammessi.map((id) => `[${id}]`).join(' o ')} (${m.motivo})`);
   return `\n# MEMORIA DEI BLOCCHI (calcolata dal server dai giudizi delle settimane precedenti — regola 10: per queste famiglie usa SOLO gli id indicati; un codice diverso viene sostituito)\n${lines.join('\n')}`;
 }

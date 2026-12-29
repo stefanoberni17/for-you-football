@@ -58,6 +58,11 @@ export function unitaDiEsercizio(id: string): string | null {
   return esercizioById(id)?.unita ?? esercizioV2ById(id)?.unita ?? null;
 }
 
+/** SALI per due volte facili o per tre volte giuste alla stessa dose: la nota dice quella vera (29/12). */
+const perGiuste = (r: RiepilogoEsercizio) => /stessa dose/.test(r.motivo);
+const quante = (r: RiepilogoEsercizio) => (perGiuste(r) ? 'le ultime tre volte' : 'le ultime due volte');
+const era = (r: RiepilogoEsercizio) => (perGiuste(r) ? 'era giusta' : 'ti era facile');
+
 /** Oltre il doppio del programma la dose non sale (e un numero segnato oltre il doppio non si prende per buono). */
 export const DOSE_MAX_MULTIPLO = 2;
 /** Salti, sprint e gesti esplosivi: lì contano i contatti, una dose lontana dal programma non si trascina. */
@@ -139,7 +144,7 @@ export function prossimaDose(programma: ProgrammaDose, r: RiepilogoEsercizio | n
     if (verso === 1 && !conferma) condizioni.push('vale se tieni le serie previste con il voto entro 6');
     if (nuovo !== prog) { out.caricoKg = nuovo; out.cambiata = true; }
     out.motivo = out.cambiata
-      ? (verso === 1 ? `${nuovo} kg: le ultime due volte a ${da} kg ti era facile` : `${nuovo} kg: l'ultima volta a ${da} kg era al limite`)
+      ? (verso === 1 ? `${nuovo} kg: ${quante(r)} a ${da} kg ${era(r)}` : `${nuovo} kg: l'ultima volta a ${da} kg era al limite`)
       : (verso === 1 ? `resti a ${prog} kg` : `resti a ${prog} kg: sei già al minimo del programma`);
   } else if (unita === 'reps' || unita === 'secondi') {
     // Corpo libero / tenute: dalla dose dell'ultima volta (stessa unità) ± un passo.
@@ -163,7 +168,7 @@ export function prossimaDose(programma: ProgrammaDose, r: RiepilogoEsercizio | n
     const piuDelPrevisto = verso === 1 && fatta > prevista;
     out.motivo = out.cambiata
       ? (verso === 1
-        ? (piuDelPrevisto ? `${fmtDose(nuovo, unita)}: l'ultima volta ne hai fatte ${fmtDose(fatta, unita)} su ${fmtDose(prevista, unita)}${conferma ? ', si riparte da lì' : ''}` : `${fmtDose(nuovo, unita)}: le ultime due volte ti era facile`)
+        ? (piuDelPrevisto ? `${fmtDose(nuovo, unita)}: l'ultima volta ne hai fatte ${fmtDose(fatta, unita)} su ${fmtDose(prevista, unita)}${conferma ? ', si riparte da lì' : ''}` : `${fmtDose(nuovo, unita)}: ${quante(r)} ${era(r)}`)
         : `${fmtDose(nuovo, unita)}: l'ultima volta era al limite`)
       : (verso === 1 ? `resti a ${fmtDose(prog, unita)}: sei già al tetto del programma` : `resti a ${fmtDose(prog, unita)}: sei già al minimo del programma`);
   } else {

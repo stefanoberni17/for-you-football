@@ -6,6 +6,7 @@ modifica il JSON (o la review xlsx) e rilancia.
 
 Uso: python3 scripts/build-catalog-v2.py
 """
+import ast
 import json
 import re
 import unicodedata
@@ -31,6 +32,13 @@ def slug(s):
 
 def ts_str(v):
     return json.dumps(v, ensure_ascii=False)
+
+
+# I nomi v1 sono in inglese dal 19/12: qui valgono ancora anche quelli di prima (V1_NOMI_PRIMA in build-blocks.py),
+# altrimenti rigenerando si perdeva il `v1Id` di otto esercizi (29/12)
+_m = re.search(r"^V1_NOMI_PRIMA = (\{.*?^\})", open("scripts/build-blocks.py", encoding="utf-8").read(), re.S | re.M)
+for _n, _i in ast.literal_eval(_m.group(1)).items():
+    V1.setdefault(_n, _i)
 
 
 def v1_id(nome):

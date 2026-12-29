@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import SchedaEsercizioView from '@/components/SchedaEsercizio';
 import { useParams, useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
+import type { Giudizio } from '@/lib/trainingMemoriaBlocchi';
 import { authFetch } from '@/lib/authFetch';
 import { DAY_NAMES } from '@/lib/constants';
 import { nomeBloccoAtleta, durataLabel } from '@/lib/trainingLabels';
@@ -47,8 +48,8 @@ const TIPO_LABEL: Record<string, string> = {
 };
 const ADATTAMENTO_LABEL: Record<NonNullable<PlanItem['adattamento']>, string> = {
   sali: 'Un passo in più', scendi: 'Più leggera', gradino: 'Il tuo gradino', lato: 'Lato debole', leggero: 'Più leggero', ripasso: 'Ripasso', esecuzione: 'Più pulito', dolore: 'Zona dolorante', limitazione: 'Zona da proteggere' };
-type Giudizio = 'facile' | 'ok' | 'duro';
-const GIUDIZI: { key: Giudizio; label: string }[] = [{ key: 'facile', label: 'Facile' }, { key: 'ok', label: 'Giusto' }, { key: 'duro', label: 'Duro' }];
+// Quattro voti (Ste, 29/12): «impegnativo» è una seduta giusta che ha chiesto tanto, «molto duro» è troppo
+const VOTI_BLOCCO: { key: Giudizio; label: string }[] = [{ key: 'facile', label: 'Facile' }, { key: 'ok', label: 'Giusto' }, { key: 'impegnativo', label: 'Impegnativo' }, { key: 'duro', label: 'Molto duro' }];
 
 /** "3'" / "90\"" per la pausa tra le serie (27/10). */
 const durataPausa = (sec: number) => (sec >= 60 && sec % 60 === 0 ? `${sec / 60}'` : `${sec}"`);
@@ -346,8 +347,8 @@ export default function SessionePage() {
                             </div>
                           </>
                         ) : (
-                          <div className="grid grid-cols-3 gap-2">
-                            {GIUDIZI.map((g) => (
+                          <div className="grid grid-cols-2 gap-2">
+                            {VOTI_BLOCCO.map((g) => (
                               <Chip key={g.key} selected={giudizi[b.id] === g.key} className="w-full" onClick={() => setGiudizi((prev) => ({ ...prev, [b.id]: g.key }))}>{g.label}</Chip>
                             ))}
                           </div>

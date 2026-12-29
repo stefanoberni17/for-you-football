@@ -18,6 +18,7 @@
  * - TIENI: tutto il resto (o dati insufficienti).
  * - e1RM con carico: Brzycki su reps + RIR, dove RIR = 10 − RPE (cap 4).
  */
+import { esercizioV2ById } from './trainingCatalogV2';
 import { stima1RM } from './trainingRulesV2';
 import { DURA_MIN, SERIE_FACILE_MAX } from './rpeScala';
 import { doseTesto, fmtDose, programmaDaiLog, prossimaDose } from './trainingDose';
@@ -197,7 +198,9 @@ export function riepilogoTesto(r: RiepilogoEsercizio, nome: string, unitaCatalog
   const rpe = u.rpeMedio != null ? ` RPE ${u.rpeMedio}` : '';
   const azione = doseTesto(prossimaDose(programmaDaiLog(r), r));
   const sens = Object.entries(r.sensazioni).sort((a, b) => b[1] - a[1]).slice(0, 2).map(([k, n]) => `${k}${n > 1 ? ` ×${n}` : ''}`).join(', ');
-  const sensTxt = sens ? ` · sentito: ${sens}${r.fastidio ? ` ⚠️ ${r.fastidio.toUpperCase()} ricorrente` : ''}` : '';
+  // Fascia e caviglia (Ste, 29/12): se lo sente fino alla coscia o al gluteo la catena sta lavorando bene
+  const catena = esercizioV2ById(r.esercizioId)?.sensazioni?.includes('Coscia') && (r.sensazioni['Coscia'] || r.sensazioni['Gluteo']);
+  const sensTxt = sens ? ` · sentito: ${sens}${catena ? ' (la catena fasciale lavora fino a lì: buon segno)' : ''}${r.fastidio ? ` ⚠️ ${r.fastidio.toUpperCase()} ricorrente` : ''}` : '';
   const esecTxt = conQualcosaDaDire(r.esecuzione) ? ` · esecuzione: ${ESECUZIONE_LABEL[r.esecuzione.ultima]} (${r.esecuzione.passo === 'normale' ? 'SALI bloccato' : r.esecuzione.passo.toUpperCase()})` : '';
   return `${nome} [${r.esercizioId}]: ${r.ultimaData} ${u.serie}×${fmtDose(u.quantitaFatta, unita)} (previsto ${fmtDose(u.quantitaPrevista, unita)})${carico}${rpe} · ${r.sedute} sedute → ${azione}${sensTxt}${esecTxt}`;
 }

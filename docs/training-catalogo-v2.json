@@ -358,6 +358,8 @@
    "Tendine d'Achille",
    "Caviglia",
    "Tibia",
+   "Coscia",
+   "Gluteo",
    "Poco o niente"
   ],
   "id": "fpb-calf-raises",
@@ -3450,6 +3452,8 @@
    "Tendine d'Achille",
    "Caviglia",
    "Tibia",
+   "Coscia",
+   "Gluteo",
    "Poco o niente"
   ],
   "id": "plioe-pogo-jumps",
@@ -3620,6 +3624,8 @@
    "Tendine d'Achille",
    "Caviglia",
    "Tibia",
+   "Coscia",
+   "Gluteo",
    "Poco o niente"
   ],
   "id": "plioe-fascia-toe-bounces-single-leg-pogo-jumps",
@@ -3708,6 +3714,8 @@
    "Tendine d'Achille",
    "Caviglia",
    "Tibia",
+   "Coscia",
+   "Gluteo",
    "Poco o niente"
   ],
   "id": "plioe-single-leg-pogo-jumps",
@@ -5268,6 +5276,8 @@
    "Dita",
    "Polpaccio",
    "Tibia",
+   "Coscia",
+   "Gluteo",
    "Crampo",
    "Poco o niente"
   ],
@@ -5353,6 +5363,8 @@
    "Dita",
    "Polpaccio",
    "Tibia",
+   "Coscia",
+   "Gluteo",
    "Crampo",
    "Poco o niente"
   ],
@@ -6047,6 +6059,8 @@
    "Tendine d'Achille",
    "Caviglia",
    "Tibia",
+   "Coscia",
+   "Gluteo",
    "Poco o niente"
   ],
   "id": "fpb-tibialis-raises",
@@ -9104,6 +9118,8 @@
    "Dita",
    "Polpaccio",
    "Tibia",
+   "Coscia",
+   "Gluteo",
    "Crampo",
    "Poco o niente"
   ],
@@ -9545,6 +9561,8 @@
    "Tendine d'Achille",
    "Caviglia",
    "Tibia",
+   "Coscia",
+   "Gluteo",
    "Poco o niente"
   ],
   "id": "test2-rapidita-ankle-stiffness-test",

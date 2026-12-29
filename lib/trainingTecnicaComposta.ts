@@ -359,6 +359,7 @@ export function tettoTiri(feedback: readonly FeedbackPerMemoria[]): TettoTiri {
     const g = f.feedback_blocchi!.find((b) => b.id === teId('tiro'))?.giudizio;
     const dura = g === 'duro' || (f.rpe ?? 0) >= VOTO_SEDUTA_DURO;
     if (dura) { if (tetto > TIRI_PARTENZA) ultima = 'l\'ultima seduta di tiri era dura: un passo indietro'; tetto = Math.max(TIRI_PARTENZA, tetto - TIRI_PASSO); buone = 0; continue; }
+    if (g === 'impegnativo') continue; // regge, ma non conta per salire (29/12)
     buone++;
     if (buone >= TIRI_SEDUTE_PER_PASSO) { buone = 0; if (tetto < TIRI_TETTO_MAX) { tetto += TIRI_PASSO; ultima = `${TIRI_SEDUTE_PER_PASSO} sedute di tiri andate bene: ${TIRI_PASSO} tiri in più`; } }
   }

@@ -41,6 +41,6 @@ describe('la scala 1-10: zone e soglie uguali ovunque', () => {
     expect(rpeFrase(7, 'serie')).toMatch(/ne restavano 3/);
     expect(rpeFrase(7, 'tempo')).not.toMatch(/restavan/);
     expect(rpeFrase(7, 'tempo')).toMatch(/tenere/);
-    expect(rpeFrase(7, 'seduta')).toBe('Dura');
+    expect(rpeFrase(7, 'seduta')).toBe('Impegnativa');
   });
 });

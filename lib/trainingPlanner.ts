@@ -29,6 +29,7 @@ import type { Dolore, Limitazioni } from './trainingDolore';
 import { loadDolore, loadLimitazioni, loadStatoDolore } from './trainingDoloreServer';
 import type { StatoDolore } from './doloreFasi';
 import { bloccoById } from './trainingBlocks';
+import { GIUDIZIO_LABEL, type Giudizio } from './trainingMemoriaBlocchi';
 import { loadResoconti, loadSquadraPerSettimana } from './trainingResocontoServer';
 import { giorniPartita, parsePartitaAbituale, parseSquadra, squadraTesto, type SquadraSettimana } from './trainingSquadra';
 import { livelliPerQualita, type LivelliQualita } from './trainingLivelli';
@@ -203,7 +204,7 @@ export async function loadFocusSetup(userId: string): Promise<FocusId[]> {
 export interface FeedbackSeduta {
   feedback: string | null; note: string | null; completed_at: string;
   rpe?: number | null;
-  feedback_blocchi?: { id: string; nome?: string; giudizio?: 'facile' | 'ok' | 'duro'; zone?: string[]; stato?: string; saltato?: boolean; fatti?: number; totali?: number }[] | null;
+  feedback_blocchi?: { id: string; nome?: string; giudizio?: Giudizio; zone?: string[]; stato?: string; saltato?: boolean; fatti?: number; totali?: number }[] | null;
   saltati?: number;                   // 19/12: blocchi tolti perché saltati (lib/trainingSaltati), il ripiego dal piano non li rimette
   session_key?: string;
   plan_id?: string | null;
@@ -232,11 +233,10 @@ export const FEEDBACK_NEL_PROMPT = 12;
 export function feedbackSeduteBlock(tutte: FeedbackSeduta[]): string {
   const righe = tutte.slice(0, FEEDBACK_NEL_PROMPT);
   if (!righe.length) return '\nFeedback sedute recenti: nessuna seduta ancora completata';
-  const giud: Record<string, string> = { facile: 'facile', ok: 'giusto', duro: 'duro' };
   const lines = righe.map((f) => {
     const data = f.completed_at.slice(0, 10);
-    const voto = f.rpe != null ? `voto ${f.rpe}/10` : (f.feedback ? giud[f.feedback] ?? f.feedback : '—');
-    const blocchi = (f.feedback_blocchi || []).map((b) => `${b.nome || b.id} [${b.id}]: ${b.giudizio ? (giud[b.giudizio] ?? b.giudizio) : b.zone?.length ? `${b.stato ?? 'teso'}: ${b.zone.join(', ')}` : (b.stato ?? '—')}`).join(' · ');
+    const voto = f.rpe != null ? `voto ${f.rpe}/10` : (f.feedback ? GIUDIZIO_LABEL[f.feedback as Giudizio] ?? f.feedback : '—');
+    const blocchi = (f.feedback_blocchi || []).map((b) => `${b.nome || b.id} [${b.id}]: ${b.giudizio ? (GIUDIZIO_LABEL[b.giudizio] ?? b.giudizio) : b.zone?.length ? `${b.stato ?? 'teso'}: ${b.zone.join(', ')}` : (b.stato ?? '—')}`).join(' · ');
     const nota = f.note ? ` · "${sanitize(f.note)}"` : '';
     const ritardo = giorniDiRitardo(f);
     const quando = ritardo == null || ritardo === 0 ? '' : ritardo === 1 ? ' (fatta il giorno dopo)' : ritardo > 1 ? ` (fatta ${ritardo} giorni dopo)` : ' (fatta in anticipo)';

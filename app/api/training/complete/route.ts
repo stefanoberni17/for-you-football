@@ -5,7 +5,7 @@ import { getAuthUser } from '@/lib/auth';
 import { puoScrivereCampo } from '@/lib/trainingAccess';
 import { detectPain } from '@/lib/trainingPlanner';
 // Voto 1-10 → le tre scelte storiche (i consumatori vecchi leggono `feedback`): stessa soglia della memoria dei blocchi
-import { feedbackDaRpe } from '@/lib/trainingMemoriaBlocchi';
+import { feedbackDaRpe, GIUDIZI, type Giudizio } from '@/lib/trainingMemoriaBlocchi';
 import { dataDiGiorno } from '@/lib/trainingResoconto';
 import { risultatiDallaSeduta, type RisultatoConData } from '@/lib/trainingRitest';
 import type { SetLogRow } from '@/lib/trainingAdapt';
@@ -16,8 +16,9 @@ const supabaseAdmin = createClient(
   process.env.SUPABASE_SERVICE_ROLE_KEY || 'placeholder'
 );
 
-const GIUDIZI = ['facile', 'ok', 'duro'] as const;
-type Giudizio = (typeof GIUDIZI)[number];
+// Il feedback sulla seduta intera resta a tre valori (vincolo della colonna); i blocchi ne hanno quattro (29/12)
+const FEEDBACK_SEDUTA = ['facile', 'ok', 'duro'] as const;
+type FeedbackSeduta = (typeof FEEDBACK_SEDUTA)[number];
 
 /**
  * POST { plan_id, giorno, feedback?, rpe?, blocchi?, note? } → seduta completata.
@@ -36,7 +37,7 @@ export async function POST(request: NextRequest) {
     if (!plan_id || !giorno) return NextResponse.json({ error: 'plan_id e giorno obbligatori' }, { status: 400 });
     const rpe = body.rpe == null ? null : Number(body.rpe);
     if (rpe !== null && (!Number.isInteger(rpe) || rpe < 1 || rpe > 10)) return NextResponse.json({ error: 'rpe non valido' }, { status: 400 });
-    let feedback: Giudizio | null = (GIUDIZI as readonly string[]).includes(body.feedback) ? body.feedback : null;
+    let feedback: FeedbackSeduta | null = (FEEDBACK_SEDUTA as readonly string[]).includes(body.feedback) ? body.feedback : null;
     if (body.feedback && !feedback) return NextResponse.json({ error: 'feedback non valido' }, { status: 400 });
     if (!feedback && rpe !== null) feedback = feedbackDaRpe(rpe);
     // Giudizio per blocco: solo righe ben formate, max 8

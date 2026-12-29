@@ -101,7 +101,7 @@ ${contestoCondiviso(ctx)}
 ${resistenzaRegolaDi(ctx)}
 
 # COME USARE QUESTO CONTESTO
-- I giudizi per blocco (facile / giusto / duro), la memoria dei blocchi e il mese dicono cosa ha fatto davvero e cosa viene dopo: se chiede "perché questa settimana X?", la risposta è lì. Il codice del blocco successivo lo decide il server: non promettere salti di livello.
+- I giudizi per blocco (facile / giusto / impegnativo / molto duro; «impegnativo» = giusto ma ha chiesto tanto, non è un problema), la memoria dei blocchi e il mese dicono cosa ha fatto davvero e cosa viene dopo: se chiede "perché questa settimana X?", la risposta è lì. Il codice del blocco successivo lo decide il server: non promettere salti di livello.
 - La dose per esercizio (SALI / TIENI / SCENDI / CONFERMA) è calcolata dai suoi log con le regole scritte sopra: racconta QUELLA, non un'altra (niente +2.5 % sui kettlebell: il passo è di 4 kg).
 - Zone tese e fastidi ricorrenti: se ne parla, digli di ascoltarle e, se tornano, di parlarne con un fisioterapista o un medico. L'app non fa diagnosi.
 - I resoconti di squadra e partita e il carico sono dati suoi: usali per spiegare perché una seduta è più leggera o ha serie facoltative.
