@@ -43,6 +43,7 @@ const RQ = await import('../lib/trainingRequest');
 const RP = await import('../lib/rpeScala');
 const TV = await import('../lib/testVideo');
 const { DETTAGLI, dettaglioScala } = await import('./regole-dettagli');
+const { PAROLE } = await import('./regole-parole');
 
 const pct = (x: number) => `${Math.round(x * 100)} %`;
 const meno = (x: number) => `${Math.round((1 - x) * 100)} %`;
@@ -66,6 +67,7 @@ const chiave = (t: string) => {
 };
 /** Le righe di «Nel dettaglio» (scripts/regole-dettagli.ts): ogni voce deve averle, se manca la pagina non si costruisce */
 const usati = new Set<string>();
+const parlate = new Set<string>();
 const dett = (k: string): string[] => {
   const d = DETTAGLI[k];
   if (!d?.length) throw new Error(`manca il dettaglio di: ${k}`);
@@ -78,7 +80,10 @@ const r = (titolo: string, testo: string, chi: Chi, o: { nuova?: boolean; k?: st
   if (o.nuova) nuove++;
   if (chi.startsWith('mia')) mie++;
   const k = chiave(o.k ?? titolo);
-  return { k, n, titolo, testo, dettaglio: dett(k), chi: CHI[chi], mia: chi.startsWith('mia'), nuova: !!o.nuova };
+  // Spiegata a voce: il testo corto diventa la prima riga dei numeri precisi, l'esempio c'è già sopra
+  const parole = PAROLE[k]; if (parole) parlate.add(k);
+  const d = dett(k);
+  return { k, n, titolo, testo: parole ?? testo, dettaglio: parole ? [testo, ...d.filter((x) => !x.startsWith('Esempio:'))] : d, chi: CHI[chi], mia: chi.startsWith('mia'), nuova: !!o.nuova };
 };
 const sez = (titolo: string, intro: string, regole: Regola[], tabelle: Tabella[] = []): Sezione => ({ titolo: titolo.replace(/^\d+\. /, ''), intro, regole, tabelle });
 const tab = (titolo: string, tipo: Tabella['tipo'], testa: string[] | undefined, righe: string[][], nota?: string, nuova = false, d?: string[]): Tabella => {
@@ -92,7 +97,7 @@ const corpo: Sezione[] = [];
 
 corpo.push(sez('1. I principi', 'Quello che vale sempre, prima di ogni numero.', [
   r('Il programma si adatta alla persona', 'Al livello, a come sta e a quanto lavoro regge nel tempo. C\'è chi con tanto volume rende di più e chi con lo stesso volume resta affaticato.', 'tu', { nuova: true }),
-  r('Si cerca sempre di salire', 'Intensità e volume crescono il più possibile, dentro ai giorni e ai minuti che ha dato, senza sovraccaricarlo.', 'tu', { nuova: true }),
+  r('Si cerca sempre di salire', 'Più peso o un esercizio più difficile. Le ripetizioni servono per arrivarci, le serie restano quelle.', 'tu', { nuova: true }),
   r('Tre settimane di spinta, una di scarico', 'Che nelle settimane di spinta la fatica salga è normale. Lo scarico si salta se il ragazzo è fresco.', 'tu'),
   r('Mai lo stesso lavoro pesante due giorni di fila', 'Vale per forza massima, salti intensi e sprint. Dopo due giorni pesanti il terzo è leggero.', 'tu', { nuova: true }),
   r('Le cose che chiedono freschezza vanno per prime', 'Nella seduta e nella settimana. L\'ordine è nella tabella della sezione 8.', 'tu', { nuova: true }),
@@ -183,7 +188,7 @@ const CORE: [string, string, string, string, string][] = [
   ['B. Tirata in avanti', 'Barbell Row', 'One-Arm Dumbbell Row', 'Gorilla Row', 'Australian Pull-Up, poi a un braccio'],
 ];
 const tabCore = tab('I sei core e le alternative', 'pila', ['Zona', 'Palestra', 'Manubri a casa', 'Kettlebell', 'Corpo libero'], CORE.map((x) => [...x]),
-  'Nel setup manca «Manubri a casa». Per gli esercizi che non sono in catalogo servirà un video: te li elenco quando li aggiungo.', true);
+  'Se i pesi che ha a casa sono troppo leggeri passa alla colonna del corpo libero. Con il kettlebell la spinta pesante resta sulla scala dei piegamenti e il tuo FYF Kettlebell Push-Up fa il volume.', true);
 corpo.push(sez('6. Gli esercizi core', 'Sono quelli su cui si misura se il ragazzo sta salendo.', [
   r('Uno per zona', 'Il più pesante che riesce a fare pulito con quello che ha.', 'tu', { nuova: true }),
   r('Se il peso non basta', 'Una gamba o un braccio alla volta, poi la discesa in 3-5 secondi. Mai arrivare a 15-20 ripetizioni.', 'mia', { nuova: true }),
@@ -267,11 +272,11 @@ corpo.push(sez('12. Come sta il ragazzo', 'Ognuno si confronta solo con sé stes
   r('Com\'è lo scarico', 'Serie al 60 %, stessa intensità, salti solo Base, niente Nordic.', 'tu+studi'),
 ]));
 
-corpo.push(sez('13. Quanto lavoro regge', 'Si scopre col tempo: si aumenta e si guarda come risponde. Prende il posto del −15 % e +15 % uguali per tutti.', [
+corpo.push(sez('13. Quanto lavoro regge', 'Si scopre col tempo, guardando come risponde. Serve a capire quando togliere lavoro, non per aggiungere serie.', [
   r('La settimana più piena retta bene', 'Core non scesi e fresco alla partita. Gambe e parte alta contate a parte; la squadra pesa nelle gambe.', 'mia', { nuova: true }),
-  r('Quando si aggiunge lavoro', `Dopo ${LR.SETTIMANE_PER_SALIRE} settimane rette allo stesso lavoro: +${Math.round(LR.PASSO_VOLUME * 100)} %. Prima chili, ripetizioni e gradini, poi una o due serie sui core, poi una seduta in più.`, 'mia', { nuova: true }),
-  r('Se dorme poco il lavoro non sale', 'Il lavoro non sale, anche se gli esercizi vanno bene.', 'mia', { nuova: true }),
-  r('Quando cala e si stanca troppo', `Si torna al carico delle settimane prima, quello che reggeva bene, e si risale più piano (+${Math.round(LR.PASSO_VOLUME_PIANO * 100)} %). L'app ricorda per 4 mesi dove si è fermato.`, 'mia', { nuova: true }),
+  r('Si cresce di peso e di difficoltà, non di serie', 'Le serie restano quelle anche se sta bene. Salgono i chili o il gradino. Il lavoro totale cresce solo se dà più tempo o più giorni.', 'tu', { nuova: true, k: 'Quando si aggiunge lavoro' }),
+  r('Se dorme poco il lavoro non sale', 'Niente allenamenti in più, anche se gli esercizi vanno bene. Il peso può salire.', 'mia', { nuova: true }),
+  r('Quando cala e si stanca troppo', 'Si torna alle serie che reggeva bene, e da lì si sale di peso. L\'app ricorda per 4 mesi dove si è fermato.', 'mia', { nuova: true }),
   r('Chi si affatica presto', `Meno serie e meno esercizi, e più attenzione a peso e progressioni. Scatta quando si è fermato per fatica in ${LR.FERMATE_PER_QUALITA} giri di spinta: lavoro −${Math.round((1 - LR.LAVORO_QUALITA) * 100)} %. Via prima il contorno, poi il giro leggero.`, 'tu', { nuova: true }),
 ]));
 
@@ -388,6 +393,8 @@ const json = JSON.stringify(dati).replace(/(\d) %/g, '$1\u00a0%').replace(/</g, 
 const modello = readFileSync('scripts/regole-pagina.html', 'utf8');
 if (!modello.includes('"%%DATI%%"')) throw new Error('nel modello manca il posto dei dati');
 writeFileSync('docs/regole-allenamento.html', modello.replace('"%%DATI%%"', () => json));
+const fuori = Object.keys(PAROLE).filter((k) => !parlate.has(k));
+if (fuori.length) throw new Error(`spiegazioni senza regola: ${fuori.join(', ')}`);
 const avanzano = Object.keys(DETTAGLI).filter((k) => !usati.has(k));
 if (avanzano.length) throw new Error(`dettagli senza regola: ${avanzano.join(', ')}`);
 console.log(`${n} regole, ${nuove} non ancora nell'app, ${mie} da confermare, ${righeTest.length} test → docs/regole-allenamento.html`);

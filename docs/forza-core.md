@@ -278,7 +278,7 @@ Niente quinto voto «troppo duro»: lo dicono le ripetizioni. Stessa regola sul 
 
 ## Com'è nel codice (29/12, ramo di lavoro, non online)
 
-- `lib/massimaleStimato.ts`: il massimale che si aggiorna dalle sedute. Serie migliore = ripetizioni fatte + quelle che aveva ancora (10 − voto, massimo 3); sale subito, al massimo 10 % a seduta; scende solo con due sedute di fila più basse e dure (voto da 8);
+- `lib/massimaleStimato.ts`: il massimale che si aggiorna dalle sedute. Serie migliore = ripetizioni fatte + quelle che aveva ancora (10 − voto, massimo 3; 5 se il voto è fino a 4); sale subito, al massimo 10 % a seduta; scende solo con due sedute di fila più basse e dure (voto da 8);
   `pesoPerRipetizioni` dà i chili per le ripetizioni da fare; `scaleAggiornate` fa lo stesso a corpo libero (i test veri non cambiano). Log letti: 8 settimane.
 - `lib/trainingForza.ts` compone, `lib/ruoliForza.ts` dice cosa si può togliere. Blocchi: `fo-a` e `fo-b` (tutto il corpo: off season, o una seduta sola in stagione, con gambe e parte alta tra gli obiettivi); altrimenti `pa-serie` = parte alta pesante e `pb-serie` = gambe
   pesanti, con le versioni brevi, al posto delle sedute a serie di prima. `pb-fmax` non esce più.
@@ -286,5 +286,8 @@ Niente quinto voto «troppo duro»: lo dicono le ripetizioni. Stessa regola sul 
 - Massimali per esercizio: con il test, o con esperienza e una stima, o dopo 4 sedute su quell'esercizio. Altrimenti 3 × 6.
 - Regole: gambe pesanti fino a 3 giorni prima della partita (a 3 una massimale sola), mai il giorno dopo né due giorni di fila; il tetto dei chili è lo stesso a ogni età e lo danno le ripetizioni.
 - Player: «Primo giro · Massimale», voto solo dove serve (non sull'avvicinamento), se cambia i chili nella prima massimale la seconda parte da quelli.
-- **Manca:** «Manubri a casa» e «Palla medica» nel setup; esercizi nuovi (slam, squat jump con kettlebell, single leg RDL e bulgaro con kettlebell, rematore a un braccio); mobilità e pallina da tennis nel riscaldamento; test di stacco e rematore nella pagina dei test;
+- **Attrezzi di casa (29/12, sera):** voci «Manubri a casa» (`manubri`) e «Palla medica» nel setup; chi ha la palestra ha anche i manubri (`attrezziDisponibili`). Otto esercizi nuovi con la scheda. Core: manubri, poi kettlebell, poi corpo libero;
+  se il peso più alto del setup è troppo leggero (più di 12 ripetizioni) si passa al corpo libero. Su una gamba o un braccio la serie pesante è da 5-6. Potenza: kettlebell sulle gambe, palla medica sulla parte alta.
+- **Prima il peso (Ste, 29/12):** con pesi a scatti si passa al peso dopo appena lo regge; una serie facile (voto fino a 4) conta 5 ripetizioni di riserva. Le serie non salgono da sole (`quantoRegge`, `docs/lettura-360.md`).
+- **Manca:** i video degli otto esercizi; trazione con zavorra e rematore a un braccio a corpo libero; mobilità e pallina da tennis nel riscaldamento; test di stacco e rematore nella pagina dei test;
   dopo One-Arm Decline il gradino One-Arm Deep Push-Up (per ora: discesa lenta o zaino). Non provata con Claude vero: la chiave dell'ambiente non è valida.

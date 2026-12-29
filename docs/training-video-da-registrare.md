@@ -11,6 +11,8 @@ Totale: 197 esercizi — 79 già usciti nei piani, 57 nei blocchi, 53 solo nelle
 
 **Deciso da Ste (13/12):** «Kettlebell clean per calciatori» (`dNhClQ0c3LA`) prende il posto del Dead Clean (`fesp-kettlebell-dead-clean`, ora «Kettlebell Clean», scheda dalle didascalie del video); «Piegamenti FYF su kettlebell» (`Y3escO8keAg`) è un esercizio nuovo, `fpa-piegamenti-fyf-kettlebell`, livello A, variante avanzata dei piegamenti.
 
+**Aggiunti il 29/12 per la seduta di forza, tutti senza video (scheda scritta, da rivedere):** Dumbbell Single-Leg RDL (`fpb-rdl-una-gamba-manubri`), Kettlebell Single-Leg RDL (`fpb-rdl-una-gamba-kettlebell`), Kettlebell Bulgarian Split Squat (`fpb-bulgaro-kettlebell`), Dumbbell Floor Press (`fpa-floor-press-manubri`), One-Arm Dumbbell Row (`fpa-rematore-un-braccio-manubrio`), Kettlebell Squat Jump (`plioi-squat-jump-kettlebell`), Medicine Ball Slam (`fesp-medicine-ball-slam`), Medicine Ball Rotational Slam (`fesp-medicine-ball-rotational-slam`).
+
 ## 1. Già usciti nei piani veri (da registrare per primi) (79)
 
 ### Riscaldamento e rolling

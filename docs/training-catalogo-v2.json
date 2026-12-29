@@ -383,7 +383,7 @@
  {
   "nome": "Farmer's Walk",
   "qualita": "forza-parte-bassa",
-  "attrezzatura": "palestra",
+  "attrezzatura": "manubri",
   "difficolta": 2,
   "livello_min": "B",
   "unita": "reps",
@@ -824,7 +824,7 @@
  {
   "nome": "Bulgarian Split Squat",
   "qualita": "forza-parte-bassa",
-  "attrezzatura": "palestra",
+  "attrezzatura": "manubri",
   "difficolta": 3,
   "livello_min": "B",
   "unita": "reps",
@@ -1266,7 +1266,7 @@
  {
   "nome": "Dumbbell Arnold Press",
   "qualita": "forza-parte-alta",
-  "attrezzatura": "palestra",
+  "attrezzatura": "manubri",
   "difficolta": 2,
   "livello_min": "B",
   "unita": "reps",
@@ -1586,7 +1586,7 @@
  {
   "nome": "Standing Dumbbell Overhead Press",
   "qualita": "forza-parte-alta",
-  "attrezzatura": "palestra",
+  "attrezzatura": "manubri",
   "difficolta": 2,
   "livello_min": "B",
   "unita": "reps",
@@ -10566,7 +10566,7 @@
  {
   "nome": "Dumbbell Lateral Raise",
   "qualita": "forza-parte-alta",
-  "attrezzatura": "palestra",
+  "attrezzatura": "manubri",
   "difficolta": 2,
   "livello_min": "B",
   "unita": "reps",
@@ -11265,7 +11265,7 @@
  {
   "nome": "Medicine Ball Russian Twist",
   "qualita": "core",
-  "attrezzatura": "piccoli attrezzi",
+  "attrezzatura": "palla medica",
   "difficolta": 3,
   "livello_min": "B",
   "unita": "reps",
@@ -11302,7 +11302,7 @@
  {
   "nome": "Medicine Ball Lateral Throw",
   "qualita": "forza-esplosiva",
-  "attrezzatura": "piccoli attrezzi",
+  "attrezzatura": "palla medica",
   "difficolta": 3,
   "livello_min": "B",
   "unita": "reps",
@@ -13005,6 +13005,331 @@
    "piu_facile": "Mano a terra appoggiata tutta, o meno profondità.",
    "piu_difficile": "Più lento in discesa, o mano a terra solo con la punta delle dita.",
    "sicurezza": "Kettlebell stabile e appoggiato bene, maniglia dritta. Fastidio al polso o alla spalla: fermati."
+  }
+ },
+ {
+  "id": "fpb-rdl-una-gamba-manubri",
+  "nome": "Dumbbell Single-Leg RDL",
+  "qualita": "forza-parte-bassa",
+  "attrezzatura": "manubri",
+  "difficolta": 3,
+  "livello_min": "B",
+  "unita": "reps",
+  "per_lato": true,
+  "video": null,
+  "fonte": "Ste (chat 29/12/2026, seduta di forza)",
+  "tags": [
+   "pull"
+  ],
+  "azione": "aggiunto 29/12/2026",
+  "nome_everfit": null,
+  "note": null,
+  "in_coppia": false,
+  "attivo": true,
+  "qualita_secondaria": null,
+  "sottogruppo": null,
+  "video_nota": "da registrare",
+  "scheda": {
+   "esecuzione": [
+    "In piedi su una gamba, ginocchio appena piegato, un manubrio per mano davanti alla coscia.",
+    "Schiena piatta, scendi portando indietro il bacino mentre l'altra gamba si allunga dietro.",
+    "Fermati quando il busto è quasi parallelo al pavimento o senti tirare dietro la coscia.",
+    "Risali spingendo il tallone a terra e stringendo il gluteo. Fai le ripetizioni indicate, poi cambia gamba."
+   ],
+   "errori": [
+    "Schiena che si curva.",
+    "Bacino che si apre di lato: resta rivolto verso terra.",
+    "Piegare troppo il ginocchio: diventa uno squat."
+   ],
+   "piu_facile": "Punta del piede dietro appoggiata a terra, o un manubrio solo e l'altra mano al muro.",
+   "piu_difficile": "Più peso, o discesa in 3 secondi.",
+   "sicurezza": "Fastidio lombare: scendi meno e riduci il peso."
+  },
+  "peso_kg": 8,
+  "peso_per": "manubrio"
+ },
+ {
+  "id": "fpb-rdl-una-gamba-kettlebell",
+  "nome": "Kettlebell Single-Leg RDL",
+  "qualita": "forza-parte-bassa",
+  "attrezzatura": "kettlebell",
+  "difficolta": 3,
+  "livello_min": "B",
+  "unita": "reps",
+  "per_lato": true,
+  "video": null,
+  "fonte": "Ste (chat 29/12/2026, seduta di forza)",
+  "tags": [
+   "kettlebell",
+   "pull"
+  ],
+  "azione": "aggiunto 29/12/2026",
+  "nome_everfit": null,
+  "note": null,
+  "in_coppia": false,
+  "attivo": true,
+  "qualita_secondaria": null,
+  "sottogruppo": null,
+  "video_nota": "da registrare",
+  "scheda": {
+   "esecuzione": [
+    "In piedi su una gamba, ginocchio appena piegato, kettlebell nella mano opposta alla gamba che lavora.",
+    "Schiena piatta, scendi portando indietro il bacino mentre l'altra gamba si allunga dietro.",
+    "Fermati quando il busto è quasi parallelo al pavimento o senti tirare dietro la coscia.",
+    "Risali spingendo il tallone a terra e stringendo il gluteo. Fai le ripetizioni indicate, poi cambia gamba."
+   ],
+   "errori": [
+    "Schiena che si curva.",
+    "Bacino che si apre di lato: resta rivolto verso terra.",
+    "Piegare troppo il ginocchio: diventa uno squat."
+   ],
+   "piu_facile": "Punta del piede dietro appoggiata a terra, o mano libera al muro.",
+   "piu_difficile": "Più peso, due kettlebell, o discesa in 3 secondi.",
+   "sicurezza": "Fastidio lombare: scendi meno e riduci il peso."
+  },
+  "peso_kg": 12,
+  "peso_per": "kettlebell"
+ },
+ {
+  "id": "fpb-bulgaro-kettlebell",
+  "nome": "Kettlebell Bulgarian Split Squat",
+  "qualita": "forza-parte-bassa",
+  "attrezzatura": "kettlebell",
+  "difficolta": 3,
+  "livello_min": "B",
+  "unita": "reps",
+  "per_lato": true,
+  "video": null,
+  "fonte": "Ste (chat 29/12/2026, seduta di forza)",
+  "tags": [
+   "kettlebell"
+  ],
+  "azione": "aggiunto 29/12/2026",
+  "nome_everfit": null,
+  "note": null,
+  "in_coppia": false,
+  "attivo": true,
+  "qualita_secondaria": null,
+  "sottogruppo": null,
+  "video_nota": "da registrare",
+  "scheda": {
+   "esecuzione": [
+    "Collo del piede dietro su una sedia o una panca, piede davanti a un passo lungo, kettlebell al petto con due mani.",
+    "Scendi dritto, ginocchio dietro verso terra, busto appena inclinato in avanti.",
+    "Il tallone davanti resta a terra e il ginocchio segue la punta del piede.",
+    "Risali spingendo sul piede davanti. Fai le ripetizioni indicate, poi cambia gamba."
+   ],
+   "errori": [
+    "Ginocchio che cede verso l'interno.",
+    "Piede davanti troppo vicino all'appoggio.",
+    "Spingere con il piede dietro."
+   ],
+   "piu_facile": "Senza peso, o appoggio dietro più basso.",
+   "piu_difficile": "Due kettlebell lungo i fianchi, o discesa in 3 secondi.",
+   "sicurezza": "Appoggio stabile, che non scivola. Fastidio davanti al ginocchio: allontana un po' il piede davanti."
+  },
+  "peso_kg": 12,
+  "peso_per": "kettlebell"
+ },
+ {
+  "id": "fpa-floor-press-manubri",
+  "nome": "Dumbbell Floor Press",
+  "qualita": "forza-parte-alta",
+  "attrezzatura": "manubri",
+  "difficolta": 2,
+  "livello_min": "B",
+  "unita": "reps",
+  "per_lato": false,
+  "video": null,
+  "fonte": "Ste (chat 29/12/2026, seduta di forza)",
+  "tags": [
+   "push"
+  ],
+  "azione": "aggiunto 29/12/2026",
+  "nome_everfit": null,
+  "note": null,
+  "in_coppia": false,
+  "attivo": true,
+  "qualita_secondaria": null,
+  "sottogruppo": null,
+  "video_nota": "da registrare",
+  "scheda": {
+   "esecuzione": [
+    "Sdraiato a terra, ginocchia piegate e piedi a terra, un manubrio per mano sopra il petto a braccia distese.",
+    "Scendi in controllo finché i gomiti toccano terra, a circa 45° dal busto.",
+    "Un attimo fermo a terra, poi spingi forte verso l'alto.",
+    "Spalle basse e ferme contro il pavimento. Fai le ripetizioni indicate."
+   ],
+   "errori": [
+    "Gomiti larghi all'altezza delle spalle.",
+    "Rimbalzare con i gomiti a terra.",
+    "Polsi piegati all'indietro."
+   ],
+   "piu_facile": "Manubri più leggeri, o un braccio alla volta con l'altra mano a terra.",
+   "piu_difficile": "Più peso, o discesa in 3-5 secondi.",
+   "sicurezza": "Porta i manubri in posizione dalle cosce, non da terra con le braccia larghe. Fastidio alla spalla: gomiti più vicini al corpo."
+  },
+  "peso_kg": 8,
+  "peso_per": "manubrio"
+ },
+ {
+  "id": "fpa-rematore-un-braccio-manubrio",
+  "nome": "One-Arm Dumbbell Row",
+  "qualita": "forza-parte-alta",
+  "attrezzatura": "manubri",
+  "difficolta": 2,
+  "livello_min": "B",
+  "unita": "reps",
+  "per_lato": true,
+  "video": null,
+  "fonte": "Ste (chat 29/12/2026, seduta di forza)",
+  "tags": [
+   "pull",
+   "tirata orizzontale"
+  ],
+  "azione": "aggiunto 29/12/2026",
+  "nome_everfit": null,
+  "note": null,
+  "in_coppia": false,
+  "attivo": true,
+  "qualita_secondaria": null,
+  "sottogruppo": null,
+  "video_nota": "da registrare",
+  "scheda": {
+   "esecuzione": [
+    "Una mano appoggiata su una sedia o una panca, schiena piatta, manubrio nell'altra mano a braccio disteso.",
+    "Tira il manubrio verso il fianco, gomito vicino al corpo.",
+    "Un attimo fermo in alto stringendo la scapola, poi scendi in controllo.",
+    "Il busto non ruota. Fai le ripetizioni indicate, poi cambia braccio."
+   ],
+   "errori": [
+    "Schiena che si curva.",
+    "Ruotare il busto per tirare.",
+    "Tirare verso la spalla invece che verso il fianco."
+   ],
+   "piu_facile": "Manubrio più leggero.",
+   "piu_difficile": "Più peso, o discesa in 3-5 secondi.",
+   "sicurezza": "Appoggio stabile. Fastidio lombare: riduci il peso."
+  },
+  "peso_kg": 10,
+  "peso_per": "manubrio"
+ },
+ {
+  "id": "plioi-squat-jump-kettlebell",
+  "nome": "Kettlebell Squat Jump",
+  "qualita": "pliometria-intensiva",
+  "attrezzatura": "kettlebell",
+  "difficolta": 3,
+  "livello_min": "A",
+  "unita": "reps",
+  "per_lato": false,
+  "video": null,
+  "fonte": "Ste (chat 29/12/2026, seduta di forza)",
+  "tags": [
+   "kettlebell"
+  ],
+  "azione": "aggiunto 29/12/2026",
+  "nome_everfit": null,
+  "note": null,
+  "in_coppia": false,
+  "attivo": true,
+  "qualita_secondaria": null,
+  "sottogruppo": null,
+  "video_nota": "da registrare",
+  "scheda": {
+   "esecuzione": [
+    "Piedi alla larghezza delle spalle, kettlebell tenuto con due mani, braccia distese tra le gambe.",
+    "Scendi a mezzo squat, schiena piatta.",
+    "Salta più in alto che puoi spingendo con le gambe: le braccia restano distese.",
+    "Atterra morbido sugli avampiedi, piega le ginocchia, fermati e riparti. Fai le ripetizioni indicate."
+   ],
+   "errori": [
+    "Tirare il kettlebell con le braccia.",
+    "Atterrare rigido o con le ginocchia verso l'interno.",
+    "Fare le ripetizioni di fretta: conta l'altezza di ogni salto."
+   ],
+   "piu_facile": "Squat Jump senza peso.",
+   "piu_difficile": "Salto più alto prima di aggiungere peso: il kettlebell resta leggero.",
+   "sicurezza": "Terreno piano, kettlebell leggero. Se i salti si abbassano la serie è finita."
+  },
+  "peso_kg": 8,
+  "peso_per": "kettlebell",
+  "finestra_partita": 3
+ },
+ {
+  "id": "fesp-medicine-ball-slam",
+  "nome": "Medicine Ball Slam",
+  "qualita": "forza-esplosiva",
+  "attrezzatura": "palla medica",
+  "difficolta": 2,
+  "livello_min": "B",
+  "unita": "reps",
+  "per_lato": false,
+  "video": null,
+  "fonte": "Ste (chat 29/12/2026, seduta di forza)",
+  "tags": [
+   "pull"
+  ],
+  "azione": "aggiunto 29/12/2026",
+  "nome_everfit": null,
+  "note": null,
+  "in_coppia": false,
+  "attivo": true,
+  "qualita_secondaria": null,
+  "sottogruppo": null,
+  "video_nota": "da registrare",
+  "scheda": {
+   "esecuzione": [
+    "In piedi, piedi alla larghezza delle spalle, palla medica tenuta con due mani.",
+    "Portala sopra la testa allungandoti sugli avampiedi, addome contratto.",
+    "Scagliala a terra davanti ai piedi più forte che puoi: spingono addome e dorsali, le anche vanno indietro.",
+    "Raccoglila con la schiena piatta e riparti. Fai le ripetizioni indicate."
+   ],
+   "errori": [
+    "Usare solo le braccia.",
+    "Inarcare la schiena quando la palla è in alto.",
+    "Raccogliere la palla con la schiena curva."
+   ],
+   "piu_facile": "Palla più leggera.",
+   "piu_difficile": "Lancio più forte, poi palla più pesante.",
+   "sicurezza": "Usa una palla che non rimbalza, o stai attento al rimbalzo verso il viso."
+  }
+ },
+ {
+  "id": "fesp-medicine-ball-rotational-slam",
+  "nome": "Medicine Ball Rotational Slam",
+  "qualita": "forza-esplosiva",
+  "attrezzatura": "palla medica",
+  "difficolta": 3,
+  "livello_min": "B",
+  "unita": "reps",
+  "per_lato": true,
+  "video": null,
+  "fonte": "Ste (chat 29/12/2026, seduta di forza)",
+  "tags": [],
+  "azione": "aggiunto 29/12/2026",
+  "nome_everfit": null,
+  "note": null,
+  "in_coppia": false,
+  "attivo": true,
+  "qualita_secondaria": null,
+  "sottogruppo": null,
+  "video_nota": "da registrare",
+  "scheda": {
+   "esecuzione": [
+    "In piedi, piedi poco più larghi delle spalle, palla medica con due mani.",
+    "Disegna un arco sopra la testa allungandoti e ruota verso un lato.",
+    "Scagliala a terra di fianco al piede, girando anche e piede dietro.",
+    "Raccoglila con la schiena piatta e riparti dallo stesso lato. Fai le ripetizioni indicate, poi cambia lato."
+   ],
+   "errori": [
+    "Ruotare solo le braccia: girano anche e piedi.",
+    "Piede dietro piantato a terra.",
+    "Raccogliere la palla con la schiena curva."
+   ],
+   "piu_facile": "Slam dritto, o palla più leggera.",
+   "piu_difficile": "Lancio più forte, poi palla più pesante.",
+   "sicurezza": "Usa una palla che non rimbalza, o stai attento al rimbalzo. Fastidio lombare: torna allo slam dritto."
   }
  }
 ]

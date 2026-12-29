@@ -7,7 +7,7 @@
  * Il validatore (trainingEngine.validatePlan) li applica agli item che referenziano
  * ESERCIZI_V2; il planner LLM li riceve nel prompt ma non può scavalcarli.
  */
-import { esercizioV2ById, LIVELLO_ORDINE, type AttrezzaturaV2, type ExerciseV2, type LivelloMinV2, type QualitaV2 } from './trainingCatalogV2';
+import { attrezziDisponibili, esercizioV2ById, LIVELLO_ORDINE, type AttrezzaturaV2, type ExerciseV2, type LivelloMinV2, type QualitaV2 } from './trainingCatalogV2';
 import { arrotondaPeso, KG_SENZA_MASSIMALE_MAX_F, pesoCorporeoValido, pesoPerRagazza, type Sesso } from './sesso';
 
 // ─── Bounds per qualità ──────────────────────────────────────────────────────
@@ -324,7 +324,7 @@ export interface ItemV2 {
   ruolo?: string;         // la seduta di forza a giri (lib/trainingForza)
 }
 
-const CON_CARICO: ReadonlySet<AttrezzaturaV2> = new Set(['palestra', 'kettlebell']);
+const CON_CARICO: ReadonlySet<AttrezzaturaV2> = new Set(['palestra', 'manubri', 'kettlebell']);
 
 function isForzaConCarico(ex: ExerciseV2, it: ItemV2): boolean {
   const forza = ex.qualita === 'forza-parte-bassa' || ex.qualita === 'forza-parte-alta' || ex.qualita === 'forza-esplosiva';
@@ -374,7 +374,7 @@ export function validateItemV2(
   // skipSoloLivello: item nato da un blocco di Ste di livello ≤ atleta — il blocco vince sull'esercizio
   if (sottoLivello && ex.soloLivello && !opts.skipSoloLivello)
     errors.push(`${n}: richiede livello ${ex.livelloMin}, l'atleta è ${livelloAtleta}${ex.notaLivello ? ` (${ex.notaLivello})` : ''}`);
-  const disp = new Set<AttrezzaturaV2>(['corpo libero', ...ctx.attrezzatura]);
+  const disp = attrezziDisponibili(ctx.attrezzatura);
   if (!disp.has(ex.attrezzatura) && !opts.skipAttrezzatura) errors.push(`${n}: serve ${ex.attrezzatura}, non disponibile`);
   if (ex.inCoppia && !ctx.inCoppia) errors.push(`${n}: serve un compagno`);
   // Un esercizio di categoria "test" non va nel piano (batteria dedicata)… salvo dentro un blocco FIDATO di Ste (18/10): nei

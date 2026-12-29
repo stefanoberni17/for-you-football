@@ -1,9 +1,9 @@
 # Schede esercizi: Forza parte bassa e core
 
-Generato da `scripts/build-schede-md.py` da `docs/training-catalogo-v2.json`. 69 schede su 69 esercizi attivi del gruppo.
+Generato da `scripts/build-schede-md.py` da `docs/training-catalogo-v2.json`. 72 schede su 72 esercizi attivi del gruppo.
 Per correggere: scrivi qui sotto nella PR o in chat il nome dell'esercizio e la riga da cambiare; il JSON lo aggiorno io.
 
-## forza-parte-bassa (41)
+## forza-parte-bassa (44)
 
 ### Walking Lunge
 `fpb-affondi-in-camminata` · bilaterale · reps · corpo libero · [video](https://youtube.com/watch?v=kAnLd3sRhmA)
@@ -132,7 +132,7 @@ Per correggere: scrivi qui sotto nella PR o in chat il nome dell'esercizio e la 
 **Sicurezza:** Fastidio al tendine d'Achille: senza carico, escursione ridotta.
 
 ### Farmer's Walk
-`fpb-farmers-walk` · bilaterale · reps · palestra · [video](https://youtube.com/watch?v=T2YWZbGhN2M)
+`fpb-farmers-walk` · bilaterale · reps · manubri · [video](https://youtube.com/watch?v=T2YWZbGhN2M)
 
 **Esecuzione**
 1. Un manubrio o kettlebell pesante per mano, lungo i fianchi, presa salda.
@@ -286,7 +286,7 @@ Per correggere: scrivi qui sotto nella PR o in chat il nome dell'esercizio e la 
 **Sicurezza:** Fermi del rack alla giusta altezza. Fastidio lombare: meno carico, controlla la schiena neutra.
 
 ### Bulgarian Split Squat
-`fpb-squat-bulgaro` · per lato · reps · palestra · [video](https://youtube.com/shorts/9_fCiuYPd1o?feature=share)
+`fpb-squat-bulgaro` · per lato · reps · manubri · [video](https://youtube.com/shorts/9_fCiuYPd1o?feature=share)
 
 **Esecuzione**
 1. Piede dietro appoggiato su una panca con il collo del piede, piede davanti a un passo lungo dalla panca.
@@ -425,7 +425,7 @@ Per correggere: scrivi qui sotto nella PR o in chat il nome dell'esercizio e la 
 **Più difficile:** Piedi più lontani, o a una gamba.
 **Sicurezza:** Bruciore davanti alla tibia: normale. Dolore sull'osso: fermati.
 
-### Tibialis Raise (Test Version)
+### Wall Tibialis Raise
 `fpb-tibialis-raises` · bilaterale · reps · corpo libero · [video](https://youtube.com/watch?v=P4H0NE-HCsE)
 
 **Esecuzione**
@@ -578,6 +578,48 @@ Per correggere: scrivi qui sotto nella PR o in chat il nome dell'esercizio e la 
 **Più facile:** Kettlebell più leggero, o a corpo libero.
 **Più difficile:** Kettlebell più pesante, o pausa di 3 secondi in basso.
 **Sicurezza:** Fastidio al ginocchio in fondo: riduci la profondità.
+
+### Dumbbell Single-Leg RDL
+`fpb-rdl-una-gamba-manubri` · per lato · reps · manubri · senza video
+
+**Esecuzione**
+1. In piedi su una gamba, ginocchio appena piegato, un manubrio per mano davanti alla coscia.
+2. Schiena piatta, scendi portando indietro il bacino mentre l'altra gamba si allunga dietro.
+3. Fermati quando il busto è quasi parallelo al pavimento o senti tirare dietro la coscia.
+4. Risali spingendo il tallone a terra e stringendo il gluteo. Fai le ripetizioni indicate, poi cambia gamba.
+
+**Errori comuni:** Schiena che si curva. Bacino che si apre di lato: resta rivolto verso terra. Piegare troppo il ginocchio: diventa uno squat.
+**Più facile:** Punta del piede dietro appoggiata a terra, o un manubrio solo e l'altra mano al muro.
+**Più difficile:** Più peso, o discesa in 3 secondi.
+**Sicurezza:** Fastidio lombare: scendi meno e riduci il peso.
+
+### Kettlebell Single-Leg RDL
+`fpb-rdl-una-gamba-kettlebell` · per lato · reps · kettlebell · senza video
+
+**Esecuzione**
+1. In piedi su una gamba, ginocchio appena piegato, kettlebell nella mano opposta alla gamba che lavora.
+2. Schiena piatta, scendi portando indietro il bacino mentre l'altra gamba si allunga dietro.
+3. Fermati quando il busto è quasi parallelo al pavimento o senti tirare dietro la coscia.
+4. Risali spingendo il tallone a terra e stringendo il gluteo. Fai le ripetizioni indicate, poi cambia gamba.
+
+**Errori comuni:** Schiena che si curva. Bacino che si apre di lato: resta rivolto verso terra. Piegare troppo il ginocchio: diventa uno squat.
+**Più facile:** Punta del piede dietro appoggiata a terra, o mano libera al muro.
+**Più difficile:** Più peso, due kettlebell, o discesa in 3 secondi.
+**Sicurezza:** Fastidio lombare: scendi meno e riduci il peso.
+
+### Kettlebell Bulgarian Split Squat
+`fpb-bulgaro-kettlebell` · per lato · reps · kettlebell · senza video
+
+**Esecuzione**
+1. Collo del piede dietro su una sedia o una panca, piede davanti a un passo lungo, kettlebell al petto con due mani.
+2. Scendi dritto, ginocchio dietro verso terra, busto appena inclinato in avanti.
+3. Il tallone davanti resta a terra e il ginocchio segue la punta del piede.
+4. Risali spingendo sul piede davanti. Fai le ripetizioni indicate, poi cambia gamba.
+
+**Errori comuni:** Ginocchio che cede verso l'interno. Piede davanti troppo vicino all'appoggio. Spingere con il piede dietro.
+**Più facile:** Senza peso, o appoggio dietro più basso.
+**Più difficile:** Due kettlebell lungo i fianchi, o discesa in 3 secondi.
+**Sicurezza:** Appoggio stabile, che non scivola. Fastidio davanti al ginocchio: allontana un po' il piede davanti.
 
 ## core (28)
 
@@ -946,7 +988,7 @@ Per correggere: scrivi qui sotto nella PR o in chat il nome dell'esercizio e la 
 **Sicurezza:** Fastidio lombare, non semplice fatica: fermati.
 
 ### Medicine Ball Russian Twist
-`core2-medicine-ball-russian-twist` · bilaterale · reps · piccoli attrezzi · senza video
+`core2-medicine-ball-russian-twist` · bilaterale · reps · palla medica · senza video
 
 **Esecuzione**
 1. Seduto a terra, ginocchia piegate, busto inclinato indietro di circa 45°, palla medica tenuta davanti al petto.

@@ -21,7 +21,7 @@ export type QualitaV2 =
 
 /** Attrezzatura richiesta: guida il filtro sull'onboarding ("hai la palestra? i coni? la sbarra?") */
 export type AttrezzaturaV2 =
-  | 'corpo libero' | 'sbarra' | 'palestra' | 'kettlebell' | 'campo' | 'piccoli attrezzi' | 'headball' | string;
+  | 'corpo libero' | 'sbarra' | 'palestra' | 'kettlebell' | 'campo' | 'piccoli attrezzi' | 'manubri' | 'palla medica' | 'headball' | string;
 
 export type LivelloMinV2 = 'B' | 'A' | 'PRO';
 
@@ -86,7 +86,7 @@ export function eserciziDisponibili(opts: {
   maxDifficolta?: number;
 }): ExerciseV2[] {
   const q = opts.qualita ? (Array.isArray(opts.qualita) ? opts.qualita : [opts.qualita]) : null;
-  const disp = new Set<AttrezzaturaV2>(['corpo libero', ...opts.attrezzatura]);
+  const disp = attrezziDisponibili(opts.attrezzatura);
   return ESERCIZI_V2.filter((e) =>
     e.attivo
     && (!q || q.includes(e.qualita) || (e.qualitaSecondaria !== undefined && q.includes(e.qualitaSecondaria)))
@@ -106,4 +106,9 @@ export function riepilogoV2(): Record<string, { attivi: number; totali: number }
     if (e.attivo) out[e.qualita].attivi++;
   }
   return out;
+}
+
+/** Con cosa può allenarsi: il corpo libero c'è sempre, e chi va in palestra ha anche i manubri (29/12, «Manubri a casa» è una voce sua). */
+export function attrezziDisponibili(attrezzatura: readonly string[]): Set<AttrezzaturaV2> {
+  return new Set<AttrezzaturaV2>(['corpo libero', ...attrezzatura, ...(attrezzatura.includes('palestra') ? ['manubri'] : [])]);
 }

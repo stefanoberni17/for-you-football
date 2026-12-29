@@ -1,9 +1,9 @@
 # Schede esercizi: Forza esplosiva e pliometria
 
-Generato da `scripts/build-schede-md.py` da `docs/training-catalogo-v2.json`. 41 schede su 41 esercizi attivi del gruppo.
+Generato da `scripts/build-schede-md.py` da `docs/training-catalogo-v2.json`. 44 schede su 44 esercizi attivi del gruppo.
 Per correggere: scrivi qui sotto nella PR o in chat il nome dell'esercizio e la riga da cambiare; il JSON lo aggiorno io.
 
-## forza-esplosiva (19)
+## forza-esplosiva (21)
 
 ### Kettlebell Kneeling Snatch
 `fesp-kettlebell-kneeling-snatch` · per lato · reps · kettlebell · [video](https://www.youtube.com/watch?v=j-0iYgFI6pM&list=PLSgoNQKJMucKqD1C-F1_q0LjNJtKVmRWt&index=21)
@@ -206,7 +206,7 @@ Per correggere: scrivi qui sotto nella PR o in chat il nome dell'esercizio e la 
 **Sicurezza:** Tappetino sotto la schiena.
 
 ### Medicine Ball Lateral Throw
-`fesp-medicine-ball-lateral-throw` · per lato · reps · piccoli attrezzi · [video](https://youtu.be/iL5osFN8-JI)
+`fesp-medicine-ball-lateral-throw` · per lato · reps · palla medica · [video](https://youtu.be/iL5osFN8-JI)
 
 **Esecuzione**
 1. Di lato a un muro, a circa 2 metri, piedi alla larghezza delle spalle, palla medica a due mani all'altezza dell'anca lontana dal muro.
@@ -274,6 +274,34 @@ Per correggere: scrivi qui sotto nella PR o in chat il nome dell'esercizio e la 
 **Più facile:** Swing a due mani.
 **Più difficile:** Kettlebell più pesante, o cambio mano in aria.
 **Sicurezza:** Spazio libero intorno. Fastidio alla schiena bassa: fermati e riduci il peso.
+
+### Medicine Ball Slam
+`fesp-medicine-ball-slam` · bilaterale · reps · palla medica · senza video
+
+**Esecuzione**
+1. In piedi, piedi alla larghezza delle spalle, palla medica tenuta con due mani.
+2. Portala sopra la testa allungandoti sugli avampiedi, addome contratto.
+3. Scagliala a terra davanti ai piedi più forte che puoi: spingono addome e dorsali, le anche vanno indietro.
+4. Raccoglila con la schiena piatta e riparti. Fai le ripetizioni indicate.
+
+**Errori comuni:** Usare solo le braccia. Inarcare la schiena quando la palla è in alto. Raccogliere la palla con la schiena curva.
+**Più facile:** Palla più leggera.
+**Più difficile:** Lancio più forte, poi palla più pesante.
+**Sicurezza:** Usa una palla che non rimbalza, o stai attento al rimbalzo verso il viso.
+
+### Medicine Ball Rotational Slam
+`fesp-medicine-ball-rotational-slam` · per lato · reps · palla medica · senza video
+
+**Esecuzione**
+1. In piedi, piedi poco più larghi delle spalle, palla medica con due mani.
+2. Disegna un arco sopra la testa allungandoti e ruota verso un lato.
+3. Scagliala a terra di fianco al piede, girando anche e piede dietro.
+4. Raccoglila con la schiena piatta e riparti dallo stesso lato. Fai le ripetizioni indicate, poi cambia lato.
+
+**Errori comuni:** Ruotare solo le braccia: girano anche e piedi. Piede dietro piantato a terra. Raccogliere la palla con la schiena curva.
+**Più facile:** Slam dritto, o palla più leggera.
+**Più difficile:** Lancio più forte, poi palla più pesante.
+**Sicurezza:** Usa una palla che non rimbalza, o stai attento al rimbalzo. Fastidio lombare: torna allo slam dritto.
 
 ## pliometria-estensiva (12)
 
@@ -445,7 +473,7 @@ Per correggere: scrivi qui sotto nella PR o in chat il nome dell'esercizio e la 
 **Più difficile:** Ritmo più veloce, spostamenti più lunghi.
 **Sicurezza:** Caviglie e ginocchia riscaldate.
 
-## pliometria-intensiva (10)
+## pliometria-intensiva (11)
 
 ### Squat Jump
 `plioi-squat-jump` · bilaterale · reps · corpo libero · senza video
@@ -588,3 +616,17 @@ Per correggere: scrivi qui sotto nella PR o in chat il nome dell'esercizio e la 
 **Più facile:** Gradino più basso, rotazione di un quarto di giro.
 **Più difficile:** Gradino più alto, spinta più lunga.
 **Sicurezza:** Solo a gambe fresche e riscaldate, mai nei 2 giorni prima della partita. Fastidio a ginocchio o tendine d'Achille: fermati. Controlla lo spazio dietro di te.
+
+### Kettlebell Squat Jump
+`plioi-squat-jump-kettlebell` · bilaterale · reps · kettlebell · senza video
+
+**Esecuzione**
+1. Piedi alla larghezza delle spalle, kettlebell tenuto con due mani, braccia distese tra le gambe.
+2. Scendi a mezzo squat, schiena piatta.
+3. Salta più in alto che puoi spingendo con le gambe: le braccia restano distese.
+4. Atterra morbido sugli avampiedi, piega le ginocchia, fermati e riparti. Fai le ripetizioni indicate.
+
+**Errori comuni:** Tirare il kettlebell con le braccia. Atterrare rigido o con le ginocchia verso l'interno. Fare le ripetizioni di fretta: conta l'altezza di ogni salto.
+**Più facile:** Squat Jump senza peso.
+**Più difficile:** Salto più alto prima di aggiungere peso: il kettlebell resta leggero.
+**Sicurezza:** Terreno piano, kettlebell leggero. Se i salti si abbassano la serie è finita.

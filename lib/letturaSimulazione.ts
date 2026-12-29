@@ -97,7 +97,7 @@ export function simula(r: Ragazzo, settimane = 16, adatta = true, seme = 0): Esi
     e.piccoDebito = Math.max(e.piccoDebito, debito);
     // Domenica sera: la lettura
     const dom = addDays(lun, 6);
-    const l = L.letturaSettimana({ logs, storico, oggi: dom, dopoScarico: scarico, confermata, cambiato, lavoroSalito: L.lavoroSalito(passate), caricoAppSalito: passate.length > 1 && eff > passate[passate.length - 2].lavoro * 1.15 });
+    const l = L.letturaSettimana({ logs, storico, oggi: dom, dopoScarico: scarico, confermata, cambiato, caricoAppSalito: passate.length > 1 && eff > passate[passate.length - 2].lavoro * 1.15 });
     const ven = [4, 5, 6].map((g) => L.confronta(storico, addDays(lun, g), partite)).filter((x) => x !== null);
     passate.push({ lunedi: lun, lavoro: eff, scarico, coreScesi: l.core === 'scendono', frescoAllaPartita: ven.length ? ven.filter((x) => x!.quanto === 'molto').length < 2 : null, campanello: l.decisione === 'scarica' || l.decisione === 'torna_al_retto', piuStanco: l.stanchezza === 'un_po' || l.stanchezza === 'molto', senzaFrutti: l.core === 'fermi' && L.lavoroSalito([...passate, { lunedi: lun, lavoro: eff, scarico, coreScesi: false, frescoAllaPartita: null, campanello: false }]) });
     e.decisioni[l.decisione] = (e.decisioni[l.decisione] ?? 0) + 1;
@@ -108,8 +108,8 @@ export function simula(r: Ragazzo, settimane = 16, adatta = true, seme = 0): Esi
     if (!adatta) { if (!scarico) lavoro *= 1.1; continue; }
     if (l.decisione === 'scarica' && !scarico) scaricoTra = 0;
     const q = L.quantoRegge(passate);
-    if (q.tetto != null) lavoro = l.volume === 'su' || q.modo === 'qualita' ? q.tetto : Math.min(lavoro, q.tetto);
-    e.lavoroFinale = lavoro; e.qualita = q.modo === 'qualita';
+    if (q.tetto != null) lavoro = Math.min(lavoro, q.tetto);
+    e.lavoroFinale = lavoro; e.qualita = q.modo === 'ridotto';
   }
   e.debitoFinale = debito; e.forza = forza;
   return e;

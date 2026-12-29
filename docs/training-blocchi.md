@@ -20,7 +20,7 @@ Passaggi collo - visione headball (7) · Passaggi in equilibrio su 1 piede - vis
 | `dribbling-a1` | Dribbling A1 | tecnica-conduzione | A | 1 | full | 19 | campo | ✓ |  |
 | `dribbling-e-visione-a1` | Dribbling e visione A1 | tecnica-visione | A | 1 | full | 25 | campo | ✓ |  |
 | `dribbling-e-visione-b1` | Dribbling e visione B1 | tecnica-visione | B | 1 | full | 25 | campo | ✓ |  |
-| `f1-forza-parte-alta-completa` | F1 - Forza parte Alta completa | forza-parte-alta | — | — | full | 37 | piccoli attrezzi | ✓ |  |
+| `f1-forza-parte-alta-completa` | F1 - Forza parte Alta completa | forza-parte-alta | — | — | full | 37 | palla medica | ✓ |  |
 | `fartlek-a1` | Fartlek A1 | resistenza-aerobica | A | 1 | full | 43 | campo | ✓ |  |
 | `fartlek-a1b` | Fartlek A1b | resistenza-aerobica | — | — | full | 43 | campo | ✓ |  |
 | `fartlek-a2` | Fartlek A2 | resistenza-aerobica | A | 2 | full | 43 | campo | ✓ |  |
@@ -72,12 +72,12 @@ Passaggi collo - visione headball (7) · Passaggi in equilibrio su 1 piede - vis
 | `forza-parte-alta-emom-b3` | Forza Parte Alta EMOM B3 | forza-parte-alta | B | 3 | full | 15 | — | ✗ | Decline Push Up |
 | `forza-parte-alta-emom-b4` | Forza Parte Alta EMOM B4 | forza-parte-alta | B | 4 | full | 15 | — | ✓ |  |
 | `forza-parte-alta-emom-b5` | Forza Parte Alta EMOM B5 | forza-parte-alta | B | 5 | full | 23 | — | ✓ |  |
-| `forza-parte-alta-pro-a2` | Forza parte alta Pro A2 | forza-parte-alta | A | 2 | full | 46 | palestra, piccoli attrezzi, sbarra | ✓ |  |
-| `forza-parte-alta-pro-a3` | Forza parte alta Pro A3 | forza-parte-alta | A | 3 | full | 54 | palestra, piccoli attrezzi, sbarra | ✓ |  |
-| `forza-parte-alta-pro-a3-in-season` | Forza parte alta Pro A3 - in season | forza-parte-alta | A | 3 | short | 37 | palestra, piccoli attrezzi, sbarra | ✓ |  |
-| `forza-parte-alta-pro-a3-short` | Forza parte alta Pro A3 - short | forza-parte-alta | A | 3 | short | 38 | palestra, piccoli attrezzi, sbarra | ✓ |  |
+| `forza-parte-alta-pro-a2` | Forza parte alta Pro A2 | forza-parte-alta | A | 2 | full | 46 | palestra, palla medica, sbarra | ✓ |  |
+| `forza-parte-alta-pro-a3` | Forza parte alta Pro A3 | forza-parte-alta | A | 3 | full | 54 | palestra, palla medica, sbarra | ✓ |  |
+| `forza-parte-alta-pro-a3-in-season` | Forza parte alta Pro A3 - in season | forza-parte-alta | A | 3 | short | 37 | palestra, palla medica, sbarra | ✓ |  |
+| `forza-parte-alta-pro-a3-short` | Forza parte alta Pro A3 - short | forza-parte-alta | A | 3 | short | 38 | palestra, palla medica, sbarra | ✓ |  |
 | `forza-parte-alta-pro1` | Forza Parte Alta PRO1 | forza-parte-alta | PRO | 1 | full | 27 | palestra, sbarra | ✓ |  |
-| `forza-parte-alta-pullp1` | Forza Parte alta PullP1 | forza-parte-alta | — | — | full | 35 | palestra, sbarra | ✓ |  |
+| `forza-parte-alta-pullp1` | Forza Parte alta PullP1 | forza-parte-alta | — | — | full | 35 | manubri, sbarra | ✓ |  |
 | `forza-parte-alta-push-b1` | Forza Parte alta Push B1 | forza-parte-alta | B | 1 | full | 37 | palestra | ✓ |  |
 | `forza-parte-alta-push-corpo-libero` | Forza Parte alta Push corpo libero | forza-parte-alta | B | 1 | full | 37 | — | ✓ |  |
 | `forza-parte-alta-push-corpo-libero-b2` | Forza Parte alta Push corpo libero B2 | forza-parte-alta | B | 2 | full | 27 | — | ✓ |  |

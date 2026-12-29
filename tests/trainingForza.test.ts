@@ -62,9 +62,9 @@ describe('chi e con cosa', () => {
     const b = fo('spinta2', { attrezzatura: ['sbarra'] });
     expect(di(b, 'push-8', 'massimale').map((i) => i.quantita)).toEqual([6, 6]);
     expect(di(b, 'push-7', 'volume').map((i) => [i.serie, i.quantita])).toEqual([[2, 10]]);
-    // con 6 di massimo ne fa meno; con 12 di massimo sul gradino sotto e uno sopra ancora da provare, la massimale è quello sopra
+    // con 6 di massimo ne fa meno; con 12 di massimo sul gradino sotto e uno sopra ancora da provare, la massimale è quello sopra (stimato 7, come nel caso vero)
     expect(di(fo('spinta2', { attrezzatura: ['sbarra'], results: R({ 'test-push': 70, 'skill:push-8': 6, 'skill:push-7': 14, 'test-squat': 40, 'test-bridge': 30 }) }), 'push-8', 'massimale')[0].quantita).toBe(4);
-    expect(di(fo('spinta2', { attrezzatura: ['sbarra'], results: R({ 'test-push': 70, 'skill:push-7': 14, 'test-squat': 40, 'test-bridge': 30 }) }), 'push-8', 'massimale')[0].quantita).toBe(3);
+    expect(di(fo('spinta2', { attrezzatura: ['sbarra'], results: R({ 'test-push': 70, 'skill:push-7': 14, 'test-squat': 40, 'test-bridge': 30 }) }), 'push-8', 'massimale')[0].quantita).toBe(5);
   });
   it('senza test né attrezzi: serie di lavoro, nessuna massimale', () => {
     const b = fo('spinta1', { results: R({ 'test-push': 12, 'test-squat': 18, 'test-bridge': 15 }), attrezzatura: [], hasSbarra: false, livelloAlta: 'B', livelloBassa: 'B', massimali: {}, pronti: new Set() });
@@ -159,5 +159,44 @@ describe('nel piano', () => {
     const ids = e.plan.sedute.flatMap((s) => (s.blocchi ?? []).map((b) => b.id));
     expect(ids).toContain('fo-a'); expect(ids).toContain('fo-b');
     expect(forzaRegola(c)).toMatch(/LA SEDUTA DI FORZA/);
+  });
+});
+
+describe('a casa: manubri, kettlebell, palla medica (Ste, 29/12)', () => {
+  const casa = (attrezzatura: string[], o: Partial<OpzioniForza> = {}) => ({ attrezzatura, hasSbarra: false, livelloAlta: 'A' as const, massimali: {}, pronti: new Set<string>(), ...o });
+  const ids = (b: { items: { esercizio_id: string | null }[] }) => b.items.map((i) => i.esercizio_id);
+  it('con i manubri: su una gamba, floor press, rematore a un braccio; niente bilanciere', () => {
+    const a = fo('spinta1', casa(['manubri'])), b = fo('spinta1', casa(['manubri']), 'fo-b');
+    expect(ids(a)).toEqual(expect.arrayContaining(['fpb-squat-bulgaro', 'fpa-floor-press-manubri', 'fpa-rematore-un-braccio-manubrio']));
+    expect(ids(b)).toEqual(expect.arrayContaining(['fpb-rdl-una-gamba-manubri', 'fpa-overhead-press-con-manubri-in-piedi']));
+    for (const x of [a, b]) expect(x.attrezzatura).not.toContain('palestra');
+  });
+  it('la palla medica dà slam e lanci; con il kettlebell la palla va sulla parte alta e lo squat jump resta sulle gambe', () => {
+    const pot = (b: { items: { esercizio_id: string | null; ruolo?: string }[] }) => b.items.find((i) => i.ruolo === 'potenza')!.esercizio_id!;
+    const giri = [0, 1, 2, 3, 4, 5].map((settimana) => ({ settimana }));
+    expect(new Set(giri.map((g) => pot(fo('spinta1', { ...casa(['palla medica']), ...g })))).size).toBe(3);
+    for (const g of giri) expect(pot(fo('spinta1', { ...casa(['kettlebell', 'palla medica']), ...g }, 'pa-serie'))).toContain('medicine-ball');
+    expect(giri.map((g) => pot(fo('spinta1', { ...casa(['kettlebell']), ...g }, 'pb-serie')))).toContain('plioi-squat-jump-kettlebell');
+    for (const g of giri) for (const f of ['scarico', 'calma'] as const) expect(pot(fo(f, { ...casa(['kettlebell']), ...g }, 'pb-serie'))).not.toBe('plioi-squat-jump-kettlebell');
+  });
+  it('se il suo peso più alto è troppo leggero passa al corpo libero, mai 15-20 ripetizioni', () => {
+    const o = casa(['manubri'], { massimali: { 'fpb-squat-bulgaro': 40 }, pronti: new Set(['fpb-squat-bulgaro']), pesi: { manubrio: 10 } });
+    expect(ids(fo('spinta2', o))).not.toContain('fpb-squat-bulgaro');
+    const giusto = fo('spinta2', { ...o, pesi: { manubrio: 28 } });
+    for (const i of di(giusto, 'fpb-squat-bulgaro', 'massimale')) { expect(i.carico_kg).toBe(28); expect(i.quantita).toBeLessThanOrEqual(8); }
+  });
+  it('senza sbarra il rematore non esce due volte nella stessa seduta di parte alta', () => {
+    for (const settimana of [0, 1]) { const b = fo('spinta1', { ...casa(['kettlebell']), settimana }, 'pa-serie'); expect(b.items.filter((i) => i.esercizio_id === 'fpa-gorilla-row' && i.giro === 'Primo giro')).toHaveLength(1); }
+  });
+  it('prima il peso, poi le ripetizioni: sempre facile, in dieci settimane il kettlebell sale di almeno due pesi', () => {
+    const logs: Parameters<typeof massimaliAggiornati>[1] = []; let kg = 0; const visti: number[] = [];
+    for (let w = 1; w <= 10; w++) {
+      const M = massimaliAggiornati({}, logs)['fpa-gorilla-row']?.valore;
+      const b = fo(w % 2 ? 'spinta1' : 'spinta2', casa(['kettlebell'], { massimali: M ? { 'fpa-gorilla-row': M } : {}, pronti: new Set(w > 4 ? ['fpa-gorilla-row'] : []) }));
+      const mio = expandBlocco(b).filter((i) => i.esercizio_id === 'fpa-gorilla-row' && i.ruolo !== 'avvicinamento');
+      kg = Math.max(...mio.map((i) => i.carico_kg ?? 0)); visti.push(kg);
+      (logs as unknown[]).push(...mio.map((i) => ({ session_key: `w${w}`, esercizio_id: i.esercizio_id, unita: 'reps', quantita_prevista: i.quantita, quantita_fatta: null, carico_previsto_kg: i.carico_kg ?? null, carico_fatto_kg: null, rpe: 4, esecuzione: 'ok', created_at: `2026-0${w < 10 ? 1 : 2}-${String(10 + w)}T10:00:00Z` })));
+    }
+    expect(kg).toBeGreaterThanOrEqual(visti[0] + 8);
   });
 });

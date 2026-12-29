@@ -14,7 +14,7 @@
 import type { QualitaV2, LivelloMinV2, PesoPer } from './trainingCatalogV2';
 import { BLOCCHI as BLOCCHI_GENERATI } from './trainingBlocks.generated';
 import { esercizioById } from './trainingCatalog';
-import { esercizioV2ById, LIVELLO_ORDINE } from './trainingCatalogV2';
+import { attrezziDisponibili, esercizioV2ById, LIVELLO_ORDINE } from './trainingCatalogV2';
 import type { PlanItem, TestInSeduta } from './trainingEngine';
 import { FAMIGLIA_FASCIA_FORZA, fasciaMarker } from './trainingFascia';
 import { KG_SENZA_MASSIMALE_MAX, pesoPartenzaKg } from './trainingRulesV2';
@@ -124,7 +124,7 @@ export const bloccoPerAltroRuolo = (b: Blocco, ruoli: readonly string[] | undefi
  * `ruoli` (18/10): i blocchi con `ruolo` (P1 del portiere) solo se l'atleta ha quel ruolo; senza `ruoli` restano fuori.
  */
 export function blocchiDisponibili(ctx: { livello: LivelloMinV2; attrezzatura: string[]; inCoppia: boolean; livelloPerQualita?: Partial<Record<QualitaV2, LivelloMinV2>>; ruoli?: readonly string[] }): Blocco[] {
-  const disp = new Set(['corpo libero', ...ctx.attrezzatura]);
+  const disp = attrezziDisponibili(ctx.attrezzatura);
   const livDi = (b: Blocco) => LIVELLO_ORDINE[ctx.livelloPerQualita?.[b.qualita] ?? ctx.livello];
   // Famiglie senza varianti al livello dell'atleta (es. Fartlek: solo A1-A4): ammesso il
   // gradino subito sopra — Ste dà "Fartlek A1" anche a un B (livello = dose, non accesso)

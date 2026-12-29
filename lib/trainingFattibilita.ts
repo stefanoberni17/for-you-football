@@ -4,6 +4,7 @@
  * manca (un attrezzo, o minuti). Puro: riceve i blocchi già filtrati per l'atleta (`ContextV2.blocchi`, con i
  * virtuali pa-, pb- e kb-) e l'intera libreria per capire quale attrezzo sbloccherebbe qualcosa.
  */
+import { attrezziDisponibili } from './trainingCatalogV2';
 import type { Blocco } from './trainingBlocks';
 import { ATTREZZATURA_LABEL, ATTREZZATURA_OPZIONI } from './trainingSetup';
 import { FOCUS_BILANCIATO, FOCUS_QUALITA, FOCUS_TUTTO, focusLabel, type FocusId } from './trainingRequest';
@@ -46,7 +47,7 @@ export function fattibilitaSetup(input: {
     if (!cand.length) {
       // Quale attrezzo sbloccherebbe almeno un blocco di questa qualità?
       const utili = ATTREZZATURA_OPZIONI.filter((a) => !input.attrezzatura.includes(a))
-        .filter((a) => input.libreria.some((b) => copre(b, f) && b.attrezzatura.every((x) => x === 'corpo libero' || input.attrezzatura.includes(x) || x === a)))
+        .filter((a) => input.libreria.some((b) => copre(b, f) && b.attrezzatura.every((x) => attrezziDisponibili([...input.attrezzatura, a]).has(x))))
         .map((a) => ATTREZZATURA_LABEL[a]);
       if (f === 'parte_alta' || f === 'gambe') {
         return { focus: f, label, ok: false, blocchi: 0, entroTempo: 0, minDurata, manca: utili.length ? 'attrezzo' : 'test', attrezziUtili: utili, messaggio: utili.length ? `${label}: con questi attrezzi non c'è nessun blocco. Ne basterebbe uno tra ${utili.join(', ')}.` : `${label}: niente blocchi al tuo livello. Fai i test della scala: da lì il server compone le sedute sui tuoi gradini.` };

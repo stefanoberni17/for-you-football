@@ -14,13 +14,14 @@
  * si muovono le ripetizioni e il gradino. Modulo puro.
  */
 import { catenaByArea, esercizioById, type AreaForza, type TrainingExercise } from './trainingCatalog';
-import { ladderForArea, type TestInSeduta, type TestResultRow } from './trainingEngine';
+import { ladderForArea, sogliaGradino, type TestInSeduta, type TestResultRow } from './trainingEngine';
 import { esercizioV2ById, LIVELLO_ORDINE, type LivelloMinV2 } from './trainingCatalogV2';
 import { TESTS_V2 } from './trainingTestsV2';
 import type { Blocco, BloccoItem } from './trainingBlocks';
 import { durataForza, tagliaPerTempo, type RuoloForza } from './ruoliForza';
 export * from './ruoliForza';
-import { pesoEsistente, pesoPerRipetizioni } from './massimaleStimato';
+import { pesoEsistente, pesoPerRipetizioni, pesoSuccessivo, ripetizioniConPeso } from './massimaleStimato';
+import type { PesiMax } from './pesoDisponibile';
 import { PA_SERIE_ID, PA_SERIE_SHORT_ID } from './trainingParteAlta';
 import { COPENHAGEN_FACILE_ID, COPENHAGEN_ID, NORDIC_IDS, NORDIC_PREVENZIONE_ID, PB_SERIE_ID, PB_SERIE_SHORT_ID } from './trainingParteBassa';
 
@@ -53,6 +54,8 @@ export interface OpzioniForza {
   massimali: Record<string, number>;        // kg per id v2, aggiornati dalle sedute
   /** Esercizi con cui può fare massimali: test in palestra, o esperienza e un massimale stimato, o 4 settimane di lavoro (`prontiPerLeMassimali`). */
   pronti: ReadonlySet<string>;
+  /** I pesi più pesanti che ha a casa (setup): se non bastano si fanno più ripetizioni, più lente, o si passa al corpo libero. */
+  pesi?: PesiMax | null;
   repsMax: Record<string, number>;          // massimo stimato di ripetizioni a corpo libero, esercizi fuori dalle scale
   attrezzatura: readonly string[];
   hasSbarra: boolean;
@@ -74,10 +77,19 @@ type Scelta = { slot: Slot } & (
   | { tipo: 'reps'; id: string; max: number | null }
 );
 
+const KB_PUSH_ID = 'fpa-piegamenti-fyf-kettlebell';
 const VERTICALI: { id: string; livello: LivelloMinV2 }[] = [
   { id: 'fpa-pike-push-up', livello: 'B' }, { id: 'fpa-pike-push-up-piedi-rialzati', livello: 'A' }, { id: 'fpa-handstand-push-up', livello: 'PRO' },
 ];
 const ammesso = (l: LivelloMinV2, atleta: LivelloMinV2) => LIVELLO_ORDINE[l] <= LIVELLO_ORDINE[atleta];
+
+/** Il suo peso più alto regge più di così: non è più forza, meglio un gradino a corpo libero (Ste: mai 15-20 ripetizioni). */
+export const REPS_PESO_LEGGERO_MAX = 12;
+const troppoLeggero = (s: Scelta, o: OpzioniForza): boolean => {
+  if (s.tipo !== 'kg' || !s.max) return false;
+  const alto = o.pesi?.[s.peso];
+  return !!alto && ripetizioniConPeso(s.max, alto) > REPS_PESO_LEGGERO_MAX;
+};
 
 export function scegliCore(slot: Slot, o: OpzioniForza): Scelta | null {
   const ha = (a: string) => o.attrezzatura.includes(a);
@@ -85,33 +97,40 @@ export function scegliCore(slot: Slot, o: OpzioniForza): Scelta | null {
   const scala = (area: AreaForza): Scelta | null => (ladderForArea(o.results, area)?.points.length ? { slot, tipo: 'scala', area } : null);
   const reps = (id: string): Scelta => ({ slot, tipo: 'reps', id, max: o.repsMax[id] ?? null });
   const sbarra = o.hasSbarra || ha('sbarra');
+  // A casa: manubri o kettlebell su una gamba o un braccio. Se il suo peso più alto è troppo leggero vince il corpo libero, quando c'è
+  const casa = (manubri: string, kettlebell: string | null, altro: Scelta | null): Scelta | null => {
+    const m = ha('manubri') ? kg(manubri, 'manubrio') : null, k = ha('kettlebell') && kettlebell ? kg(kettlebell, 'kettlebell') : null;
+    return [m, k].find((s) => s && !troppoLeggero(s, o)) ?? altro ?? m ?? k;
+  };
   switch (slot) {
     case 'A1': {
       if (ha('palestra')) return kg('fpb-squat', 'bilanciere');
-      const s = scala('squat');
-      const g = ladderForArea(o.results, 'squat');
-      if (ha('kettlebell') && !g?.amrap) return kg('fpb-goblet-squat', 'kettlebell'); // chi comincia
-      return s;
+      if (!ha('manubri') && ha('kettlebell') && !ladderForArea(o.results, 'squat')?.amrap) return kg('fpb-goblet-squat', 'kettlebell'); // chi comincia
+      return casa('fpb-squat-bulgaro', 'fpb-bulgaro-kettlebell', scala('squat'));
     }
-    case 'A2': return ha('palestra') ? kg('fpa-panca-piana-con-bilanciere', 'bilanciere') : scala('spinta');
+    case 'A2': return ha('palestra') ? kg('fpa-panca-piana-con-bilanciere', 'bilanciere') : casa('fpa-floor-press-manubri', null, scala('spinta')); // con il kettlebell il FYF Kettlebell Push-Up è il volume (serieScala)
     case 'A3': {
       const t = sbarra ? scala('tirata') : null;
       if (t) return t;
-      return ha('palestra') ? kg('fpa-rematore-con-bilanciere', 'bilanciere') : ha('kettlebell') ? kg('fpa-gorilla-row', 'kettlebell') : reps('fpa-rematore-sotto-al-tavolo');
+      return ha('palestra') ? kg('fpa-rematore-con-bilanciere', 'bilanciere') : casa('fpa-rematore-un-braccio-manubrio', 'fpa-gorilla-row', reps('fpa-rematore-sotto-al-tavolo'));
     }
     case 'B1': {
       if (ha('palestra')) return kg(ammesso('A', o.livelloBassa) || o.massimali['fpb-stacco-da-terra-con-bilanciere'] ? 'fpb-stacco-da-terra-con-bilanciere' : 'fpb-stacco-rumeno', 'bilanciere');
-      return scala('bridge') ?? scala('rdl');
+      // Il ponte facile non prende il posto dello stacco con i pesi, anche se sono leggeri: solo dal ponte sul rialzo in su
+      const ponte = scala('bridge') ?? scala('rdl');
+      const duro = (ladderForArea(o.results, 'bridge')?.amrap?.gradino ?? 0) >= 4;
+      return casa('fpb-rdl-una-gamba-manubri', 'fpb-rdl-una-gamba-kettlebell', ha('manubri') || ha('kettlebell') ? (duro ? ponte : null) : ponte);
     }
     case 'B2': {
       if (ha('palestra')) return kg('fpa-overhead-press-con-bilanciere', 'bilanciere');
-      if (ha('kettlebell') && ammesso('A', o.livelloAlta)) return kg('fpa-kettlebell-clean-to-push', 'kettlebell');
+      const peso = casa('fpa-overhead-press-con-manubri-in-piedi', ammesso('A', o.livelloAlta) ? 'fpa-kettlebell-clean-to-push' : null, null);
+      if (peso && !troppoLeggero(peso, o)) return peso;
       const v = VERTICALI.filter((x) => ammesso(x.livello, o.livelloAlta));
       // Con più di 12 ripetizioni stimate la variante è leggera: quella dopo, se il livello la ammette
       const primo = v.findIndex((x) => (o.repsMax[x.id] ?? 0) <= 12 && (v.indexOf(x) === v.length - 1 || o.repsMax[x.id] != null));
       return reps((v[primo] ?? v[v.length - 1]).id);
     }
-    case 'B3': return ha('palestra') ? kg('fpa-rematore-con-bilanciere', 'bilanciere') : ha('kettlebell') ? kg('fpa-gorilla-row', 'kettlebell') : reps(sbarra ? 'fpa-trazioni-australiane' : 'fpa-rematore-sotto-al-tavolo');
+    case 'B3': return ha('palestra') ? kg('fpa-rematore-con-bilanciere', 'bilanciere') : casa('fpa-rematore-un-braccio-manubrio', 'fpa-gorilla-row', reps(sbarra ? 'fpa-trazioni-australiane' : 'fpa-rematore-sotto-al-tavolo'));
   }
 }
 
@@ -127,6 +146,8 @@ export const RECUPERO_AVVICINAMENTO_SEC = 60;
 export const RECUPERO_VOLUME_SEC = 60;
 export const LEGGERA_PCT = 0.9;              // 10 % in meno della massimale
 export const VOLUME_REPS = 8;
+/** Con manubri e kettlebell: quante ripetizioni in più prima di passare al peso dopo. */
+export const SCATTO_REPS = 3;
 export const VOLUME_CORPO_LIBERO_PCT = 0.7;
 /** Con più ripetizioni di così un gradino della scala non è lavoro da massimale: si passa a quello sopra. */
 export const MASSIMALE_REPS_MAX_GRADINO = 8;
@@ -143,50 +164,74 @@ function serieKg(s: Extract<Scelta, { tipo: 'kg' }>, o: OpzioniForza, ritest: bo
   if (!ex) return null;
   const out = vuota();
   const M = s.max;
-  const peso = (reps: number, ancora: number) => pesoEsistente(pesoPerRipetizioni(M!, reps, ancora), s.peso);
-  const pct = (p: number) => pesoEsistente(M! * p, s.peso);
+  const alto = o.pesi?.[s.peso] ?? Infinity;
+  const pct = (p: number) => Math.min(alto, pesoEsistente(M! * p, s.peso));
+  /** I chili per queste ripetizioni. Con manubri e kettlebell i pesi vanno a scatti: appena regge il peso dopo passa a quello (Ste, 29/12:
+   *  prima il peso, poi le ripetizioni); le ripetizioni salgono solo per arrivarci. */
+  const dose = (reps: number, ancora: number): { kg: number; reps: number; nota: string } => {
+    const giusto = pesoEsistente(pesoPerRipetizioni(M!, reps, ancora), s.peso);
+    if (s.peso === 'bilanciere') return { kg: Math.min(alto, giusto), reps, nota: '' };
+    const kg = Math.min(alto, giusto);
+    const r = Math.floor(ripetizioniConPeso(M!, kg) - ancora);
+    if (kg < alto && r > reps) {
+      const su = Math.min(alto, pesoSuccessivo(kg, s.peso)), rSu = Math.floor(ripetizioniConPeso(M!, su) - Math.min(1, ancora));
+      if (rSu >= Math.max(3, reps - (r >= reps + SCATTO_REPS ? 2 : 1))) return { kg: su, reps: Math.min(reps, rSu), nota: '' };
+    }
+    const quante = clamp(r, reps, reps + SCATTO_REPS);
+    return { kg, reps: quante, nota: r > reps + SCATTO_REPS && kg === alto ? ` ${itKg(kg)} kg è il tuo peso più alto e per te è leggero: scendi in 3-5 secondi.` : '' };
+  };
   const conKg = (kg: number): Partial<BloccoItem> => ({ carico_kg: kg, kgDaiLog: true });
   const stima = M ? `Massimale stimato ${itKg(M)} kg.` : '';
   if (!M || !o.pronti.has(s.id) || o.sporchi.has(s.id)) {
     // Non lo conosce ancora, o non gli viene pulito: 3 serie uguali da 6, senza massimali
     const ruolo: RuoloForza = o.sporchi.has(s.id) ? 'tecnica' : 'lavoro';
-    const extra = M ? conKg(o.sporchi.has(s.id) ? pct(0.6) : peso(6, 3)) : {};
+    const d = M && ruolo === 'lavoro' ? dose(6, 3) : null;
+    const extra = d ? conKg(d.kg) : M ? conKg(pct(0.6)) : {};
     const nota = ruolo === 'tecnica' ? 'Meno peso, prima il gesto pulito: poi si torna a salire.' : 'Impari il movimento: tre serie uguali, pulite, con ancora 3 ripetizioni in tasca. Le massimali arrivano dopo.';
     const n = o.fase === 'scarico' || o.fase === 'calma' ? 2 : 3;
-    const una = () => item(ex, ruolo, 1, 6, RECUPERO_CORE_SEC, nota, extra);
+    const una = () => item(ex, ruolo, 1, d?.reps ?? 6, RECUPERO_CORE_SEC, nota + (d?.nota ?? ''), extra);
     out.giro1.push(una()); if (n > 1) out.giro2.push(una()); if (n > 2) out.giro3.push(una());
     return out;
   }
   const avvicina = (reps: number, p: number) => item(ex, 'avvicinamento', 1, reps, RECUPERO_AVVICINAMENTO_SEC, 'Avvicinamento: non deve stancare.', conKg(pct(p)));
-  const leggera = (kg: number) => item(ex, 'leggera', 1, 5, RECUPERO_CORE_SEC, 'Una serie con meno peso, pulita e veloce a salire.', conKg(pesoEsistente(kg * LEGGERA_PCT, s.peso)));
+  // Su una gamba o un braccio l'equilibrio finisce prima della forza: la serie pesante è da 5-6, non da 3-4
+  const piu = ex.perLato ? 2 : 0;
+  const leggera = (kg: number, reps = 0) => {
+    const giu = pesoEsistente(kg * LEGGERA_PCT, s.peso);
+    // Con i kettlebell il peso sotto è troppo sotto: si tiene lo stesso e si fa qualche ripetizione in meno
+    if (giu < kg * 0.85 && reps >= 5) return item(ex, 'leggera', 1, reps - 2, RECUPERO_CORE_SEC, 'Stesso peso, due ripetizioni in meno: pulite e veloci a salire.', conKg(kg));
+    return leggeraKg(giu);
+  };
+  const leggeraKg = (giu: number) => item(ex, 'leggera', 1, 5 + piu / 2, RECUPERO_CORE_SEC, 'Una serie con meno peso, pulita e veloce a salire.', conKg(giu));
   if (o.fase === 'scarico') {
-    out.giro1.push(avvicina(5, 0.6), item(ex, 'massimale', 1, 3, RECUPERO_CORE_SEC, 'Settimana di scarico: una serie pesante ma comoda, per non perdere forza.', conKg(pct(0.8))));
+    out.giro1.push(avvicina(5, 0.6), item(ex, 'massimale', 1, 3 + piu, RECUPERO_CORE_SEC, 'Settimana di scarico: una serie pesante ma comoda, per non perdere forza.', conKg(piu ? dose(3 + piu, 3).kg : pct(0.8))));
     out.giro2.push(item(ex, 'tecnica', 2, 5, 90, 'Scendi controllato, sali veloce.', conKg(pct(0.6))));
     return out;
   }
   if (o.fase === 'calma') {
-    out.giro1.push(avvicina(5, 0.6), item(ex, 'massimale', 1, 4, RECUPERO_CORE_SEC, 'Sei stanco: una serie pesante con margine e basta.', conKg(peso(4, 3))));
+    const d = dose(4 + piu, 3);
+    out.giro1.push(avvicina(5, 0.6), item(ex, 'massimale', 1, d.reps, RECUPERO_CORE_SEC, 'Sei stanco: una serie pesante con margine e basta.' + d.nota, conKg(d.kg)));
     out.giro2.push(item(ex, 'tecnica', 2, 5, 90, 'Scendi controllato, sali veloce.', conKg(pct(0.6))));
     return out;
   }
   if (ritest) {
-    const kg = peso(4, 1);
+    const d = dose(4 + piu / 2, 1), kg = d.kg;
     const t = TESTS_V2.find((x) => x.lift?.esercizioV2Id === s.id);
     out.giro1.push(avvicina(5, 0.65), avvicina(3, 0.8));
-    const nota = `È il test: sali fino al peso più alto che fai pulito per 3-5 ripetizioni. Parti da ${itKg(kg)} kg.`;
-    out.giro1.push(item(ex, 'test', 1, 4, RECUPERO_CORE_SEC, nota, { ...conKg(kg),
+    const nota = `È il test: ${kg >= alto ? `con ${itKg(kg)} kg, il tuo peso più alto, fai quante ripetizioni pulite riesci, lente a scendere.` : `sali fino al peso più alto che fai pulito per ${piu ? '4-6' : '3-5'} ripetizioni. Parti da ${itKg(kg)} kg.`}`;
+    out.giro1.push(item(ex, 'test', 1, d.reps, RECUPERO_CORE_SEC, nota, { ...conKg(kg),
       ...(t ? { test: { tipo: 'lift', id: t.id, nome: t.nome, unita: 'kg', gruppo: 'palestra', prep: null, perche: '3-5 ripetizioni pulite: l\'app stima il massimale' } satisfies TestInSeduta } : {}) }));
     out.giro2.push(leggera(kg));
     return out;
   }
   const forte = o.fase !== 'spinta1'; // seconda settimana di spinta, e i core non ritestati nella settimana dei test
-  const reps = forte ? 3 : 4;
-  const kg = forte ? peso(3, 1) : peso(4, 2);
+  const d = forte ? dose(3 + piu, 1) : dose(4 + piu, 2);
+  const { kg, reps } = d;
   const mass = (nota: string) => item(ex, 'massimale', 1, reps, RECUPERO_CORE_SEC, nota, conKg(kg));
-  out.giro1.push(avvicina(5, 0.65), mass(stima));
-  out.giro2.push(mass('Stesso peso se la prima è uscita pulita con almeno una in tasca. Altrimenti togline un po\' (5 %).'));
-  out.giro3.push(leggera(kg));
-  if (o.fase !== 'ritest') out.volume.push(item(ex, 'volume', 2, VOLUME_REPS, RECUPERO_VOLUME_SEC, 'Restano 2 o 3 ripetizioni in tasca.', conKg(peso(VOLUME_REPS, 3))));
+  out.giro1.push(avvicina(5, 0.65), mass(stima + d.nota));
+  out.giro2.push(mass(s.peso === 'bilanciere' ? 'Stesso peso se la prima è uscita pulita con almeno una in tasca. Altrimenti togline un po\' (5 %).' : 'Come prima se è uscita pulita con almeno una in tasca. Altrimenti una ripetizione in meno.'));
+  out.giro3.push(leggera(kg, reps));
+  if (o.fase !== 'ritest') { const v = dose(VOLUME_REPS, 3); out.volume.push(item(ex, 'volume', 2, v.reps, RECUPERO_VOLUME_SEC, 'Restano 2 o 3 ripetizioni in tasca.', conKg(v.kg))); }
   return out;
 }
 
@@ -220,7 +265,9 @@ function serieScala(s: Extract<Scelta, { tipo: 'scala' }>, o: OpzioniForza, rite
   const maxSopra = sopra ? punto(sopra.id) : null;
   const usaSopra = !!sopra && lav.valore > MASSIMALE_REPS_MAX_GRADINO && !o.sporchi.has(sopra.id) && (maxSopra == null || maxSopra >= 3);
   const H = usaSopra ? sopra : ex;
-  const max = usaSopra ? maxSopra ?? 4 : lav.valore;
+  // Il gradino sopra mai provato: quanti ne farebbe, in proporzione alle soglie e poi la metà (caso vero di Ste: 14 One-Arm, 7 One-Arm Decline)
+  const stimaSopra = sopra ? Math.max(4, Math.floor((lav.valore * sogliaGradino(s.area, sopra.gradino) / sogliaGradino(s.area, ex.gradino)) * 0.5)) : 4;
+  const max = usaSopra ? maxSopra ?? stimaSopra : lav.valore;
   const facile = usaSopra ? ex : sotto; // il gradino di avvicinamento, volume e tecnica
   const maxFacile = facile ? (usaSopra ? lav.valore : punto(facile.id)) : null;
   const lenta = !usaSopra && max > MASSIMALE_REPS_MAX_GRADINO ? ' È già leggero per te: scendi in 3 secondi o aggiungi peso nello zaino.' : '';
@@ -241,12 +288,17 @@ function serieScala(s: Extract<Scelta, { tipo: 'scala' }>, o: OpzioniForza, rite
     if (facile) out.giro2.push(item(nomeV1(facile), 'leggera', 1, clamp((maxFacile ?? 8) * 0.5, 3, 8), RECUPERO_CORE_SEC, 'Una serie più leggera, pulita.'));
     return out;
   }
-  const reps = usaSopra && maxSopra == null ? 3 : clamp(max - (o.fase === 'spinta1' ? 3 : 2), 3, 6);
-  const nota = usaSopra && maxSopra == null ? 'Il gradino dopo il tuo: se non ne chiudi 3 pulite fai quello prima.' : `Massimo stimato ${Math.floor(max)}: ne fai ${reps} pulite, senza arrivare al limite.`;
+  const reps = clamp(max - (o.fase === 'spinta1' ? 3 : 2), 3, 6);
+  const nota = usaSopra && maxSopra == null ? `Il gradino dopo il tuo: provane ${reps}. Se non ne chiudi 3 pulite fai quello prima.` : `Massimo stimato ${Math.floor(max)}: ne fai ${reps} pulite, senza arrivare al limite.`;
   out.giro1.push(...avvicina, massimale(reps, nota));
   out.giro2.push(massimale(reps, 'Come prima, solo se la prima è uscita pulita. Altrimenti una ripetizione in meno.'));
   if (facile) out.giro3.push(item(nomeV1(facile), 'leggera', 1, clamp((maxFacile ?? 8) * 0.5, 3, 8), RECUPERO_CORE_SEC, 'Un gradino sotto, pulita e veloce a salire.'));
-  if (o.fase !== 'ritest') {
+  const kbPush = s.area === 'spinta' && o.attrezzatura.includes('kettlebell') && ammesso('A', o.livelloAlta) && !o.sporchi.has(KB_PUSH_ID) ? v2(KB_PUSH_ID) : null;
+  if (o.fase !== 'ritest' && kbPush) {
+    // Con il kettlebell il volume della spinta è il FYF Kettlebell Push-Up (scelta di Ste): un braccio, più ampiezza
+    const m = o.repsMax[KB_PUSH_ID];
+    out.volume.push(item(kbPush, 'volume', 2, m ? clamp(m * VOLUME_CORPO_LIBERO_PCT, 3, 12) : 5, RECUPERO_VOLUME_SEC, 'Restano 2 o 3 ripetizioni in tasca. Scendi fin dove resti pulito.'));
+  } else if (o.fase !== 'ritest') {
     const qV = clamp((maxFacile ?? max) * VOLUME_CORPO_LIBERO_PCT, maxFacile != null && maxFacile >= 9 ? 6 : 3, 15);
     out.volume.push(item(nomeV1(facile ?? H), 'volume', 2, qV, RECUPERO_VOLUME_SEC, 'Restano 2 o 3 ripetizioni in tasca.'));
   }
@@ -276,21 +328,28 @@ function serieCore(slot: Slot, o: OpzioniForza): SerieCore | null {
 
 // ─── Potenza e contorno ──────────────────────────────────────────────────────
 
+export const KB_SQUAT_JUMP_ID = 'plioi-squat-jump-kettlebell';
+export const POTENZA_PALLA = ['fesp-medicine-ball-slam', 'fesp-medicine-ball-lateral-throw', 'fesp-medicine-ball-rotational-slam'] as const;
 /** I gradini della potenza con il kettlebell (Ste, 28/12): swing; clean, clean and press, rotational swing; rotational clean, snatch. */
 export const POTENZA_KB: Record<LivelloMinV2, readonly string[]> = {
   B: ['fesp-kettlebell-swing', 'fesp-kettlebell-swing-una-mano'],
-  A: ['fesp-kettlebell-dead-clean', 'fesp-kettlebell-rotational-swing', 'fesp-kettlebell-swing-una-mano'],
-  PRO: ['fesp-kettlebell-rotational-clean', 'fesp-kettlebell-snatch', 'fesp-kettlebell-dead-clean'],
+  A: ['fesp-kettlebell-dead-clean', 'fesp-kettlebell-rotational-swing', KB_SQUAT_JUMP_ID, 'fesp-kettlebell-swing-una-mano'],
+  PRO: ['fesp-kettlebell-rotational-clean', 'fesp-kettlebell-snatch', KB_SQUAT_JUMP_ID, 'fesp-kettlebell-dead-clean'],
 };
 function potenza(o: OpzioniForza, alta: boolean): BloccoItem[] {
   const ha = (a: string) => o.attrezzatura.includes(a);
   const ruota = <T,>(xs: readonly T[]) => xs[Math.abs(o.settimana) % xs.length];
-  const id = ha('kettlebell') ? ruota(POTENZA_KB[o.livelloBassa]) : ha('piccoli attrezzi') ? 'fesp-medicine-ball-lateral-throw' : alta ? 'fesp-piegamenti-plyo' : ruota(['fesp-salto-in-lungo-da-fermo', 'fesp-salto-in-alto-da-fermo']);
+  // Prima il kettlebell, poi la palla medica (Ste, 28/12). Con tutti e due la palla va sulla parte alta: lanci e slam sono spinta e tronco
+  const kb = ha('kettlebell') && !(alta && ha('palla medica'));
+  const lista = alta || o.fase === 'scarico' || o.fase === 'calma' ? POTENZA_KB[o.livelloBassa].filter((x) => x !== KB_SQUAT_JUMP_ID) : POTENZA_KB[o.livelloBassa];
+  const id = kb ? ruota(lista) : ha('palla medica') ? ruota(POTENZA_PALLA) : alta ? 'fesp-piegamenti-plyo' : ruota(['fesp-salto-in-lungo-da-fermo', 'fesp-salto-in-alto-da-fermo']);
   const ex = v2(id);
   if (!ex) return [];
   const salto = id.startsWith('fesp-salto');
-  const q = id === 'fesp-kettlebell-swing' ? 8 : salto ? 3 : 5;
-  return [item(ex, 'potenza', 3, q, 75, 'Gesto fluido: la forza parte dalle anche.')];
+  const q = id === 'fesp-kettlebell-swing' ? 8 : salto ? 3 : id === KB_SQUAT_JUMP_ID ? 4 : 5;
+  const nota = id === KB_SQUAT_JUMP_ID ? 'Salta più in alto che puoi, il kettlebell resta leggero. Quando i salti si abbassano fermati.'
+    : (POTENZA_PALLA as readonly string[]).includes(id) ? 'Palla da 3 a 5 kg: ogni lancio più forte che puoi.' : 'Gesto fluido: la forza parte dalle anche.';
+  return [item(ex, 'potenza', 3, q, 75, nota)];
 }
 function contorno(o: OpzioniForza, cosa: { dietro: boolean; gambe: boolean; nordic: boolean }): BloccoItem[] {
   const out: BloccoItem[] = [];
@@ -360,7 +419,8 @@ export function costruisciForza(o: OpzioniForza): Blocco[] {
   tutto(['B1', 'B2', 'B3'], FO_B_ID, 'Forza completa: seduta B', false);
 
   // Parte alta pesante: spinta in avanti, tirata in alto e a settimane alterne spinta in alto o tirata in avanti
-  const alta = componi(['A2', 'A3', pari ? 'B2' : 'B3'], o, [...potenza(o, true), ...gambeDinamiche(), ...contorno(o, { dietro: false, gambe: false, nordic: false })]);
+  const stessa = (a: Slot, b: Slot) => { const x = scegliCore(a, o), y = scegliCore(b, o); return !!x && !!y && 'id' in x && 'id' in y && x.id === y.id; }; // senza sbarra la tirata è sempre il rematore
+  const alta = componi(['A2', 'A3', pari || stessa('A3', 'B3') ? 'B2' : 'B3'], o, [...potenza(o, true), ...gambeDinamiche(), ...contorno(o, { dietro: false, gambe: false, nordic: false })]);
   if (alta) {
     out.push(blocco(PA_SERIE_ID, 'Parte alta: forza', alta, o, 'forza-parte-alta', `Parte alta pesante a giri (${fase}), poi potenza, gambe leggere senza pesi e core.`));
     const breve = tagliaPerTempo(alta, FORZA_BREVE_MIN);
@@ -390,6 +450,13 @@ function secondoGambe(core: Slot, o: OpzioniForza): BloccoItem[] {
     const e = v2(id), M = o.massimali[id];
     if (e) return [item(e, 'lavoro', n, 6, 90, `Secondo esercizio, ${core === 'A1' ? 'dietro la coscia' : 'su una gamba'}: serie pulite, con 3 ripetizioni in tasca.`,
       M ? { carico_kg: pesoEsistente(pesoPerRipetizioni(M, 6, 3), core === 'A1' ? 'bilanciere' : 'manubrio'), kgDaiLog: true } : {})];
+  }
+  const attr = o.attrezzatura.includes('manubri') ? 'manubrio' as const : o.attrezzatura.includes('kettlebell') ? 'kettlebell' as const : null;
+  if (attr) {
+    const id = core === 'A1' ? (attr === 'manubrio' ? 'fpb-rdl-una-gamba-manubri' : 'fpb-rdl-una-gamba-kettlebell') : attr === 'manubrio' ? 'fpb-squat-bulgaro' : 'fpb-bulgaro-kettlebell';
+    const e = v2(id), M = o.massimali[id];
+    if (e && !troppoLeggero({ slot: core, tipo: 'kg', id, peso: attr, max: M ?? null }, o)) return [item(e, 'lavoro', n, 8, 75, `Secondo esercizio, ${core === 'A1' ? 'dietro la coscia' : 'davanti'}, su una gamba: serie pulite, con 3 ripetizioni in tasca.`,
+      M ? { carico_kg: Math.min(o.pesi?.[attr] ?? Infinity, pesoEsistente(pesoPerRipetizioni(M, 8, 3), attr)), kgDaiLog: true } : {})];
   }
   const area: AreaForza = core === 'A1' ? 'rdl' : 'affondi';
   const l = ladderForArea(o.results, area);

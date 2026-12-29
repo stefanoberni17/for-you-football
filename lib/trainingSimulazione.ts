@@ -335,6 +335,9 @@ const GABRIELE: Atleta = {
   ],
 };
 
+/** Si allena a casa (29/12): manubri e palla medica, in stagione. E uno con il solo kettlebell, fuori stagione. */
+const PIETRO: Atleta = { ...MARCO, nome: 'Pietro', attrezzatura: ['manubri', 'palla medica', 'sbarra', 'campo'], focusSetup: ['gambe', 'parte_alta'] };
+const ELIA: Atleta = { ...MATTIA, nome: 'Elia', attrezzatura: ['kettlebell', 'palla medica'], focusSetup: ['gambe', 'parte_alta'] };
 export const SCENARI_DIFFICILI: Scenario[] = [
   { id: 'due-partite', titolo: 'Due partite (mercoledì e domenica) e la resistenza chiesta in season', atleta: TOMMASO,
     attese: ['niente fisica martedì e sabato (giorni prima delle partite) né il giorno delle partite', 'giovedì (dopo la partita) gambe al massimo ridotte, niente velocità né resistenza', 'la resistenza non trova posto (almeno 2 giorni dopo e 3 prima): non pretesa, e il messaggio lo dice'] },
@@ -352,6 +355,10 @@ export const SCENARI_DIFFICILI: Scenario[] = [
     attese: ['al massimo 6 fisiche + leggere fino a 7', 'tetti per qualità rispettati (velocità 1-2, pliometria 2, gambe 3, parte alta 3, resistenza fino a 4)', 'velocità e pliometria mai in giorni consecutivi, almeno un giorno leggero'] },
   { id: 'portiere-30', titolo: 'Portiere con 30\' a seduta, squadra quattro volte', atleta: LORENZO,
     attese: ['due giornate entro 30\' (apertura esclusa)', 'parte alta corta, tecnica o fascia; niente seduta fisica sabato (giorno prima della partita)', 'P1 per il portiere dove esiste'] },
+  { id: 'casa-manubri', titolo: 'A casa con manubri, palla medica e sbarra, in stagione', atleta: PIETRO,
+    attese: ['gambe su una gamba con i manubri, floor press e trazioni', 'potenza con la palla medica', 'niente blocchi da palestra'] },
+  { id: 'casa-kettlebell', titolo: 'A casa con kettlebell e palla medica, fuori stagione', atleta: ELIA,
+    attese: ['squat bulgaro e stacco a una gamba con il kettlebell', 'potenza con kettlebell e palla', 'il volume di spinta è il FYF Kettlebell Push-Up da livello A'] },
   { id: 'recuperi', titolo: 'Due sedute di forza da recuperare con gli stessi obiettivi', atleta: GABRIELE,
     attese: ['i recuperi riproposti (gambe serie e parte alta breve) senza doppiare i formati', 'gambe e parte alta coperte', 'niente fisica venerdì'] },
 ];

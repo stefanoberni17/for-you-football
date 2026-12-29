@@ -1,9 +1,9 @@
 # Schede esercizi: Forza parte alta
 
-Generato da `scripts/build-schede-md.py` da `docs/training-catalogo-v2.json`. 47 schede su 47 esercizi attivi del gruppo.
+Generato da `scripts/build-schede-md.py` da `docs/training-catalogo-v2.json`. 49 schede su 49 esercizi attivi del gruppo.
 Per correggere: scrivi qui sotto nella PR o in chat il nome dell'esercizio e la riga da cambiare; il JSON lo aggiorno io.
 
-## forza-parte-alta (47)
+## forza-parte-alta (49)
 
 ### Knee Raises on Dip Bars
 `fpa-knee-raises-con-barra-dip` · bilaterale · reps · sbarra · senza video
@@ -20,7 +20,7 @@ Per correggere: scrivi qui sotto nella PR o in chat il nome dell'esercizio e la 
 **Sicurezza:** Fastidio alle spalle in appoggio: fermati.
 
 ### Dumbbell Arnold Press
-`fpa-arnold-press-con-manubri` · bilaterale · reps · palestra · [video](https://youtube.com/shorts/yQkgT7OryWU?feature=share)
+`fpa-arnold-press-con-manubri` · bilaterale · reps · manubri · [video](https://youtube.com/shorts/yQkgT7OryWU?feature=share)
 
 **Esecuzione**
 1. Seduto o in piedi, un manubrio per mano davanti alle spalle, palmi rivolti verso di te.
@@ -133,7 +133,7 @@ Per correggere: scrivi qui sotto nella PR o in chat il nome dell'esercizio e la 
 **Sicurezza:** Fastidio alla spalla: riduci il carico o l'escursione.
 
 ### Standing Dumbbell Overhead Press
-`fpa-overhead-press-con-manubri-in-piedi` · bilaterale · reps · palestra · senza video
+`fpa-overhead-press-con-manubri-in-piedi` · bilaterale · reps · manubri · senza video
 
 **Esecuzione**
 1. In piedi, piedi alla larghezza del bacino, un manubrio per mano all'altezza delle spalle, palmi avanti.
@@ -330,7 +330,7 @@ Per correggere: scrivi qui sotto nella PR o in chat il nome dell'esercizio e la 
 **Più difficile:** Piedi più vicini, o rialzo più alto.
 **Sicurezza:** Solo dopo i piegamenti a un braccio puliti. Fastidio alla spalla in basso: riduci la profondità.
 
-### One-Arm Incline Push-Up
+### One-Arm Decline Push-Up
 `fpa-one-arm-push-up-incline` · per lato · reps · corpo libero · senza video
 
 **Esecuzione**
@@ -527,7 +527,7 @@ Per correggere: scrivi qui sotto nella PR o in chat il nome dell'esercizio e la 
 **Sicurezza:** Fastidio al gomito: fermati.
 
 ### Dumbbell Lateral Raise
-`fpa-dumbbell-lateral-raise` · bilaterale · reps · palestra · senza video
+`fpa-dumbbell-lateral-raise` · bilaterale · reps · manubri · senza video
 
 **Esecuzione**
 1. In piedi, un manubrio per mano lungo i fianchi, gomiti leggermente piegati.
@@ -638,7 +638,7 @@ Per correggere: scrivi qui sotto nella PR o in chat il nome dell'esercizio e la 
 **Più difficile:** Piedi su un rialzo, o pausa di 2 secondi in alto. Con la sbarra: sbarra più bassa.
 **Sicurezza:** Tavolo stabile e pesante, o sbarra ben fissata: prova la tenuta prima di iniziare.
 
-### One-Arm Decline Push-Up
+### One-Arm Incline Push-Up
 `fpa-one-arm-push-up-decline` · per lato · reps · corpo libero · senza video
 
 **Esecuzione**
@@ -665,3 +665,31 @@ Per correggere: scrivi qui sotto nella PR o in chat il nome dell'esercizio e la 
 **Più facile:** Mano a terra appoggiata tutta, o meno profondità.
 **Più difficile:** Più lento in discesa, o mano a terra solo con la punta delle dita.
 **Sicurezza:** Kettlebell stabile e appoggiato bene, maniglia dritta. Fastidio al polso o alla spalla: fermati.
+
+### Dumbbell Floor Press
+`fpa-floor-press-manubri` · bilaterale · reps · manubri · senza video
+
+**Esecuzione**
+1. Sdraiato a terra, ginocchia piegate e piedi a terra, un manubrio per mano sopra il petto a braccia distese.
+2. Scendi in controllo finché i gomiti toccano terra, a circa 45° dal busto.
+3. Un attimo fermo a terra, poi spingi forte verso l'alto.
+4. Spalle basse e ferme contro il pavimento. Fai le ripetizioni indicate.
+
+**Errori comuni:** Gomiti larghi all'altezza delle spalle. Rimbalzare con i gomiti a terra. Polsi piegati all'indietro.
+**Più facile:** Manubri più leggeri, o un braccio alla volta con l'altra mano a terra.
+**Più difficile:** Più peso, o discesa in 3-5 secondi.
+**Sicurezza:** Porta i manubri in posizione dalle cosce, non da terra con le braccia larghe. Fastidio alla spalla: gomiti più vicini al corpo.
+
+### One-Arm Dumbbell Row
+`fpa-rematore-un-braccio-manubrio` · per lato · reps · manubri · senza video
+
+**Esecuzione**
+1. Una mano appoggiata su una sedia o una panca, schiena piatta, manubrio nell'altra mano a braccio disteso.
+2. Tira il manubrio verso il fianco, gomito vicino al corpo.
+3. Un attimo fermo in alto stringendo la scapola, poi scendi in controllo.
+4. Il busto non ruota. Fai le ripetizioni indicate, poi cambia braccio.
+
+**Errori comuni:** Schiena che si curva. Ruotare il busto per tirare. Tirare verso la spalla invece che verso il fianco.
+**Più facile:** Manubrio più leggero.
+**Più difficile:** Più peso, o discesa in 3-5 secondi.
+**Sicurezza:** Appoggio stabile. Fastidio lombare: riduci il peso.

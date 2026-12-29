@@ -326,9 +326,8 @@ export interface LetturaSettimana { decisione: DecisioneSettimana; volume: Volum
 /**
  * Le due domande insieme: come vanno i core, come va la stanchezza. `confermata` = in settimana la prova della seduta ha detto «vera».
  * `dopoScarico` = la settimana appena finita era di scarico: se non è tornato al suo solito, o i core scendono, non si riparte a spingere.
- * `lavoroSalito` = nelle ultime 3 settimane il lavoro è già aumentato: se i core sono fermi non manca volume, non se ne aggiunge.
  */
-export function letturaSettimana(o: { logs: readonly SetLogRow[]; storico: readonly CheckinGiorno[]; oggi: string; dopoScarico?: boolean; confermata?: boolean; squadraPiuDura?: boolean; caricoAppSalito?: boolean; lavoroSalito?: boolean; cambiato?: Cambiato | null }): LetturaSettimana {
+export function letturaSettimana(o: { logs: readonly SetLogRow[]; storico: readonly CheckinGiorno[]; oggi: string; dopoScarico?: boolean; confermata?: boolean; squadraPiuDura?: boolean; caricoAppSalito?: boolean; cambiato?: Cambiato | null }): LetturaSettimana {
   const core = andamentoCore(o.logs, o.oggi).stato;
   const stanchezza = andamentoStanchezza(o.storico, o.oggi);
   const cause = cercaCausa(o);
@@ -340,35 +339,29 @@ export function letturaSettimana(o: { logs: readonly SetLogRow[]; storico: reado
   if (core === 'scendono') return esito(stanchezza === 'non_si_vede' ? 'chiedi' : 'passo_indietro', 'fermo', 'Un passo indietro sugli esercizi che non vengono, il resto resta com\'è.');
   if (stanchezza === 'molto') return esito('chiedi', 'fermo', 'La stanchezza è molto sopra il tuo solito, ma gli esercizi reggono. Prima di cambiare ti chiedo come stai.');
   if (core === 'salgono' && cause.includes('sonno')) return esito('aumenta', 'fermo', 'Stai salendo, ma stai dormendo poco. Il lavoro resta questo: prova ad andare a letto un po\' prima.');
-  if (core === 'salgono') return esito('aumenta', 'su', sale ? 'Stai salendo. Un po\' di stanchezza in più è normale: stai lavorando.' : 'Stai salendo e stai bene. Si aumenta.');
-  if (core === 'fermi') {
-    return o.lavoroSalito || cause.includes('sonno')
-      ? esito('cambia_stimolo', 'fermo', 'Gli esercizi importanti sono fermi anche se stai già lavorando di più. Il lavoro resta questo, cambiamo gli esercizi.')
-      : esito('cambia_stimolo', 'su', 'Gli esercizi importanti sono fermi e non è stanchezza. Cambiamo esercizi e aggiungiamo un po\' di lavoro.');
-  }
+  if (core === 'salgono') return esito('aumenta', 'fermo', sale ? 'Stai salendo. Un po\' di stanchezza in più è normale: stai lavorando.' : 'Stai salendo e stai bene. Si aumenta il peso, o si passa all\'esercizio più difficile.');
+  if (core === 'fermi') return esito('cambia_stimolo', 'fermo', 'Gli esercizi importanti sono fermi e non è stanchezza. Le serie restano queste, cambiamo gli esercizi.');
   return esito('tieni', 'fermo', 'Non ho ancora abbastanza dati: si va avanti con il programma.');
 }
 
 // ─── Quanto regge ───────────────────────────────────────────────────────────────
 
-export const SETTIMANE_PER_SALIRE = 2;     // (*) allo stesso lavoro, prima di aggiungerne
-export const PASSO_VOLUME = 0.1;           // (*) +10 % sulla settimana più piena retta bene
-export const PASSO_VOLUME_PIANO = 0.05;    // (*) dopo un campanello si risale più piano
 export const CAMPANELLO_SETTIMANE = 8;     // (*)
 export const SOFFITTO_SETTIMANE = 16;      // (*) per quanto l'app ricorda dove si è fermato
 export const SOTTO_IL_SOFFITTO = 0.95;     // (*)
 export const FERMATE_PER_QUALITA = 2;      // (*) giri di spinta in cui si è fermato, prima di passare a «meno ma più pesante»
 export const LAVORO_QUALITA = 0.85;        // (*) il 15 % in meno: via prima il contorno, poi il giro leggero; i core restano
-export const SETTIMANE_QUALITA = 6;        // (*) settimane di spinta rette bene prima di riprovare ad aggiungere
 export const DOPO_CAMPANELLO = 0.85;       // (*) se non c'è un carico retto prima, si riparte dall'85 %
 
 /** Una settimana passata, per una parte del corpo. `lavoro` = serie dure o carico: basta che sia sempre la stessa misura. */
 export interface SettimanaRetta { lunedi: string; lavoro: number; scarico: boolean; coreScesi: boolean; frescoAllaPartita: boolean | null; campanello: boolean; /** lavora già di più ma i core sono fermi: quel lavoro in più non gli serve */ senzaFrutti?: boolean; /** quella settimana la stanchezza era sopra il suo solito */ piuStanco?: boolean }
 /**
- * `volume` = si cresce anche aggiungendo lavoro. `qualita` = chi si affatica presto (Ste, 27/12: «meno volume, quindi meno serie, meno
- * esercizi e più focus su aumento di peso o progressioni»): il lavoro scende e crescono solo chili, ripetizioni e gradini.
+ * Le serie non salgono mai da sole (Ste, 29/12: «l'obiettivo è più salire di peso o skill; passare da 10 a 11 non ha senso, a
+ * prescindere che stia bene o no»): si cresce di chili e di gradino. Qui si decide solo quando toglierne.
+ * `normale` = si tiene il lavoro che regge. `ridotto` = chi si affatica presto (Ste, 27/12: «meno serie, meno esercizi e più focus su
+ * aumento di peso o progressioni»).
  */
-export type ModoCrescita = 'volume' | 'qualita';
+export type ModoCrescita = 'normale' | 'ridotto';
 export interface QuantoRegge { retta: number | null; tetto: number | null; modo: ModoCrescita; motivo: string }
 
 /** Retta bene = i core non sono scesi, il lavoro in più ha dato frutti, è arrivato fresco alla partita (se c'era) e non è suonato il campanello. */
@@ -393,7 +386,7 @@ export function quantoRegge(settimane: readonly SettimanaRetta[]): QuantoRegge {
     utili = s.filter((x, i) => i > k || (i < inizio && x.lavoro < riferimento));
   }
   const buone = utili.filter(rettaBene);
-  if (!buone.length) return recente ? { retta: null, tetto: r2(riferimento * DOPO_CAMPANELLO), modo: 'qualita', motivo: 'facciamo un passo indietro' } : { retta: null, tetto: null, modo: 'volume', motivo: 'lo sto ancora conoscendo' };
+  if (!buone.length) return recente ? { retta: null, tetto: r2(riferimento * DOPO_CAMPANELLO), modo: 'normale', motivo: 'facciamo un passo indietro' } : { retta: null, tetto: null, modo: 'normale', motivo: 'lo sto ancora conoscendo' };
   const retta = Math.max(...buone.map((x) => x.lavoro));
   // Dove si è già fermato (campanello, o più lavoro senza frutti): per 4 mesi non ci si torna sopra
   const finestra = s.slice(-SOFFITTO_SETTIMANE);
@@ -407,21 +400,13 @@ export function quantoRegge(settimane: readonly SettimanaRetta[]): QuantoRegge {
   const spinta = s.filter((x) => !x.scarico && x.lavoro > 0);
   if (giri >= FERMATE_PER_QUALITA) {
     const base = Math.min(retta, ...fermate) * LAVORO_QUALITA;
-    const u = spinta.slice(-SETTIMANE_QUALITA);
-    const attuale = u.length ? u[u.length - 1].lavoro : base;
-    const regge = u.length === SETTIMANE_QUALITA && u.every((x) => rettaBene(x) && x.lavoro <= base * 1.1);
-    return { retta, tetto: r2(Math.min(soffitto, regge ? attuale * (1 + PASSO_VOLUME_PIANO) : attuale <= base * 1.1 ? Math.max(attuale, base) : base)), modo: 'qualita', motivo: 'meno serie e meno esercizi, ma più pesanti: con te funziona meglio' };
+    const attuale = spinta.length ? spinta[spinta.length - 1].lavoro : base;
+    return { retta, tetto: r2(Math.min(soffitto, attuale <= base * 1.1 ? Math.max(attuale, base) : base)), modo: 'ridotto', motivo: 'meno serie e meno esercizi, ma più pesanti: con te funziona meglio' };
   }
-  const ultime = spinta.slice(-SETTIMANE_PER_SALIRE);
-  const pronto = ultime.length === SETTIMANE_PER_SALIRE && ultime.every((x) => rettaBene(x) && x.lavoro >= retta * 0.95) && !(recente && k === s.length - 1);
-  const esito = (tetto: number, motivo: string): QuantoRegge => ({ retta, tetto: r2(tetto), modo: 'volume', motivo });
-  if (!pronto) return esito(retta, recente && s.length - k <= 2 ? 'torniamo all\'ultimo carico retto bene' : 'si resta sulla settimana più piena retta bene');
-  const passo = retta * (1 + (recente ? PASSO_VOLUME_PIANO : PASSO_VOLUME));
-  if (passo > Math.max(retta, soffitto)) return esito(Math.max(retta, soffitto), 'più lavoro di così non ti dà di più: si cresce con i chili e le ripetizioni');
-  return esito(passo, recente ? 'due settimane rette bene: si risale piano' : 'due settimane rette bene: si aggiunge un po\'');
+  return { retta, tetto: r2(retta), modo: 'normale', motivo: recente && s.length - k <= 2 ? 'torniamo all\'ultimo carico retto bene' : 'le serie restano queste: si sale di peso o di esercizio' };
 }
 
-/** Negli ultimi 3 mesi di spinta il lavoro è già aumentato? (per `letturaSettimana`: se i core sono fermi non manca volume) */
+/** Negli ultimi 3 mesi di spinta il lavoro è già aumentato? (perché ha dato più giorni: se i core restano fermi quel lavoro in più non gli serve) */
 export function lavoroSalito(settimane: readonly SettimanaRetta[]): boolean {
   const v = [...settimane].sort((a, b) => a.lunedi.localeCompare(b.lunedi)).filter((x) => !x.scarico && x.lavoro > 0).slice(-9).map((x) => x.lavoro);
   return v.length >= 2 && v[v.length - 1] > Math.min(...v) * 1.05;

@@ -116,7 +116,7 @@ th{text-align:left;font-weight:600}
 <body>
 <header><div>
 <h1>Le regole dell'allenamento</h1>
-<p>Tocca Ok o Cambia e scrivi quello che vuoi. «Nel dettaglio» apre come funziona, con gli esempi. Si salva da solo: fermati e riprendi quando ti va.</p>
+<p>Tocca Ok o Cambia e scrivi quello che vuoi. «I numeri precisi» apre le soglie e com'è oggi nell'app. Si salva da solo: fermati e riprendi quando ti va.</p>
 <div class="avanti"><b id="fatte">0</b><span id="diquante"></span></div>
 <div class="barra" aria-hidden="true"><i id="b-ok" style="width:0"></i><i id="b-cambia" style="width:0"></i></div>
 </div></header>
@@ -207,14 +207,14 @@ const ETI = /^(Esempio[^:]{0,40}|Esempi[^:]{0,20}|Oggi nell'app|Eccezione[^:]{0,
 function dettaglio(v) {
   if (!v.dettaglio || !v.dettaglio.length) return '';
   const riga = (t) => { const i = t.indexOf(':'); return ETI.test(t) && i > 0 && i < 60 ? `<b>${esc(t.slice(0, i + 1))}</b>${esc(t.slice(i + 1))}` : esc(t); };
-  return `<details${dettagliAperti.has(v.k) ? ' open' : ''}><summary>Nel dettaglio</summary><ul>${v.dettaglio.map((t) => `<li>${riga(t)}</li>`).join('')}</ul></details>`;
+  return `<details${dettagliAperti.has(v.k) ? ' open' : ''}><summary>I numeri precisi</summary><ul>${v.dettaglio.map((t) => `<li>${riga(t)}</li>`).join('')}</ul></details>`;
 }
 function voce(k) {
   const v = V[k], test = v.tipo === 'test';
   const tag = (v.chi || v.nuova) ? `<div class="tag">${v.chi ? `<span class="${v.mia ? 'mia' : ''}">${esc(v.chi)}</span>` : ''}${v.nuova ? '<span>Non ancora nell\'app</span>' : ''}</div>` : '';
   return `<article data-k="${k}"${v.vista === 'pila' || v.vista === 'scorri' ? ' class="larga"' : ''}>
 <h3>${v.n ? `<small>${v.n}</small>` : ''}${esc(v.titolo)}</h3>
-${v.testo ? `<p>${esc(v.testo)}</p>` : ''}${v.tipo === 'tabella' ? tabella(v) : ''}${test ? soglie(v) : ''}${v.nota ? `<p class="intro">${esc(v.nota)}</p>` : ''}${tag}${dettaglio(v)}
+${v.testo ? v.testo.split('\n\n').map((t) => `<p>${esc(t)}</p>`).join('') : ''}${v.tipo === 'tabella' ? tabella(v) : ''}${test ? soglie(v) : ''}${v.nota ? `<p class="intro">${esc(v.nota)}</p>` : ''}${tag}${dettaglio(v)}
 <div class="risposta" hidden><b>Risposta di Claude</b><span></span></div>
 <div class="voto">${test ? '' : '<button type="button" data-v="ok">Ok</button><button type="button" data-v="cambia">Cambia</button>'}<button type="button" data-v="nota" aria-expanded="false">Commenta</button><span class="stato" aria-live="polite"></span></div>
 <textarea id="nota-${k}" hidden aria-label="Commento su ${esc(v.titolo)}" placeholder="Scrivi come la vuoi, anche a parole tue"></textarea>

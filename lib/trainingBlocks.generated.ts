@@ -461,7 +461,7 @@ export const BLOCCHI: Blocco[] = [
   "variante": "full",
   "durataMin": 37,
   "attrezzatura": [
-   "piccoli attrezzi"
+   "palla medica"
   ],
   "inCoppia": false,
   "items": [
@@ -6220,7 +6220,7 @@ export const BLOCCHI: Blocco[] = [
   "durataMin": 46,
   "attrezzatura": [
    "palestra",
-   "piccoli attrezzi",
+   "palla medica",
    "sbarra"
   ],
   "inCoppia": false,
@@ -6351,7 +6351,7 @@ export const BLOCCHI: Blocco[] = [
   "durataMin": 54,
   "attrezzatura": [
    "palestra",
-   "piccoli attrezzi",
+   "palla medica",
    "sbarra"
   ],
   "inCoppia": false,
@@ -6491,7 +6491,7 @@ export const BLOCCHI: Blocco[] = [
   "durataMin": 37,
   "attrezzatura": [
    "palestra",
-   "piccoli attrezzi",
+   "palla medica",
    "sbarra"
   ],
   "inCoppia": false,
@@ -6611,7 +6611,7 @@ export const BLOCCHI: Blocco[] = [
   "durataMin": 38,
   "attrezzatura": [
    "palestra",
-   "piccoli attrezzi",
+   "palla medica",
    "sbarra"
   ],
   "inCoppia": false,
@@ -6849,7 +6849,7 @@ export const BLOCCHI: Blocco[] = [
   "ruolo": "portiere",
   "durataMin": 35,
   "attrezzatura": [
-   "palestra",
+   "manubri",
    "sbarra"
   ],
   "inCoppia": false,

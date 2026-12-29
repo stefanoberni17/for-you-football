@@ -10,9 +10,11 @@ import { parseLimitazioni, type Limitazioni } from './trainingDolore';
 import type { Sesso } from './sesso';
 
 /** Attrezzatura selezionabile (combacia con AttrezzaturaV2 del catalogo v2) */
-export const ATTREZZATURA_OPZIONI = ['palestra', 'kettlebell', 'sbarra', 'piccoli attrezzi', 'campo', 'muro', 'headball'] as const; // 'muro' dal 26/10 (tecnica composta: passaggi e palleggi al muro)
+export const ATTREZZATURA_OPZIONI = ['palestra', 'manubri', 'kettlebell', 'palla medica', 'sbarra', 'piccoli attrezzi', 'campo', 'muro', 'headball'] as const; // 'muro' dal 26/10 (tecnica composta: passaggi e palleggi al muro)
 export const ATTREZZATURA_LABEL: Record<(typeof ATTREZZATURA_OPZIONI)[number], string> = {
-  palestra: 'Palestra (bilanciere, panca, zavorre)',
+  palestra: 'Palestra (bilanciere, panca, manubri)',
+  manubri: 'Manubri a casa',
+  'palla medica': 'Palla medica',
   kettlebell: 'Kettlebell',
   sbarra: 'Sbarra per trazioni',
   'piccoli attrezzi': 'Asciugamano, pallina da tennis, elastici',

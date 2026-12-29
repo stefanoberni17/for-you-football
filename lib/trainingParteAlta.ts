@@ -145,7 +145,7 @@ function ammesso(livelloEx: LivelloMinV2, livello: LivelloMinV2): boolean {
 }
 
 function spintaVerticale(o: OpzioniParteAlta): string {
-  if (o.attrezzatura.includes('palestra')) return 'fpa-overhead-press-con-manubri-in-piedi';
+  if (o.attrezzatura.includes('palestra') || o.attrezzatura.includes('manubri')) return 'fpa-overhead-press-con-manubri-in-piedi';
   const ok = SPINTA_VERTICALE.filter((s) => ammesso(s.livello, o.livello));
   return (ok[ok.length - 1] ?? SPINTA_VERTICALE[0]).id;
 }
@@ -178,7 +178,7 @@ function pezziSerie(sc: Scale, o: OpzioniParteAlta): Pezzi {
       const dia = v2Item(VARIANTE_SPINTA_BASE, 3, Math.max(SERIE_MIN_REPS_PUSH, Math.round(d.quantita * 0.8)), SERIE_RECUPERO_SEC, 'Seconda variante di spinta: presa stretta, tricipiti e petto.');
       if (dia) out.spinta.push(dia);
     }
-    const vert = v2Item(spintaVerticale(o), 3, o.attrezzatura.includes('palestra') ? 8 : Math.max(SERIE_MIN_REPS_PUSH, Math.round(d.quantita * 0.6)), SERIE_RECUPERO_SEC, 'Spinta verticale: le spalle spingono sopra la testa.');
+    const vert = v2Item(spintaVerticale(o), 3, o.attrezzatura.includes('palestra') || o.attrezzatura.includes('manubri') ? 8 : Math.max(SERIE_MIN_REPS_PUSH, Math.round(d.quantita * 0.6)), SERIE_RECUPERO_SEC, 'Spinta verticale: le spalle spingono sopra la testa.');
     if (vert) out.spinta.push(vert);
   }
 

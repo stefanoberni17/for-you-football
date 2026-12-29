@@ -114,7 +114,7 @@ describe('l\'andamento del lunedì', () => {
     const cotto = storia(PIATTO, [5, 4, 5, 4, 5, 4, 5]); const unPo = storia(PIATTO, [6, 6, 6, 6, 6, 5, 6]);
     expect(andamentoStanchezza(cotto, OGGI)).toBe('molto'); expect(andamentoStanchezza(unPo, OGGI)).toBe('un_po');
     expect(letturaSettimana({ logs: giu, storico: cotto, oggi: OGGI }).decisione).toBe('scarica');
-    expect(letturaSettimana({ logs: su, storico: unPo, oggi: OGGI })).toMatchObject({ decisione: 'aumenta', volume: 'su' });
+    expect(letturaSettimana({ logs: su, storico: unPo, oggi: OGGI })).toMatchObject({ decisione: 'aumenta', volume: 'fermo' });
     expect(letturaSettimana({ logs: giu, storico: storia(PIATTO, [7]), oggi: OGGI, dopoScarico: true }).decisione).toBe('torna_al_retto');
   });
   it('dorme poco: sale con i chili ma non aggiunge lavoro, e la causa è il sonno', () => {
@@ -125,8 +125,8 @@ describe('l\'andamento del lunedì', () => {
 });
 
 describe('quanto regge', () => {
-  it('sale solo dopo due settimane rette allo stesso lavoro', () => {
-    expect(quantoRegge(sett([10])).tetto).toBe(10); expect(quantoRegge(sett([10, 10])).tetto).toBe(11); expect(quantoRegge(sett([10, 10, 11])).tetto).toBe(11);
+  it('le serie non salgono da sole, anche se sta bene: si cresce di peso e di gradino', () => {
+    expect(quantoRegge(sett([10])).tetto).toBe(10); expect(quantoRegge(sett([10, 10])).tetto).toBe(10); expect(quantoRegge(sett([10, 10, 10, 10])).tetto).toBe(10); expect(quantoRegge(sett([10, 10, 11])).tetto).toBe(11);
   });
   it('dopo il campanello torna sotto il giro che l\'ha fatto suonare, e ricorda dove si è fermato', () => {
     const s = sett([10, 10, 11, 6, 12, 12, 13], { 3: { scarico: true }, 6: { campanello: true } });
@@ -137,8 +137,8 @@ describe('quanto regge', () => {
   it('si ferma per fatica in due giri: meno lavoro ma più pesante; fermo ma fresco no', () => {
     const giri = (o: Partial<SettimanaRetta>) => sett([10, 10, 11, 6, 11, 11, 12, 6], { 2: { senzaFrutti: true, ...o }, 3: { scarico: true }, 6: { senzaFrutti: true, ...o }, 7: { scarico: true } });
     const stanco = quantoRegge(giri({ piuStanco: true }));
-    expect(stanco.modo).toBe('qualita'); expect(stanco.tetto!).toBeLessThan(10);
-    expect(quantoRegge(giri({ piuStanco: false })).modo).toBe('volume');
+    expect(stanco.modo).toBe('ridotto'); expect(stanco.tetto!).toBeLessThan(10);
+    expect(quantoRegge(giri({ piuStanco: false })).modo).toBe('normale');
   });
   it('più lavoro senza frutti non conta come retto', () => { expect(quantoRegge(sett([10, 10, 12], { 2: { senzaFrutti: true } })).retta).toBe(10); });
 });
@@ -153,7 +153,7 @@ it('il battito vale come media della settimana, in su e in giù', () => {
 
 describe('cinque ragazzi finti, 16 settimane', () => {
   const media = (id: string, f: (e: ReturnType<typeof simula>) => number, adatta = true) => { const r = RAGAZZI.find((x) => x.id === id)!; return Array.from({ length: 8 }, (_, i) => f(simula(r, 16, adatta, i + 1))).reduce((a, b) => a + b, 0) / 8; };
-  it('chi regge tanto lavora di più di chi si affatica presto', () => { expect(media('leo', (e) => e.lavoroFinale)).toBeGreaterThan(media('tom', (e) => e.lavoroFinale) + 0.15); });
+  it('a nessuno le serie salgono da sole, e chi regge tanto non ne perde', () => { for (const r of RAGAZZI) expect(media(r.id, (e) => e.lavoroFinale)).toBeLessThanOrEqual(1); expect(media('leo', (e) => e.lavoroFinale)).toBeGreaterThan(0.95); });
   it('chi si dice sempre stanco ma spinge non viene frenato', () => { expect(media('ale', (e) => (e.decisioni.scarica ?? 0) + (e.decisioni.torna_al_retto ?? 0))).toBeLessThan(0.3); });
   it('chi si affatica presto resta molto più fresco che con lo stesso aumento per tutti', () => {
     for (const id of ['tom', 'max']) expect(media(id, (e) => e.piccoDebito)).toBeLessThan(media(id, (e) => e.piccoDebito, false) * 0.35);

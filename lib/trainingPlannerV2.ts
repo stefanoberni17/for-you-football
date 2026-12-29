@@ -25,6 +25,8 @@ import { costruisciParteAlta, isParteAlta, ordineFormatiParteAlta, parteAltaTest
 import { alleggerisciVicinoPartita, costruisciParteBassa, gruppoParteBassa, isParteBassa, ordineFormatiParteBassa, posterioreDellaSettimana, PB_EMOM_ID, PB_FMAX_ID, PB_RICHIAMO_ID, PB_SERIE_ID, PB_SERIE_SHORT_ID } from './trainingParteBassa';
 import { squilibriTesto } from './trainingSquilibri';
 import { adattaPiano, LEGGERO_SCALA, progressioniTesto } from './trainingProgressione';
+import { loadPesiMax } from './pesoDisponibileServer';
+import type { PesiMax } from './pesoDisponibile';
 import { MAX_DURATA_PER_FASE, SETUP_SELECT, mapSetup, maxSeduteFisiche, maxSeduteTotali, type PreferenzeSetup, type TrainingSetup } from './trainingSetup';
 import { limaCarichi } from './trainingCarico';
 import { riparaPiano } from './trainingRiparazione';
@@ -174,6 +176,8 @@ export interface SorgentiContextV2 {
   mese: Mese | null;
   /** Il livello del Fisico (Base, Medio, Pro); assente = Pro. */
   livello?: LivelloFisico | null;
+  /** I pesi più pesanti che ha (setup, migration 046). */
+  pesi?: PesiMax | null;
 }
 
 export async function loadContextV2(userId: string, livello?: LivelloFisico | null): Promise<ContextV2> {
@@ -181,10 +185,10 @@ export async function loadContextV2(userId: string, livello?: LivelloFisico | nu
     loadPlannerContext(userId, { feedback: !livello || REGOLE_LIVELLO[livello].feedback }),
     supabaseAdmin.from('profiles').select(`${SETUP_SELECT}, age, birth_date, role`).eq('user_id', userId).maybeSingle(),
   ]);
-  const [daRecuperare, mese] = await Promise.all([loadDaRecuperare(userId), loadMese(userId, base.focusSetup)]);
+  const [daRecuperare, mese, pesi] = await Promise.all([loadDaRecuperare(userId), loadMese(userId, base.focusSetup), loadPesiMax(userId)]);
   await completaFeedbackDaiPiani(base.feedbackRecenti);
   segnaDuriRetti(base.feedbackRecenti, base.logsSerie ?? []);
-  return costruisciContextV2({ base, profilo: prof as Record<string, unknown> | null, daRecuperare, mese, livello });
+  return costruisciContextV2({ base, profilo: prof as Record<string, unknown> | null, daRecuperare, mese, livello, pesi });
 }
 
 /**
@@ -195,6 +199,7 @@ export async function loadContextV2(userId: string, livello?: LivelloFisico | nu
 export function costruisciContextV2(sorgenti: SorgentiContextV2): ContextV2 {
   const { base, profilo: prof, daRecuperare, mese, livello } = sorgenti;
   const setup = mapSetup(prof);
+  if (sorgenti.pesi) setup.pesi = sorgenti.pesi;
   let eta: number | null = prof?.age != null ? Number(prof.age) : null;
   if (prof?.birth_date) {
     const b = new Date(String(prof.birth_date)); const n = new Date();
@@ -407,7 +412,7 @@ export function aggiornaForza(ctx: ContextV2): void {
   let forza = costruisciForza({
     results: scaleAggiornate(ctx.base.results, logs), massimali: ctx.v2.massimali ?? {},
     pronti: prontiPerLeMassimali({ testFatti: TESTS_V2.filter((t) => t.lift && ctx.base.results.some((r) => r.test_id === t.id)).map((t) => t.lift!.esercizioV2Id), massimali: stimati, esperienza: ctx.setup.esperienzaPalestra, settimanePerEsercizio: settimane }),
-    repsMax, attrezzatura: ctx.setup.attrezzatura, hasSbarra: ctx.base.hasSbarra || ctx.setup.attrezzatura.includes('sbarra'),
+    repsMax, pesi: ctx.setup.pesi ?? null, attrezzatura: ctx.setup.attrezzatura, hasSbarra: ctx.base.hasSbarra || ctx.setup.attrezzatura.includes('sbarra'),
     livelloAlta: livelloDi(ctx.base.livelli, 'forza-parte-alta', ctx.v2.livello), livelloBassa: livelloDi(ctx.base.livelli, 'forza-parte-bassa', ctx.v2.livello),
     fase, settimana, ritestB: Math.floor((Math.max(1, ctx.base.ciclo.settimana) - 1) / 4) % 2 === 0,
     sporchi: new Set(ctx.esecuzione.filter((s) => s.passo !== 'normale').map((s) => s.esercizioId)),

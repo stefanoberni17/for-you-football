@@ -8,7 +8,7 @@ import { esercizioById } from './trainingCatalog';
 
 export interface ItemAttrezzi { esercizio_id: string; carico_kg?: number | null }
 
-const ORDINE = ['un pallone', 'una porta', 'cinesini', 'un muro', 'spazio per correre', 'un rullo', 'elastici', 'kettlebell', 'manubri', 'una sbarra', 'la palestra', 'la headball', 'un compagno'] as const;
+const ORDINE = ['un pallone', 'una porta', 'cinesini', 'un muro', 'spazio per correre', 'un rullo', 'elastici', 'kettlebell', 'manubri', 'una palla medica', 'una sbarra', 'la palestra', 'la headball', 'un compagno'] as const;
 type Cosa = (typeof ORDINE)[number];
 
 export function cosaPortare(items: readonly ItemAttrezzi[]): string[] {
@@ -26,14 +26,15 @@ export function cosaPortare(items: readonly ItemAttrezzi[]): string[] {
     if (!e) continue;
     const nome = `${e.nome} ${e.nomeEn ?? ''}`;
     const att = String(e.attrezzatura || '');
-    if (/^tecnica/.test(e.qualita) || /\bball\b|palla|pallone|dribbl|shot|tiri?\b|palleggi|passaggi|volley|juggl/i.test(nome)) serve.add('un pallone');
+    if (/^tecnica/.test(e.qualita) || !/medicine ball/i.test(nome) && /\bball\b|palla|pallone|dribbl|shot|tiri?\b|palleggi|passaggi|volley|juggl/i.test(nome)) serve.add('un pallone');
     if (/goal|porta|shot|tiri? in porta/i.test(nome)) serve.add('una porta');
     if (/cone|cinesin|slalom|box/i.test(nome)) serve.add('cinesini');
     if (/wall|muro/i.test(nome) && !/wall sit|wall drive/i.test(nome)) serve.add('un muro');
     if (/foam|roll/i.test(nome)) serve.add('un rullo');
     if (/band|elastic/i.test(nome)) serve.add('elastici');
     if (att === 'kettlebell' || /kettlebell|\bkb\b/i.test(nome)) serve.add('kettlebell');
-    else if (/dumbbell|manubri/i.test(nome)) serve.add('manubri');
+    else if (att === 'manubri' || /dumbbell|manubri/i.test(nome)) serve.add('manubri');
+    if (att === 'palla medica') serve.add('una palla medica');
     if (att === 'sbarra') serve.add('una sbarra');
     if (att === 'palestra') serve.add('la palestra');
     if (att === 'headball') serve.add('la headball');

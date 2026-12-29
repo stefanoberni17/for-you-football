@@ -236,7 +236,7 @@ export default function SetupCampo({ state, ricarica, conFascia = false }: {
                 {nonAttive.pesi && <p className="mt-2 text-body-sm text-warning">{NON_ATTIVA}</p>}
               </div>
               <p className="text-body-sm text-muted leading-relaxed">
-                Servono per scegliere solo esercizi che puoi fare davvero e per dosare i carichi in sicurezza (fino ai 18 anni o senza esperienza in palestra: massimo il 60% del tuo massimale).
+                Servono per scegliere solo esercizi che puoi fare davvero e per dosare i pesi. Quanto caricare lo decidono i tuoi test e come vanno le sedute.
               </p>
               {nonAttive.setup && <p className="text-body-sm text-warning">{NON_ATTIVA}</p>}
             </div>

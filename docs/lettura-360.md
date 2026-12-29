@@ -122,7 +122,7 @@ In quest'ordine:
 
 - L'app tiene per ognuno la settimana più piena retta bene: esercizi non scesi e arrivato fresco alla partita. Separata per gambe e per parte alta. La squadra conta nelle gambe.
 - Si parte da quello che fa davvero, non da un numero uguale per tutti.
-- Dopo 2 settimane rette bene si sale: una cosa alla volta, prima la qualità (kg, ripetizioni, gradino), poi una o due serie sui core, poi una seduta in più se ha dato i giorni (*).
+- **Le serie non salgono da sole (Ste, 29/12: «l'obiettivo è più salire di peso/skill che di ripetizioni; passare da 10 a 11 non ha senso, a prescindere che stia bene o no»):** si cresce di chili o di gradino. Il lavoro totale sale solo se dà più tempo o più giorni. (Prima: +10 % dopo 2 settimane buone; i numeri della prova con i cinque ragazzi finti qui sotto sono di quella versione.)
 - Dopo un campanello si torna all'ultima settimana retta bene, e da lì si risale più piano.
 - **Chi si affatica presto (Ste, 27/12): meno volume, quindi meno serie e meno esercizi, e più attenzione ad aumentare il peso o le progressioni.** Scatta quando si è fermato per fatica in due giri di spinta (*):
   il lavoro scende del 15 per cento sotto quello che reggeva (*). Via prima i complementari, poi il giro leggero dei core, poi un esercizio di potenza. I core restano pesanti.
