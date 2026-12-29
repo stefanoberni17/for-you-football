@@ -6,6 +6,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import type { Giudizio } from '@/lib/trainingMemoriaBlocchi';
 import { scopoItem, SCOPI } from '@/lib/scopoEsercizio';
+import { doseDellaSeduta, RUOLO_LABEL, type RuoloForza } from '@/lib/ruoliForza';
 import { authFetch } from '@/lib/authFetch';
 import { DAY_NAMES } from '@/lib/constants';
 import { nomeBloccoAtleta, durataLabel } from '@/lib/trainingLabels';
@@ -26,7 +27,7 @@ import { PRE_PARTITA_ID } from '@/lib/trainingRulesV2';
 import { AppLoader, Badge, Button, Card, Chip, Field, RpeScale, SectionTitle, Testata, Textarea } from '@/components/ui';
 
 interface PlanItem { esercizio_id: string; serie: number; quantita: number; recupero_sec: number; schema?: string; nota?: string; carico_kg?: number; blocco_id?: string; adattamento?: 'sali' | 'scendi' | 'gradino' | 'lato' | 'leggero' | 'ripasso' | 'esecuzione' | 'dolore' | 'limitazione'; lato_extra?: 'dx' | 'sx'; facoltativo?: 'togli' | 'aggiungi'; facoltativo_motivo?: string
-  per_lato?: boolean;
+  per_lato?: boolean; ruolo?: string; giro?: string;
   test_in_seduta?: { tipo: 'skill' | 'test' | 'lift'; id: string; nome: string; unita: 'reps' | 'secondi' | 'cm' | 'kg'; gruppo: string; soglia?: number; prep?: number | null; perche?: string }; // ri-test in seduta (26/10)
 }
 interface PlanSession { giorno: number; titolo: string; tipo: string; durata_min: number; apertura_min?: number; items: PlanItem[]; spiegazione?: string; blocchi?: { id: string; nome: string; qualita: string; durataMin: number; nota?: string }[]; proposte?: { tipo: 'yoga-recupero' | 'togli' | 'aggiungi' | 'leggera'; motivo: string }[]; avviso_partita?: string; spostamenti?: Spostamento[]; facoltativa?: boolean }
@@ -223,7 +224,7 @@ export default function SessionePage() {
   const itemsEffettivi = scarico ? versioneLeggera(itemsBase)
     : leggeraDa !== null ? [...itemsBase.slice(0, leggeraDa), ...versioneLeggera(itemsBase.slice(leggeraDa))]
     : itemsBase;
-  const primoCore = itemsBase.findIndex((it) => isCore(it.esercizio_id));
+  const primoCore = itemsBase.findIndex((it) => isCore(it.esercizio_id) && it.ruolo !== 'avvicinamento' && it.ruolo !== 'riscaldamento'); // la prima massimale, non l'avvicinamento
 
   const segnaLeggera = (v: 'tutta' | 'no' | number) => { if (planId) { try { localStorage.setItem(leggeraKey(planId, giorno), String(v)); } catch { /* no-op */ } } };
   const accettaLeggera = () => {
@@ -398,7 +399,12 @@ export default function SessionePage() {
   // Numero della riga come si vede (dopo il raggruppamento) e quante righe in tutto
   const numeroRiga = new Map<number, number>();
   gruppi.forEach((g) => g.items.forEach((x) => { if (esercizioAny(x.it.esercizio_id)) numeroRiga.set(x.i, numeroRiga.size + 1); }));
-  const righeVisibili = numeroRiga.size;
+  // Con la forza a giri lo stesso esercizio torna più volte: si contano gli esercizi, non le serie
+  const contaEsercizi = (its: PlanItem[]) => (its.some((x) => x.ruolo) ? new Set(its.map((x) => x.esercizio_id)).size : its.length);
+  const visibili = gruppi.flatMap((g) => g.items.map((x) => x.it)).filter((x) => esercizioAny(x.esercizio_id));
+  const righeVisibili = contaEsercizi(visibili);
+  const primaVolta = new Set<number>();
+  { const visti = new Set<string>(); gruppi.forEach((g) => g.items.forEach((x) => { if (!visti.has(x.it.esercizio_id)) { visti.add(x.it.esercizio_id); primaVolta.add(x.i); } })); }
   // Le serie facoltative con la stessa spiegazione (dal resoconto): la spiegazione una volta, sugli esercizi solo il richiamo
   const contaFacoltativi = new Map<string, { chiave: string; tipo: 'togli' | 'aggiungi'; motivo?: string; n: number }>();
   for (const it of gruppi.flatMap((g) => g.items.map((x) => x.it))) {
@@ -545,16 +551,18 @@ export default function SessionePage() {
         <div className="space-y-3">
           {gruppi.map((g) => (
             <Card key={`${g.id}-${g.items[0].i}`} padding="sm">
-              <SectionTitle as="h2" title={g.nome} subtitle={`${APERTURA_IDS.has(g.id) ? 'facoltativa, se hai tempo · ' : ''}${g.items.length} esercizi${g.durataMin ? ` · ~${g.durataMin}'` : ''}`} className="px-1 mb-1" />
+              <SectionTitle as="h2" title={g.nome} subtitle={`${APERTURA_IDS.has(g.id) ? 'facoltativa, se hai tempo · ' : ''}${contaEsercizi(g.items.map((x) => x.it))} esercizi${g.durataMin ? ` · ~${g.durataMin}'` : ''}`} className="px-1 mb-1" />
               <div className="divide-y divide-divider">
                 {g.items.map(({ it, i, serie: serieRiga, recDopo }) => {
                   const ex = esercizioAny(it.esercizio_id);
                   if (!ex) return null;
                   const isOpen = descOpen === i;
                   const unita = unitaItem(it, ex);
-                  const sug = unita === ex.unita ? storico[it.esercizio_id] : undefined; // a tempo in un EMOM: il log a reps di un altro blocco non c'entra
+                  const sug = unita === ex.unita && !doseDellaSeduta(it) ? storico[it.esercizio_id] : undefined; // a tempo in un EMOM: il log a reps di un altro blocco non c'entra
+                  const nuovoGiro = !!it.giro && (i === 0 || sessione.items[i - 1]?.giro !== it.giro || g.items[0].i === i);
                   return (
-                    <div key={i} className="py-3 px-1">
+                    <div key={i} className={it.ruolo ? 'py-2 px-1' : 'py-3 px-1'}>
+                      {nuovoGiro && <p className="text-overline uppercase tracking-wider font-semibold text-forest-400 mt-1 mb-2">{it.giro}</p>}
                       <div className="flex items-start gap-3">
                         <span className="w-7 h-7 rounded-lg bg-surface-2 text-muted text-caption font-bold flex items-center justify-center shrink-0 tabular-nums mt-0.5">{numeroRiga.get(i) ?? i + 1}</span>
                         <div className="flex-1 min-w-0">
@@ -574,7 +582,8 @@ export default function SessionePage() {
                                   {recDopo != null && recDopo > 0 && recDopo !== it.recupero_sec ? <> ({recDopo}&quot; dopo l&apos;ultima)</> : null}
                                 </>}
                           </p>
-                          {(() => { const sc = scopoItem(it); return sc ? <p className="text-body-sm text-forest-300 font-semibold">{SCOPI[sc].nome}</p> : null; })()}
+                          {it.ruolo && RUOLO_LABEL[it.ruolo as RuoloForza] !== it.giro && <p className={`text-body-sm font-semibold ${it.ruolo === 'massimale' || it.ruolo === 'test' ? 'text-forest-300' : 'text-muted'}`}>{RUOLO_LABEL[it.ruolo as RuoloForza]}</p>}
+                          {(() => { const sc = it.ruolo ? null : scopoItem(it); return sc ? <p className="text-body-sm text-forest-300 font-semibold">{SCOPI[sc].nome}</p> : null; })()}
                           {it.facoltativo && (
                             <div className="mt-1.5 flex items-start gap-2">
                               <Badge tone={it.facoltativo === 'togli' ? 'warn' : 'accent'} className="shrink-0 mt-0.5">{it.facoltativo === 'togli' ? 'Facoltativo' : 'Serie in più, se vuoi'}</Badge>
@@ -584,7 +593,7 @@ export default function SessionePage() {
                               )}
                             </div>
                           )}
-                          {it.nota && (
+                          {it.nota && !(it.ruolo && !it.adattamento) && (
                             <div className="mt-1.5 flex flex-col items-start gap-1">
                               <Badge tone={it.adattamento === 'scendi' || it.adattamento === 'leggero' || it.adattamento === 'esecuzione' || it.adattamento === 'dolore' || it.adattamento === 'limitazione' ? 'warn' : 'accent'} className="shrink-0 mt-0.5">
                                 {it.test_in_seduta ? 'Serie test' : it.adattamento ? ADATTAMENTO_LABEL[it.adattamento] : 'Nota'}
@@ -597,7 +606,7 @@ export default function SessionePage() {
                               {sug.suggerimento === 'sali' ? '↑ ' : sug.suggerimento === 'scendi' ? '↓ ' : '→ '}{sug.testo}
                             </p>
                           )}
-                          {(ex.scheda || ex.descrizione) && !isPausaTraSerie(it.esercizio_id) && (
+                          {(ex.scheda || ex.descrizione) && !isPausaTraSerie(it.esercizio_id) && (!it.ruolo || primaVolta.has(i)) && (
                             <div className="-ml-4 mt-0.5">
                               <Button variant="ghost" size="sm" icon={<Info size={16} />} onClick={() => setDescOpen(isOpen ? null : i)}>
                                 {isOpen ? 'Nascondi' : 'Come si esegue'}

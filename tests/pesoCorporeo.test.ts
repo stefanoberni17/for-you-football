@@ -83,7 +83,7 @@ describe('il limite vale solo in partenza (16/11, Ste)', () => {
     expect(errori({ esercizio_id: 'fesp-kettlebell-swing', carico_kg: 36, kg_dai_log: true })).toEqual([]);
     // anche con il massimale: la % dell'età vale per partire, non per quello che chiude davvero
     const conMax = { ...ctx, massimali: { 'fpb-squat': 80 } };
-    const it = { esercizio_id: 'fpb-squat', serie: 3, quantita: 8, recupero_sec: 90, carico_kg: 70 };
+    const it = { esercizio_id: 'fpb-squat', serie: 3, quantita: 8, recupero_sec: 90, carico_kg: 78 };
     expect(validateItemV2(it, conMax, null, { skipBounds: true, skipSoloLivello: true }).errors.some((e) => e.includes('kg'))).toBe(true);
     expect(validateItemV2({ ...it, kg_dai_log: true }, conMax, null, { skipBounds: true, skipSoloLivello: true }).errors.some((e) => e.includes('kg'))).toBe(false);
   });

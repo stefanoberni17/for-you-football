@@ -41,6 +41,7 @@ import { LADDER_AREE, ladderForArea, sogliaGradino, type LadderState, type TestR
 // Le costanti della dose (tetto +30 %, passi kg/reps/secondi, kettlebell) vivono in lib/trainingDose.ts (punto 2, 20/10)
 import { isEsercizioKettlebell, PROGRESSIONE_MAX_DRIFT, prossimaDose } from './trainingDose';
 import { ESECUZIONE_LABEL } from './trainingEsecuzione';
+import { doseDellaSeduta } from './ruoliForza';
 export { PROGRESSIONE_MAX_DRIFT, PASSO_KG_PCT, PASSO_KG_MIN, SECONDI_MAX } from './trainingDose';
 export const GRADINO_SCALA = 0.7;            // dose del nuovo gradino rispetto alla base del blocco
 export const LATO_EXTRA_MAX_ITEMS = 1;       // serie extra sul lato debole: al massimo 1 esercizio per seduta (Ste, 25/9: "piuttosto che aumentare molto le serie, la fascia")
@@ -266,6 +267,7 @@ export function adattaItems(items: PlanItem[], ctx: ContestoProgressione): PlanI
   let latoExtra = 0;
   const latoDebole: Lato | null = ctx.squilibri?.latoDebole ?? null;
   const adattati = items.map((it) => {
+    if (doseDellaSeduta(it)) return it; // la seduta di forza ha già chili, ripetizioni e gradino (29/12)
     // Prima il gradino dell'atleta (dai test), poi i log sull'esercizio vero
     let out = (!it.adattamento && alGradino(it, scale)) || it;
     // Già su un gradino più alto della stessa catena (dai log): si riparte da lì (27/10)
@@ -304,7 +306,7 @@ function senzaDoppioni(prima: PlanItem[], dopo: PlanItem[], scale: Map<AreaForza
     const origine = prima[i].esercizio_id;
     const da = visti.get(it.esercizio_id);
     if (da === undefined) visti.set(it.esercizio_id, origine);
-    if (da === undefined || da === origine || it.test_in_seduta || (it.schema && it.schema !== 'fisso')) { out.push(it); return; }
+    if (it.ruolo || da === undefined || da === origine || it.test_in_seduta || (it.schema && it.schema !== 'fisso')) { out.push(it); return; }
     const ex = esercizioById(it.esercizio_id);
     const sotto = ex && (LADDER_AREE as string[]).includes(ex.area)
       ? [...(scale.get(ex.area as AreaForza)?.points ?? [])].filter((p) => p.gradino < ex.gradino && p.unita === ex.unita && p.valore >= p.soglia && !visti.has(p.esercizioId)).sort((a, b) => b.gradino - a.gradino)[0]

@@ -15,7 +15,7 @@ import type { QualitaV2, LivelloMinV2, PesoPer } from './trainingCatalogV2';
 import { BLOCCHI as BLOCCHI_GENERATI } from './trainingBlocks.generated';
 import { esercizioById } from './trainingCatalog';
 import { esercizioV2ById, LIVELLO_ORDINE } from './trainingCatalogV2';
-import type { PlanItem } from './trainingEngine';
+import type { PlanItem, TestInSeduta } from './trainingEngine';
 import { FAMIGLIA_FASCIA_FORZA, fasciaMarker } from './trainingFascia';
 import { KG_SENZA_MASSIMALE_MAX, pesoPartenzaKg } from './trainingRulesV2';
 import type { Sesso } from './sesso';
@@ -35,6 +35,11 @@ export interface BloccoItem {
   emomGruppo?: string;           // EMOM a rotazione: gli item dello stesso gruppo si alternano un minuto ciascuno (serie = giri, quantita = reps al minuto)
   sezione?: string;              // titolo della sezione Everfit (es. "1/1" nel Fartlek)
   nota?: string;
+  // La seduta di forza a giri (29/12, lib/trainingForza): cosa fa questa serie, in che giro sta, i kg dal massimale aggiornato, la serie test
+  ruolo?: string;
+  giro?: string;
+  kgDaiLog?: boolean;
+  test?: TestInSeduta;
 }
 
 export interface Blocco {
@@ -191,6 +196,10 @@ export function expandBlocco(b: Blocco, opt: { scala?: number } = {}): PlanItem[
     if (it.perLato) item.per_lato = true;
     if (it.schema === 'emom' && it.emomGruppo) item.emom_gruppo = it.emomGruppo;
     if (it.nota) item.nota = it.nota;
+    if (it.ruolo) item.ruolo = it.ruolo;
+    if (it.giro) item.giro = it.giro;
+    if (it.kgDaiLog) item.kg_dai_log = true;
+    if (it.test) item.test_in_seduta = it.test;
     if (item.carico_kg === undefined) {
       const p = pesoDiPartenza(item.esercizio_id);
       if (p) { item.carico_kg = p.kg; item.nota = item.nota ? `${item.nota} ${p.nota}` : p.nota; }

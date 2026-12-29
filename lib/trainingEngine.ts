@@ -378,6 +378,8 @@ export interface PlanItem {
   resoconto?: 'leggero' | 'ridotto'; // cosa ha fatto il resoconto su questo item (serie ×0.7 / reps ×0.8), separato da `adattamento` che resta della progressione
   dopo_partita?: { scala: number; serie_piene: number }; // gambe il giorno dopo la partita (26/10): serie × scala (0.4-0.75) dalla dose piena; applicaResoconti le ricalcola se il resoconto arriva dopo il piano
   aumento_settimana?: { daGiorno: number; da: string }; // M5 (26/10, lib/trainingAumenti): un passo in più già in settimana perché il giorno `daGiorno` era molto leggero; `da` = la dose del piano
+  ruolo?: string;            // la seduta di forza a giri (29/12, lib/trainingForza): avvicinamento, massimale, leggera, volume…
+  giro?: string;             // titolo del giro («Primo giro», «Volume», «Potenza»)
   test_in_seduta?: TestInSeduta; // ri-test integrato (26/10, lib/trainingRitest): questo item è una SERIE TEST (preparatoria + massimo), il risultato va salvato come test
 }
 /** Serie test dentro una seduta (26/10): skill = gradino della scala (`skill:<esercizio>`), test = test v1/v2 da campo o tecnica, lift = massimale in palestra (peso × reps). */
@@ -481,7 +483,7 @@ export function validatePlan(
         // La tecnica composta (`te-*`, 26/10) è costruita dal server al livello dell'atleta sugli esercizi dei workout di Ste: vale come un blocco di Ste (es. un piede interno-collo-esterno, livello A, sta nel palleggi B1 di Ste)
         const bloccoDiSte = (!!blocco && (blocco.livello === null || LIVELLO_ORDINE[blocco.livello] <= LIVELLO_ORDINE[livelloPerQualita(ctx.v2, blocco.qualita)])) || (!!ctx.trustBlocks && !!it.blocco_id && it.blocco_id.startsWith('te-'));
         // Fidato anche il blocco VIRTUALE (parte alta dalle scale `pa-*`, gambe `pb-*`, kettlebell `kb-*`, apertura breve): non è nella libreria ma l'ha dosato il server
-        const fidato = !!blocco || (!!ctx.trustBlocks && !!it.blocco_id && (it.blocco_id.startsWith('pa-') || it.blocco_id.startsWith('pb-') || it.blocco_id.startsWith('kb-') || it.blocco_id.startsWith('te-') || it.blocco_id.startsWith('re-') || it.blocco_id.startsWith('apertura-')));
+        const fidato = !!blocco || (!!ctx.trustBlocks && !!it.blocco_id && (it.blocco_id.startsWith('pa-') || it.blocco_id.startsWith('pb-') || it.blocco_id.startsWith('kb-') || it.blocco_id.startsWith('te-') || it.blocco_id.startsWith('re-') || it.blocco_id.startsWith('fo-') || it.blocco_id.startsWith('apertura-')));
         // Il blocco pre partita di Ste (18/10) vive il giorno prima della partita: lì la finestra della velocità non vale per i suoi item
         const gpItem = it.blocco_id === PRE_PARTITA_ID && gpSeduta === 1 ? null : gpSeduta;
         // La resistenza a serie (`re-*`, 26/10 sera) senza il campo è corsa fuori (strada, parco): fartlek e allunghi sono

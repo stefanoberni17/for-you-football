@@ -168,8 +168,8 @@ export const FINESTRA_PARTITA: Record<QualitaV2, number> = {
 };
 /** Il blocco di Ste per il giorno PRIMA della partita (18/10): l'unico di velocità ammesso a −1 (il validatore salta la finestra per i suoi item quel giorno). */
 export const PRE_PARTITA_ID = 'rapidita-velocita-e-tiro-pre-partita';
-/** Regime forza massima: −3 giorni dalla partita — [STE] */
-export const FINESTRA_FORZA_MAX = 3;
+/** Forza massima vietata fino a qui: dal 27/12 a 3 giorni dalla partita si può, con una sola massimale (Ste); prima era 3 */
+export const FINESTRA_FORZA_MAX = 2;
 /** Pliometria intensiva ammessa a −1 solo ridotta al minimo — [STE] */
 export const PLIO_INTENSIVA_MENO1 = { serieMax: 2, repsMax: 2 } as const;
 /** Pliometria intensiva a −2 in dose piccola (Ste, 25/10: "si può fare a 2 gg dalla partita con dosi piccole, max 4×2"). */
@@ -203,12 +203,13 @@ export function giorniAllaPartita(giorno: number, matchDays: number[]): number |
 
 export interface ProfiloCarico { eta: number | null; esperienzaPalestra: boolean; livello: LivelloMinV2 }
 
-/** % massima del massimale ammessa: esperienza + >18 + A/PRO → 90; zero esperienza o <18 → 60; altri → 70. */
-export function caricoMaxPct(p: ProfiloCarico): number {
-  if (p.esperienzaPalestra && p.eta !== null && p.eta > 18 && (p.livello === 'A' || p.livello === 'PRO')) return 90;
-  if (!p.esperienzaPalestra || p.eta === null || p.eta < 18) return 60;
-  return 70;
-}
+/**
+ * % massima del massimale. Dal 28/12 uguale per tutti, minorenni compresi (Ste: «il limite va cambiato, facciamo decidere ai test»):
+ * chi ha il massimale dell'esercizio può arrivarci vicino, e il tetto vero sono le ripetizioni (`limaCarichi`). Senza massimale
+ * vale il peso di partenza. Prima: 60 % sotto i 18 anni o senza esperienza, 90 % solo ad avanzati e PRO con esperienza, 70 % gli altri.
+ */
+export const CARICO_MAX_PCT = 93;
+export function caricoMaxPct(p?: ProfiloCarico): number { void p; return CARICO_MAX_PCT; }
 
 /**
  * Carico in kg SENZA massimale (review 25/9): i blocchi di Ste portano kg che erano prescrizioni
@@ -320,6 +321,7 @@ export interface ItemV2 {
   carico_kg?: number;     // carico assoluto (blocchi / log per serie): se c'è il massimale diventa una % e passa gli stessi controlli
   kg_dai_log?: boolean;   // 16/11: kg arrivati dai suoi log (la dose sale da quello che ha chiuso): niente tetto
   blocco_id?: string;
+  ruolo?: string;         // la seduta di forza a giri (lib/trainingForza)
 }
 
 const CON_CARICO: ReadonlySet<AttrezzaturaV2> = new Set(['palestra', 'kettlebell']);
@@ -433,7 +435,9 @@ export function validateItemV2(
   }
 
   // Finestra partita per qualità (un test usato come esercizio in un blocco di Ste segue il blocco, non la finestra "test")
-  if (giorniPartita !== null && !testComeEsercizio) {
+  // La potenza in coda alla parte alta (3 serie corte) sta anche a 2 giorni dalla partita (Ste, 27/12: parte alta, poi poco di veloce)
+  const potenzaAlta = giorniPartita === 2 && it.ruolo === 'potenza' && !!it.blocco_id?.startsWith('pa-');
+  if (giorniPartita !== null && !testComeEsercizio && !potenzaAlta) {
     const regimeMax = forzaConCarico && it.regime === 'max';
     const finestra = regimeMax ? FINESTRA_FORZA_MAX : (ex.finestraPartita ?? FINESTRA_PARTITA[ex.qualita]);
     if (giorniPartita <= finestra) {

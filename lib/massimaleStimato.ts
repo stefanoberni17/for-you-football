@@ -6,7 +6,8 @@
  * Da ogni serie: ripetizioni fatte + quelle che aveva ancora (10 − voto, al massimo `RISERVA_MAX`) → massimale con la formula che
  * l'app usa già per i test (Brzycki). Il test resta la misura; le sedute la spostano nel frattempo:
  *  - verso l'alto subito, ma al massimo di `SALITA_MAX_PCT` a seduta (un numero scritto male non deve raddoppiare i pesi);
- *  - verso il basso solo se due sedute di fila dicono meno (una giornata storta non conta).
+ *  - verso il basso solo se due sedute di fila dicono meno, con serie vicine al limite (voto da 8): una giornata storta o una
+ *    settimana di scarico non contano.
  * Modulo puro.
  */
 import { LADDER_AREE, latestResult, type TestResultRow } from './trainingEngine';
@@ -21,6 +22,8 @@ export const RISERVA_MAX = 3;
 export const RISERVA_SENZA_VOTO = 1;
 /** Oltre queste ripetizioni la formula non è affidabile. */
 export const REPS_STIMA_MAX = 10;
+/** Da questo voto la serie era vicina al limite: solo queste possono abbassare la stima. */
+export const VOTO_VICINO_AL_LIMITE = 8;
 export const SALITA_MAX_PCT = 0.1;
 /** Differenza sotto cui la stima non cambia niente. */
 const RUMORE_PCT = 0.02;
@@ -47,15 +50,16 @@ export function massimoDallaSerie(l: Log): number | null {
 }
 
 /** La serie migliore di ogni seduta, dalla più vecchia. */
-function perSeduta(logs: readonly Log[], dopo: string | null): { valore: number; data: string }[] {
-  const m = new Map<string, { valore: number; data: string }>();
+function perSeduta(logs: readonly Log[], dopo: string | null): { valore: number; dura: boolean; data: string }[] {
+  const m = new Map<string, { valore: number; dura: boolean; data: string }>();
   for (const l of logs) {
     if (dopo && l.created_at <= dopo) continue;
     const v = massimoDallaSerie(l);
     if (v == null) continue;
     const x = m.get(l.session_key);
-    if (!x) m.set(l.session_key, { valore: v, data: l.created_at });
-    else { x.valore = Math.max(x.valore, v); if (l.created_at > x.data) x.data = l.created_at; }
+    const dura = (l.rpe ?? 0) >= VOTO_VICINO_AL_LIMITE;
+    if (!x) m.set(l.session_key, { valore: v, dura, data: l.created_at });
+    else { x.dura = x.dura || dura; x.valore = Math.max(x.valore, v); if (l.created_at > x.data) x.data = l.created_at; }
   }
   return [...m.values()].sort((a, b) => a.data.localeCompare(b.data));
 }
@@ -69,6 +73,7 @@ export function aggiornaMassimale(test: { valore: number; data: string | null } 
     if (!m) { m = { valore: s.valore, da: 'sedute', data: s.data }; continue; }
     if (s.valore > m.valore * (1 + RUMORE_PCT)) { m = { valore: Math.min(s.valore, Math.max(m.valore * (1 + SALITA_MAX_PCT), m.valore + 1)), da: 'sedute', data: s.data }; sotto = null; }
     else if (s.valore < m.valore * (1 - RUMORE_PCT)) {
+      if (!s.dura) continue; // serie comode: dicono solo che almeno quello lo fa
       if (sotto != null) { m = { valore: Math.max(sotto, s.valore), da: 'sedute', data: s.data }; sotto = null; } else sotto = s.valore;
     } else sotto = null;
   }

@@ -1,3 +1,4 @@
+import { pesoPerRipetizioni } from '@/lib/massimaleStimato';
 import { describe, expect, it } from 'vitest';
 import { limaCarichi } from '@/lib/trainingCarico';
 import { validateItemV2, tettoKgSenzaMassimale } from '@/lib/trainingRulesV2';
@@ -36,16 +37,18 @@ describe('limaCarichi: i kg stanno dietro il tetto', () => {
     for (const it of r.items) if (it.carico_kg) expect(it.carico_kg).toBeLessThanOrEqual(tettoKgSenzaMassimale(esercizioV2ById(it.esercizio_id), { sesso: null }));
   });
 
-  it('a 22 anni A con massimale squat 100 restano 80 e 90, il 95 scende', () => {
+  it('a 22 anni A con massimale squat 100 il tetto sono le ripetizioni: per quelle da fare, più una in tasca', () => {
     const ctxA = { ...ctx14, livello: 'A' as const, eta: 22, esperienzaPalestra: true, massimali: { [squatId]: 100 } };
     const kg = limaCarichi(items, ctxA).items.filter((i) => i.esercizio_id === squatId).map((i) => i.carico_kg);
-    expect(kg).toEqual([80, 90, 90]);
+    const reps = items.filter((i) => i.esercizio_id === squatId).map((i) => i.quantita);
+    kg.forEach((k, i) => expect(k).toBe(Math.min([80, 90, 95][i], Math.round(Math.min(93, pesoPerRipetizioni(100, reps[i], 1)) * 2) / 2)));
   });
 
-  it('a 16 anni con lo stesso massimale il tetto è più basso', () => {
+  it('a 16 anni vale lo stesso tetto: decide il test, non l\'età (Ste, 28/12)', () => {
     const ctx16 = { ...ctx14, livello: 'A' as const, eta: 16, esperienzaPalestra: true, massimali: { [squatId]: 100 } };
     const kg = limaCarichi(items, ctx16).items.filter((i) => i.esercizio_id === squatId).map((i) => i.carico_kg);
-    expect(kg).toEqual([60, 60, 60]);
+    const kgA = limaCarichi(items, { ...ctx16, eta: 22 }).items.filter((i) => i.esercizio_id === squatId).map((i) => i.carico_kg);
+    expect(kg).toEqual(kgA);
   });
 
   it('l\'item limato porta la nota senza perdere la descrizione', () => {

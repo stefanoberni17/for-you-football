@@ -121,7 +121,7 @@ export function candidatiForza(results: readonly RisultatoConData[], storico: re
 
 /** PALESTRA (7a): il massimale solo se quel lift è già nel piano della settimana. */
 export function candidatiPalestra(results: readonly RisultatoConData[], plan: WeekPlan, oggi: string): SerieTest[] {
-  const nelPiano = new Set(plan.sedute.flatMap((s) => (s.items ?? []).filter((it) => (!it.schema || it.schema === 'fisso') && it.carico_kg).map((it) => it.esercizio_id)));
+  const nelPiano = new Set(plan.sedute.flatMap((s) => (s.items ?? []).filter((it) => (!it.schema || it.schema === 'fisso') && it.carico_kg && !it.ruolo).map((it) => it.esercizio_id)));
   return TESTS_V2.filter((t) => t.lift && nelPiano.has(t.lift.esercizioV2Id) && !isRecente(ultimo(results, t.id), oggi))
     .map((t): SerieTest => ({ tipo: 'lift', id: t.id, esercizio_id: t.lift!.esercizioV2Id, nome: t.nome, unita: 'kg', gruppo: 'palestra', prep: null, priorita: 5, perche: 'peso e ripetizioni di una serie pulita (3-8): l\'app stima il massimale' }));
 }
@@ -249,7 +249,7 @@ export function inserisciSerieTest(plan: WeekPlan, opt: {
   const vuoto = { plan, assegnate: [], inAttesa: [], aggiustamenti: [] };
   if (!plan.sedute?.length) return vuoto;
   const md = [...opt.matchDays];
-  const ok = (s: PlanSession) => !opt.fatteGiorni.has(s.giorno) && !opt.giorniEsclusi?.has(s.giorno) && addDays(opt.weekStart, s.giorno - 1) >= opt.oggi && s.tipo !== 'recupero' && !!s.items?.length
+  const ok = (s: PlanSession) => !opt.fatteGiorni.has(s.giorno) && !opt.giorniEsclusi?.has(s.giorno) && addDays(opt.weekStart, s.giorno - 1) >= opt.oggi && s.tipo !== 'recupero' && !!s.items?.length && !s.items.some((it) => it.ruolo) // la seduta di forza ha già i suoi test (29/12)
     && giorniAllaPartita(s.giorno, md) !== 1 && giorniDallaPartita(s.giorno, md) !== 1 && giorniAllaPartita(s.giorno, md) !== 0;
   const sedute: PlanSession[] = plan.sedute.map((s) => ({ ...s, items: (s.items ?? []).map((it) => ({ ...it })) })).sort((a, b) => a.giorno - b.giorno);
   const perSeduta = opt.perSeduta ?? SERIE_TEST_PER_SEDUTA;

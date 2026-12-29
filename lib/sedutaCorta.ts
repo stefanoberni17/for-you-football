@@ -18,6 +18,7 @@
  * player. Vale solo per oggi, sul telefono: il piano salvato non cambia e non conta come rigenerazione. Le serie test restano.
  */
 import type { PlanSession } from './trainingEngine';
+import { durataForza, tagliaPerTempo } from './ruoliForza';
 import { esercizioById } from './trainingCatalog';
 import { esercizioV2ById } from './trainingCatalogV2';
 import { esercizioAny, unitaItem } from './trainingExercise';
@@ -35,7 +36,7 @@ export const PESANTI_MIN_CORTA = 2;
 /** Quello che serve di un item (la pagina della seduta ha il suo tipo). */
 export interface ItemCorto {
   esercizio_id: string; blocco_id?: string; facoltativo?: string; test_in_seduta?: unknown; serie: number; quantita: number; recupero_sec: number;
-  schema?: string; emom_gruppo?: string; per_lato?: boolean; lato_extra?: string; nota?: string; adattamento?: string; unita?: 'reps' | 'secondi' | 'minuti' | 'metri';
+  schema?: string; emom_gruppo?: string; per_lato?: boolean; lato_extra?: string; nota?: string; adattamento?: string; ruolo?: string; unita?: 'reps' | 'secondi' | 'minuti' | 'metri';
 }
 
 export interface SedutaCorta<T extends ItemCorto = ItemCorto> {
@@ -88,8 +89,24 @@ function minutiCronometro(it: ItemCorto): number {
 const conPalla = (id: string, qualita: string) => qualita.startsWith('tecnica-') || /pallina|palla|palleggi/.test(id);
 const massaggioOMobilita = (id: string, qualita: string) => id.startsWith('risc-') || qualita === 'mobilita-recupero';
 
+/** La seduta di forza a giri (Ste, 28/12): 60' tutta, 45' senza giro leggero e un contorno, 30' solo i core e una potenza. */
+function corta<T extends ItemCorto>(s: Seduta<T>, minuti: number): SedutaCorta<T> {
+  const apertura = s.items.filter((it) => isApertura(it.blocco_id));
+  const lavoro = s.items.filter((it) => !isApertura(it.blocco_id));
+  const minutiDi = (xs: readonly T[]) => durataForza(xs.map((it) => ({ ...it, unita: unitaItem(it, esercizioAny(it.esercizio_id)) as 'reps', perLato: it.per_lato })));
+  const k = s.durata_min / Math.max(1, minutiDi(lavoro)); // la stima si aggancia alla durata scritta sulla seduta
+  const items = tagliaPerTempo(lavoro, minuti + 1, (xs) => minutiDi(xs) * k);
+  const via = (r: string) => lavoro.filter((it) => it.ruolo === r).length - items.filter((it) => it.ruolo === r).length;
+  const tolte = [via('leggera') && 'il giro leggero', via('volume') && 'il volume', via('contorno') && (items.some((it) => it.ruolo === 'contorno') ? 'un esercizio di contorno' : 'il contorno'),
+    via('riscaldamento') && 'le tenute del riscaldamento', via('massimale') && 'la seconda massimale', via('potenza') && 'la potenza'].filter(Boolean);
+  const blocchiTolti = (s.blocchi ?? []).filter((b) => !isApertura(b.id) && lavoro.some((it) => it.blocco_id === b.id) && !items.some((it) => it.blocco_id === b.id)).map((b) => b.id);
+  return { items: [...apertura, ...items], blocchiTolti, durataMin: Math.max(1, Math.round(minutiDi(items) * k)),
+    righe: [`Oggi salti ${tolte.join(', ')}.`, 'Restano gli esercizi principali, con gli stessi chili e le stesse ripetizioni.'] };
+}
+
 export function accorciaSeduta<T extends ItemCorto>(s: Seduta<T>, minuti: number, nomeBlocco: (nome: string) => string = (n) => n): SedutaCorta<T> | null {
   if (!(minuti > 0) || s.durata_min <= minuti) return null;
+  if (s.items.some((it) => it.ruolo)) return corta(s, minuti);
   const righe: string[] = [];
   const blocchi = (s.blocchi ?? []).filter((b) => !isApertura(b.id));
 

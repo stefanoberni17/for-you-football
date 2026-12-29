@@ -171,6 +171,7 @@ export interface PlannerContext {
   ciclo: CicloInfo;
   // Log per serie (RPE, reps/kg reali) delle ultime 4 settimane → suggerimento per esercizio
   storicoSerie: RiepilogoEsercizio[];
+  logsLunghi?: SetLogRow[];      // 8 settimane di log: massimali aggiornati dalle sedute (29/12)
   logsSerie: SetLogRow[];        // log per serie grezzi (kettlebell: fascia dalle settimane facili)
   // Carico totale (session-RPE) e ACWR delle ultime 4 settimane → target/tetto per la settimana
   carico: CaricoInfo;
@@ -338,25 +339,29 @@ export async function loadPlannerContext(userId: string, opzioni: { feedback?: b
   let storicoSerie: RiepilogoEsercizio[] = [];
   let setRpe: SetRpeRow[] = [];
   let logsSerie: SetLogRow[] = [];
+  let logsLunghi: SetLogRow[] = [];
   try {
-    const since = new Date(Date.now() - 28 * 24 * 3600 * 1000).toISOString();
+    // 8 settimane per i massimali aggiornati dalle sedute (29/12); il resto continua a leggere le ultime 4 (e le ultime 400 righe)
+    const since28 = new Date(Date.now() - 28 * 24 * 3600 * 1000).toISOString();
+    const since = new Date(Date.now() - 56 * 24 * 3600 * 1000).toISOString();
     const cols = 'session_key, esercizio_id, serie, lato, unita, quantita_prevista, quantita_fatta, carico_previsto_kg, carico_fatto_kg, rpe, created_at';
     let logs: SetLogRow[] | null = (await supabaseAdmin.from('training_set_logs').select(`${cols}, sensazione, esecuzione`)
-      .eq('user_id', userId).gte('created_at', since).order('created_at', { ascending: false }).limit(400)).data as SetLogRow[] | null;
+      .eq('user_id', userId).gte('created_at', since).order('created_at', { ascending: false }).limit(900)).data as SetLogRow[] | null;
     if (!logs) { // migration 034 (esecuzione) non applicata → senza la colonna
       logs = (await supabaseAdmin.from('training_set_logs').select(`${cols}, sensazione`)
-        .eq('user_id', userId).gte('created_at', since).order('created_at', { ascending: false }).limit(400)).data as SetLogRow[] | null;
+        .eq('user_id', userId).gte('created_at', since).order('created_at', { ascending: false }).limit(900)).data as SetLogRow[] | null;
     }
     if (!logs) { // migration 020 (sensazione) non applicata → senza la colonna
       logs = (await supabaseAdmin.from('training_set_logs').select(cols)
-        .eq('user_id', userId).gte('created_at', since).order('created_at', { ascending: false }).limit(400)).data as SetLogRow[] | null;
+        .eq('user_id', userId).gte('created_at', since).order('created_at', { ascending: false }).limit(900)).data as SetLogRow[] | null;
     }
-    logsSerie = ((logs || []) as SetLogRow[]).map((l) => ({
+    logsLunghi = ((logs || []) as SetLogRow[]).map((l) => ({
       ...l, quantita_prevista: Number(l.quantita_prevista), quantita_fatta: l.quantita_fatta == null ? null : Number(l.quantita_fatta),
       carico_previsto_kg: l.carico_previsto_kg == null ? null : Number(l.carico_previsto_kg), carico_fatto_kg: l.carico_fatto_kg == null ? null : Number(l.carico_fatto_kg),
     }));
+    logsSerie = logsLunghi.filter((l) => l.created_at >= since28).slice(0, 400);
     storicoSerie = riepilogoEsercizi(logsSerie);
-    setRpe = ((logs || []) as SetRpeRow[]).map((l) => ({ session_key: l.session_key, rpe: l.rpe }));
+    setRpe = (logsSerie as SetRpeRow[]).map((l) => ({ session_key: l.session_key, rpe: l.rpe }));
   } catch { /* no-op */ }
   // Carico squadra stimato (calendario + sforzi descritti): base costante sotto acuto e cronico
   // Calendario vuoto (lunedì mattina, dopo il cron): i giorni squadra vengono dall'abitudine descritta nel setup
@@ -429,7 +434,7 @@ export async function loadPlannerContext(userId: string, opzioni: { feedback?: b
     checkinMedia7,
     ciclo,
     storicoSerie,
-    logsSerie,
+    logsSerie, logsLunghi,
     carico,
     squadra, fase: faseSetup,
     focusSetup,

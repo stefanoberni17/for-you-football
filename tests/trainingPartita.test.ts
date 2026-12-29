@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { contextFinto, MARCO } from '@/lib/trainingSimulazione';
+import { costruisciParteBassa } from '@/lib/trainingParteBassa';
 import { expandPiano, generaPianoV2, promptsV2, validateCtxFor, type ContextV2 } from '@/lib/trainingPlannerV2';
 import { validatePlan, type PlanItem } from '@/lib/trainingEngine';
 import { contaSprintMassimali, CONVIVENZE_SCONSIGLIATE, CONVIVENZE_VIETATE, FINESTRA_PARTITA, giorniAllaPartita, giorniDallaPartita, PRE_PARTITA_ID, SPRINT_MAX_VICINO_PARTITA, validateItemV2, validateSessionV2, type ContestoV2 } from '@/lib/trainingRulesV2';
@@ -194,7 +195,18 @@ describe('gambe il giorno dopo la partita, da quanto ha giocato (Ste, 26/10)', (
   const lunedi = mondayOfThisWeekRome();
   const sabato = addDays(lunedi, 5); // la partita di Marco
   const res = (rpe: number, durata_min: number | null): Resoconto => ({ data: sabato, tipo: 'partita', rpe, durata_min });
-  const domenica = (c: ContextV2, blocchi: string[]) => expandPiano({ sedute: [{ giorno: 7, blocchi }] }, { ...c, base: { ...c.base, oggiDow: 7 } });
+  // Le gambe scalabili sono quelle a corpo libero leggere: dal 29/12 `pb-serie` è la forza pesante, qui si rimette quella di prima
+  const leggere = (c: ContextV2): ContextV2 => {
+    const pb = costruisciParteBassa(c.base.results, { livello: 'B', attrezzatura: c.setup.attrezzatura, settimana: 0, pliometria: false, massimali: {}, maxPct: 60, isDeload: false }).find((b) => b.id === 'pb-serie')!;
+    return { ...c, blocchi: c.blocchi.map((b) => (b.id === 'pb-serie' ? pb : b)) };
+  };
+  const domenica = (c: ContextV2, blocchi: string[]) => expandPiano({ sedute: [{ giorno: 7, blocchi }] }, { ...leggere(c), base: { ...c.base, oggiDow: 7 } });
+  it('la forza pesante di gambe il giorno dopo la partita no; un blocco Everfit di gambe diventa il richiamo (27/12)', () => {
+    const c = { ...ctx(), base: { ...ctx().base, oggiDow: 7 } };
+    expect(expandPiano({ sedute: [{ giorno: 7, blocchi: ['pb-serie'] }] }, c).errors.some((e) => /DOPO la partita/.test(e))).toBe(true);
+    const everfit = c.blocchi.find((b) => /^Forza Parte Bassa/i.test(b.famiglia))!;
+    expect(expandPiano({ sedute: [{ giorno: 7, blocchi: [everfit.id] }] }, c).plan.sedute[0].blocchi!.map((b) => b.id)).toContain('pb-richiamo');
+  });
   const gambe = (s: { items: PlanItem[] }) => s.items.filter((it) => it.blocco_id === 'pb-serie'); // l'apertura (rolling) in testa non c'entra
   it('il fattore: 40 % intera o senza resoconto, 50 % meno di 90\' con fatica ≤ 6, 60 % sotto i 45\', 75 % sotto i 15\', libero se non è entrato o poco con pochissima fatica', () => {
     expect(gambeDopoPartita(null)).toMatchObject({ chiave: 'intera', scala: 0.4 });

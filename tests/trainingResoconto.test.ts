@@ -183,15 +183,14 @@ describe('carico reale e planner', () => {
     expect(partitaPocoGiocataCtx(meno, 7, 1)).toBe(false);
     const gambe = c.blocchi.find((b) => b.qualita === 'forza-parte-bassa' && !b.id.startsWith('pb-') && b.famiglia !== 'Fascia Foundation Forza')!; // le isometrie passano anche a +1 (25/10)
     const esp = (ctx: ContextV2) => { const { plan, errors } = expandPiano({ sedute: [{ giorno: 7, blocchi: [gambe.id] }] }, ctx); return { plan, errs: [...errors, ...validatePlan(plan, validateCtxFor(ctx))].filter((e) => /DOPO la partita/.test(e)) }; };
-    const serie = (plan: WeekPlan) => plan.sedute[0].items.map((it) => it.serie);
     expect(esp(c).errs).toEqual([]);
     const itemsGambe = (plan: WeekPlan) => plan.sedute[0].items.filter((it) => it.blocco_id === gambe.id); // senza l'apertura in testa
     expect(itemsGambe(esp(c).plan).every((it) => !it.dopo_partita)).toBe(true); // libero: dose piena
     expect(esp(contextFinto(MARCO)).errs).toEqual([]);                           // senza resoconto: passa al 40 %
-    expect(itemsGambe(esp(contextFinto(MARCO)).plan).every((it) => it.dopo_partita?.scala === 0.4)).toBe(true);
+    expect(itemsGambe(esp(contextFinto(MARCO)).plan)).toEqual([]); // dal 27/12 il blocco Everfit di gambe diventa il richiamo
+    expect(esp(contextFinto(MARCO)).plan.sedute[0].blocchi!.map((b) => b.id)).toContain('pb-richiamo');
     expect(esp(meno).errs).toEqual([]);
-    expect(itemsGambe(esp(meno).plan).every((it) => it.dopo_partita?.scala === 0.5)).toBe(true);
-    expect(Math.max(...serie(esp(meno).plan))).toBeLessThan(Math.max(...serie(esp(c).plan)));
+    expect(esp(meno).plan.sedute[0].blocchi!.map((b) => b.id)).toContain('pb-richiamo');
     const pura = c.blocchi.find((b) => b.id === 'velocita-b1');
     if (pura) {
       // lunedì = +2 dalla partita di SABATO SCORSO (lunedì − 2): il resoconto va su quella data

@@ -1,3 +1,4 @@
+import { costruisciForza } from '@/lib/trainingForza';
 import { describe, expect, it } from 'vitest';
 import { BLOCCHI, expandBlocco, pesoDiPartenza } from '@/lib/trainingBlocks';
 import { ESERCIZI_V2 } from '@/lib/trainingCatalogV2.generated';
@@ -23,7 +24,8 @@ describe('il peso da usare', () => {
   });
 
   it('il Gorilla Row della parte alta ha i kg e dice che sono per kettlebell; i kg di Ste restano i suoi', () => {
-    const pa = SCENARI.map((sc) => contextFinto(sc.atleta).blocchi.find((b) => b.id === 'pa-serie' && b.items.some((i) => i.esercizio_id === 'fpa-gorilla-row'))).find(Boolean);
+    const pa = costruisciForza({ results: [{ test_id: 'test-push', valore: 15, livello_calcolato: 'base', punteggio_calcolato: 30 }, { test_id: 'test-bridge', valore: 15, livello_calcolato: 'base', punteggio_calcolato: 30 }], massimali: {}, pronti: new Set(), repsMax: {},
+      attrezzatura: ['kettlebell'], hasSbarra: false, livelloAlta: 'B', livelloBassa: 'B', fase: 'spinta1', settimana: 1, ritestB: false, sporchi: new Set() }).find((b) => b.items.some((i) => i.esercizio_id === 'fpa-gorilla-row'));
     expect(pa).toBeTruthy();
     const gr = expandBlocco(pa!).find((i) => i.esercizio_id === 'fpa-gorilla-row')!;
     expect(gr.carico_kg).toBe(12);

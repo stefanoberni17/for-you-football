@@ -15,6 +15,7 @@
  * Fuori: gli esercizi di tecnica (il voto dice "quanto ti è riuscito", non quanto era leggero), gli item non a serie
  * fisse (EMOM, AMRAP, intervalli: `prossimaDose` li lascia stare), le sedute di recupero e quelle già fatte.
  */
+import { doseDellaSeduta } from './ruoliForza';
 import type { PlanItem, PlanSession, WeekPlan } from './trainingEngine';
 import { riepilogoEsercizi, type SetLogRow } from './trainingAdapt';
 import { fmtDose, prossimaDose } from './trainingDose';
@@ -79,7 +80,7 @@ export function aumentiNellaSettimana(plan: WeekPlan, opt: {
     const items = s.items.map((it): PlanItem => {
       const l = leggeri.get(it.esercizio_id);
       if (!l || s.giorno <= l.giorno) return it;
-      if (it.schema && it.schema !== 'fisso') return it;
+      if ((it.schema && it.schema !== 'fisso') || doseDellaSeduta(it)) return it;
       if (it.facoltativo === 'togli' || it.aumento_settimana) return it;
       // 27/10: un esercizio ridotto per dolore o per una limitazione non sale in settimana
       if (it.adattamento === 'dolore' || it.adattamento === 'limitazione') return it;

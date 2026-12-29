@@ -17,6 +17,7 @@
  * Modulo puro (test in tests/trainingDolore.test.ts). Le colonne (`profiles.training_pain_zone`, `_since`, `_until`,
  * migration 035; `training_limitazioni`, migration 036) le legge lib/trainingDoloreServer.ts.
  */
+import { alleggerisciForza } from './ruoliForza';
 import type { PlanItem, PlanSession, WeekPlan } from './trainingEngine';
 import { distrettoEsercizio, type Distretto } from './trainingSquilibri';
 import { esercizioV2ById } from './trainingCatalogV2';
@@ -148,7 +149,9 @@ export function riduciPerDolore(plan: WeekPlan, o: { dolore: Dolore | null | und
     if (s.giorno < o.oggiDow || o.fatteGiorni?.has(s.giorno) || !s.items?.length) return s;
     const toccate = new Set<number>();
     const tolti = new Set<number>();
-    const items = s.items.flatMap((it): PlanItem[] => {
+    const inZona = (it: PlanItem) => { const d = distrettoEsercizio(it.esercizio_id); return !!d && voci.some((v) => v.distretti.has(d)); };
+    const partenza = alleggerisciForza(s.items, inZona); // seduta di forza: sulla zona resta una massimale sola, niente test
+    const items = partenza.flatMap((it): PlanItem[] => {
       if (it.adattamento === 'dolore' || it.adattamento === 'limitazione' || it.test_in_seduta) return [it];
       const d = distrettoEsercizio(it.esercizio_id);
       if (!d) return [it];

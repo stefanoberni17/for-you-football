@@ -14,6 +14,7 @@
  *    per la PARTENZA: i kg che salgono dai suoi log (`kg_dai_log`) non hanno tetto.
  * L'item limato porta una `nota` che il player mostra.
  */
+import { pesoPerRipetizioni } from './massimaleStimato';
 import type { PlanItem } from './trainingEngine';
 import { esercizioV2ById } from './trainingCatalogV2';
 import { caricoMaxPct, tettoKgSenzaMassimale, type ContestoV2 } from './trainingRulesV2';
@@ -56,10 +57,12 @@ export function limaCarichi(items: PlanItem[], ctx: ContestoV2): { items: PlanIt
     if (!ex) return it0;
     const oneRm = ctx.massimali?.[ex.id];
     if (oneRm && oneRm > 0) {
-      const tetto = round05((oneRm * maxPct) / 100);
+      // Il tetto lo danno le ripetizioni (28/12): 8 ripetizioni non si fanno al 90 %. Quelle da fare più una in tasca
+      const reps = (it0.unita ?? ex.unita) === 'reps' ? it0.quantita : null;
+      const tetto = round05(Math.min((oneRm * maxPct) / 100, reps ? pesoPerRipetizioni(oneRm, reps, 1) : Infinity));
       if (it0.carico_kg <= tetto) return it0;
       limati++;
-      return { ...it0, carico_kg: tetto, nota: conNota(it0.nota, `carico limato a ${tetto} kg: ${maxPct} % del tuo massimale stimato (${oneRm} kg); programma ${it0.carico_kg} kg`) };
+      return { ...it0, carico_kg: tetto, nota: conNota(it0.nota, `carico limato a ${tetto} kg: ${Math.round((tetto / oneRm) * 100)} % del tuo massimale stimato (${oneRm} kg)${reps ? `, giusto per ${reps} ripetizioni` : ''}; programma ${it0.carico_kg} kg`) };
     }
     const it = pesoPartenzaPersonale(it0, ctx) ?? (ctx.sesso === 'F' ? pesoRagazza(it0) : it0);
     const tettoSenza = tettoKgSenzaMassimale(ex, ctx);

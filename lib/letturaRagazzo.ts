@@ -160,6 +160,18 @@ const KG_PER_RIPETIZIONE = 0.03;           // un 3 % di peso vale circa una ripe
 interface UnaVolta { data: string; sessionKey: string; unita: string; fatta: number; prevista: number; kg: number | null; voto: number | null }
 
 /** I log di un esercizio raggruppati per seduta, dalla più vecchia. Le serie con numeri impossibili (61 al posto di 6) sono scartate. */
+/**
+ * Nella seduta di forza a giri lo stesso esercizio ha massimali, serie leggere e volume (29/12): la media direbbe poco. Con dosi
+ * diverse nella stessa seduta contano solo le più pesanti: più chili, o a corpo libero meno ripetizioni chieste.
+ */
+function serieChePesano(rr: SetLogRow[]): SetLogRow[] {
+  const kg = (l: SetLogRow) => l.carico_previsto_kg ?? l.carico_fatto_kg ?? 0;
+  if (new Set(rr.map((l) => `${l.quantita_prevista}|${l.carico_previsto_kg ?? ''}`)).size < 2) return rr;
+  const max = Math.max(...rr.map(kg));
+  if (max > 0) return rr.filter((l) => kg(l) >= max * 0.97);
+  const min = Math.min(...rr.map((l) => l.quantita_prevista));
+  return rr.filter((l) => l.quantita_prevista <= min);
+}
 function volte(logs: readonly SetLogRow[], esercizioId: string): UnaVolta[] {
   const per = new Map<string, SetLogRow[]>();
   for (const l of logs) {
@@ -168,7 +180,8 @@ function volte(logs: readonly SetLogRow[], esercizioId: string): UnaVolta[] {
     if (l.quantita_prevista > 0 && fatta > l.quantita_prevista * 3) continue;
     per.set(l.session_key, [...(per.get(l.session_key) ?? []), l]);
   }
-  return [...per.entries()].map(([sessionKey, rr]) => {
+  return [...per.entries()].map(([sessionKey, tutte]) => {
+    const rr = serieChePesano(tutte);
     const kg = rr.map((l) => l.carico_fatto_kg ?? l.carico_previsto_kg).filter((x): x is number => x != null);
     const voti = rr.map((l) => l.rpe).filter((x): x is number => x != null);
     return {

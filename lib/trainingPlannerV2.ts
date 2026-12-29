@@ -31,7 +31,7 @@ import { riparaPiano } from './trainingRiparazione';
 import { giornataTolta, giorniSenzaSedutaPerCarico, parteDellaViolazione, rinunceDa, violazioneMorbida } from './trainingRinunce';
 import { calcolaMese, MESE_SETTIMANE, meseRigheAtleta, meseTesto, type Mese, type RispostaMese, type SettimanaMese } from './trainingMese';
 import { addDays } from './carta';
-import { caricoMaxPct, contaSprintPesanti, livelloPerQualita, PLIO_INTENSIVA_CONTATTI_MAX, SPRINT_MASSIMALI_IDS, CONVIVENZE_BLOCCHI_VIETATE, CONVIVENZE_SCONSIGLIATE, FINESTRA_PARTITA, giorniAllaPartita, giorniDallaPartita, QUALITA_FISICHE, SPRINT_MAX_VICINO_PARTITA, type ContestoV2 } from './trainingRulesV2';
+import { caricoMaxPct, contaSprintPesanti, livelloPerQualita, PLIO_INTENSIVA_CONTATTI_MAX, SPRINT_MASSIMALI_IDS, CONVIVENZE_BLOCCHI_VIETATE, CONVIVENZE_SCONSIGLIATE, FINESTRA_FORZA_MAX, FINESTRA_PARTITA, giorniAllaPartita, giorniDallaPartita, QUALITA_FISICHE, SPRINT_MAX_VICINO_PARTITA, type ContestoV2 } from './trainingRulesV2';
 import { sessoTesto } from './sesso';
 import { TESTS_V2 } from './trainingTestsV2';
 import type { QualitaV2 } from './trainingCatalogV2';
@@ -55,8 +55,10 @@ import { COMPLEMENTI, complementiTesto, FOCUS_TETTO, GAMBE_INTENSE_DI_FILA_MAX, 
 import { bloccoCopre, bloccoRiscaldamentoVelocita, filtraVelocitaPliometria, isPliometria, isPrePartita, isSalite, isVelocita, isVelocitaPura, limaContatti, limaSaliteInSeason, limaSprint, PRE_PARTITA_ID, SALTO_SPRINT_IDS, SPRINT_CON_PALLA_IDS, RISC_VELOCITA_ID, settimaneAllenamento, settimaneDalleSalite, settimanePliometria, SPRINT_MAX_CON_EMOM, SPRINT_MAX_SEDUTA, VELOCITA_PURA_DOPO_PARTITA_GIORNI, VELOCITA_PURA_METRI, velocitaPliometriaRegola } from './trainingVelocita';
 import { esercizioV2ById, LIVELLO_ORDINE } from './trainingCatalogV2';
 import type { Spostamento } from './spostamenti';
+import { massimaliAggiornati, aggiornaMassimale, scaleAggiornate, type Massimale } from './massimaleStimato';
+import { costruisciForza, doseDellaSeduta, faseDelGiro, FASE_GIRO_LABEL, FO_A_ID, FO_B_ID, FO_IDS, forzaTesto, isForzaCompleta, prontiPerLeMassimali, tagliaPerTempo, durataForza, unaMassimale, isSlotGambeItem, type FaseGiro } from './trainingForza';
 
-export const PLANNER_V2_PROMPT_VERSION = 'v2.59-molto-duro-retto';
+export const PLANNER_V2_PROMPT_VERSION = 'v2.60-seduta-di-forza';
 /** Piano base: candidati fisici provati per giornata (ognuno passa dal validatore con la settimana fin lì), per obiettivo, e leggeri in coda. */
 const FALLBACK_CANDIDATI_MAX = 18;
 const FALLBACK_PER_OBIETTIVO = 3;
@@ -156,6 +158,8 @@ export interface ContextV2 {
   resistenza: { statoSerie: StatoResistenza; statoRsa: StatoResistenza } | null;
   // Voto all'esecuzione (26/10, punto 18, lib/trainingEsecuzione): gli esercizi con qualcosa da dire (meno / seduta dedicata / SALI bloccato)
   esecuzione: StatoEsecuzione[];
+  // La seduta di forza a giri (29/12, lib/trainingForza): la settimana del giro e i massimali aggiornati dalle sedute
+  forza: { fase: FaseGiro; intera: boolean; massimali: Record<string, Massimale> } | null;
   // Il livello del pacchetto (3/11, lib/listino.ts): Base 1 area e 2 giornate, Medio 2 aree e 3 giornate, Pro tutto.
   // null = accesso a mano o simulazione senza livello: come il Pro
   livello?: LivelloFisico | null;
@@ -199,12 +203,15 @@ export function costruisciContextV2(sorgenti: SorgentiContextV2): ContextV2 {
     if (Number.isFinite(a) && a > 0 && a < 90) eta = a;
   }
   // Massimali stimati (batteria palestra): ultimo risultato per lift
-  const massimali: Record<string, number> = {};
+  const testLift: Record<string, { valore: number; data: string | null }> = {};
   for (const t of TESTS_V2) {
     if (!t.lift) continue;
-    const r = base.results.find((x) => x.test_id === t.id); // results sono ordinati dal più recente
-    if (r) massimali[t.lift.esercizioV2Id] = r.valore;
+    const r = base.results.find((x) => x.test_id === t.id) as ({ valore: number; created_at?: string | null } | undefined); // results sono ordinati dal più recente
+    if (r) testLift[t.lift.esercizioV2Id] = { valore: r.valore, data: r.created_at ?? null };
   }
+  // …spostati dalle sedute fatte dopo il test (Ste, 29/12)
+  const stimati = massimaliAggiornati(testLift, base.logsLunghi ?? base.logsSerie ?? []);
+  const massimali: Record<string, number> = Object.fromEntries(Object.entries(stimati).map(([id, m]) => [id, m.valore]));
   const ruoli = String(prof?.role || '').split(',').map((r) => r.trim().toLowerCase()).filter(Boolean);
   const v2: ContestoV2 = {
     livello: base.fascia, livelloPerQualita: base.livelli, attrezzatura: setup.attrezzatura, inCoppia: setup.compagno,
@@ -218,6 +225,7 @@ export function costruisciContextV2(sorgenti: SorgentiContextV2): ContextV2 {
     prioritaTecnica: prioritaTecnica(base.results), mese, tecnica: null, resistenza: null,
     esecuzione: base.storicoSerie.map((r) => r.esecuzione).filter(conQualcosaDaDire),
     livello: livello ?? null,
+    forza: { fase: 'spinta1', intera: false, massimali: stimati },
   };
   // Priorità del mese nel piano AUTOMATICO: il primo obiettivo resta, tra gli altri sale chi è indietro (una richiesta
   // esplicita con gli obiettivi dalla maschera li sovrascrive in generateWeekPlanV2)
@@ -225,6 +233,7 @@ export function costruisciContextV2(sorgenti: SorgentiContextV2): ContextV2 {
   applicaLivello(ctx);
   aggiornaParteAlta(ctx);
   aggiornaParteBassa(ctx);
+  aggiornaForza(ctx);
   aggiornaKettlebell(ctx);
   // Velocità e pliometria (Ste, 24-25/9): pliometria solo B nelle prime settimane, sprint con palla dalla 5ª, salite in season una ogni 4 settimane; riscaldamento fisso in libreria
   const lunediCorrente = mondayOfThisWeekRome();
@@ -365,6 +374,60 @@ function aggiornaParteBassa(ctx: ContextV2): void {
     isDeload: ctx.base.ciclo.isDeload, inDifficolta: inDifficolta(ctx.esecuzione),
   });
   ctx.blocchi = [...ctx.blocchi.filter((b) => !isParteBassa(b.id)), ...pb];
+}
+
+/**
+ * La seduta di forza (Ste, 27-29/12; lib/trainingForza, docs/forza-core.md): prende il posto delle sedute a serie di parte alta e
+ * di gambe, con gli stessi id. Tutto il corpo in una seduta (A e B) a chi vuole gambe e parte alta e ha poche sedute in stagione
+ * (una), o è fuori stagione; con più sedute in stagione parte alta e gambe si dividono.
+ */
+export function aggiornaForza(ctx: ContextV2): void {
+  const logs = ctx.base.logsLunghi ?? ctx.base.logsSerie ?? [];
+  const stimati = ctx.forza?.massimali ?? {};
+  const repsMax: Record<string, number> = {};
+  const perEs = new Map<string, typeof logs>();
+  for (const l of logs) { if (!perEs.has(l.esercizio_id)) perEs.set(l.esercizio_id, []); perEs.get(l.esercizio_id)!.push(l); }
+  const settimane = new Map<string, number>();
+  for (const [id, ls] of perEs) {
+    settimane.set(id, new Set(ls.filter((l) => l.esecuzione !== 'non_riesco').map((l) => l.session_key)).size);
+    if (!stimati[id]) { const m = aggiornaMassimale(null, ls); if (m) repsMax[id] = m.valore; }
+  }
+  const lunedi = mondayOfThisWeekRome();
+  const ultimo = ctx.base.carico?.ultimoScarico ?? null;
+  const settimaneDalloScarico = ultimo && ultimo < lunedi ? Math.round((Date.parse(`${lunedi}T00:00:00Z`) - Date.parse(`${ultimo}T00:00:00Z`)) / (7 * 86400000)) : null;
+  const fase = faseDelGiro({ settimana: ctx.base.ciclo.settimana, isDeload: ctx.base.ciclo.isDeload, settimaneDalloScarico, stanco: ctx.base.carico?.condizione?.stato === 'stanco' });
+  const settimana = indiceSettimana();
+  const vuole = (f: FocusId) => !ctx.obiettivi.length || ctx.obiettivi.includes(FOCUS_TUTTO) || ctx.obiettivi.includes(f);
+  const posti = postiFisici(ctx);
+  const inStagione = ctx.base.matchDays.length > 0 || ctx.setup.fase === 'in_season';
+  // A settimana avviata resta la divisione del piano che c'è già (con un giorno solo davanti la parte alta diventava «tutto il corpo»)
+  const giaInPiano = new Set([...(ctx.base.pianoCorrente?.plan.sedute ?? []), ...(ctx.sedutePassate ?? [])].flatMap((s) => (s.blocchi ?? []).map((b) => b.id)));
+  const divisa = [PA_SERIE_ID, PA_SERIE_SHORT_ID, PB_SERIE_ID, PB_SERIE_SHORT_ID].some((id) => giaInPiano.has(id));
+  const intera = !divisa && vuole('gambe') && vuole('parte_alta') && (ctx.setup.fase === 'off_season' && !ctx.base.matchDays.length ? true : posti <= 1);
+  let forza = costruisciForza({
+    results: scaleAggiornate(ctx.base.results, logs), massimali: ctx.v2.massimali ?? {},
+    pronti: prontiPerLeMassimali({ testFatti: TESTS_V2.filter((t) => t.lift && ctx.base.results.some((r) => r.test_id === t.id)).map((t) => t.lift!.esercizioV2Id), massimali: stimati, esperienza: ctx.setup.esperienzaPalestra, settimanePerEsercizio: settimane }),
+    repsMax, attrezzatura: ctx.setup.attrezzatura, hasSbarra: ctx.base.hasSbarra || ctx.setup.attrezzatura.includes('sbarra'),
+    livelloAlta: livelloDi(ctx.base.livelli, 'forza-parte-alta', ctx.v2.livello), livelloBassa: livelloDi(ctx.base.livelli, 'forza-parte-bassa', ctx.v2.livello),
+    fase, settimana, ritestB: Math.floor((Math.max(1, ctx.base.ciclo.settimana) - 1) / 4) % 2 === 0,
+    sporchi: new Set(ctx.esecuzione.filter((s) => s.passo !== 'normale').map((s) => s.esercizioId)),
+  });
+  // Nel tempo della seduta: escono prima le cose meno importanti (giro leggero, un contorno, volume…), mai i chili o le ripetizioni
+  const max = Math.min(ctx.maxDurata, ctx.vincoli.durataMax ?? ctx.maxDurata);
+  // Una seduta sola in stagione: tutto il corpo «senza esagerare», una massimale per esercizio (Ste, 27/12)
+  const sola = inStagione && posti <= 1;
+  forza = forza.map((b) => {
+    let items = sola && isForzaCompleta(b.id) ? unaMassimale(b.items).filter((it) => it.ruolo !== 'volume') : b.items;
+    if (durataForza(items) > max) items = tagliaPerTempo(items, max);
+    return items === b.items ? b : { ...b, items, durataMin: durataForza(items) };
+  });
+  // A e B si alternano quando ce n'è posto per una sola
+  const complete = forza.filter((b) => isForzaCompleta(b.id));
+  const conIntera = intera && complete.length > 0;
+  const tieni = conIntera ? (posti <= 1 && complete.length > 1 ? [complete[Math.abs(settimana) % 2]] : complete) : forza.filter((b) => !isForzaCompleta(b.id));
+  const vie = new Set<string>([...FO_IDS, ...(conIntera ? [PA_SERIE_ID, PA_SERIE_SHORT_ID, PB_SERIE_ID, PB_SERIE_SHORT_ID, PB_FMAX_ID] : tieni.map((b) => b.id)), ...(tieni.some((b) => b.id === PB_SERIE_ID) ? [PB_FMAX_ID] : [])]);
+  ctx.blocchi = [...ctx.blocchi.filter((b) => !vie.has(b.id)), ...tieni];
+  ctx.forza = { fase, intera: conIntera, massimali: stimati };
 }
 
 /**
@@ -629,6 +692,19 @@ export function recuperoFattoSuiGradini(blocchi: string[], fatta: PlanSession): 
 export function recuperiSuiGradini(ctx: ContextV2): ContextV2['daRecuperare'] {
   let recuperi = ctx.daRecuperare;
   if (!recuperi.length) return recuperi;
+  // La forza è passata da divisa a tutto il corpo (o il contrario): si recupera con la seduta di forza di questa settimana
+  const forza = ctx.blocchi.filter((b) => b.famiglia === 'Seduta di forza');
+  const DI_FORZA = new Set<string>([PA_SERIE_ID, PA_SERIE_SHORT_ID, PB_SERIE_ID, PB_SERIE_SHORT_ID, ...FO_IDS]);
+  if (forza.length) {
+    const presi = new Set<string>();
+    recuperi = recuperi.map((r) => ({ ...r, blocchi: r.blocchi.flatMap((id) => {
+      if (!DI_FORZA.has(id) || ctx.blocchi.some((b) => b.id === id)) return [id];
+      const x = forza.find((b) => !presi.has(b.id) && (isForzaCompleta(b.id) || isForzaCompleta(id) || b.id.slice(0, 2) === id.slice(0, 2)));
+      if (!x) return [];
+      presi.add(x.id);
+      return [x.id];
+    }) })).filter((r) => r.blocchi.some((id) => !APERTURA_IDS.has(id)));
+  }
   for (const f of [FORMATI_PARTE_ALTA(ctx), FORMATI_PARTE_BASSA(ctx)]) {
     const mappe = sostituzioniFormati({ sedute: recuperi.map((r) => ({ giorno: r.giorno, blocchi: r.blocchi })) }, { ...ctx, daRecuperare: [] }, f);
     recuperi = recuperi.map((r) => {
@@ -675,11 +751,11 @@ function emomDedicato(ctx: ContextV2, distretto: 'alto' | 'gambe'): boolean {
   return !!emom && inDifficolta(ctx.esecuzione).some((s) => emom.items.some((it) => it.esercizio_id === s.esercizioId));
 }
 const FORMATI_PARTE_ALTA = (ctx: ContextV2): FormatiServer => ({
-  is: isParteAlta, isEverfit: isForzaAltaEverfit, ordine: ordineFormatiParteAlta(ctx.base.ciclo.isDeload, emomDedicato(ctx, 'alto')),
+  is: (id) => isParteAlta(id) || isForzaCompleta(id), isEverfit: isForzaAltaEverfit, ordine: [...FO_IDS, ...ordineFormatiParteAlta(ctx.base.ciclo.isDeload, emomDedicato(ctx, 'alto'))],
   gruppo: (id) => (id === PA_SERIE_SHORT_ID ? PA_SERIE_ID : id),
 });
 const FORMATI_PARTE_BASSA = (ctx: ContextV2): FormatiServer => ({
-  is: isParteBassa, isEverfit: isForzaBassaEverfit, ordine: ordineFormatiParteBassa(ctx.base.ciclo.isDeload, emomDedicato(ctx, 'gambe')), gruppo: gruppoParteBassa, esclusi: [PB_RICHIAMO_ID],
+  is: (id) => isParteBassa(id) || isForzaCompleta(id), isEverfit: isForzaBassaEverfit, ordine: [...FO_IDS, ...ordineFormatiParteBassa(ctx.base.ciclo.isDeload, emomDedicato(ctx, 'gambe'))], gruppo: gruppoParteBassa, esclusi: [PB_RICHIAMO_ID],
 });
 
 /**
@@ -749,6 +825,14 @@ function sostituzioniFormati(p: PianoLLM, ctx: ContextV2, f: FormatiServer): Map
     if (!everfit.length) continue;
     if (ctx.daRecuperare.some((r) => r.blocchi.every((id) => ids.includes(id)))) continue; // seduta da recuperare: va riproposta uguale
     const mappa = new Map<string, string | null>();
+    // Il giorno dopo la partita le gambe pesanti non ci stanno (27/12): al posto del blocco Everfit va il richiamo
+    const g0 = Number(s.giorno), gd0 = giorniDallaPartita(g0, ctx.base.matchDays);
+    if (gd0 === 1 && partitaGiocata(ctx, g0, gd0) !== 'poco' && f.esclusi?.includes(PB_RICHIAMO_ID) && disponibili.has(PB_RICHIAMO_ID) && ctx.blocchi.some((b) => b.id === PB_SERIE_ID && b.famiglia === 'Seduta di forza')) {
+      const gia = ids.includes(PB_RICHIAMO_ID);
+      everfit.forEach((b, i) => mappa.set(b.id, i === 0 && !gia ? PB_RICHIAMO_ID : null));
+      out.set(g0, mappa);
+      continue;
+    }
     let haPa = blocchi.some((b) => f.is(b.id));
     // Il tempo si misura con il solo riscaldamento (Ste, 28/9: "ne dedica una quasi interamente alla parte alta e riduce
     // il resto"): il formato più pieno che ci sta; gli altri blocchi facoltativi della giornata saltano se non c'è posto.
@@ -854,6 +938,9 @@ export function expandPiano(p: PianoLLM, ctx: ContextV2): { plan: WeekPlan; erro
   const sostResistenza = sostituzioniResistenza(p, ctx);
   const temiSettimana = new Map<TemaTecnica, number>(); // tema → giorno: un tema una volta a settimana (la combinata segna i suoi due)
   const paSettimana = new Set<string>();
+  const foSettimana = new Set<string>();       // seduta di forza A e B: una volta a settimana ciascuna
+  const forzaGambeGiorni: number[] = [];        // i giorni con le gambe (o la parte alta) pesanti: mai due di fila
+  const forzaAltaGiorni: number[] = [];
   const pbSettimana = new Set<string>(); // formati di gambe dalle scale già usati (per gruppo: serie/breve/Fmax = un posto)
   const velocitaVera = (b: Blocco) => !isParteAlta(b.id) && b.id !== RISC_VELOCITA_ID && !isPrePartita(b) && isVelocita(b);
   // Modo "modifica": i giorni già passati del piano attuale contano nei tetti settimanali (29/9)
@@ -1017,6 +1104,23 @@ export function expandPiano(p: PianoLLM, ctx: ContextV2): { plan: WeekPlan; erro
         if (a && bb) errors.push(`seduta del giorno ${s.giorno}: "${a.nome}" e "${bb.nome}" — ${qa} e resistenza mai nello stesso giorno (Ste)`);
       }
     }
+    // La seduta di forza (29/12): gambe pesanti fino a 3 giorni prima della partita, A e B una volta a settimana, e mai lo stesso
+    // lavoro pesante due giorni di fila (Ste, 26-27/12)
+    for (const b of blocchi) {
+      const gambePesanti = isForzaCompleta(b.id) || ((b.id === PB_SERIE_ID || b.id === PB_SERIE_SHORT_ID) && b.famiglia === 'Seduta di forza');
+      const altaPesante = isForzaCompleta(b.id) || ((b.id === PA_SERIE_ID || b.id === PA_SERIE_SHORT_ID) && b.famiglia === 'Seduta di forza');
+      if (!gambePesanti && !altaPesante) continue;
+      const g = Number(s.giorno);
+      const gp = giorniAllaPartita(g, ctx.base.matchDays);
+      if (gambePesanti && gp !== null && gp <= FINESTRA_FORZA_MAX) errors.push(`seduta del giorno ${s.giorno}: "${b.nome}" a ${gp} giorni dalla partita — le gambe pesanti al massimo ${FINESTRA_FORZA_MAX + 1} giorni prima`);
+      else if (gp === 1 || gp === 0) errors.push(`seduta del giorno ${s.giorno}: "${b.nome}" a ${gp} giorni dalla partita — la forza pesante mai il giorno prima`);
+      if (isForzaCompleta(b.id)) { if (foSettimana.has(b.id)) errors.push(`seduta del giorno ${s.giorno}: "${b.nome}" è già nella settimana — una volta sola: per la seconda usa ${b.id === FO_A_ID ? FO_B_ID : FO_A_ID}`); foSettimana.add(b.id); }
+      for (const [zona, si, giorni] of [['gambe', gambePesanti, forzaGambeGiorni], ['parte alta', altaPesante, forzaAltaGiorni]] as const) {
+        if (!si) continue;
+        if (giorni.some((d) => Math.abs(d - g) === 1)) errors.push(`seduta del giorno ${s.giorno}: "${b.nome}" il giorno accanto a un'altra seduta pesante di ${zona} — lascia almeno un giorno in mezzo`);
+        giorni.push(g);
+      }
+    }
     // Gambe dalle scale: serie/breve/Fmax = un posto a settimana, l'EMOM un altro; il richiamo solo il giorno dopo la partita
     for (const b of blocchi) {
       if (!isParteBassa(b.id)) continue;
@@ -1172,11 +1276,17 @@ export function expandPiano(p: PianoLLM, ctx: ContextV2): { plan: WeekPlan; erro
       const its0 = ritorno ? its00.map((it) => (!it.schema || it.schema === 'fisso' ? { ...it, serie: it.serie + 1 } : it)) : its00;
       // Parte alta dalle scale: gli esercizi delle catene v1 sono GIÀ al gradino dell'atleta (lib/trainingParteAlta) —
       // badge "Il tuo gradino" e niente sostituzione in `alGradino`; i log per serie (SALI/SCENDI) si applicano lo stesso
-      let its = isParteAlta(b.id) || isParteBassa(b.id) ? its0.map((it) => (it.schema === 'fisso' && esercizioById(it.esercizio_id) && !it.esercizio_id.startsWith('skip-') ? { ...it, adattamento: 'gradino' as const } : it)) : its0; // gli skip di chiusura non sono un gradino (6/11)
+      let its = isParteAlta(b.id) || isParteBassa(b.id) ? its0.map((it) => (!it.ruolo && it.schema === 'fisso' && esercizioById(it.esercizio_id) && !it.esercizio_id.startsWith('skip-') ? { ...it, adattamento: 'gradino' as const } : it)) : its0; // gli skip di chiusura non sono un gradino (6/11)
       if (isParteBassa(b.id)) {
         // Fmax: il base in palestra è in regime di forza massima (finestra partita di 3 giorni, bounds del regime)
         if (b.id === PB_FMAX_ID) its = its.map((it) => (it.carico_kg ? { ...it, regime: 'max' as const } : it));
         // Nordic ed eccentrici mai a meno di 3 giorni dalla partita; B-skip con corsa mai il giorno della partita
+      }
+      // A 3 giorni dalla partita le gambe fanno una sola massimale, senza giro leggero né volume (Ste, 27/12)
+      if (its.some((it) => it.ruolo === 'massimale') && giorniAllaPartita(Number(s.giorno), ctx.base.matchDays) === FINESTRA_FORZA_MAX + 1) {
+        const prima = its.length;
+        its = unaMassimale(its, isSlotGambeItem).filter((it) => !(it.ruolo === 'volume' && isSlotGambeItem(it)));
+        if (its.length < prima) noteMemoria.set(b.id, [noteMemoria.get(b.id), 'a 3 giorni dalla partita: gambe con una sola massimale'].filter(Boolean).join(' · '));
       }
       { // 24/12: vale per ogni blocco (anche i workout di Ste con il Nordic), e il Nordic esce anche il giorno dopo la partita
         const g = Number(s.giorno);
@@ -1473,6 +1583,24 @@ function parteBassaRegola(ctx: ContextV2): string {
 Composizione: ${pb.map(parteAltaTesto).join(' || ')}`;
 }
 
+/** Lo storico per il prompt senza gli esercizi principali della forza: lì la dose viene dal massimale, la media di serie diverse confonde. */
+function senzaForza(ctx: ContextV2): PlannerContext {
+  const ids = new Set(ctx.blocchi.filter((b) => b.famiglia === 'Seduta di forza').flatMap((b) => b.items.filter(doseDellaSeduta).map((it) => it.esercizio_id)));
+  return ids.size ? { ...ctx.base, storicoSerie: ctx.base.storicoSerie.filter((r) => !ids.has(r.esercizioId)) } : ctx.base;
+}
+
+/** Regola 31: la seduta di forza a giri (docs/forza-core.md, 27-29/12). */
+export function forzaRegola(ctx: ContextV2): string {
+  const fo = ctx.blocchi.filter((b) => b.famiglia === 'Seduta di forza');
+  if (!fo.length || !ctx.forza) return '';
+  const intera = ctx.forza.intera;
+  return `31. LA SEDUTA DI FORZA (la compone il server: esercizi, giri, chili e ripetizioni; tu scegli quale e in che giorno). Vince sulle regole 23 e 29 dove dicono altro di questi blocchi. Questa settimana del giro: ${FASE_GIRO_LABEL[ctx.forza.fase]}.
+- Dentro: 2-3 esercizi principali a giri (avvicinamento, massimale, seconda massimale, serie più leggera), poi il volume, la potenza (kettlebell, palla medica o salti) e il contorno. È una seduta intera: nella stessa giornata al massimo fascia o tecnica, mai un altro blocco di forza né pliometria o kettlebell.
+- ${intera ? `Tutto il corpo in una seduta: ${fo.map((b) => `\`${b.id}\``).join(' e ')}, una volta a settimana ciascuna, con almeno un giorno in mezzo. Coprono sia gambe sia parte alta.` : `Divise: \`${PA_SERIE_ID}\` = parte alta pesante, il giorno dopo la partita è il momento buono (gambe solo leggere, già dentro); \`${PB_SERIE_ID}\` = gambe pesanti, 4 giorni prima della partita, a 3 giorni una sola massimale (lo fa il server), mai più vicino né il giorno dopo la partita (lì \`${PB_RICHIAMO_ID}\`). A 2 giorni dalla partita la seduta corta \`${PA_EMOM_ID}\`.`}
+- Nel messaggio puoi dire in che settimana del giro è (spinta, scarico con la tecnica, ri-test) e perché; non inventare chili né massimali diversi da questi: li aggiorna il server dopo ogni seduta.
+Composizione: ${fo.map(forzaTesto).join(' || ')}`;
+}
+
 /** Regola 30: la resistenza a serie come la fa Ste (lib/trainingResistenza). */
 export function resistenzaRegolaDi(ctx: ContextV2): string {
   const st = ctx.resistenza ?? { statoSerie: { serie: 0, ritmo: false, fatte: 0, motivo: '' }, statoRsa: { serie: 0, ritmo: false, fatte: 0, motivo: '' } };
@@ -1531,6 +1659,7 @@ ADATTAMENTO
 ${parteAltaRegola(ctx)}
 ${parteBassaRegola(ctx)}
 ${resistenzaRegolaDi(ctx)}
+${forzaRegola(ctx)}
 ${velocitaPliometriaRegola({ velocitaETecnica: ctx.obiettivi.includes('velocita') && ctx.obiettivi.includes('tecnica'), sprintSettimana: sprintMaxSettimana(ctx.setup.fase, squadraFaVelocita(ctx)) })}
 ${fasciaRegola()}${zoneTeseTesto(zoneTeseRicorrenti(ctx.base.feedbackRecenti))}
 ${ctx.kettlebell ? kettlebellTesto(ctx.kettlebell) : '27. KETTLEBELL: non attivo (serve l\'attrezzo e l\'obiettivo "Forza funzionale kettlebell"): non usare esercizi kettlebell sparsi.'}
@@ -1649,7 +1778,7 @@ export function contestoDati(ctx: ContextV2): string {
   const b = ctx.base;
   const memoria = (b.obiettivi || b.note) ? `\n# MEMORIA ATLETA\nObiettivi: ${b.obiettivi || '—'}\nNote recenti: ${b.note || '—'}` : '';
   const dose = b.storicoSerie.length ? `\n${doseRegoleTesto()}` : '';
-  return `${memoria}${obiettiviTesto(ctx)}${ctx.vincoli.obiettivi?.length ? '' : meseTesto(ctx.mese, ctx.base.focusSetup)}${memoriaBlocchiTesto(ctx.memoria)}${storicoSerieBlock(b)}${dose}${squilibriTesto(b.squilibri)}${esecuzioneTesto(ctx.esecuzione ?? [], (id) => esercizioAny(id)?.nome ?? id, isEsercizioKettlebell)}${resocontiTesto(b.resoconti ?? [], b.squadra)}${caricoTesto(b.carico)}`;
+  return `${memoria}${obiettiviTesto(ctx)}${ctx.vincoli.obiettivi?.length ? '' : meseTesto(ctx.mese, ctx.base.focusSetup)}${memoriaBlocchiTesto(ctx.memoria)}${storicoSerieBlock(senzaForza(ctx))}${dose}${squilibriTesto(b.squilibri)}${esecuzioneTesto(ctx.esecuzione ?? [], (id) => esercizioAny(id)?.nome ?? id, isEsercizioKettlebell)}${resocontiTesto(b.resoconti ?? [], b.squadra)}${caricoTesto(b.carico)}`;
 }
 export function contestoTecnica(ctx: ContextV2): string {
   return `${tecnicaTesto(ctx.memoriaTecnica, ctx.blocchi, ctx.prioritaTecnica)}${tecnicaCompostaRegola(ctx)}${ripassoTesto(ctx.ripassoTecnica)}`;
@@ -1687,7 +1816,7 @@ function userPrompt(ctx: ContextV2, richiesta?: string, errori?: string[], prece
   const piano = b.pianoCorrente
     ? `\n# PIANO ATTUALE (base per modifiche — regola 13)\n${b.pianoCorrente.plan.sedute.map((s) => `${DAY_NAMES[s.giorno]}: ${s.titolo} [${(s.blocchi || []).map((x) => x.id).join(', ') || 'items v1'}]`).join('\n')}${b.pianoCorrente.richieste ? `\n(richiesta precedente: "${sanitize(b.pianoCorrente.richieste)}")` : ''}`
     : '';
-  const massimali = Object.keys(ctx.v2.massimali || {}).length ? `Massimali stimati: ${Object.entries(ctx.v2.massimali!).map(([k, v]) => `${k} ${v} kg`).join(', ')}` : 'Nessun massimale (niente forza con carico in regime max/esplosiva)';
+  const massimali = Object.keys(ctx.v2.massimali || {}).length ? `Massimali stimati (dai test e aggiornati dalle sedute): ${Object.entries(ctx.v2.massimali!).map(([k, v]) => `${k} ${v} kg`).join(', ')}` : 'Nessun massimale (niente forza con carico in regime max/esplosiva)';
   return `# ATLETA
 OGGI è ${DAY_NAMES[b.oggiDow]}${b.oggiDow > 1 ? ` — i giorni 1-${b.oggiDow - 1} sono passati: sedute SOLO nei giorni ${b.oggiDow}-7` : ''}.${ctx.sedutePassate?.length ? `\nLe sedute dei giorni passati (${ctx.sedutePassate.map((x) => DAY_NAMES[x.giorno]).join(', ')}) RESTANO nel piano come sono: le rimette il server, tu non le riscrivi. Nel messaggio non dire che spariscono o che non le vede più.` : ''}
 Livello: ${b.fascia}${livelliTesto(b.livelli, b.fascia)}${b.painHold ? ' — ⚠️ PAIN-HOLD ATTIVO' : ''} · ruolo: ${ctx.ruoli.length ? ctx.ruoli.join('/') : '?'} · età ${ctx.eta ?? '?'} · esperienza palestra: ${ctx.setup.esperienzaPalestra ? 'sì' : 'no'} · compagno: ${ctx.setup.compagno ? 'sì' : 'no'}${sessoTesto(b.sesso) ? `\n${sessoTesto(b.sesso)}` : ''}
@@ -1760,7 +1889,7 @@ export function fallbackPianoBlocchi(ctx: ContextV2, seme?: { piano: PianoLLM; v
   // Giornate costruite dagli OBIETTIVI (setup o maschera), non da una lista fissa; senza obiettivi la vecchia terna
   const rango = (x: Blocco) => x.livello === ctx.v2.livello ? 0 : x.livello === null ? 1 : 2; // prima i blocchi del livello dell'atleta
   // Formati sui gradini (pa-*/pb-*) già nella settimana: una volta sola (7/10: il base metteva l'EMOM di parte alta in tre giornate)
-  const gruppoDi = (id: string) => (isParteAlta(id) ? FORMATI_PARTE_ALTA(ctx).gruppo(id) : isParteBassa(id) ? gruppoParteBassa(id) : null);
+  const gruppoDi = (id: string) => (isForzaCompleta(id) ? id : isParteAlta(id) ? FORMATI_PARTE_ALTA(ctx).gruppo(id) : isParteBassa(id) ? gruppoParteBassa(id) : null);
   const usatiFormati = new Set<string>();
   const usatiBlocchi = new Set<string>(); // blocchi già nella settimana: in coda tra i candidati (18/10: con due giornate di velocità il base ripeteva lo stesso blocco)
   const registra = (ids: string[]) => { for (const id of ids) { usatiBlocchi.add(id); const g = gruppoDi(id); if (g) usatiFormati.add(g); } };
@@ -1779,12 +1908,12 @@ export function fallbackPianoBlocchi(ctx: ContextV2, seme?: { piano: PianoLLM; v
   // Punto 18: l'EMOM che contiene un esercizio in seduta dedicata va per primo (è la seduta dedicata)
   const dedicati = new Set(inDifficolta(ctx.esecuzione).map((s) => s.esercizioId));
   const emomDed = (x: Blocco) => (x.id === PA_EMOM_ID || x.id === PB_EMOM_ID) && x.items.some((it) => !!it.esercizio_id && dedicati.has(it.esercizio_id));
-  const pa = (x: Blocco) => (emomDed(x) ? -1 : isParteAlta(x.id) || (isParteBassa(x.id) && x.id !== PB_RICHIAMO_ID) || isResistenzaComposta(x.id) ? 0 : isTecnicaComposta(x.id) ? teRank(x) : x.id === PB_RICHIAMO_ID ? 2 : 1);
+  const pa = (x: Blocco) => (emomDed(x) ? -1 : x.famiglia === 'Seduta di forza' ? (x.id === PA_SERIE_SHORT_ID || x.id === PB_SERIE_SHORT_ID ? -0.4 : -0.5) : isParteAlta(x.id) || (isParteBassa(x.id) && x.id !== PB_RICHIAMO_ID) || isResistenzaComposta(x.id) ? 0 : isTecnicaComposta(x.id) ? teRank(x) : x.id === PB_RICHIAMO_ID ? 2 : 1);
   const rankBlocco = (x: Blocco, y: Blocco) => (pa(x) - pa(y)) || (memoriaRank(ctx, x) - memoriaRank(ctx, y)) || (rango(x) - rango(y)) || ((x.progressione ?? 1) - (y.progressione ?? 1)) || ((x.variante === 'short' ? 0 : 1) - (y.variante === 'short' ? 0 : 1));
   const nelTempoPrima = (cand: Blocco[]) => [...cand.filter((x) => x.durataMin <= maxDur), ...cand.filter((x) => x.durataMin > maxDur)];
   const candidatiPerObiettivo = (f: FocusId): Blocco[] => {
     const libero = (x: Blocco) => { const g = gruppoDi(x.id); return g === null || !usatiFormati.has(g); };
-    const giusto = (x: Blocco) => (f === 'kettlebell' ? isKettlebell(x.id) : FOCUS_QUALITA[f].includes(x.qualita) && !isKettlebell(x.id));
+    const giusto = (x: Blocco) => (f === 'kettlebell' ? isKettlebell(x.id) : (FOCUS_QUALITA[f].includes(x.qualita) || (f === 'parte_alta' && isForzaCompleta(x.id))) && !isKettlebell(x.id));
     return nelTempoPrima(ctx.blocchi.filter((x) => giusto(x) && x.id !== fascia?.id && ammessoDallaMemoria(ctx.memoria, x) && libero(x)).sort(rankBlocco));
   };
   const perOrdine = (ctx.obiettivi[0] === FOCUS_TUTTO && ctx.mese?.rotazione?.length ? ctx.mese.rotazione : focusEspansi(ctx.obiettivi)).filter((f) => candidatiPerObiettivo(f).length);
@@ -2256,7 +2385,9 @@ export function preparaContextV2(ctx: ContextV2, richiesta: string | undefined, 
   }
   // Giorni ammessi tutti passati (es. domenica con lun/mer/ven): senza allargare ai giorni rimasti nessun piano è possibile
   if (ctx.vincoli.giorniAmmessi?.length && giorniRimasti(ctx).length === 0) ctx.vincoli = { ...ctx.vincoli, giorniAmmessi: undefined };
-  if (vincoli.obiettivi?.length) { ctx.obiettivi = vincoli.obiettivi; applicaLivello(ctx); aggiornaParteAlta(ctx); aggiornaParteBassa(ctx); aggiornaKettlebell(ctx); }
+  if (vincoli.obiettivi?.length) { ctx.obiettivi = vincoli.obiettivi; applicaLivello(ctx); }
+  // La forza si taglia sul tempo per seduta e dipende da obiettivi e giornate: ricostruita ora che i vincoli sono noti
+  aggiornaParteAlta(ctx); aggiornaParteBassa(ctx); aggiornaForza(ctx); if (vincoli.obiettivi?.length) aggiornaKettlebell(ctx);
   // La tecnica composta si adatta al tempo per seduta: ricostruita ora che i vincoli (durata della richiesta o del setup) sono noti
   aggiornaTecnica(ctx);
   // La resistenza a serie dipende da obiettivi (in season solo esplicita) e tempo: ricostruita qui

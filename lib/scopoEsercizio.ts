@@ -10,7 +10,7 @@ import { esercizioV2ById } from './trainingCatalogV2';
 /** Quello che serve di un item (il player e la pagina seduta hanno i loro tipi). */
 export interface ItemConScopo {
   esercizio_id: string; quantita: number; recupero_sec: number;
-  schema?: string; unita?: string; regime?: string; adattamento?: string; test_in_seduta?: unknown;
+  schema?: string; unita?: string; regime?: string; adattamento?: string; ruolo?: string; test_in_seduta?: unknown;
 }
 
 export type Scopo = 'forza' | 'volume' | 'tecnica' | 'esplosiva';
@@ -28,6 +28,8 @@ export const SCOPO_FORZA_RECUPERO_SEC = 90;
 
 /** Il modo in cui si allena questo esercizio oggi, o null (tenute, test, circuiti al minuto, contorno, tecnica con la palla). */
 export function scopoItem(it: ItemConScopo): Scopo | null {
+  // Nella seduta di forza lo dice il ruolo della serie
+  if (it.ruolo) return it.ruolo === 'massimale' ? 'forza' : it.ruolo === 'volume' ? 'volume' : it.ruolo === 'tecnica' ? 'tecnica' : it.ruolo === 'potenza' ? 'esplosiva' : null;
   if (it.test_in_seduta || (it.schema && it.schema !== 'fisso')) return null;
   const v2 = esercizioV2ById(it.esercizio_id);
   const unita = it.unita ?? v2?.unita ?? esercizioById(it.esercizio_id)?.unita;

@@ -16,6 +16,7 @@ import { Badge, Button, Card, Chip, Input, RpeScale } from '@/components/ui';
 import { APERTURA_IDS, senzaVotoPerSerie } from '@/lib/trainingFascia';
 import { isPausaTraSerie } from '@/lib/trainingResistenza';
 import { scopoItem, SCOPI } from '@/lib/scopoEsercizio';
+import { RUOLO_LABEL, type RuoloForza } from '@/lib/ruoliForza';
 import { chiaveRicordo, parseRicordo, ricalcolaRipetizioni, type RicordoPeso } from '@/lib/pesoDisponibile';
 
 const ADATTAMENTO_LABEL: Record<NonNullable<PlanItem['adattamento']>, string> = {
@@ -37,6 +38,7 @@ interface PlanItem {
   lato_extra?: 'dx' | 'sx';  // una serie in più solo su questo lato (lato più debole)
   facoltativo?: 'togli' | 'aggiungi'; // dal resoconto squadra/partita (19/10): si può saltare / una serie in più se se la sente
   facoltativo_motivo?: string;
+  ruolo?: string; giro?: string;      // seduta di forza a giri (29/12): avvicinamento, massimale, leggera, volume…
   test_in_seduta?: TestInSeduta;      // ri-test integrato (26/10): serie preparatoria + serie al massimo, il risultato si salva come test
 }
 export interface TestInSeduta { tipo: 'skill' | 'test' | 'lift'; id: string; nome: string; unita: 'reps' | 'secondi' | 'cm' | 'kg'; gruppo: string; soglia?: number; prep?: number | null; perche?: string }
@@ -232,8 +234,9 @@ export default function TrainingSessionPlayer({
     timerRef.current = setInterval(tick, 500);
   };
 
+  const serieGiaFatte = items.slice(0, itemIdx).reduce((a, x) => a + (item && x.esercizio_id === item.esercizio_id ? x.serie : 0), 0);
   const sendLog = (over: { rpe?: number | null; fatto?: string; carico?: string; sensazione?: string | null; esecuzione?: Esecuzione | null; piuDuro?: 'dx' | 'sx' | 'uguali' | null }) => {
-    if (!pending || !item || !onSetLog || item.test_in_seduta) return; // la serie test non è un log per serie: il risultato va nei test
+    if (!pending || !item || !onSetLog || item.test_in_seduta || item.ruolo === 'avvicinamento') return; // la serie test non è un log per serie: il risultato va nei test; l'avvicinamento non dice niente sul massimo
     const r = over.rpe !== undefined ? over.rpe : rpe;
     const sens = over.sensazione !== undefined ? over.sensazione : sensazione;
     const esec = over.esecuzione !== undefined ? over.esecuzione : esecuzione;
@@ -243,7 +246,8 @@ export default function TrainingSessionPlayer({
     const fattoNum = f.trim() === '' ? null : Number(f.replace(',', '.'));
     const caricoNum = c.trim() === '' ? null : Number(c.replace(',', '.'));
     const base = {
-      esercizio_id: item.esercizio_id, serie: pending.serie, unita: pending.unita,
+      // Lo stesso esercizio può tornare più volte nella seduta (i giri): le serie continuano a contare, se no un giro cancella l'altro
+      esercizio_id: item.esercizio_id, serie: pending.serie + serieGiaFatte, unita: pending.unita,
       quantita_prevista: pending.quantita,
       quantita_fatta: fattoNum !== null && Number.isFinite(fattoNum) && fattoNum !== pending.quantita ? fattoNum : null,
       carico_previsto_kg: pending.carico ?? null,
@@ -269,6 +273,15 @@ export default function TrainingSessionPlayer({
   const salvaSerieNonVotata = () => { if (pending && !logSaved) sendLog({}); };
 
   const avanza = (step: number) => {
+    // Massimale con un peso diverso da quello del piano: la seconda parte da quello usato
+    if (item?.ruolo === 'massimale' && pending?.carico !== undefined) {
+      const kg = Number(caricoTxt.replace(',', '.'));
+      if (kg > 0 && kg !== pending.carico) setPesoCambiato((p) => {
+        const n = { ...p };
+        items.forEach((x, k) => { if (k > itemIdx && x.esercizio_id === item.esercizio_id && x.ruolo === 'massimale') n[k] = { kg, quantita: x.quantita, frase: `${kg} kg, il peso che hai usato prima.` }; });
+        return n;
+      });
+    }
     if (step === 1 && serieFatte > 0) saltatiRef.current.delete(itemIdx); // rifatto dopo "Precedente"
     salvaSerieNonVotata();
     if (timerRef.current) clearInterval(timerRef.current); restEndsRef.current = null; restTickRef.current = null;
@@ -415,7 +428,7 @@ export default function TrainingSessionPlayer({
   const isTecnica = !!blocco?.qualita?.startsWith('tecnica');
   // 29/9: la scala 1-10 sta aperta solo dove guida davvero la progressione (gradini delle scale, esercizi con i kg,
   // tecnica); sugli accessori a corpo libero resta "Fatte" (che basta al SALI) e il voto si apre a richiesta
-  const votoRidotto = !senzaVoto && !isTecnica && !isEmom && item.adattamento !== 'gradino' && !item.carico_kg;
+  const votoRidotto = !senzaVoto && !isTecnica && !isEmom && item.adattamento !== 'gradino' && !item.carico_kg && !(item.ruolo && ['massimale', 'lavoro', 'volume'].includes(item.ruolo));
   const latoLabel = lato === 'dx' ? 'destro' : 'sinistro';
   // Parametri dell'esercizio su due righe: "3 × 12 per lato · 24 kg" (grande) e "+1 sinistro · recupero 90"" (piccola)
   const parametri = isPausa ? `Pausa di ${item.quantita >= 60 && item.quantita % 60 === 0 ? `${item.quantita / 60}'` : `${item.quantita}"`}`
@@ -429,7 +442,7 @@ export default function TrainingSessionPlayer({
     : isPausa ? 'Pausa finita, vai avanti'
     : isTestSerie ? (isTimed ? 'Ho mollato: scrivo il risultato' : 'Fatta: scrivo il risultato')
     : isPerLato ? (isExtra || (lato === 'sx' && serieFatte + 1 >= totalSerie) ? 'Esercizio completato' : lato === 'dx' ? 'Lato destro fatto' : 'Lato sinistro fatto')
-    : serieFatte + 1 >= totalSerie ? 'Esercizio completato' : 'Serie fatta';
+    : serieFatte + 1 >= totalSerie && !item.ruolo ? 'Esercizio completato' : 'Serie fatta';
   const clearRest = () => { if (timerRef.current) clearInterval(timerRef.current); restEndsRef.current = null; restTickRef.current = null; };
   function fmtSec(sec: number) { return sec >= 60 ? `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}` : `${sec}"`; }
   // Slot fisso in fondo: sticky a bottom-0 dentro lo scroller (che NON ha padding in basso: un elemento
@@ -441,7 +454,7 @@ export default function TrainingSessionPlayer({
     <div className="flex flex-col h-full min-h-0">
       {/* Header: progresso item + chiudi */}
       <div className="flex items-center justify-between px-4 py-2">
-        <div className="text-caption text-muted font-medium truncate">{titolo} · esercizio {itemIdx + 1}/{items.length}</div>
+        <div className="text-caption text-muted font-medium truncate">{titolo} · {item?.ruolo ? 'passo' : 'esercizio'} {itemIdx + 1}/{items.length}</div>
         <button type="button" onClick={onExit} aria-label="Esci dalla seduta"
           className="w-11 h-11 shrink-0 rounded-full bg-surface-2 hover:bg-surface-3 flex items-center justify-center text-muted hover:text-app">
           <X size={20} />
@@ -461,7 +474,7 @@ export default function TrainingSessionPlayer({
         {/* Esercizio corrente */}
         <Card className="mb-3" padding={compatta ? 'sm' : undefined}>
           {blocco && (
-            <p className="text-overline uppercase tracking-wider font-semibold text-forest-400 mb-1">{nomeBloccoAtleta(blocco.nome)}{isAperturaBlocco ? ' · facoltativa' : item.facoltativo === 'togli' ? ' · esercizio facoltativo' : item.facoltativo === 'aggiungi' ? ' · una serie in più se te la senti' : ''}</p>
+            <p className="text-overline uppercase tracking-wider font-semibold text-forest-400 mb-1">{item.ruolo ? [item.giro, RUOLO_LABEL[item.ruolo as RuoloForza]].filter((x, i, a) => x && a.indexOf(x) === i).join(' · ') : nomeBloccoAtleta(blocco.nome)}{isAperturaBlocco ? ' · facoltativa' : item.facoltativo === 'togli' ? ' · esercizio facoltativo' : item.facoltativo === 'aggiungi' ? ' · una serie in più se te la senti' : ''}</p>
           )}
           <h2 className={`font-display font-bold text-app leading-tight ${compatta ? 'text-title-2' : 'text-title-1'}`}>{ex.nome}</h2>
           <p className={`font-semibold tabular-nums text-forest-400 mt-1 ${compatta ? 'text-body' : 'text-body-lg'}`}>{parametri}</p>
@@ -631,18 +644,21 @@ export default function TrainingSessionPlayer({
             <Card variant="raised" padding="sm" className="flex items-center justify-between gap-3">
               <div>
                 <p className="text-overline uppercase tracking-wider font-semibold text-faint">Recupero</p>
-                <p className="text-body-sm text-muted">{restIsLast ? 'Poi: prossimo esercizio' : `Poi: serie ${serieFatte + 1} di ${totalSerie}`}</p>
+                <p className="text-body-sm text-muted">{restIsLast ? `Poi: ${items[itemIdx + 1] ? esercizioAny(items[itemIdx + 1].esercizio_id)?.nome ?? 'prossimo esercizio' : 'fine seduta'}${items[itemIdx + 1]?.carico_kg ? `, ${items[itemIdx + 1].carico_kg} kg` : ''}` : `Poi: serie ${serieFatte + 1} di ${totalSerie}`}</p>
               </div>
               <p className="font-display text-display font-bold text-app tabular-nums" aria-live="polite">{fmtSec(restLeft)}</p>
             </Card>
 
+            {pending && onSetLog && item.ruolo === 'avvicinamento' && (
+              <p className="mt-4 text-body-sm text-muted text-center leading-relaxed">Era solo l&apos;avvicinamento: niente voto.</p>
+            )}
             {pending && onSetLog && senzaVoto && (
               <p className="mt-4 text-body-sm text-muted text-center leading-relaxed">Sulla fascia niente voto: a fine seduta dici dove l&apos;hai sentita di più.</p>
             )}
-            {pending && onSetLog && !senzaVoto && (
+            {pending && onSetLog && !senzaVoto && item.ruolo !== 'avvicinamento' && (
               <div className="mt-4">
                 <div className="flex items-baseline justify-between gap-3 mb-2">
-                  <p className="text-label font-semibold text-app">{isTecnica ? <>Com&apos;è riuscita la serie {pending.serie}?</> : <>Com&apos;è andata la serie {pending.serie}?</>}</p>
+                  <p className="text-label font-semibold text-app">{isTecnica ? <>Com&apos;è riuscita la serie {pending.serie}?</> : <>{item.ruolo === 'massimale' ? <>Com&apos;è andata la massimale?</> : <>Com&apos;è andata la serie {pending.serie}?</>}</>}</p>
                   {logSaved && <span className="text-caption text-forest-400 font-semibold inline-flex items-center gap-1"><Check size={14} aria-hidden /> salvato</span>}
                 </div>
                 {votoRidotto && !votoAperto && rpe === null ? (

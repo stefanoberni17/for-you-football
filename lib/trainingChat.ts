@@ -17,7 +17,7 @@ import { squadraTesto } from './trainingSquadra';
 import { checkinBlock, percorsoMentaleTesto, PLANNER_MODEL, todayRome } from './trainingPlanner';
 import { doloreTesto, limitazioniTesto } from './trainingDolore';
 import { faseTesto } from './doloreFasi';
-import { contestoCondiviso, loadContextV2, type ContextV2, resistenzaRegolaDi } from './trainingPlannerV2';
+import { contestoCondiviso, loadContextV2, type ContextV2, forzaRegola, resistenzaRegolaDi } from './trainingPlannerV2';
 import { esercizioAny, unitaItem } from './trainingExercise';
 import { nomeBloccoAtleta } from './trainingLabels';
 import { romeDate } from './trainingLoad';
@@ -99,6 +99,7 @@ ${checkinBlock(b)}${b.statoDolore ? faseTesto(b.statoDolore, todayRome()) : dolo
 ${percorsoMentaleTesto(b.weekOfPath)}
 ${contestoCondiviso(ctx)}
 ${resistenzaRegolaDi(ctx)}
+${forzaRegola(ctx)}
 
 # COME USARE QUESTO CONTESTO
 - I giudizi per blocco (facile / giusto / impegnativo / molto duro; «impegnativo» = giusto ma ha chiesto tanto, non è un problema), la memoria dei blocchi e il mese dicono cosa ha fatto davvero e cosa viene dopo: se chiede "perché questa settimana X?", la risposta è lì. Il codice del blocco successivo lo decide il server: non promettere salti di livello.

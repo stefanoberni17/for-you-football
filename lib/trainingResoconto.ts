@@ -34,6 +34,7 @@
  * deterministico, applicato alla lettura dello state (nessuna scrittura sul piano salvato).
  * Il carico: fatica × minuti reali al posto della stima per i giorni con resoconto (lib/trainingLoad).
  */
+import { alleggerisciForza } from './ruoliForza';
 import type { PlanItem, PlanSession, WeekPlan } from './trainingEngine';
 import { RPE_PARTITA, RPE_SQUADRA } from './trainingLoad';
 import { type SquadraQualitaId, type SquadraSettimana } from './trainingSquadra';
@@ -252,7 +253,9 @@ export interface PropostaSeduta { tipo: 'yoga-recupero' | 'togli' | 'aggiungi' |
 
 /** Apertura (rolling, apertura breve, Foundations 1) e riscaldamento velocità stanno fuori: per blocco (review 19/10: `fasc-*` è la Fascia Foundation, anche la Forza). */
 const BLOCCHI_FUORI: ReadonlySet<string> = new Set(['fascia-training-rolling-and-fascia-adhesion', 'fascia-foundations-1', 'apertura-breve', 'risc-velocita']);
-const isPrincipale = (it: PlanItem) => it.schema !== 'emom' && !!it.esercizio_id && !/^risc-/.test(it.esercizio_id) && !(it.blocco_id && BLOCCHI_FUORI.has(it.blocco_id));
+/** Nella seduta di forza si toccano solo giro leggero, volume e serie di lavoro: massimali e avvicinamento restano come sono. */
+const RUOLI_MOBILI: ReadonlySet<string> = new Set(['leggera', 'volume', 'lavoro']);
+const isPrincipale = (it: PlanItem) => (!it.ruolo || RUOLI_MOBILI.has(it.ruolo)) && it.schema !== 'emom' && !!it.esercizio_id && !/^risc-/.test(it.esercizio_id) && !(it.blocco_id && BLOCCHI_FUORI.has(it.blocco_id));
 const notaAccodata = (it: PlanItem, testo: string) => (it.nota ? `${it.nota} ${testo}` : testo);
 const dataBreve = (ymd: string) => `${DAY_NAMES[dowDi(ymd)] ?? ymd}`;
 
@@ -318,6 +321,7 @@ export function applicaResoconti(plan: WeekPlan, opt: {
         const d = diffGiorni(dataS(s), r.data);
         if (d < 1 || d > RESOCONTO_GIORNI_RIDOTTI) continue;
         if (s.tipo === 'recupero' || s.proposte?.some((p) => p.tipo === 'leggera')) continue;
+        s.items = alleggerisciForza(s.items);
         for (const it of s.items) if (isPrincipale(it) && it.serie > 1) { it.serie = Math.max(1, Math.round(it.serie * RESOCONTO_LEGGERO_SCALA)); it.resoconto = 'leggero'; if (!it.adattamento) it.adattamento = 'leggero'; it.nota = notaAccodata(it, `Più leggera: ${cosa} ${r.fastidio_zona ? `con un fastidio (${r.fastidio_zona})` : `fatica ${r.rpe}/10`}.`); }
         if (s.blocchi) for (const b of s.blocchi) if (!/apertura|rolling|risc-/.test(b.id)) b.leggero = true;
         s.proposte = [...(s.proposte ?? []), { tipo: 'leggera', motivo: `${cosa}: ${r.fastidio_zona ? `fastidio a ${r.fastidio_zona}` : `fatica ${r.rpe}/10`} → serie ridotte` }, { tipo: 'yoga-recupero', motivo: `Se sei ancora stanco, al posto di questa seduta va bene lo yoga di recupero (Palestra → mobilità e recupero).` }];
@@ -366,7 +370,7 @@ export function applicaResoconti(plan: WeekPlan, opt: {
       // Una sola riduzione per seduta (review 19/10): se il livello 2 (o il "più leggero" di Claude) l'ha già alleggerita, qui solo i facoltativi
       const giaRidotta = s.items.some((it) => it.resoconto === 'leggero' || it.adattamento === 'leggero');
       for (const it of s.items) if (isPrincipale(it)) {
-        if (!giaRidotta && it.schema !== 'emom') { it.quantita = Math.max(1, Math.round(it.quantita * RESOCONTO_REPS_RIDOTTE)); it.resoconto = 'ridotto'; if (!it.adattamento) it.adattamento = 'scendi'; }
+        if (!giaRidotta && it.schema !== 'emom' && !it.ruolo) { it.quantita = Math.max(1, Math.round(it.quantita * RESOCONTO_REPS_RIDOTTE)); it.resoconto = 'ridotto'; if (!it.adattamento) it.adattamento = 'scendi'; }
         it.facoltativo = it.facoltativo ?? 'togli'; it.facoltativo_motivo = `due giorni di fila con fatica alta (${a.rpe} e ${b.rpe}/10)`;
         it.nota = notaAccodata(it, `${giaRidotta ? 'Serie facoltative' : 'Ripetizioni ridotte e serie facoltative'}: due giorni di fila con fatica alta (${a.rpe} e ${b.rpe}/10).`);
       }
