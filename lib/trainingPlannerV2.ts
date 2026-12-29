@@ -593,10 +593,11 @@ async function loadDaRecuperare(userId: string): Promise<ContextV2['daRecuperare
   const chiave = (b: string[]) => [...b].sort().join('|');
   // Recuperi già fatti in questa settimana (stessi blocchi di una seduta completata)
   const fattiQuesta = new Set<string>();
+  const seduteFatte: PlanSession[] = [];
   for (const d of done || []) {
     const p = questa.find((x) => x.id === d.plan_id);
     const sed = (p?.plan as WeekPlan | undefined)?.sedute.find((x) => x.giorno === Number(d.session_key.split('#')[1]));
-    if (sed?.blocchi?.length) fattiQuesta.add(chiave(sed.blocchi.map((b) => b.id)));
+    if (sed?.blocchi?.length) { fattiQuesta.add(chiave(sed.blocchi.map((b) => b.id))); seduteFatte.push(sed); }
   }
   const ultimo = scorsa[0].plan as WeekPlan; // il piano più recente della settimana scorsa (contiene anche i giorni passati)
   // Si recuperano solo le giornate dove si LAVORA (blocchi fisici: forza, esplosività, velocità, resistenza).
@@ -604,7 +605,38 @@ async function loadDaRecuperare(userId: string): Promise<ContextV2['daRecuperare
   return (ultimo.sedute || [])
     .filter((s) => !fattiScorsa.has(s.giorno) && !s.facoltativa && s.blocchi && s.blocchi.length > 0 && (s.tipo === 'fisica' || s.tipo === 'mix'))
     .map((s) => ({ titolo: s.titolo, blocchi: s.blocchi!.map((b) => b.id), giorno: s.giorno }))
-    .filter((r) => !fattiQuesta.has(chiave(r.blocchi)));
+    .filter((r) => !fattiQuesta.has(chiave(r.blocchi)) && !seduteFatte.some((s) => recuperoFattoSuiGradini(r.blocchi, s)));
+}
+
+/** Il recupero è già stato fatto con la forza sui gradini (`recuperiSuiGradini`) al posto del blocco Everfit? */
+export function recuperoFattoSuiGradini(blocchi: string[], fatta: PlanSession): boolean {
+  if (!fatta.recupero || !fatta.blocchi?.length) return false;
+  const ids = fatta.blocchi.map((b) => b.id);
+  let sostituito = false;
+  for (const id of blocchi) {
+    const b = bloccoById(id);
+    if (b && ((isForzaAltaEverfit(b) && ids.some(isParteAlta)) || (isForzaBassaEverfit(b) && ids.some(isParteBassa)))) sostituito = true;
+  }
+  return sostituito;
+}
+
+/**
+ * Una seduta saltata si recupera uguale, ma non un blocco Everfit di forza quando ci sono le sedute sui gradini (29/12, Ste: il
+ * Push-Up 5 × 20 di un blocco B di una settimana scritta senza i suoi test, recuperato il lunedì dopo com'era). Il formato lo
+ * sceglie la stessa regola delle sedute nuove; gli altri blocchi della giornata restano, se stanno nel tempo.
+ */
+export function recuperiSuiGradini(ctx: ContextV2): ContextV2['daRecuperare'] {
+  let recuperi = ctx.daRecuperare;
+  if (!recuperi.length) return recuperi;
+  for (const f of [FORMATI_PARTE_ALTA(ctx), FORMATI_PARTE_BASSA(ctx)]) {
+    const mappe = sostituzioniFormati({ sedute: recuperi.map((r) => ({ giorno: r.giorno, blocchi: r.blocchi })) }, { ...ctx, daRecuperare: [] }, f);
+    recuperi = recuperi.map((r) => {
+      const m = mappe.get(r.giorno);
+      if (!m?.size) return r;
+      return { ...r, blocchi: r.blocchi.map((id) => (m.has(id) ? m.get(id)! : id)).filter((id): id is string => id !== null) };
+    });
+  }
+  return recuperi;
 }
 
 // ─── Espansione blocchi → sedute ────────────────────────────────────────────
@@ -2230,6 +2262,7 @@ export function preparaContextV2(ctx: ContextV2, richiesta: string | undefined, 
   aggiornaResistenza(ctx);
   filtraBlocchiLivello(ctx);
   filtraBlocchiDolore(ctx);
+  ctx.daRecuperare = recuperiSuiGradini(ctx);
   return ctx;
 }
 

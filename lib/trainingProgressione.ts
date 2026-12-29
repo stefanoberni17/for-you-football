@@ -238,6 +238,26 @@ function alGradino(it: PlanItem, scale: Map<AreaForza, LadderState | null>): Pla
   return out;
 }
 
+/** Al gradino si lavora di forza: al massimo queste serie e almeno questo recupero, come nelle sedute composte sui gradini. */
+export const GRADINO_SERIE_MAX = 4;
+export const GRADINO_RECUPERO_MIN_SEC = 90;
+/** Fino a queste ripetizioni il lavoro è di forza; sopra (Push-Up da 20) serie e recupero del blocco vanno bene. */
+export const GRADINO_REPS_FORZA_MAX = 12;
+
+/**
+ * Serie e recupero seguono l'esercizio, non il blocco (29/12, Ste: «5 × 5 con un massimale di 7»). I Push-Up 5 × 20 con 1' di un
+ * blocco B diventavano One-Arm Decline 5 × 5 con lo stesso 1': cambiava l'esercizio e la dose, non le serie né il recupero.
+ */
+function serieAlGradino(prima: PlanItem, dopo: PlanItem): PlanItem {
+  if (prima.adattamento || (dopo.schema && dopo.schema !== 'fisso')) return dopo; // le sedute composte (pa-*, pb-*) hanno già le loro
+  const ex = esercizioById(dopo.esercizio_id);
+  if (!ex || ex.unita !== 'reps' || !(LADDER_AREE as string[]).includes(ex.area) || (dopo.unita && dopo.unita !== 'reps')) return dopo;
+  if (dopo.quantita > GRADINO_REPS_FORZA_MAX || (dopo.esercizio_id === prima.esercizio_id && dopo.quantita >= prima.quantita)) return dopo;
+  const serie = Math.min(dopo.serie, GRADINO_SERIE_MAX);
+  const recupero = Math.max(dopo.recupero_sec, GRADINO_RECUPERO_MIN_SEC);
+  return serie === dopo.serie && recupero === dopo.recupero_sec ? dopo : { ...dopo, serie, recupero_sec: recupero };
+}
+
 /** Applica gli adattamenti a una seduta. Ritorna i nuovi items (o gli stessi se non c'è nulla da fare). */
 export function adattaItems(items: PlanItem[], ctx: ContestoProgressione): PlanItem[] {
   const byEx = new Map(ctx.storico.map((r) => [r.esercizioId, r]));
@@ -259,6 +279,7 @@ export function adattaItems(items: PlanItem[], ctx: ContestoProgressione): PlanI
         ? { ...conLog, adattamento: 'gradino', nota: [out.nota, conLog.nota].filter(Boolean).join(' ') }
         : conLog;
     }
+    out = serieAlGradino(it, out);
     // Serie extra sul lato debole: non su un esercizio appena alleggerito (SCENDI/leggero) né su un gradino nuovo
     if (latoDebole && latoExtra < LATO_EXTRA_MAX_ITEMS && (!out.adattamento || out.adattamento === 'sali') && isPerLato(out) && isGambe(out.esercizio_id) && (!out.schema || out.schema === 'fisso')) {
       latoExtra++;

@@ -542,7 +542,7 @@ export const DETTAGLI: Record<string, string[]> = {
     'Esempio: 3 × 8 previste, fatte 10, 10 e 8 con voto 6. La volta dopo si parte da 9, la sua media.',
     'Se il voto era 7 o più resta a 8.',
     'Non è ancora «un passo in più»: si riparte da quello che ha dimostrato. Per il passo servono 2 volte facili.',
-    'Attenzione: con i chili oggi non funziona così. Il piano dice 20, lui ne usa 40: la volta dopo trova ancora 20, e passa a 41 solo dopo 2 volte facili di fila. Va corretto: si deve ripartire da 40 subito.',
+    'Vale anche per i chili: il piano dice 20, lui ne usa 40 e chiude le ripetizioni. La volta dopo parte da 40. Corretto il 29/12, non ancora online: nell\'app di oggi trova ancora 20.',
   ],
   'il-passo-in-piu': [
     `Facile vuol dire: tutte le serie fatte e voto medio fino a ${AD.FACILE_RPE_MAX}. Se non dà il voto, basta che ne abbia fatte di più in metà delle serie.`,
@@ -574,6 +574,7 @@ export const DETTAGLI: Record<string, string[]> = {
     `Raggiunta in seduta: almeno metà delle serie alla soglia, voto sotto ${AD.DIFFICILE_RPE_MIN}. Conta come il test fatto e resta scritto.`,
     `Esempio: piegamenti, soglia 20. Aveva 3 × 14, ne fa 20, 20 e 16: la volta dopo il gradino sopra, 3 × 10 (${pct(PG.GRADINO_SCALA)} di 14).`,
     'Altra strada: se è arrivato al massimo della dose ed è ancora facile, passa al gradino dopo anche senza la soglia.',
+    `Cambiano anche serie e recupero: fino a ${PG.GRADINO_REPS_FORZA_MAX} ripetizioni al massimo ${PG.GRADINO_SERIE_MAX} serie, con almeno ${PG.GRADINO_RECUPERO_MIN_SEC} secondi. Esempio: massimo 7 di One-Arm Decline, 4 × 5 con 1'30". Corretto il 29/12, non ancora online: oggi può uscire 5 × 5 con 1'.`,
     'Eccezione: dopo il Copenhagen a gamba tesa si sale solo di tempo.',
   ],
   'gia-in-settimana': [

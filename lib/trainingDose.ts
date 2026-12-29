@@ -186,9 +186,16 @@ function tieniDallUltima(programma: ProgrammaDose, r: RiepilogoEsercizio, base: 
   const vicina = (da: number, prog: number) => Math.abs(da - prog) <= Math.max(2, prog * (PROGRESSIONE_MAX_DRIFT + 0.05));
   if (programma.carico_kg && programma.carico_kg > 0) {
     const prog = programma.carico_kg;
-    const da = u.caricoPrevistoKg ?? u.caricoKg;
+    // Ha usato più del previsto e ha chiuso le ripetizioni: si riparte da quel peso (29/12: 20 previsti, 40 usati, tornava 20).
+    // Con meno ripetizioni è lo scambio di «Non hai questo peso?» (più pesante, meno volte): vale il peso previsto
+    const kbDa = isEsercizioKettlebell(programma.esercizio_id);
+    const usato = u.caricoKg && u.caricoPrevistoKg && u.caricoKg > u.caricoPrevistoKg && u.quantitaFatta >= u.quantitaPrevista
+      ? (kbDa ? Math.round(u.caricoKg / KB_PASSO_KG) * KB_PASSO_KG : round05(u.caricoKg)) : null;
+    const da = usato ?? u.caricoPrevistoKg ?? u.caricoKg;
     if (!da || da <= 0 || da === prog) return base;
     // sopra il programma il peso guadagnato resta, per quanto sia lontano (16/11: niente tetto in alto)
+    // (ma solo se era per almeno queste ripetizioni: 24 kg × 5 non diventano 24 kg × 8)
+    if (da > prog && u.quantitaPrevista < programma.quantita) return base;
     if (da > prog) return { ...base, caricoKg: da, cambiata: true, motivo: `tieni ${da} kg: l'ultima volta era giusta` };
     if (!vicina(da, prog)) return base;
     const kb = isEsercizioKettlebell(programma.esercizio_id);

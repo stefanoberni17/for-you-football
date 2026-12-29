@@ -235,6 +235,7 @@ Gli altri esercizi con il kettlebell (Figure 8, Cross Chop, Windmill, High Pull,
 
 ## Da correggere, trovato scrivendo i dettagli (28/12)
 
-- **Chili usati in più:** il piano dice 20, il ragazzo ne usa 40 e vota 6. La volta dopo trova ancora 20 (`tieniDallUltima` in `lib/trainingDose.ts` legge il peso previsto, non quello usato); passa a 41 solo dopo 2 volte facili di fila. Deve ripartire subito da 40.
+- *(29/12, corretto sul ramo)* **Serie e recupero al gradino:** un blocco con Push-Up 5 × 20 e 1' diventava One-Arm Decline 5 × 5 con lo stesso 1' (caso di Ste, massimo 7). Ora al gradino al massimo 4 serie e almeno 1'30" (`serieAlGradino`), e una seduta di forza saltata si recupera con la seduta sui gradini, non con il vecchio blocco (`recuperiSuiGradini`).
+- *(29/12, corretto sul ramo)* **Chili usati in più:** il piano dice 20, il ragazzo ne usa 40 e vota 6. La volta dopo trova ancora 20 (`tieniDallUltima` in `lib/trainingDose.ts` legge il peso previsto, non quello usato); passa a 41 solo dopo 2 volte facili di fila. Deve ripartire subito da 40.
 - **Voti alti sulle massimali:** un 9 o 10 su una serie da 3 è normale, ma oggi da 9,5 la dose scende. Per i core serve una regola basata sulle ripetizioni fatte e sulla riserva.
 - **Dopo uno stop** non c'è una riduzione delle serie: sono facoltative le sedute dalla terza in poi e basta.
