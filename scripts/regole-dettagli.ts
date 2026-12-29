@@ -332,12 +332,16 @@ export const DETTAGLI: Record<string, string[]> = {
     'Le percentuali e i recuperi li ho messi io: correggili pure.',
     'Oggi nell\'app: la scritta sotto il nome è pronta ma non online. Lo capisce da ripetizioni, recupero e tipo di esercizio.',
   ],
-  'l-onda-di-4-settimane': [
-    'Esempio con One-Arm Push-Up, massimo 14: prima settimana 3 × 9, seconda 4 × 5 con i piedi rialzati, terza 2 massimali da 3-4 sulla variante più dura che gli viene pulita, quarta 2 × 5 lente e pulite.',
-    'Esempio con lo squat da 100 kg: 3 × 9 a 70, 4 × 5 a 82, 2 massimali da 3 a 90 e una serie a 82, poi 2 × 5 a 60.',
-    'In stagione, con la partita a meno di 4 giorni, le gambe saltano il volume e fanno forza con meno serie.',
-    'Cambia una regola che avevamo già: le massimali non stanno in ogni seduta di forza, ma nella terza settimana.',
-    'La settimana di scarico diventa quella della tecnica: si riposa il corpo e si pulisce il gesto.',
+  'il-giro-di-4-settimane': [
+    'Il ritmo è sempre 3 settimane di lavoro e 1 di scarico: il test sta nella prima dopo lo scarico, quando è fresco.',
+    'Esempio con lo squat da 100 kg. Settimana 1: 2 massimali da 4 a 85, una leggera da 5 a 77, poi volume 2 × 8 a 70.',
+    'Settimana 2: 2 massimali da 3 a 90, una leggera da 5 a 82, volume 2 × 8 a 72.',
+    'Settimana 3: una serie da 3 a 80 comoda, tecnica 2 × 5 a 60, esplosiva 3 × 4 a 45.',
+    'Settimana 4: si sale fino alla serie più pesante da 3-5 pulite, poi una leggera. Niente volume. Da lì l\'app ricalcola i pesi.',
+    'Da confermare: metà dei core per giro, seduta A in uno e seduta B in quello dopo. Ogni esercizio si ritesta ogni 8 settimane.',
+    'Perché: in 4 settimane il miglioramento può essere più piccolo dell\'errore del test.',
+    'Da confermare: nello scarico resta una serie pesante ma comoda per ogni core, per non perdere forza.',
+    'In stagione il test si fa solo a 3 o più giorni dalla partita.',
   ],
   'seduta-a-e-seduta-b': [
     'Così squat e stacco non capitano mai nello stesso giorno.',

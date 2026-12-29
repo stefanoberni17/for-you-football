@@ -167,7 +167,7 @@ corpo.push(sez('5. La seduta di forza', 'Circa un\'ora. Prende il posto delle se
   r('In fondo il contorno della forza', '2 o 3 esercizi, 2-3 serie: uno dietro o lombari, uno polpacci o caviglia, uno core. Nel mese due esercizi dietro per ogni davanti.', 'mia', { nuova: true }),
   r('La seduta di forza con meno tempo', '60 minuti: tutta. 45: via il giro leggero e un contorno. 30: solo i core e una potenza.', 'mia', { nuova: true }),
   r('Quattro modi sullo stesso esercizio', 'Forza massima, volume, tecnica, esplosiva: cambiano peso, ripetizioni, recupero e a cosa si pensa. Il ragazzo lo legge sotto il nome dell\'esercizio.', 'tu', { nuova: true }),
-  r('L\'onda di 4 settimane', 'Sullo stesso esercizio: volume 3 × 8-10, poi forza 4 × 5, poi massimale, poi scarico di tecnica 2-3 × 5 leggere. L\'esplosiva c\'è ogni settimana, dopo i core.', 'mia', { nuova: true }),
+  r('Il giro di 4 settimane', '1 e 2 si spinge, 3 scarico con tecnica ed esplosiva, 4 ri-test con le massimali e meno volume. Chi sta bene fa le massimali ogni settimana, tranne nello scarico.', 'tu', { nuova: true }),
   r('Seduta A e seduta B', 'A: squat, panca, trazione. B: stacco, spinta in alto, rematore. Con una seduta a settimana si alternano.', 'tu', { nuova: true }),
   r('La seduta leggera', '4 o 5 esercizi dinamici, 3 serie da 8-12, voto massimo 6: affondi, ponti, Single-Leg RDL, rematori leggeri, core.', 'mia', { nuova: true }),
   r('La seduta corta al minuto', '20-25 minuti, 1 o 2 ripetizioni massimali ogni minuto: salti, sprint fino a 20 metri, due esercizi di parte alta al suo livello o sopra.', 'tu', { nuova: true }),

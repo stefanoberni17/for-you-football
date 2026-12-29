@@ -255,14 +255,21 @@ anche specificarlo in app». Sul ramo l'app lo dice già (`lib/scopoEsercizio.ts
 | Tecnica | meno peso, alla velocità giusta e pulito | 5-6 al 50-60 % | 1'30" |
 | Esplosiva | massima velocità | 3-5 al 30-60 %, ci si ferma quando rallenta | 2' |
 
-**L'onda di 4 settimane (proposta di Claude, da confermare):** sullo stesso esercizio core
-1. volume, 3 × 8-10;
-2. forza, 4 × 5;
-3. massimale, la seduta a giri già decisa (due massimali da 3-4 e una serie più leggera);
-4. scarico = settimana di tecnica, 2-3 × 5 leggere e pulite.
+**Il giro di 4 settimane (Ste, 29/12 sera).** La prima proposta di Claude (volume, forza, massimale, scarico, una per settimana) non va: chi sta bene e vuole migliorare fa le massimali ogni settimana, tranne nello scarico.
+1. e 2. si spinge;
+3. scarico: tecnica e forza esplosiva;
+4. ri-test con le massimali e meno volume totale, per arrivare freschi.
 
-L'esplosiva c'è ogni settimana, dopo i core (kettlebell o palla medica). In stagione le gambe non fanno volume quando la partita è a meno di 4 giorni: al suo posto forza, meno serie.
-Cambia una cosa già decisa: le massimali non sono in ogni seduta di forza, ma nella terza settimana (e più leggere nella seconda).
+Il ritmo resta quello già deciso, 3 settimane di lavoro e 1 di scarico: il test sta nella prima dopo lo scarico (è la stessa finestra che l'app usa già per i ri-test).
+
+Proposte di Claude, da confermare:
+- **Settimane 1 e 2:** ogni core due massimali da 3-4 e una serie più leggera; il volume (2-3 × 8-10) dopo, o nell'altra seduta della settimana. La seconda sale di peso, non di serie.
+- **Settimana 3:** circa metà delle serie. Una sola serie pesante per core, comoda (circa 80-85 % × 3), per non perdere forza; poi tecnica ed esplosiva.
+- **Settimana 4:** il test È la serie pesante della seduta (3-5 ripetizioni, poi si stima). Niente volume su quell'esercizio. Metà dei core per giro: seduta A in un giro, seduta B in quello dopo, così ogni core si ritesta ogni 8 settimane. In 4 settimane il
+  miglioramento può essere più piccolo dell'errore del test, e testare tutto ogni volta costa troppo lavoro. Gli altri core fanno le massimali normali.
+- **Con una seduta a settimana:** prima le massimali, poi una serie di volume. **In stagione:** il test solo a 3 o più giorni dalla partita. **Chi è fresco** salta lo scarico, ma la settimana del test resta con meno volume.
+
+L'esplosiva c'è ogni settimana, dopo i core (kettlebell o palla medica). In stagione le gambe non fanno volume quando la partita è a meno di 4 giorni.
 
 ## Il voto «Molto duro» (Ste, 29/12)
 
