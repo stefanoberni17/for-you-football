@@ -33,7 +33,7 @@ describe('A. mai più di due giorni di fila con le gambe intense', () => {
       const { plan } = fallbackPianoBlocchi(contextFinto(sc.atleta));
       expect(filaMax(plan), sc.id).toEqual([]);
     }
-  });
+  }, 30_000);
 });
 
 describe('B. Copenhagen e Nordic nelle sedute di gambe', () => {

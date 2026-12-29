@@ -12,7 +12,8 @@ export const RUOLO_LABEL: Record<RuoloForza, string> = {
 };
 /** Ruoli in cui serie, ripetizioni e chili li decide la seduta: la dose dai log per esercizio non li tocca (guarderebbe la media di serie diverse). */
 const DOSE_DELLA_SEDUTA: ReadonlySet<string> = new Set<RuoloForza>(['avvicinamento', 'massimale', 'leggera', 'lavoro', 'volume', 'tecnica', 'test']);
-export const doseDellaSeduta = (it: { ruolo?: string }): boolean => !!it.ruolo && DOSE_DELLA_SEDUTA.has(it.ruolo);
+/** (La potenza senza pesi resta a 5 ripetizioni veloci: se è facile non se ne fanno di più, si va più veloci.) */
+export const doseDellaSeduta = (it: { ruolo?: string; carico_kg?: number }): boolean => !!it.ruolo && (DOSE_DELLA_SEDUTA.has(it.ruolo) || (it.ruolo === 'potenza' && !it.carico_kg));
 
 /** Minuti: una serie dura ~35 secondi (per lato due volte), più il recupero; + 5 di mobilità. */
 export function durataForza(items: readonly Pick<BloccoItem, 'serie' | 'quantita' | 'unita' | 'recupero_sec' | 'perLato'>[]): number {

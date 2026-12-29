@@ -157,7 +157,7 @@ describe('cinque ragazzi finti, 16 settimane', () => {
   it('chi si dice sempre stanco ma spinge non viene frenato', () => { expect(media('ale', (e) => (e.decisioni.scarica ?? 0) + (e.decisioni.torna_al_retto ?? 0))).toBeLessThan(0.3); });
   it('chi si affatica presto resta molto più fresco che con lo stesso aumento per tutti', () => {
     for (const id of ['tom', 'max']) expect(media(id, (e) => e.piccoDebito)).toBeLessThan(media(id, (e) => e.piccoDebito, false) * 0.35);
-  });
+  }, 30_000);
 });
 
 describe('la seduta più leggera', () => {

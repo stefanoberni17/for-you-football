@@ -157,7 +157,7 @@ corpo.push(sez('4. Off season e preparazione', 'La preparazione avrà un capitol
   r('Chi ha meno di 5 giorni', '4 giorni: esce il giorno 4. 3 giorni: restano 1, 2 e 5, con la parte alta dentro.', 'mia', { nuova: true }),
 ], [offs]));
 
-corpo.push(sez('5. La seduta di forza', 'Circa un\'ora. Prende il posto delle sedute «a serie» di oggi, quelle da 3-4 serie al 65 % del massimo.', [
+corpo.push(sez('5. La seduta di forza', 'Circa un\'ora. Prende il posto delle sedute «a serie» di oggi, quelle da 3-4 serie al 65 % del massimo. Costruita il 29/12 sul ramo di lavoro, non ancora online.', [
   r('Il riscaldamento', 'Mobilità e tenute brevi: Copenhagen e wall sit da 30 secondi, massimo 1 minuto. Anche esercizi di coordinazione con la pallina da tennis, quando li avrai registrati.', 'tu', { nuova: true }),
   r('2 o 3 esercizi core, a giri', 'Zone diverse (gambe, spinta, tirata), così mentre lavora una l\'altra recupera. Tra un esercizio e l\'altro 1 minuto e mezzo o 2.', 'tu', { nuova: true }),
   r('Primo giro', 'Per ogni core una serie di avvicinamento al 60-70 % del peso, 3-5 ripetizioni, poi la massimale da 3-4. Niente seconda serie all\'80 %: diventerebbe una piramide.', 'tu', { nuova: true }),

@@ -1,6 +1,6 @@
 # Forza completa: gli esercizi core per zona (bozza del 27/12/2026)
 
-Per Ste. **Core approvati da Ste il 27/12, con le correzioni qui sotto. Nell'app non è cambiato niente.** Struttura della seduta già decisa il 27/12: riscaldamento, 3 giri, contorno.
+Per Ste. **Core approvati da Ste il 27/12, con le correzioni qui sotto. Dal 29/12 è costruita sul ramo di lavoro, non online (vedi in fondo «Com'è nel codice»).** Struttura della seduta già decisa il 27/12: riscaldamento, 3 giri, contorno.
 
 | Giro | Cosa |
 |---|---|
@@ -275,3 +275,16 @@ L'esplosiva c'è ogni settimana, dopo i core (kettlebell o palla medica). In sta
 
 Non fa tornare indietro da solo: se ha portato a termine tutto si resta lì, ogni tanto ci sta. Si torna indietro se non ha finito (serie mancate, «non riesco», esercizi saltati) o se è molto duro due volte di fila.
 Niente quinto voto «troppo duro»: lo dicono le ripetizioni. Stessa regola sul singolo esercizio chiuso al limite (voto 9,5-10). È già sul ramo.
+
+## Com'è nel codice (29/12, ramo di lavoro, non online)
+
+- `lib/massimaleStimato.ts`: il massimale che si aggiorna dalle sedute. Serie migliore = ripetizioni fatte + quelle che aveva ancora (10 − voto, massimo 3); sale subito, al massimo 10 % a seduta; scende solo con due sedute di fila più basse e dure (voto da 8);
+  `pesoPerRipetizioni` dà i chili per le ripetizioni da fare; `scaleAggiornate` fa lo stesso a corpo libero (i test veri non cambiano). Log letti: 8 settimane.
+- `lib/trainingForza.ts` compone, `lib/ruoliForza.ts` dice cosa si può togliere. Blocchi: `fo-a` e `fo-b` (tutto il corpo: off season, o una seduta sola in stagione, con gambe e parte alta tra gli obiettivi); altrimenti `pa-serie` = parte alta pesante e `pb-serie` = gambe
+  pesanti, con le versioni brevi, al posto delle sedute a serie di prima. `pb-fmax` non esce più.
+- Fasi (`faseDelGiro`): scarico deciso dai dati, ri-test la prima settimana dopo, poi due di spinta; chi è stanco fa una serie pesante con margine e basta. Ri-test su A o B a giri alterni, dentro la seduta.
+- Massimali per esercizio: con il test, o con esperienza e una stima, o dopo 4 sedute su quell'esercizio. Altrimenti 3 × 6.
+- Regole: gambe pesanti fino a 3 giorni prima della partita (a 3 una massimale sola), mai il giorno dopo né due giorni di fila; il tetto dei chili è lo stesso a ogni età e lo danno le ripetizioni.
+- Player: «Primo giro · Massimale», voto solo dove serve (non sull'avvicinamento), se cambia i chili nella prima massimale la seconda parte da quelli.
+- **Manca:** «Manubri a casa» e «Palla medica» nel setup; esercizi nuovi (slam, squat jump con kettlebell, single leg RDL e bulgaro con kettlebell, rematore a un braccio); mobilità e pallina da tennis nel riscaldamento; test di stacco e rematore nella pagina dei test;
+  dopo One-Arm Decline il gradino One-Arm Deep Push-Up (per ora: discesa lenta o zaino). Non provata con Claude vero: la chiave dell'ambiente non è valida.
