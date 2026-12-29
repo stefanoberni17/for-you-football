@@ -38,7 +38,8 @@ export interface FeedbackPerMemoria {
   completed_at: string;
   rpe?: number | null;
   feedback?: string | null;
-  feedback_blocchi?: { id: string; giudizio?: Giudizio; zone?: string[]; stato?: string }[] | null; // 28/9: i blocchi di rolling hanno zone + stato al posto del giudizio
+  session_key?: string | null;
+  feedback_blocchi?: { id: string; giudizio?: Giudizio; zone?: string[]; stato?: string; fatti?: number; totali?: number; retto?: boolean }[] | null; // 28/9: i blocchi di rolling hanno zone + stato al posto del giudizio
 }
 
 export type Passo = 'avanti' | 'stesso' | 'indietro' | 'short' | 'full' | 'assaggio' | 'promosso' | 'onda-a' | 'onda-b' | 'ritorno';
@@ -86,6 +87,52 @@ const FAMIGLIE_ESCLUSE = new Set(['test', 'riscaldamento']);
  * di una seduta di forza, e con la soglia a 8 ogni famiglia tornava short una settimana sì e una no.
  */
 export const VOTO_SEDUTA_DURO = 9;
+
+/**
+ * Il giudizio che conta per decidere cosa viene dopo. Ste, 29/12: «non è detto che molto duro debba far tornare indietro: se
+ * porta a termine può aver senso che alcune volte sia molto duro». Molto duro ma chiuso (`retto`, da `segnaDuriRetti`) = si resta lì.
+ */
+export function giudizioEffettivo(f: { rpe?: number | null }, fb: { giudizio?: Giudizio; retto?: boolean }): Giudizio {
+  const g: Giudizio = f.rpe != null && f.rpe >= VOTO_SEDUTA_DURO ? 'duro' : fb.giudizio ?? 'ok';
+  return g === 'duro' && fb.retto ? 'impegnativo' : g;
+}
+
+type LogChiusura = { session_key: string; esercizio_id: string; quantita_prevista: number; quantita_fatta: number | null; esecuzione?: string | null };
+
+/**
+ * Segna i blocchi «molto duri» che il ragazzo ha portato a termine: nessun esercizio del blocco saltato, nessun esercizio con metà
+ * delle serie sotto il previsto o un «non riesco». Due molto duri di fila sullo stesso blocco non sono più «alcune volte»: il
+ * secondo non si segna e fa tornare indietro. Senza log né conteggi non si sa com'è finita: vale il giudizio.
+ */
+export function segnaDuriRetti<T extends FeedbackPerMemoria>(feedback: T[], logs: readonly LogChiusura[]): T[] {
+  const perSeduta = new Map<string, LogChiusura[]>();
+  for (const l of logs) { if (!perSeduta.has(l.session_key)) perSeduta.set(l.session_key, []); perSeduta.get(l.session_key)!.push(l); }
+  const duro = (f: FeedbackPerMemoria, fb: { giudizio?: Giudizio }) => !!fb.giudizio && giudizioEffettivo(f, { giudizio: fb.giudizio }) === 'duro';
+  const ordine = [...feedback].sort((a, b) => a.completed_at.localeCompare(b.completed_at));
+  const primaDuro = new Map<string, boolean>();
+  for (const f of ordine) {
+    const righe = f.session_key ? perSeduta.get(f.session_key) ?? [] : [];
+    const blocchi = f.feedback_blocchi ?? [];
+    const noti = new Set(blocchi.flatMap((b) => bloccoById(b.id)?.items.map((i) => i.esercizio_id) ?? []));
+    for (const fb of blocchi) {
+      if (!fb.giudizio) continue;
+      const eraDuro = primaDuro.get(fb.id) ?? false;
+      primaDuro.set(fb.id, duro(f, fb));
+      if (!duro(f, fb) || eraDuro) continue;
+      const suoi = new Set(bloccoById(fb.id)?.items.map((i) => i.esercizio_id) ?? []);
+      // (un esercizio cambiato con il suo gradino non è in nessun blocco: conta per tutti quelli della seduta)
+      const miei = righe.filter((l) => suoi.has(l.esercizio_id) || !noti.has(l.esercizio_id));
+      const saltati = fb.totali != null && fb.fatti != null && fb.fatti < fb.totali;
+      if (!miei.length && fb.totali == null) continue;
+      const perEs = new Map<string, LogChiusura[]>();
+      for (const l of miei) { if (!perEs.has(l.esercizio_id)) perEs.set(l.esercizio_id, []); perEs.get(l.esercizio_id)!.push(l); }
+      const mancati = [...perEs.values()].some((ls) => ls.some((l) => l.esecuzione === 'non_riesco')
+        || ls.filter((l) => l.quantita_fatta != null && l.quantita_fatta < l.quantita_prevista).length >= Math.ceil(ls.length / 2));
+      if (!saltati && !mancati) fb.retto = true;
+    }
+  }
+  return feedback;
+}
 /** Giudizio dal voto della seduta: "facile" fino a SEDUTA_FACILE_MAX (Ste, 25/10: 5; prima 4), "duro" da VOTO_SEDUTA_DURO. */
 export const feedbackDaRpe = (rpe: number): 'facile' | 'ok' | 'duro' => (rpe <= SEDUTA_FACILE_MAX ? 'facile' : rpe >= VOTO_SEDUTA_DURO ? 'duro' : 'ok');
 
@@ -154,7 +201,7 @@ export function calcolaMemoriaBlocchi(
     for (const fb of f.feedback_blocchi!) {
       const b = bloccoById(fb.id);
       if (!b || !fb.giudizio || isParteAlta(b.id) || FAMIGLIE_ESCLUSE.has(b.qualita)) continue;
-      const giudizioRiga: Giudizio = f.rpe != null && f.rpe >= VOTO_SEDUTA_DURO ? 'duro' : fb.giudizio;
+      const giudizioRiga = giudizioEffettivo(f, fb);
       if (!storicoPerFamiglia.has(b.famiglia)) storicoPerFamiglia.set(b.famiglia, []);
       storicoPerFamiglia.get(b.famiglia)!.push({ blocco: b, giudizio: giudizioRiga, settimana });
       const chiave = chiaveCodice(b.id);
@@ -164,8 +211,7 @@ export function calcolaMemoriaBlocchi(
       if (!settimaneLivello.has(kl)) settimaneLivello.set(kl, new Set());
       settimaneLivello.get(kl)!.add(settimana);
       if (!ultimoPerFamiglia.has(b.famiglia)) {
-        const giudizio: Giudizio = f.rpe != null && f.rpe >= VOTO_SEDUTA_DURO ? 'duro' : fb.giudizio;
-        ultimoPerFamiglia.set(b.famiglia, { blocco: b, giudizio, data });
+        ultimoPerFamiglia.set(b.famiglia, { blocco: b, giudizio: giudizioRiga, data });
       }
     }
   }

@@ -45,7 +45,8 @@ mano, senza il timer del minuto.
 - `One Arm Push Up Decline` (custom, creato il 15/9/2026) = **mani sul rialzo, piedi a terra**:
   la versione facilitata, passo prima del piegamento a un braccio a terra. Senza video.
 - Nell'app FYF (`lib/trainingCatalog.ts`) la scala di spinta usa il linguaggio del ragazzo:
-  "1 braccio inclinati" = mani sul rialzo, "1 braccio declinati" = piedi sul rialzo. Quando si
+  "1 braccio inclinati" = mani sul rialzo, "1 braccio declinati" = piedi sul rialzo. **Deciso da Ste il 29/12:** nell'app decline = piedi sul rialzo, quello
+  duro; incline = mano sul rialzo, quello facile. I nomi nella libreria Everfit restano al contrario. Quando si
   mappa un esercizio Everfit di Ste, controllare le istruzioni, non il nome.
 
 ## Scritture via API (oltre a `scripts/everfit-assign.mjs`)

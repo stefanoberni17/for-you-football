@@ -31,7 +31,7 @@
  */
 import type { Blocco, BloccoItem } from './trainingBlocks';
 import { esercizioV2ById, type LivelloMinV2, type QualitaV2 } from './trainingCatalogV2';
-import { dataRoma, lunediDi, VOTO_SEDUTA_DURO, type FeedbackPerMemoria } from './trainingMemoriaBlocchi';
+import { dataRoma, giudizioEffettivo, lunediDi, type FeedbackPerMemoria } from './trainingMemoriaBlocchi';
 import { isSalite } from './trainingVelocita';
 import { RESISTENZA_GIORNATE_IN_SEASON } from './trainingTetti';
 import type { FASI } from './trainingSetup';
@@ -109,7 +109,7 @@ export function statoResistenza(
   let fatte = 0;
   for (const f of righe) {
     const fb = f.feedback_blocchi!.find((x) => o.ids.includes(x.id) && x.giudizio)!;
-    const g = f.rpe != null && f.rpe >= VOTO_SEDUTA_DURO ? 'duro' : fb.giudizio;
+    const g = giudizioEffettivo(f, fb);
     fatte++;
     if (g === 'duro') { serie = Math.max(o.start, serie - 1); facili = 0; }
     else if (g === 'facile') { facili++; if (facili >= RE_FACILI_PER_SALIRE) { serie = Math.min(o.max, serie + 1); facili = 0; } }

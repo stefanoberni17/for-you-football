@@ -237,8 +237,34 @@ Gli altri esercizi con il kettlebell (Figure 8, Cross Chop, Windmill, High Pull,
 
 - *(29/12, corretto sul ramo)* **Serie e recupero al gradino:** un blocco con Push-Up 5 × 20 e 1' diventava One-Arm Decline 5 × 5 con lo stesso 1' (caso di Ste, massimo 7). Ora al gradino al massimo 4 serie e almeno 1'30" (`serieAlGradino`), e una seduta di forza saltata si recupera con la seduta sui gradini, non con il vecchio blocco (`recuperiSuiGradini`).
 - *(29/12, corretto sul ramo)* **Chili usati in più:** il piano dice 20, il ragazzo ne usa 40 e vota 6. La volta dopo trova ancora 20 (`tieniDallUltima` in `lib/trainingDose.ts` legge il peso previsto, non quello usato); passa a 41 solo dopo 2 volte facili di fila. Deve ripartire subito da 40.
-- **Voti alti sulle massimali:** un 9 o 10 su una serie da 3 è normale, ma oggi da 9,5 la dose scende. Per i core serve una regola basata sulle ripetizioni fatte e sulla riserva.
+- *(29/12, corretto sul ramo)* **Voti alti sulle massimali:** un 9 o 10 su una serie da 3 è normale. Se ha chiuso tutto la dose resta, scende solo alla seconda volta di fila.
 - **Dopo uno stop** non c'è una riduzione delle serie: sono facoltative le sedute dalla terza in poi e basta.
 - **In cima alla scala ci si ferma (29/12, dal programma di Ste):** One-Arm Decline è l'ultimo gradino della spinta. Con voti da 7 in su la dose resta 4 × 5 per sempre; con voti fino a 6 per tre volte sale a 6 ripetizioni, al massimo 7. Non c'è un esercizio dopo e il test non viene riproposto. Proposta da confermare: 4 × 5 → 4 × 6 quando chiude tutte le serie con voto fino a 8 per due volte, poi nuovo test del massimo, poi una variante più dura a 4 × 3-4 (One-Arm Deep Push-Up, già in catalogo, o discesa in 3-4 secondi, o zaino con peso).
 - **Forza o volume va deciso prima:** quel 5 × 5 con 1' era un misto (ripetizioni da forza, serie e recupero da volume). Nella seduta nuova ogni esercizio ha un compito: core = forza (3-5 ripetizioni, 2' o più), volume sul gradino sotto (One-Arm Push-Up 3 × 8-10).
-- **Nome doppio:** `push-8` One-Arm Decline ha i piedi sul rialzo (più duro del piegamento a terra), `fpa-one-arm-push-up-decline` ha lo stesso nome con la mano sul rialzo (più facile). Va cambiato uno dei due.
+- *(29/12, corretto sul ramo)* **Incline e decline (Ste):** decline = piedi sul rialzo, quello duro; incline = mano sul rialzo, quello facile. Nel catalogo due nomi erano al contrario.
+
+## Quattro modi sullo stesso esercizio (Ste, 29/12)
+
+Nel lungo periodo si lavora su forza massima, volume, tecnica ed esplosività, quasi sempre sugli stessi esercizi: cambiano peso, ripetizioni, recupero e a cosa pensa il ragazzo. Ste: «potremmo
+anche specificarlo in app». Sul ramo l'app lo dice già (`lib/scopoEsercizio.ts`, sotto il nome dell'esercizio), leggendolo dalla dose che c'è nel piano.
+
+| Modo | A cosa pensa (Ste) | Dose proposta da Claude | Recupero |
+|---|---|---|---|
+| Forza massima | chiudere la ripetizione | 3-5 ripetizioni all'85-90 % | 2-3' |
+| Volume | tante ripetizioni, poco recupero | 8-12 al 65-75 % | 1' |
+| Tecnica | meno peso, alla velocità giusta e pulito | 5-6 al 50-60 % | 1'30" |
+| Esplosiva | massima velocità | 3-5 al 30-60 %, ci si ferma quando rallenta | 2' |
+
+**L'onda di 4 settimane (proposta di Claude, da confermare):** sullo stesso esercizio core
+1. volume, 3 × 8-10;
+2. forza, 4 × 5;
+3. massimale, la seduta a giri già decisa (due massimali da 3-4 e una serie più leggera);
+4. scarico = settimana di tecnica, 2-3 × 5 leggere e pulite.
+
+L'esplosiva c'è ogni settimana, dopo i core (kettlebell o palla medica). In stagione le gambe non fanno volume quando la partita è a meno di 4 giorni: al suo posto forza, meno serie.
+Cambia una cosa già decisa: le massimali non sono in ogni seduta di forza, ma nella terza settimana (e più leggere nella seconda).
+
+## Il voto «Molto duro» (Ste, 29/12)
+
+Non fa tornare indietro da solo: se ha portato a termine tutto si resta lì, ogni tanto ci sta. Si torna indietro se non ha finito (serie mancate, «non riesco», esercizi saltati) o se è molto duro due volte di fila.
+Niente quinto voto «troppo duro»: lo dicono le ripetizioni. Stessa regola sul singolo esercizio chiuso al limite (voto 9,5-10). È già sul ramo.

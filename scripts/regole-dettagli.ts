@@ -323,6 +323,22 @@ export const DETTAGLI: Record<string, string[]> = {
     'I minuti sono una mia stima. Le ripetizioni e il peso non cambiano mai.',
     'Oggi nell\'app: la regola di togliere prima il meno importante c\'è già, ma non conosce core, potenza e giro leggero.',
   ],
+  'quattro-modi-sullo-stesso-esercizio': [
+    'Forza massima: 3-5 ripetizioni all\'85-90 %, recupero 2-3 minuti. Conta chiudere la ripetizione.',
+    'Volume: 8-12 al 65-75 %, recupero 1 minuto. Tante ripetizioni pulite.',
+    'Tecnica: 5-6 al 50-60 %, recupero 1 minuto e mezzo. Meno peso, alla velocità giusta e pulito.',
+    'Esplosiva: 3-5 al 30-60 %, recupero 2 minuti. Alla massima velocità, ci si ferma quando rallenta.',
+    'Esempio con uno squat da 100 kg: 4 × 4 a 87, oppure 3 × 10 a 70, oppure 3 × 5 a 55 puliti, oppure 3 × 4 a 45 velocissimi.',
+    'Le percentuali e i recuperi li ho messi io: correggili pure.',
+    'Oggi nell\'app: la scritta sotto il nome è pronta ma non online. Lo capisce da ripetizioni, recupero e tipo di esercizio.',
+  ],
+  'l-onda-di-4-settimane': [
+    'Esempio con One-Arm Push-Up, massimo 14: prima settimana 3 × 9, seconda 4 × 5 con i piedi rialzati, terza 2 massimali da 3-4 sulla variante più dura che gli viene pulita, quarta 2 × 5 lente e pulite.',
+    'Esempio con lo squat da 100 kg: 3 × 9 a 70, 4 × 5 a 82, 2 massimali da 3 a 90 e una serie a 82, poi 2 × 5 a 60.',
+    'In stagione, con la partita a meno di 4 giorni, le gambe saltano il volume e fanno forza con meno serie.',
+    'Cambia una regola che avevamo già: le massimali non stanno in ogni seduta di forza, ma nella terza settimana.',
+    'La settimana di scarico diventa quella della tecnica: si riposa il corpo e si pulisce il gesto.',
+  ],
   'seduta-a-e-seduta-b': [
     'Così squat e stacco non capitano mai nello stesso giorno.',
     'Due sedute a settimana: una A e una B. Una sola: settimana A e settimana B. Tre: A, B e la seduta corta.',
@@ -556,11 +572,11 @@ export const DETTAGLI: Record<string, string[]> = {
     'È nato da una prova: un ragazzo votava sempre «giusta» e in otto settimane non cambiava niente.',
   ],
   'quando-la-dose-scende': [
-    'Guarda solo l\'ultima seduta di quell\'esercizio.',
+    'Conta se ha finito: con tutte le ripetizioni chiuse un voto 10 una volta ci sta e la dose si ripete. Corretto il 29/12, non ancora online.',
     'Un passo indietro: −1 o 2 ripetizioni, −5 o 10 secondi, −5 % di peso (almeno 1 kg), kettlebell −4 kg.',
-    'Esempio: 40 kg votati 10 diventano 38. 3 × 10 fatte 10, 8 e 7 diventano 3 × 7: si parte dalla sua media, 8, e si toglie una.',
+    'Esempio: 40 kg votati 10 per due volte di fila diventano 38. 3 × 10 fatte 10, 8 e 7 diventano 3 × 7: si parte dalla sua media, 8, e si toglie una.',
     'La volta dopo, se è giusta, non torna subito al programma: risale un passo alla volta.',
-    'Con le massimali: un voto 9 o 10 su una serie da 3 è normale. Per i core serve una regola sua, basata sulle ripetizioni fatte e sulla riserva.',
+    'Con le massimali un voto 9 o 10 su una serie da 3 è normale.',
   ],
   'il-massimo-e-il-minimo': [
     'Esempio: la tua seduta dice 10. Da solo sale fino a 13. Se un giorno ne fa 16, si riparte da 16. Il tetto vero è 20. Il minimo 7.',
@@ -899,7 +915,7 @@ export const DETTAGLI: Record<string, string[]> = {
   ],
   'prima-il-ritmo-poi-le-serie': [
     'Conta il giudizio a fine seduta sul blocco di resistenza, nelle settimane prima di questa.',
-    'Esempio: facile (stesse 3 serie, «spingi di più»), facile (4 serie), giusto (4), molto duro (3). «Impegnativo» lascia le serie come sono.',
+    'Esempio: facile (stesse 3 serie, «spingi di più»), facile (4 serie), giusto (4), molto duro senza finire (3). «Impegnativo» lascia le serie come sono.',
     'Mai sotto le serie di partenza. Un voto della seduta da 9 in su vale come duro.',
     'Con la scala della preparazione questa regola resterà dentro ogni fase.',
   ],
@@ -987,8 +1003,9 @@ export const DETTAGLI: Record<string, string[]> = {
   ],
   'quando-passa-al-codice-dopo': [
     'Il voto si dà a fine seduta, un tocco per ogni blocco: facile, giusto, impegnativo, molto duro. Quattro voti dal 29/12, non ancora online: oggi sono tre.',
-    '«Impegnativo» vuol dire giusto, ma ha chiesto tanto: resta sullo stesso codice. Solo «molto duro» fa tornare indietro.',
-    'Esempio: B1 facile, B1 facile, B2 giusto, B2 molto duro, B2 breve facile, B2 breve facile, B2 intero.',
+    '«Impegnativo» vuol dire giusto, ma ha chiesto tanto: resta sullo stesso codice.',
+    '«Molto duro» fa tornare indietro solo se non ha finito (serie mancate, «non riesco», esercizi saltati) o se succede due volte di fila. Se ha chiuso tutto resta lì.',
+    'Esempio: B1 facile, B1 facile, B2 giusto, B2 molto duro senza finire, B2 breve facile, B2 breve facile, B2 intero.',
     'Vale per ogni famiglia di sedute per conto suo. Il codice cambia solo il lunedì, non a metà settimana.',
     'Eccezione: fascia, tecnica e salti hanno le loro regole.',
     'Se Claude sceglie un codice diverso il programma lo sostituisce.',
@@ -996,7 +1013,7 @@ export const DETTAGLI: Record<string, string[]> = {
   'l-assaggio-del-livello-sopra': [
     'Vale se la seduta sopra non ha esercizi riservati a chi ha già quel livello.',
     'Esempio: B3 facile per 2 settimane, poi A1 con 3 serie al posto di 4, per 2 settimane, poi A1 intero.',
-    'Se è «molto duro» torna a B3. Se è «impegnativo» resta con le serie ridotte.',
+    'Se è «molto duro» e non ha finito torna a B3. Se è «impegnativo» resta con le serie ridotte.',
     'A quel punto l\'app gli dice quali test rifare.',
     'La fascia non ha assaggio: ricomincia la scala.',
   ],

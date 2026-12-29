@@ -2208,7 +2208,7 @@
   }
  },
  {
-  "nome": "One-Arm Incline Push-Up",
+  "nome": "One-Arm Decline Push-Up",
   "qualita": "forza-parte-alta",
   "attrezzatura": "corpo libero",
   "difficolta": 5,
@@ -12727,7 +12727,7 @@
   "peso_per": "kettlebell"
  },
  {
-  "nome": "One-Arm Decline Push-Up",
+  "nome": "One-Arm Incline Push-Up",
   "qualita": "forza-parte-alta",
   "attrezzatura": "corpo libero",
   "difficolta": 4,

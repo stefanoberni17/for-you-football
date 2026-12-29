@@ -39,7 +39,7 @@ import { bloccoById } from './trainingBlocks';
 import type { LivelloMinV2, QualitaV2 } from './trainingCatalogV2';
 import { esercizioAny } from './trainingExercise';
 import { esercizioV2ById } from './trainingCatalogV2';
-import { dataRoma, VOTO_SEDUTA_DURO, type FeedbackPerMemoria } from './trainingMemoriaBlocchi';
+import { dataRoma, giudizioEffettivo, type FeedbackPerMemoria } from './trainingMemoriaBlocchi';
 import type { PrioritaTecnica } from './trainingTecnica';
 
 export type TemaTecnica = 'palleggi' | 'passaggi' | 'freestyle' | 'visione' | 'dribbling' | 'tiro';
@@ -356,8 +356,8 @@ export function tettoTiri(feedback: readonly FeedbackPerMemoria[]): TettoTiri {
   const righe = [...feedback].filter((f) => f.feedback_blocchi?.some((b) => b.id === teId('tiro'))).sort((a, b) => (a.completed_at < b.completed_at ? -1 : 1));
   let tetto = TIRI_PARTENZA; let buone = 0; let ultima = '';
   for (const f of righe) {
-    const g = f.feedback_blocchi!.find((b) => b.id === teId('tiro'))?.giudizio;
-    const dura = g === 'duro' || (f.rpe ?? 0) >= VOTO_SEDUTA_DURO;
+    const g = giudizioEffettivo(f, f.feedback_blocchi!.find((b) => b.id === teId('tiro'))!);
+    const dura = g === 'duro';
     if (dura) { if (tetto > TIRI_PARTENZA) ultima = 'l\'ultima seduta di tiri era dura: un passo indietro'; tetto = Math.max(TIRI_PARTENZA, tetto - TIRI_PASSO); buone = 0; continue; }
     if (g === 'impegnativo') continue; // regge, ma non conta per salire (29/12)
     buone++;

@@ -29,7 +29,7 @@ import type { Dolore, Limitazioni } from './trainingDolore';
 import { loadDolore, loadLimitazioni, loadStatoDolore } from './trainingDoloreServer';
 import type { StatoDolore } from './doloreFasi';
 import { bloccoById } from './trainingBlocks';
-import { GIUDIZIO_LABEL, type Giudizio } from './trainingMemoriaBlocchi';
+import { GIUDIZIO_LABEL, segnaDuriRetti, type Giudizio } from './trainingMemoriaBlocchi';
 import { loadResoconti, loadSquadraPerSettimana } from './trainingResocontoServer';
 import { giorniPartita, parsePartitaAbituale, parseSquadra, squadraTesto, type SquadraSettimana } from './trainingSquadra';
 import { livelliPerQualita, type LivelliQualita } from './trainingLivelli';
@@ -204,7 +204,7 @@ export async function loadFocusSetup(userId: string): Promise<FocusId[]> {
 export interface FeedbackSeduta {
   feedback: string | null; note: string | null; completed_at: string;
   rpe?: number | null;
-  feedback_blocchi?: { id: string; nome?: string; giudizio?: Giudizio; zone?: string[]; stato?: string; saltato?: boolean; fatti?: number; totali?: number }[] | null;
+  feedback_blocchi?: { id: string; nome?: string; giudizio?: Giudizio; zone?: string[]; stato?: string; saltato?: boolean; fatti?: number; totali?: number; retto?: boolean }[] | null;
   saltati?: number;                   // 19/12: blocchi tolti perché saltati (lib/trainingSaltati), il ripiego dal piano non li rimette
   session_key?: string;
   plan_id?: string | null;
@@ -236,7 +236,7 @@ export function feedbackSeduteBlock(tutte: FeedbackSeduta[]): string {
   const lines = righe.map((f) => {
     const data = f.completed_at.slice(0, 10);
     const voto = f.rpe != null ? `voto ${f.rpe}/10` : (f.feedback ? GIUDIZIO_LABEL[f.feedback as Giudizio] ?? f.feedback : '—');
-    const blocchi = (f.feedback_blocchi || []).map((b) => `${b.nome || b.id} [${b.id}]: ${b.giudizio ? (GIUDIZIO_LABEL[b.giudizio] ?? b.giudizio) : b.zone?.length ? `${b.stato ?? 'teso'}: ${b.zone.join(', ')}` : (b.stato ?? '—')}`).join(' · ');
+    const blocchi = (f.feedback_blocchi || []).map((b) => `${b.nome || b.id} [${b.id}]: ${b.giudizio ? `${GIUDIZIO_LABEL[b.giudizio] ?? b.giudizio}${b.retto ? ', ma ha chiuso tutto: si resta lì' : ''}` : b.zone?.length ? `${b.stato ?? 'teso'}: ${b.zone.join(', ')}` : (b.stato ?? '—')}`).join(' · ');
     const nota = f.note ? ` · "${sanitize(f.note)}"` : '';
     const ritardo = giorniDiRitardo(f);
     const quando = ritardo == null || ritardo === 0 ? '' : ritardo === 1 ? ' (fatta il giorno dopo)' : ritardo > 1 ? ` (fatta ${ritardo} giorni dopo)` : ' (fatta in anticipo)';
@@ -419,7 +419,7 @@ export async function loadPlannerContext(userId: string, opzioni: { feedback?: b
     limitazioni,
     hasSbarra,
     results: rows,
-    feedbackRecenti: completions || [],
+    feedbackRecenti: segnaDuriRetti(completions || [], logsSerie),
     weekOfPath: profile?.current_week || 1,
     oggiDow: oggiDowRome(),
     obiettivi: profile?.training_goals || null,

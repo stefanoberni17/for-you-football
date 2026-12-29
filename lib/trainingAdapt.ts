@@ -12,7 +12,7 @@
  * - SALI: le ultime 2 sedute DI FILA facili (tutto fatto, RPE medio ≤ FACILE_RPE_MAX) — Ste, 18/10.
  * - CONFERMA: una sola seduta con più del previsto (non difficile): la dose riparte da quanto fatto, senza passo.
  *   Con carico: +2.5-5% · corpo libero: +1-2 reps/serie o gradino successivo.
- * - SCENDI: nell'ultima seduta RPE medio ≥ 9.5 oppure quantità fatta < prevista
+ * - SCENDI: due sedute di fila a RPE medio ≥ 9.5 (una sola, se ha chiuso tutto, si ripete), oppure quantità fatta < prevista
  *   in almeno metà delle serie. Con carico: −5-10% · corpo libero: −1-2 reps o
  *   gradino precedente.
  * - TIENI: tutto il resto (o dati insufficienti).
@@ -157,7 +157,11 @@ export function riepilogoEsercizi(logs: SetLogRow[]): RiepilogoEsercizio[] {
     const metaSerieSopra = sopraPrevista >= Math.ceil(last.length / 2) && !metaSerieSotto;
     let suggerimento: Suggerimento = 'tieni';
     let motivo = 'dati insufficienti o nella norma: mantieni';
-    if (ultimaSeduta.rpeMedio != null && (ultimaSeduta.rpeMedio >= 9.5 || metaSerieSotto)) {
+    // Al limite ma con tutte le ripetizioni chiuse: una volta ci sta (Ste, 29/12), due di fila no
+    const primaAlLimite = sessions.length > 1 && rpes(sessions[1]).length > 0 && media(rpes(sessions[1])) >= 9.5;
+    if (ultimaSeduta.rpeMedio != null && ultimaSeduta.rpeMedio >= 9.5 && sottoPrevista === 0 && !primaAlLimite) {
+      motivo = `ultima seduta RPE ${ultimaSeduta.rpeMedio}: al limite, ma chiusa tutta. Si ripete la stessa dose`;
+    } else if (ultimaSeduta.rpeMedio != null && (ultimaSeduta.rpeMedio >= 9.5 || metaSerieSotto)) {
       suggerimento = 'scendi';
       motivo = metaSerieSotto
         ? `ultima seduta: ${sottoPrevista}/${last.length} serie sotto il previsto`

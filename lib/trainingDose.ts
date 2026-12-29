@@ -188,6 +188,7 @@ function tieniDallUltima(programma: ProgrammaDose, r: RiepilogoEsercizio, base: 
   const u = r.ultimaSeduta;
   if (programma.schema && programma.schema !== 'fisso') return base;
   if (u.unita && u.unita !== unita) return base;
+  const alLimite = (u.rpeMedio ?? 0) >= 9.5; // (29/12) chiusa al limite: si ripete, non si torna verso il programma
   const vicina = (da: number, prog: number) => Math.abs(da - prog) <= Math.max(2, prog * (PROGRESSIONE_MAX_DRIFT + 0.05));
   if (programma.carico_kg && programma.carico_kg > 0) {
     const prog = programma.carico_kg;
@@ -203,6 +204,7 @@ function tieniDallUltima(programma: ProgrammaDose, r: RiepilogoEsercizio, base: 
     if (da > prog && u.quantitaPrevista < programma.quantita) return base;
     if (da > prog) return { ...base, caricoKg: da, cambiata: true, motivo: `tieni ${da} kg: l'ultima volta era giusta` };
     if (!vicina(da, prog)) return base;
+    if (alLimite) return { ...base, caricoKg: da, cambiata: true, motivo: `resti a ${da} kg: l'ultima volta l'hai chiusa al limite` };
     const kb = isEsercizioKettlebell(programma.esercizio_id);
     const su = Math.min(prog, kb ? da + KB_PASSO_KG : round05(da + Math.max(PASSO_KG_MIN, da * PASSO_KG_PCT)));
     if (su >= prog) return { ...base, motivo: `torni a ${prog} kg: l'ultima volta a ${da} kg era giusta` };
@@ -214,6 +216,7 @@ function tieniDallUltima(programma: ProgrammaDose, r: RiepilogoEsercizio, base: 
   if (!da || da <= 0 || da === prog || !doseDaTenere(da, prog, programma.esercizio_id)) return base;
   const tetto = Math.min(unita === 'reps' ? ACCESSORI_CORPO_LIBERO_REPS_MAX : SECONDI_MAX, Math.max(Math.round(prog * (1 + PROGRESSIONE_MAX_DRIFT)), da));
   if (da > prog) { const q = Math.min(tetto, da); return q === prog ? base : { ...base, quantita: q, cambiata: true, motivo: `tieni ${fmtDose(q, unita)}: l'ultima volta era giusta` }; }
+  if (alLimite) return { ...base, quantita: da, cambiata: true, motivo: `resti a ${fmtDose(da, unita)}: l'ultima volta l'hai chiusa al limite` };
   const su = Math.min(prog, da + passoDose(da, unita, 1));
   if (su >= prog) return { ...base, motivo: `torni a ${fmtDose(prog, unita)}: l'ultima volta a ${fmtDose(da, unita)} era giusta` };
   return { ...base, quantita: su, cambiata: true, motivo: `${fmtDose(su, unita)}: l'ultima volta a ${fmtDose(da, unita)} era giusta, si torna verso ${fmtDose(prog, unita)} un passo alla volta` };

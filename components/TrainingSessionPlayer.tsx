@@ -15,6 +15,7 @@ import { Check, ChevronLeft, ChevronRight, Info, Play, X, Plus, SkipForward } fr
 import { Badge, Button, Card, Chip, Input, RpeScale } from '@/components/ui';
 import { APERTURA_IDS, senzaVotoPerSerie } from '@/lib/trainingFascia';
 import { isPausaTraSerie } from '@/lib/trainingResistenza';
+import { scopoItem, SCOPI } from '@/lib/scopoEsercizio';
 import { chiaveRicordo, parseRicordo, ricalcolaRipetizioni, type RicordoPeso } from '@/lib/pesoDisponibile';
 
 const ADATTAMENTO_LABEL: Record<NonNullable<PlanItem['adattamento']>, string> = {
@@ -422,6 +423,7 @@ export default function TrainingSessionPlayer({
     ? `EMOM · ${item.serie} ${item.serie === 1 ? 'giro' : 'giri'} · ${unitaLabel(unita, item.quantita)} al minuto`
     : testInfo ? `Serie test${testInfo.prep != null ? ` · prima ${unitaLabel(unita, testInfo.prep)} di avvicinamento` : ''}${item.carico_kg ? ` · ${item.carico_kg} kg` : ''}`
     : [`${item.serie} × ${unitaLabel(unita, isPerLato ? quantitaLato : item.quantita)}${isPerLato ? ' per lato' : ''}`, item.carico_kg ? `${item.carico_kg} kg` : ''].filter(Boolean).join(' · ');
+  const scopo = scopoItem(item);
   const parametriSotto = isEmom || isPausa ? '' : [extraLato ? `+1 serie a ${item.lato_extra === 'sx' ? 'sinistra' : 'destra'}` : '', `recupero ${fmtSec(item.recupero_sec)}`].filter(Boolean).join(' · ');
   const ctaLabel = isEmom ? 'EMOM finito, vai avanti'
     : isPausa ? 'Pausa finita, vai avanti'
@@ -464,6 +466,8 @@ export default function TrainingSessionPlayer({
           <h2 className={`font-display font-bold text-app leading-tight ${compatta ? 'text-title-2' : 'text-title-1'}`}>{ex.nome}</h2>
           <p className={`font-semibold tabular-nums text-forest-400 mt-1 ${compatta ? 'text-body' : 'text-body-lg'}`}>{parametri}</p>
           {parametriSotto && !compatta && <p className="text-body-sm text-muted tabular-nums">{parametriSotto}</p>}
+          {/* A cosa serve oggi questo esercizio (Ste, 29/12): stesso esercizio, peso e testa diversi */}
+          {scopo && !compatta && !isPausa && <p className="text-body-sm text-app leading-snug mt-2"><span className="font-semibold text-forest-300">{SCOPI[scopo].nome}.</span> {SCOPI[scopo].pensa}</p>}
           {compatta && (
             <button type="button" onClick={() => setRivedi(true)} className="tap inline-flex items-center gap-1 text-body-sm text-forest-400 font-semibold">
               <Info size={14} aria-hidden /> Rivedi l&apos;esercizio

@@ -5,6 +5,7 @@ import SchedaEsercizioView from '@/components/SchedaEsercizio';
 import { useParams, useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import type { Giudizio } from '@/lib/trainingMemoriaBlocchi';
+import { scopoItem, SCOPI } from '@/lib/scopoEsercizio';
 import { authFetch } from '@/lib/authFetch';
 import { DAY_NAMES } from '@/lib/constants';
 import { nomeBloccoAtleta, durataLabel } from '@/lib/trainingLabels';
@@ -573,6 +574,7 @@ export default function SessionePage() {
                                   {recDopo != null && recDopo > 0 && recDopo !== it.recupero_sec ? <> ({recDopo}&quot; dopo l&apos;ultima)</> : null}
                                 </>}
                           </p>
+                          {(() => { const sc = scopoItem(it); return sc ? <p className="text-body-sm text-forest-300 font-semibold">{SCOPI[sc].nome}</p> : null; })()}
                           {it.facoltativo && (
                             <div className="mt-1.5 flex items-start gap-2">
                               <Badge tone={it.facoltativo === 'togli' ? 'warn' : 'accent'} className="shrink-0 mt-0.5">{it.facoltativo === 'togli' ? 'Facoltativo' : 'Serie in più, se vuoi'}</Badge>

@@ -43,7 +43,7 @@ import { calcolaSquilibri, squilibriRigheAtleta } from '@/lib/trainingSquilibri'
 import { livelliPerQualita, nomeTest, QUALITA_LABEL, testIdsPerQualita } from '@/lib/trainingLivelli';
 import { loadFeedbackRecenti } from '@/lib/trainingPlanner';
 import { blocchiDisponibili } from '@/lib/trainingBlocks';
-import { calcolaMemoriaBlocchi, famiglieAlTetto } from '@/lib/trainingMemoriaBlocchi';
+import { calcolaMemoriaBlocchi, famiglieAlTetto, segnaDuriRetti } from '@/lib/trainingMemoriaBlocchi';
 import { loadMese } from '@/lib/trainingPlannerV2';
 import { meseRigheAtleta } from '@/lib/trainingMese';
 import type { QualitaV2 } from '@/lib/trainingCatalogV2';
@@ -243,7 +243,7 @@ export async function GET(request: NextRequest) {
     // (o sono in prova del livello sopra) dicono quali test rifare, non tutta la batteria
     const fascia = fasciaFromResults(rows);
     const livelli = livelliPerQualita(rows, fascia, sesso);
-    const memoria = calcolaMemoriaBlocchi(feedbackRecenti, {
+    const memoria = calcolaMemoriaBlocchi(segnaDuriRetti(feedbackRecenti, logsSerie), {
       // i ruoli come nel planner (18/10): i blocchi P1 solo per i portieri, così la memoria e il ri-test mirato vedono la stessa libreria
       disponibili: blocchiDisponibili({ livello: fascia, attrezzatura: setup.attrezzatura, inCoppia: setup.compagno, livelloPerQualita: livelli, ruoli: String(profile?.role || '').split(',').map((r) => r.trim().toLowerCase()).filter(Boolean) }),
       lunediCorrente: mondayOfThisWeekRome(), livello: fascia, livelli,
