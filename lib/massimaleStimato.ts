@@ -121,6 +121,23 @@ export function scaleAggiornate(results: readonly (TestResultRow & { created_at?
   return nuovi.length ? [...nuovi, ...results] : [...results];
 }
 
+/** Il peso con cui lavora adesso per esercizio: il più alto delle ultime `sedute` (nello scarico usa meno, e non deve far ripartire da lì). */
+export function pesiAttuali(logs: readonly Log[], sedute = 4): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const [id, ls] of perEsercizio(logs)) {
+    const per = new Map<string, { kg: number; data: string }>();
+    for (const l of ls) {
+      const kg = l.carico_fatto_kg ?? l.carico_previsto_kg ?? 0;
+      if (!(kg > 0) || l.esecuzione === 'non_riesco') continue;
+      const x = per.get(l.session_key);
+      if (!x || kg > x.kg) per.set(l.session_key, { kg, data: l.created_at });
+    }
+    const ultime = [...per.values()].sort((a, b) => b.data.localeCompare(a.data)).slice(0, sedute);
+    if (ultime.length) out[id] = Math.max(...ultime.map((x) => x.kg));
+  }
+  return out;
+}
+
 /** Il peso per fare queste ripetizioni tenendone `ancora` di riserva, dal massimale (la formula al contrario). */
 export function pesoPerRipetizioni(massimale: number, reps: number, ancora = 1): number {
   return massimale * (1.0278 - 0.0278 * Math.min(20, Math.max(1, reps + ancora)));

@@ -56,6 +56,8 @@ export interface OpzioniForza {
   pronti: ReadonlySet<string>;
   /** I pesi più pesanti che ha a casa (setup): se non bastano si fanno più ripetizioni, più lente, o si passa al corpo libero. */
   pesi?: PesiMax | null;
+  /** Il peso con cui sta facendo le serie pesanti adesso, dalle ultime sedute: resta quello finché non arriva a 6-7 ripetizioni. */
+  pesoAttuale?: Record<string, number>;
   repsMax: Record<string, number>;          // massimo stimato di ripetizioni a corpo libero, esercizi fuori dalle scale
   attrezzatura: readonly string[];
   hasSbarra: boolean;
@@ -150,7 +152,34 @@ export const VOLUME_REPS = 8;
 export const SCATTO_REPS = 3;
 export const VOLUME_CORPO_LIBERO_PCT = 0.7;
 /** Con più ripetizioni di così un gradino della scala non è lavoro da massimale: si passa a quello sopra. */
-export const MASSIMALE_REPS_MAX_GRADINO = 8;
+export const MASSIMALE_REPS_MAX_GRADINO = 6;
+/**
+ * Come si sale (Ste, 29/12): «trovo un peso con cui riesco a fare circa 3-4 ripetizioni massimo, arrivo a farne almeno 6-7, aumento
+ * il peso in modo da tornare a farne 3-4». A corpo libero lo stesso con il gradino. Su una gamba o un braccio due ripetizioni in più.
+ */
+export const REPS_PESO_NUOVO = 4;
+export const REPS_PER_SALIRE = 7;
+export const REPS_PIU_UN_LATO = 2;
+const EPS = 0.05; // la stima va a mezzi chili: 6,97 ripetizioni sono 7
+
+/** Il peso delle serie pesanti e quante ripetizioni farebbe al massimo con quel peso. */
+export function pesoPesante(M: number, tipo: TipoPeso, o: { attuale?: number | null; alto?: number; unLato?: boolean } = {}): { kg: number; max: number } {
+  const alto = o.alto ?? Infinity, piu = o.unLato ? REPS_PIU_UN_LATO : 0;
+  const quante = (kg: number) => ripetizioniConPeso(M, kg) + EPS;
+  const nuovo = Math.min(alto, pesoEsistente(pesoPerRipetizioni(M, REPS_PESO_NUOVO + piu, 0) + 0.01, tipo));
+  const W = o.attuale ? Math.min(alto, o.attuale) : null;
+  let kg = nuovo;
+  if (W && quante(W) >= REPS_PESO_NUOVO + piu - 1) {
+    kg = W; // sta salendo di ripetizioni con questo peso
+    if (quante(W) >= REPS_PER_SALIRE + piu) {
+      kg = Math.max(W, nuovo);
+      // I pesi che ha vanno a scatti: al peso dopo si passa appena ne regge 3
+      const su = Math.min(alto, pesoSuccessivo(W, tipo));
+      if (kg === W && su > W && quante(su) >= 3) kg = su;
+    }
+  }
+  return { kg, max: quante(kg) };
+}
 const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, Math.round(x)));
 
 function item(ex: { id: string; nome: string; perLato?: boolean }, ruolo: RuoloForza, serie: number, quantita: number, recupero: number, nota: string, extra: Partial<BloccoItem> = {}): BloccoItem {
@@ -194,8 +223,9 @@ function serieKg(s: Extract<Scelta, { tipo: 'kg' }>, o: OpzioniForza, ritest: bo
     return out;
   }
   const avvicina = (reps: number, p: number) => item(ex, 'avvicinamento', 1, reps, RECUPERO_AVVICINAMENTO_SEC, 'Avvicinamento: non deve stancare.', conKg(pct(p)));
-  // Su una gamba o un braccio l'equilibrio finisce prima della forza: la serie pesante è da 5-6, non da 3-4
-  const piu = ex.perLato ? 2 : 0;
+  // Su una gamba o un braccio l'equilibrio finisce prima della forza: due ripetizioni in più
+  const piu = ex.perLato ? REPS_PIU_UN_LATO : 0;
+  const pesante = pesoPesante(M, s.peso, { attuale: o.pesoAttuale?.[s.id], alto, unLato: !!ex.perLato });
   const leggera = (kg: number, reps = 0) => {
     const giu = pesoEsistente(kg * LEGGERA_PCT, s.peso);
     // Con i kettlebell il peso sotto è troppo sotto: si tiene lo stesso e si fa qualche ripetizione in meno
@@ -209,26 +239,26 @@ function serieKg(s: Extract<Scelta, { tipo: 'kg' }>, o: OpzioniForza, ritest: bo
     return out;
   }
   if (o.fase === 'calma') {
-    const d = dose(4 + piu, 3);
-    out.giro1.push(avvicina(5, 0.6), item(ex, 'massimale', 1, d.reps, RECUPERO_CORE_SEC, 'Sei stanco: una serie pesante con margine e basta.' + d.nota, conKg(d.kg)));
+    out.giro1.push(avvicina(5, 0.6), item(ex, 'massimale', 1, Math.max(2, Math.floor(pesante.max) - 2), RECUPERO_CORE_SEC, 'Sei stanco: una serie pesante con margine e basta.', conKg(pesante.kg)));
     out.giro2.push(item(ex, 'tecnica', 2, 5, 90, 'Scendi controllato, sali veloce.', conKg(pct(0.6))));
     return out;
   }
   if (ritest) {
-    const d = dose(4 + piu / 2, 1), kg = d.kg;
+    const kg = pesante.kg;
     const t = TESTS_V2.find((x) => x.lift?.esercizioV2Id === s.id);
     out.giro1.push(avvicina(5, 0.65), avvicina(3, 0.8));
-    const nota = `È il test: ${kg >= alto ? `con ${itKg(kg)} kg, il tuo peso più alto, fai quante ripetizioni pulite riesci, lente a scendere.` : `sali fino al peso più alto che fai pulito per ${piu ? '4-6' : '3-5'} ripetizioni. Parti da ${itKg(kg)} kg.`}`;
-    out.giro1.push(item(ex, 'test', 1, d.reps, RECUPERO_CORE_SEC, nota, { ...conKg(kg),
-      ...(t ? { test: { tipo: 'lift', id: t.id, nome: t.nome, unita: 'kg', gruppo: 'palestra', prep: null, perche: '3-5 ripetizioni pulite: l\'app stima il massimale' } satisfies TestInSeduta } : {}) }));
+    const nota = `È il test: ${kg >= alto ? `con ${itKg(kg)} kg, il tuo peso più alto, fai quante ripetizioni pulite riesci, lente a scendere.` : `con ${itKg(kg)} kg fai tutte le ripetizioni pulite che riesci. Da ${REPS_PER_SALIRE + piu - 1} in su la prossima volta sale il peso.`}`;
+    out.giro1.push(item(ex, 'test', 1, Math.max(2, Math.floor(pesante.max)), RECUPERO_CORE_SEC, nota, { ...conKg(kg),
+      ...(t ? { test: { tipo: 'lift', id: t.id, nome: t.nome, unita: 'kg', gruppo: 'palestra', prep: null, perche: 'quante ne fai pulite con il tuo peso: l\'app stima il massimale' } satisfies TestInSeduta } : {}) }));
     out.giro2.push(leggera(kg));
     return out;
   }
-  const forte = o.fase !== 'spinta1'; // seconda settimana di spinta, e i core non ritestati nella settimana dei test
-  const d = forte ? dose(3 + piu, 1) : dose(4 + piu, 2);
-  const { kg, reps } = d;
+  const { kg, max } = pesante;
+  const reps = clamp(Math.floor(max) - 1, 2, REPS_PER_SALIRE + piu - 1); // una in tasca
+  const leggero = max > REPS_PER_SALIRE + piu + 1 && kg === alto ? ` ${itKg(kg)} kg è il tuo peso più alto e per te è leggero: scendi in 3-5 secondi.` : '';
+  const verso = o.pesoAttuale?.[s.id] && kg > o.pesoAttuale[s.id] ? ` Peso nuovo: si riparte da poche ripetizioni.` : ` Quando ne fai ${REPS_PER_SALIRE + piu - 1}-${REPS_PER_SALIRE + piu} pulite sale il peso.`;
   const mass = (nota: string) => item(ex, 'massimale', 1, reps, RECUPERO_CORE_SEC, nota, conKg(kg));
-  out.giro1.push(avvicina(5, 0.65), mass(stima + d.nota));
+  out.giro1.push(avvicina(5, 0.65), mass(stima + verso + leggero));
   out.giro2.push(mass(s.peso === 'bilanciere' ? 'Stesso peso se la prima è uscita pulita con almeno una in tasca. Altrimenti togline un po\' (5 %).' : 'Come prima se è uscita pulita con almeno una in tasca. Altrimenti una ripetizione in meno.'));
   out.giro3.push(leggera(kg, reps));
   if (o.fase !== 'ritest') { const v = dose(VOLUME_REPS, 3); out.volume.push(item(ex, 'volume', 2, v.reps, RECUPERO_VOLUME_SEC, 'Restano 2 o 3 ripetizioni in tasca.', conKg(v.kg))); }
@@ -288,7 +318,7 @@ function serieScala(s: Extract<Scelta, { tipo: 'scala' }>, o: OpzioniForza, rite
     if (facile) out.giro2.push(item(nomeV1(facile), 'leggera', 1, clamp((maxFacile ?? 8) * 0.5, 3, 8), RECUPERO_CORE_SEC, 'Una serie più leggera, pulita.'));
     return out;
   }
-  const reps = clamp(max - (o.fase === 'spinta1' ? 3 : 2), 3, 6);
+  const reps = clamp(Math.floor(max) - 1, 2, REPS_PER_SALIRE - 1);
   const nota = usaSopra && maxSopra == null ? `Il gradino dopo il tuo: provane ${reps}. Se non ne chiudi 3 pulite fai quello prima.` : `Massimo stimato ${Math.floor(max)}: ne fai ${reps} pulite, senza arrivare al limite.`;
   out.giro1.push(...avvicina, massimale(reps, nota));
   out.giro2.push(massimale(reps, 'Come prima, solo se la prima è uscita pulita. Altrimenti una ripetizione in meno.'));
@@ -312,7 +342,7 @@ function serieReps(s: Extract<Scelta, { tipo: 'reps' }>, o: OpzioniForza): Serie
   const max = s.max;
   const n = o.fase === 'scarico' || o.fase === 'calma' ? 2 : 3;
   const duro = max != null && max <= MASSIMALE_REPS_MAX_GRADINO && !o.sporchi.has(s.id) && n === 3;
-  const q = max == null ? 5 : duro ? clamp(max - (o.fase === 'spinta1' ? 3 : 2), 2, 6) : clamp(max * (o.sporchi.has(s.id) ? 0.5 : 0.65), 3, 12);
+  const q = max == null ? 5 : duro ? clamp(Math.floor(max) - 1, 2, REPS_PER_SALIRE - 1) : clamp(max * (o.sporchi.has(s.id) ? 0.5 : 0.65), 3, 12);
   const nota = max == null ? 'Parti da qui: il voto dice quante ne hai davvero, poi l\'app rifà la dose.' : duro ? `Massimo stimato ${Math.floor(max)}: ne fai ${q} pulite.` : `Massimo stimato ${Math.floor(max)}: serie pulite, con margine.`;
   for (let i = 0; i < n; i++) out[(['giro1', 'giro2', 'giro3'] as const)[i]].push(item(ex, duro && i < 2 ? 'massimale' : 'lavoro', 1, q, RECUPERO_CORE_SEC, nota));
   return out;

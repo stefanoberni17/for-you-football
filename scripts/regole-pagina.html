@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Regole allenamento</title>
-<meta name="claude:search" content="Le regole con cui un'app per calciatori costruisce gli allenamenti, divise per argomento, da rileggere e correggere. Su ogni regola si tocca Ok o Cambia e si scrive un commento, che resta salvato. Schede chiare con testata blu acciaio e barra di avanzamento. Una lista di revisione, un questionario di controllo.">
+<meta name="claude:search" content="Le regole con cui un'app per calciatori costruisce gli allenamenti, raccolte in tredici principi, con le cose ancora da decidere in cima. Su ogni regola si tocca Ok o Cambia e si scrive un commento, che resta salvato. Schede chiare con testata blu acciaio e barra di avanzamento. Una lista di revisione, un questionario di controllo.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -101,6 +101,18 @@ th{text-align:left;font-weight:600}
 .soglie{max-width:520px;margin-top:8px}
 .soglie td,.soglie th{padding:4px 8px 4px 0;font-variant-numeric:tabular-nums}
 .soglie thead th{font-size:14px;color:var(--muto);font-weight:500}
+.indice.uno{margin-top:0;display:block}
+.indice em{grid-column:1/-1;font-style:normal;color:var(--muto)}
+.capo{margin-top:36px;display:block}h2.capo{font-size:22px}
+.principio h2{font-size:30px}
+.principio .frase{font-size:20px;line-height:1.3;font-weight:500;color:var(--blutesto);margin:8px 0 14px}
+.principio>p+p{margin-top:10px}
+.pratica{margin:16px 0 0;padding:0 0 0 20px;max-width:62ch}.pratica li+li{margin-top:8px}
+.proposta{background:var(--piano);border-radius:14px;padding:12px 14px}.proposta b{display:block;font-weight:600;color:var(--blutesto)}
+article.dentro{padding:0;max-width:760px}
+.dentro details{margin:0;max-width:none}.dentro summary{display:flex;justify-content:space-between;min-height:52px;color:var(--ink);padding-right:6px}
+.dentro details>p{max-width:65ch;margin-top:4px}.dentro details>p+p{margin-top:10px}
+.dentro .numeri{margin-top:12px;color:var(--muto);font-size:15px}.dentro .voto{margin-bottom:14px}.dentro textarea{margin-bottom:16px}
 .giro{display:flex;justify-content:space-between;gap:12px;margin-top:28px}
 .giro a,.copia{display:inline-flex;align-items:center;min-height:48px;padding:0 20px;border-radius:24px;font-weight:600;text-decoration:none;color:var(--ink);background:var(--piano)}
 .giro a:last-child:not(:first-child),.giro a.dopo{background:var(--blu);color:#fff;margin-left:auto}
@@ -116,13 +128,13 @@ th{text-align:left;font-weight:600}
 <body>
 <header><div>
 <h1>Le regole dell'allenamento</h1>
-<p>Tocca Ok o Cambia e scrivi quello che vuoi. «I numeri precisi» apre le soglie e com'è oggi nell'app. Si salva da solo: fermati e riprendi quando ti va.</p>
+<p>Prima le cose da decidere, poi i principi. Le regole nel dettaglio stanno dentro ogni principio, se ti servono. Si salva da solo.</p>
 <div class="avanti"><b id="fatte">0</b><span id="diquante"></span></div>
 <div class="barra" aria-hidden="true"><i id="b-ok" style="width:0"></i><i id="b-cambia" style="width:0"></i></div>
 </div></header>
 <nav aria-label="Viste"><div>
-<a href="#indice" id="v-indice">Argomenti</a>
-<a href="#da-confermare" id="v-da-confermare">Da confermare<span id="c-mie"></span></a>
+<a href="#indice" id="v-indice">Principi</a>
+<a href="#da-decidere" id="v-da-decidere">Da decidere<span id="c-mie"></span></a>
 <a href="#commenti" id="v-commenti">Commenti<span id="c-commenti"></span></a>
 </div></nav>
 <div id="avviso" role="status" hidden><p></p></div>
@@ -138,15 +150,22 @@ const main = $('main');
 
 // ─── Le voci: regole, tabelle e soglie dei test, ognuna con la sua chiave fissa
 const V = {};
-const sezioni = D.sezioni.map((s, i) => ({ ...s, id: 'sezione-' + (i + 1), num: i + 1, voci: [] }));
-sezioni.forEach((s) => {
-  s.regole.forEach((r) => { V[r.k] = { ...r, tipo: 'regola', sez: s }; s.voci.push(r.k); });
-  s.tabelle.forEach((t) => { V[t.k] = { ...t, vista: t.tipo, tipo: 'tabella', sez: s }; s.voci.push(t.k); });
+const metti = (v, tipo, sez) => { V[v.k] = { ...v, vista: v.tipo, tipo, sez }; return v.k; };
+const sezioni = [];
+const nuova = (o) => { const x = { voci: [], num: sezioni.length + 1, ...o }; sezioni.push(x); return x; };
+const sd = nuova({ id: 'da-decidere', titolo: 'Da decidere', intro: 'Dubbi e cose che si contraddicevano. Ogni volta c\'è la mia proposta: se ti va bene tocca «Va bene», altrimenti scrivi come la vuoi.' });
+sd.voci = D.decisioni.map((d) => metti(d, 'decisione', sd));
+D.principi.forEach((p, i) => {
+  const x = nuova({ id: 'principio-' + p.id, titolo: p.titolo, frase: p.frase, pr: i + 1 });
+  x.voci = [metti({ ...p, n: i + 1 }, 'principio', x)];
+  x.dentro = p.regole.map((q) => metti({ ...q, n: null }, 'regola', x));
+  x.tabelle = p.tabelle.map((t) => metti(t, 'tabella', x));
 });
-const st = { titolo: 'Le soglie dei test', intro: 'Da quale risultato si è Intermedi, Avanzati o PRO. I massimali sono in rapporto al peso del ragazzo: 1,3 vuol dire 1,3 volte il suo peso. I passaggi al muro a due tocchi hanno numeri miei. Qui basta commentare quelli da cambiare.', id: 'sezione-' + (sezioni.length + 1), num: sezioni.length + 1, voci: [], soglie: [] };
-D.test.forEach((t) => { V[t.k] = { ...t, titolo: t.nome, tipo: 'test', sez: st }; st.soglie.push(t.k); });
-sezioni.push(st);
-const contate = sezioni.flatMap((s) => s.voci);
+const sc = nuova({ id: 'scale', titolo: 'Le scale a corpo libero', intro: 'Il numero è la soglia: quando la fa, passa all\'esercizio dopo.', extra: [] });
+sc.extra = D.scale.map((t) => metti(t, 'tabella', sc));
+const st = nuova({ id: 'soglie', titolo: 'Le soglie dei test', intro: 'Da quale risultato si è Intermedi, Avanzati o PRO. I massimali sono in rapporto al peso del ragazzo: 1,3 vuol dire 1,3 volte il suo peso. I passaggi al muro a due tocchi hanno numeri miei.', extra: [] });
+st.extra = D.test.map((t) => metti({ ...t, titolo: t.nome }, 'test', st));
+const contate = sezioni.flatMap((x) => x.voci);
 const tutte = Object.keys(V);
 
 // ─── Voti: S = salvati, P = scritti qui e non ancora salvati
@@ -204,21 +223,24 @@ function soglie(t) {
   return `<table class="soglie"><thead><tr><th scope="col">${esc(t.unita)}</th><th scope="col">Intermedio</th><th scope="col">Avanzato</th><th scope="col">PRO</th></tr></thead><tbody>${t.f ? riga('Ragazzi', t.m) + riga('Ragazze', t.f) : riga('Tutti', t.m)}</tbody></table>`;
 }
 const ETI = /^(Esempio[^:]{0,40}|Esempi[^:]{0,20}|Oggi nell'app|Eccezione[^:]{0,20}|Attenzione|Manca|Margine|Cosa scrive|Come cambierà|Da correggere)(:| )/;
+const etichetta = (t) => { const i = t.indexOf(':'); return ETI.test(t) && i > 0 && i < 60 ? `<b>${esc(t.slice(0, i + 1))}</b>${esc(t.slice(i + 1))}` : esc(t); };
 function dettaglio(v) {
   if (!v.dettaglio || !v.dettaglio.length) return '';
-  const riga = (t) => { const i = t.indexOf(':'); return ETI.test(t) && i > 0 && i < 60 ? `<b>${esc(t.slice(0, i + 1))}</b>${esc(t.slice(i + 1))}` : esc(t); };
-  return `<details${dettagliAperti.has(v.k) ? ' open' : ''}><summary>I numeri precisi</summary><ul>${v.dettaglio.map((t) => `<li>${riga(t)}</li>`).join('')}</ul></details>`;
+  return `<details${dettagliAperti.has(v.k) ? ' open' : ''}><summary>I numeri precisi</summary><ul>${v.dettaglio.map((t) => `<li>${etichetta(t)}</li>`).join('')}</ul></details>`;
 }
-function voce(k) {
-  const v = V[k], test = v.tipo === 'test';
-  const tag = (v.chi || v.nuova) ? `<div class="tag">${v.chi ? `<span class="${v.mia ? 'mia' : ''}">${esc(v.chi)}</span>` : ''}${v.nuova ? '<span>Non ancora nell\'app</span>' : ''}</div>` : '';
-  return `<article data-k="${k}"${v.vista === 'pila' || v.vista === 'scorri' ? ' class="larga"' : ''}>
-<h3>${v.n ? `<small>${v.n}</small>` : ''}${esc(v.titolo)}</h3>
-${v.testo ? v.testo.split('\n\n').map((t) => `<p>${esc(t)}</p>`).join('') : ''}${v.tipo === 'tabella' ? tabella(v) : ''}${test ? soglie(v) : ''}${v.nota ? `<p class="intro">${esc(v.nota)}</p>` : ''}${tag}${dettaglio(v)}
-<div class="risposta" hidden><b>Risposta di Claude</b><span></span></div>
-<div class="voto">${test ? '' : '<button type="button" data-v="ok">Ok</button><button type="button" data-v="cambia">Cambia</button>'}<button type="button" data-v="nota" aria-expanded="false">Commenta</button><span class="stato" aria-live="polite"></span></div>
-<textarea id="nota-${k}" hidden aria-label="Commento su ${esc(v.titolo)}" placeholder="Scrivi come la vuoi, anche a parole tue"></textarea>
-</article>`;
+const paragrafi = (t) => t ? t.split('\n\n').map((x) => `<p>${esc(x)}</p>`).join('') : '';
+function voti(v, k) {
+  const scelta = v.tipo === 'decisione' || v.tipo === 'principio';
+  return `<div class="risposta" hidden><b>Risposta di Claude</b><span></span></div>
+<div class="voto">${scelta ? `<button type="button" data-v="ok">${v.tipo === 'decisione' ? 'Va bene' : 'Ok'}</button><button type="button" data-v="cambia">Cambia</button>` : ''}<button type="button" data-v="nota" aria-expanded="false">Commenta</button><span class="stato" aria-live="polite"></span></div>
+<textarea id="nota-${k}" hidden aria-label="Commento su ${esc(v.titolo)}" placeholder="Scrivi come la vuoi, anche a parole tue"></textarea>`;
+}
+function voce(k, aperta) {
+  const v = V[k];
+  if (v.tipo === 'decisione') return `<article data-k="${k}"><h3>${esc(v.titolo)}</h3><p>${esc(v.problema)}</p><p class="proposta"><b>La mia proposta</b>${esc(v.proposta)}</p>${voti(v, k)}</article>`;
+  if (v.tipo === 'principio') return `<article data-k="${k}" class="principio"><h2>${v.n}. ${esc(v.titolo)}</h2><p class="frase">${esc(v.frase)}</p>${paragrafi(v.testo)}<ul class="pratica">${v.pratica.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><p class="intro">${esc(v.stato)}</p>${voti(v, k)}</article>`;
+  if (v.tipo === 'regola') return `<article data-k="${k}" class="dentro"><details${aperta === true || dettagliAperti.has(k) ? ' open' : ''}><summary>${esc(v.titolo)}</summary>${paragrafi(v.testo)}<div class="tag"><span class="${v.mia ? 'mia' : ''}">${esc(v.chi)}</span>${v.nuova ? '<span>Non ancora nell\'app</span>' : ''}</div>${v.dettaglio.length ? `<ul class="numeri">${v.dettaglio.map((t) => `<li>${etichetta(t)}</li>`).join('')}</ul>` : ''}${voti(v, k)}</details></article>`;
+  return `<article data-k="${k}"${v.vista === 'pila' || v.vista === 'scorri' ? ' class="larga"' : ''}><h3>${esc(v.titolo)}</h3>${v.tipo === 'tabella' ? tabella(v) : soglie(v)}${v.nota ? `<p class="intro">${esc(v.nota)}</p>` : ''}${dettaglio(v)}${voti(v, k)}</article>`;
 }
 const aperte = new Set();
 function aggiorna(a) {
@@ -242,15 +264,16 @@ const aggiornaTutte = () => main.querySelectorAll('article[data-k]').forEach(agg
 // ─── Conti
 function conti() {
   const f = contate.filter((k) => pieno(di(k))), c = f.filter((k) => di(k).voto !== 'ok').length;
-  $('fatte').textContent = f.length; $('diquante').textContent = 'viste su ' + contate.length;
+  $('fatte').textContent = f.length; $('diquante').textContent = 'su ' + contate.length;
   $('b-ok').style.width = 100 * (f.length - c) / contate.length + '%'; $('b-cambia').style.width = 100 * c / contate.length + '%';
-  $('c-mie').textContent = contate.filter((k) => V[k].mia && !pieno(di(k))).length;
+  $('c-mie').textContent = sd.voci.filter((k) => !pieno(di(k))).length;
   $('c-commenti').textContent = tutte.filter((k) => di(k).voto === 'cambia' || (di(k).nota || '').trim()).length;
   main.querySelectorAll('[data-sez]').forEach((a) => {
     const s = sezioni[a.dataset.sez - 1]; if (!s.voci.length) return;
     const fatte = s.voci.filter((k) => pieno(di(k))), cam = fatte.filter((k) => di(k).voto !== 'ok').length;
     a.classList.toggle('fatta', fatte.length === s.voci.length);
-    a.querySelector('span').textContent = fatte.length === s.voci.length ? 'Fatta' : `${fatte.length} su ${s.voci.length}`;
+    a.querySelector('span').textContent = fatte.length === s.voci.length ? 'Fatto' : s.voci.length > 1 ? `${fatte.length} su ${s.voci.length}` : '';
+    if (s.voci.length < 2) return;
     const [i, j] = a.querySelectorAll('.barra i'); i.style.width = 100 * (fatte.length - cam) / s.voci.length + '%'; j.style.width = 100 * cam / s.voci.length + '%';
   });
   const r = main.querySelector('.riprendi');
@@ -264,28 +287,37 @@ function conti() {
 // ─── Viste
 let vista = '';
 function indice() {
-  return `<a class="riprendi" href="#sezione-1" hidden><div><span></span><b></b></div><em></em></a>
-<label for="cerca" class="intro">Cerca una parola, per esempio «Nordic»</label><input id="cerca" type="search" autocomplete="off">
-<div id="trovate"></div>
-<ul class="indice">${sezioni.map((s) => `<li><a href="#${s.id}" data-sez="${s.num}"><strong>${s.num}. ${esc(s.titolo)}</strong><span>${s.voci.length ? '' : s.soglie.length + ' test'}</span>${s.voci.length ? '<div class="barra" aria-hidden="true"><i></i><i></i></div>' : ''}</a></li>`).join('')}</ul>`;
+  const riga = (x, n) => `<li><a href="#${x.id}" data-sez="${x.num}"><strong>${n ? n + '. ' : ''}${esc(x.titolo)}</strong><span>${x.voci.length ? '' : x.extra.length}</span>${x.frase ? `<em>${esc(x.frase)}</em>` : ''}${x.voci.length > 1 ? '<div class="barra" aria-hidden="true"><i></i><i></i></div>' : ''}</a></li>`;
+  return `<a class="riprendi" href="#da-decidere" hidden><div><span></span><b></b></div><em></em></a>
+<ul class="indice uno">${riga(sd)}</ul>
+<h2 class="capo">I principi</h2>
+<ul class="indice">${sezioni.filter((x) => x.pr).map((x) => riga(x, x.pr)).join('')}</ul>
+<h2 class="capo">Le tabelle</h2>
+<ul class="indice">${riga(sc)}${riga(st)}</ul>
+<label for="cerca" class="intro capo">Cerca una regola, per esempio «Nordic»</label><input id="cerca" type="search" autocomplete="off">
+<div id="trovate"></div>`;
 }
 function sezione(s) {
   const p = sezioni[s.num - 2], d = sezioni[s.num];
-  return `<h2>${s.num}. ${esc(s.titolo)}</h2>${s.intro ? `<p class="intro">${esc(s.intro)}</p>` : ''}${[...s.voci, ...(s.soglie || [])].map(voce).join('')}
-<div class="giro">${p ? `<a href="#${p.id}">Indietro</a>` : ''}${d ? `<a class="dopo" href="#${d.id}">Avanti: ${esc(d.titolo)}</a>` : '<a class="dopo" href="#indice">Argomenti</a>'}</div>`;
+  const grandi = s === sd ? s.voci.filter((k) => !V[k].piccola) : s.voci, piccole = s === sd ? s.voci.filter((k) => V[k].piccola) : [];
+  return `${s.pr ? '' : `<h2>${esc(s.titolo)}</h2>`}${s.intro ? `<p class="intro">${esc(s.intro)}</p>` : ''}${grandi.map(voce).join('')}
+${piccole.length ? `<h2 class="capo">Più piccole</h2><p class="intro">Se non dici niente, faccio come proposto.</p>${piccole.map(voce).join('')}` : ''}
+${(s.tabelle || []).map(voce).join('')}
+${s.dentro && s.dentro.length ? `<h3 class="capo">Le regole nel dettaglio</h3><p class="intro">Sono ${s.dentro.length}. Servono solo se vuoi controllare un caso preciso.</p>${s.dentro.map(voce).join('')}` : ''}
+${(s.extra || []).map(voce).join('')}
+<div class="giro">${p ? `<a href="#${p.id}">Indietro</a>` : ''}${d ? `<a class="dopo" href="#${d.id}">Avanti: ${esc(d.titolo)}</a>` : '<a class="dopo" href="#indice">Principi</a>'}</div>`;
 }
-const gruppi = (ks) => sezioni.map((s) => { const g = ks.filter((k) => V[k].sez === s); return g.length ? `<h2 style="margin-top:28px">${esc(s.titolo)}</h2>${g.map(voce).join('')}` : ''; }).join('');
+const gruppi = (ks) => sezioni.map((s) => { const g = ks.filter((k) => V[k].sez === s); return g.length ? `<h2 style="margin-top:28px">${esc(s.titolo)}</h2>${g.map((k) => voce(k, true)).join('')}` : ''; }).join('');
 function mostra() {
   const h = location.hash.slice(1) || 'indice';
   vista = h;
   const s = sezioni.find((x) => x.id === h);
   if (s) main.innerHTML = sezione(s);
-  else if (h === 'da-confermare') main.innerHTML = `<h2>Da confermare</h2><p class="intro">Proposte e numeri scelti da me. Se hai poco tempo, parti da qui.</p>${gruppi(contate.filter((k) => V[k].mia))}`;
   else if (h === 'commenti') {
     const ks = tutte.filter((k) => di(k).voto === 'cambia' || (di(k).nota || '').trim());
     main.innerHTML = `<h2>I tuoi commenti</h2>${ks.length ? `<p class="intro">Li leggo da qui: quando vuoi che li sistemi, scrivimelo in chat.</p><p style="margin-top:14px"><button type="button" class="copia" id="copia">Copia tutti</button></p>${gruppi(ks)}` : `<p class="vuoto">${pronto ? 'Ancora nessun commento. Quando tocchi Cambia o scrivi qualcosa su una regola, la ritrovi qui.' : 'Carico i tuoi commenti…'}</p>`}`;
   } else { vista = 'indice'; main.innerHTML = indice(); }
-  ['indice', 'da-confermare', 'commenti'].forEach((v) => { const on = v === vista || (v === 'indice' && !!s); if (on) $('v-' + v).setAttribute('aria-current', 'page'); else $('v-' + v).removeAttribute('aria-current'); });
+  ['indice', 'da-decidere', 'commenti'].forEach((v) => { const on = v === vista || (v === 'indice' && !!s && s !== sd); if (on) $('v-' + v).setAttribute('aria-current', 'page'); else $('v-' + v).removeAttribute('aria-current'); });
   aggiornaTutte(); conti();
 }
 addEventListener('hashchange', () => { aperte.clear(); mostra(); const n = document.querySelector('nav'); scrollTo(0, Math.min(scrollY, 1e9)); scrollTo(0, vista === 'indice' ? 0 : n.previousElementSibling.offsetHeight); });
@@ -307,10 +339,9 @@ main.addEventListener('click', async (e) => {
 });
 main.addEventListener('input', (e) => {
   if (e.target.id === 'cerca') {
-    const q = e.target.value.trim().toLowerCase(), ul = main.querySelector('.indice'), t = $('trovate');
-    ul.hidden = q.length > 1; main.querySelector('.riprendi').style.display = q.length > 1 ? 'none' : '';
+    const q = e.target.value.trim().toLowerCase(), t = $('trovate');
     if (q.length < 2) { t.innerHTML = ''; return; }
-    const ks = tutte.filter((k) => { const v = V[k]; return [v.titolo, v.testo, v.nota, ...(v.righe || []).flat(), ...(v.dettaglio || [])].join(' ').toLowerCase().includes(q); });
+    const ks = tutte.filter((k) => { const v = V[k]; return [v.titolo, v.testo, v.nota, v.frase, v.problema, v.proposta, ...(v.pratica || []), ...(v.righe || []).flat(), ...(v.dettaglio || [])].join(' ').toLowerCase().includes(q); });
     t.innerHTML = ks.length ? gruppi(ks) : '<p class="vuoto">Nessuna regola con questa parola.</p>';
     aggiornaTutte(); return;
   }

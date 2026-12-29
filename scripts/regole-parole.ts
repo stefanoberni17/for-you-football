@@ -8,7 +8,7 @@ export const PAROLE: Record<string, string> = {
   'il-programma-si-adatta-alla-persona':
     'Due ragazzi con lo stesso livello non reggono per forza lo stesso lavoro. Immagina Marco e Luca: tutti e due fanno 80 kg di squat, stesse serie. Marco chiude tutto e sta bene: la volta dopo trova 82,5 kg. Le serie restano quelle, cresce il peso. Luca invece dopo due settimane fa meno ripetizioni del solito e si sente a terra: per lui quel lavoro è troppo. Gli togliamo un esercizio meno importante, lo squat resta, e quando si riprende torna a salire anche lui di peso.\n\nOggi l\'app fa già la prima parte: sale su ogni esercizio in base a come è andato. Capire quanto lavoro regge ognuno è costruito, ma va ancora collegato.',
   'si-cerca-sempre-di-salire':
-    'Il programma prova sempre a far crescere il ragazzo, e crescere vuol dire più peso o un esercizio più difficile. Se Marco fa lo squat con 80 kg e gli viene facile, la volta dopo ne trova 82,5. Se è a corpo libero, dai piegamenti normali passa a quelli arciere. Le ripetizioni in più servono solo per arrivare al passo dopo. Le serie restano quelle: farne una in più non è l\'obiettivo. Un allenamento in più si aggiunge solo se Marco dice di avere quel giorno.',
+    'Il programma prova sempre a far crescere il ragazzo, e crescere vuol dire più peso o un esercizio più difficile. Marco fa lo squat con 90 kg: prima 3 ripetizioni, poi 4, 5, 6. Quando arriva a 7 passa a 97,5 e riparte da 3. Le serie restano quelle. Un allenamento in più si aggiunge solo se Marco dice di avere quel giorno.',
   'tre-settimane-di-spinta-una-di-scarico':
     'Per tre settimane si spinge e un po\' di stanchezza è normale: vuol dire che si sta lavorando. La quarta è più leggera, perché è lì che il corpo recupera e diventa più forte. Se un ragazzo arriva alla quarta settimana ancora fresco, la settimana leggera si salta. Se invece è cotto già alla terza, si anticipa.\n\nCon la nuova seduta di forza il giro diventa: due settimane di spinta, una leggera, una con i test.',
   'mai-lo-stesso-lavoro-pesante-due-giorni-di-fila':
@@ -80,9 +80,9 @@ export const PAROLE: Record<string, string> = {
   '2-o-3-esercizi-core-a-giri':
     'I «core» sono i due o tre esercizi importanti della giornata: per esempio squat, panca e trazioni. Marco non fa tutte le serie di squat di fila. Fa una serie di squat, riposa un minuto e mezzo, una di panca, riposa, una di trazioni, e ricomincia. Così mentre spinge con le braccia le gambe si riposano, e in meno tempo ogni serie viene meglio.',
   'primo-giro':
-    'Prima una serie facile per prendere confidenza, poi subito quella pesante. Se oggi Marco deve fare 70 kg di squat, prima ne fa 45 per cinque volte, poi 70 per tre o quattro. Non facciamo tante serie a salire, perché arriverebbe alla più importante già stanco.',
+    'Prima una serie facile per prendere confidenza, poi subito quella pesante. Se oggi Marco lavora con 90 kg di squat, prima ne fa 60 per cinque volte, poi 90 per tre. Non facciamo tante serie a salire, perché arriverebbe alla più importante già stanco.',
   'secondo-giro-la-seconda-massimale':
-    'Si rifà la serie pesante. Se la prima è venuta pulita e Marco ne avrebbe fatta ancora una, tiene lo stesso peso. Se era proprio al limite, o l\'ultima è uscita storta, toglie qualche chilo: da 70 passa a 66 o 67.',
+    'Si rifà la serie pesante, con lo stesso peso, se la prima è venuta pulita e Marco ne aveva ancora una. Se era proprio al limite, o l\'ultima è uscita storta, toglie qualche chilo.',
   'terzo-giro':
     'L\'ultimo giro è più leggero: un po\' meno peso e una ripetizione in più. Se prima erano 70 kg, adesso sono 63 o 65. Serve a mettere ancora un po\' di lavoro fatto bene. Se c\'è poco tempo o la partita è vicina è la prima cosa che togliamo.',
   'poi-la-potenza':
@@ -94,7 +94,7 @@ export const PAROLE: Record<string, string> = {
   'quattro-modi-sullo-stesso-esercizio':
     'Lo stesso squat può allenare quattro cose diverse, dipende da come lo fai. Se Marco al massimo solleva 100 kg: con 87 kg per quattro volte lavora sulla forza, con 70 per dieci fa crescere il muscolo, con 55 lento e pulito impara il gesto, con 45 più veloce che può allena l\'esplosività. Nell\'app, sotto il nome dell\'esercizio, c\'è scritto quale delle quattro sta facendo.',
   'il-giro-di-4-settimane':
-    'È il ritmo del mese. Settimana 1 e 2 si spinge, con le serie pesanti e un po\' di volume. La 3 si alleggerisce: tecnica, cose esplosive e una serie pesante ma comoda, per non perdere forza. La 4 si fanno i test, freschi e con poco altro. Da lì l\'app sa quanto è diventato forte e rifà i pesi.\n\nNon ritestiamo tutto ogni mese: un mese squat, panca e trazioni, il mese dopo stacco, spinta in alto e rematore. In quattro settimane su un esercizio si migliora poco, e il test non riuscirebbe a vederlo.',
+    'È il ritmo del mese. Settimana 1 e 2 si spinge, con le serie pesanti e un po\' di volume. La 3 si alleggerisce: tecnica, cose esplosive e una serie pesante ma comoda, per non perdere forza. Nella 4 si vede quanto è migliorato: con il peso che usa già, quante ne fa pulite? Se ne fa 6 o 7, dalla settimana dopo sale di peso.',
   'seduta-a-e-seduta-b':
     'Abbiamo due sedute diverse. Nella A ci sono squat, panca e trazioni. Nella B stacco, spinta sopra la testa e rematore. Squat e stacco sono i due che stancano di più, e così non capitano mai lo stesso giorno. Chi si allena due volte fa una A e una B. Chi si allena una volta sola le alterna una settimana ciascuna.',
   'la-seduta-leggera':
@@ -140,7 +140,7 @@ export const PAROLE: Record<string, string> = {
 
   // ─── 9. Test e chili ───
   'un-test-per-ogni-core-che-usa':
-    'Per sapere che peso dare a Marco dobbiamo sapere quanto è forte. Ma non gli facciamo provare il massimo assoluto. Sale di peso fino a una serie da tre o cinque ripetizioni pulite, e da quella l\'app calcola il suo massimo. Se fa 70 kg per cinque volte, il massimo è circa 79. A corpo libero invece vale l\'esercizio più difficile che gli viene bene.',
+    'Per sapere da che peso partire si sale fino a una serie da tre o cinque ripetizioni pulite, e l\'app calcola il resto. Se Marco fa 70 kg per cinque volte, il suo massimo è circa 79. Dopo la prima volta il test diventa più semplice: con il peso che usi già, quante ne fai? A corpo libero vale lo stesso, con l\'esercizio più difficile che gli viene bene.',
   'i-test-dentro-le-prime-sedute':
     'Non serve una giornata solo di test. Nelle prime due sedute la serie pesante diventa il test: in una squat, panca e trazioni, nell\'altra stacco, spinta in alto e rematore. Dopo due allenamenti sappiamo già da dove partire. Se Marco i suoi numeri li sa, li scrive e basta.',
   'decide-il-test-non-l-eta':
@@ -148,9 +148,9 @@ export const PAROLE: Record<string, string> = {
   'il-massimale-si-aggiorna-dalle-sedute':
     'Non aspettiamo il test per accorgerci che uno è migliorato. Se nel test Marco faceva 100 kg di squat, e oggi ne fa 92,5 per tre volte dicendo che ne aveva ancora due, l\'app capisce che adesso vale circa 104. Dalla seduta dopo gli propone pesi più alti. Se invece un giorno va male non succede niente: per abbassare il numero servono due giornate dure di fila sotto.',
   'il-peso-proposto':
-    'Marco non deve fare conti. L\'app sa quanto vale e sa quante ripetizioni deve fare, quindi gli scrive il peso. Se il suo massimo è 100 kg, per quattro ripetizioni gli propone 85, per otto gliene propone 70. Se lui ne mette di più o di meno va bene: l\'app impara da quello che ha usato davvero.',
+    'Marco non deve fare conti: l\'app gli scrive il peso. Resta quello finché non arriva a 6 o 7 ripetizioni, poi ne propone uno più alto con cui torna a farne 3 o 4. Se lui ne mette di più o di meno va bene: l\'app impara da quello che ha usato davvero.',
   'a-corpo-libero-cambiano-ripetizioni-ed-esercizio':
-    'Senza pesi non puoi aggiungere chili, quindi si aggiungono ripetizioni o si passa a un esercizio più difficile. Il caso tuo: facevi al massimo 7 piegamenti declinati a un braccio. Se in seduta ne fai 5 e te ne restano ancora, l\'app capisce che ora ne vali 8 e la volta dopo te ne propone 6. Per il volume usi la versione più facile, con più ripetizioni.',
+    'Stesso modo di salire, ma al posto del peso cambia l\'esercizio. Il caso tuo: facevi al massimo 7 piegamenti declinati a un braccio. Quando un esercizio arriva a 6 o 7 e ce n\'è uno più difficile, si passa a quello e si riparte da poche. Se sei già all\'ultimo della scala scendi più lento, o metti peso nello zaino. Per il volume usi la versione più facile, con più ripetizioni.',
   'quando-partono-le-massimali':
     'Le serie pesanti non sono per tutti dal primo giorno, e si decide esercizio per esercizio. Se Marco è forte in panca ma non ha mai fatto lo stacco, in panca carica subito e nello stacco fa tre serie medie per imparare. Dopo qualche settimana, se gli viene bene, comincia a caricare anche lì.',
   'il-primo-peso':
@@ -178,7 +178,7 @@ export const PAROLE: Record<string, string> = {
   'contano-le-ripetizioni-fatte':
     'L\'app dice otto, Marco ne fa dieci senza fatica. La volta dopo non ha senso ripartire da otto, si riparte da dieci. Lo stesso vale per i chili: se il piano dice 20 e lui usa 40, la volta dopo trova 40.',
   'il-passo-in-piu':
-    'Per aumentare aspettiamo due volte facili di fila, perché una sola può essere una giornata buona. Poi si sale di poco. Con i pesi salgono i chili: da 40 a 41, o il kettlebell dopo. A corpo libero sale una ripetizione, finché non arriva al numero che sblocca l\'esercizio più difficile. È quello l\'obiettivo, non fare sempre più ripetizioni.',
+    'Questa vale per gli esercizi più leggeri, non per quelli principali. Aspettiamo due volte facili di fila, perché una sola può essere una giornata buona. Poi si sale di poco: un chilo, o una ripetizione. È una delle regole che ti propongo di sostituire con il tuo iter: la trovi tra le cose da decidere.',
   'fermo-sulla-stessa-dose':
     'C\'è chi non dice mai «facile», nemmeno quando lo è. Così rischiava di restare fermo per mesi. Adesso, se per tre volte di fila Marco fa tutto e dice «giusto», saliamo lo stesso di un passo. Se poi è troppo ce lo dirà il voto dopo.',
   'quando-la-dose-scende':

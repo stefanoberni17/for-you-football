@@ -57,7 +57,7 @@ import { COMPLEMENTI, complementiTesto, FOCUS_TETTO, GAMBE_INTENSE_DI_FILA_MAX, 
 import { bloccoCopre, bloccoRiscaldamentoVelocita, filtraVelocitaPliometria, isPliometria, isPrePartita, isSalite, isVelocita, isVelocitaPura, limaContatti, limaSaliteInSeason, limaSprint, PRE_PARTITA_ID, SALTO_SPRINT_IDS, SPRINT_CON_PALLA_IDS, RISC_VELOCITA_ID, settimaneAllenamento, settimaneDalleSalite, settimanePliometria, SPRINT_MAX_CON_EMOM, SPRINT_MAX_SEDUTA, VELOCITA_PURA_DOPO_PARTITA_GIORNI, VELOCITA_PURA_METRI, velocitaPliometriaRegola } from './trainingVelocita';
 import { esercizioV2ById, LIVELLO_ORDINE } from './trainingCatalogV2';
 import type { Spostamento } from './spostamenti';
-import { massimaliAggiornati, aggiornaMassimale, scaleAggiornate, type Massimale } from './massimaleStimato';
+import { pesiAttuali, massimaliAggiornati, aggiornaMassimale, scaleAggiornate, type Massimale } from './massimaleStimato';
 import { costruisciForza, doseDellaSeduta, faseDelGiro, FASE_GIRO_LABEL, FO_A_ID, FO_B_ID, FO_IDS, forzaTesto, isForzaCompleta, prontiPerLeMassimali, tagliaPerTempo, durataForza, unaMassimale, isSlotGambeItem, type FaseGiro } from './trainingForza';
 
 export const PLANNER_V2_PROMPT_VERSION = 'v2.60-seduta-di-forza';
@@ -412,7 +412,7 @@ export function aggiornaForza(ctx: ContextV2): void {
   let forza = costruisciForza({
     results: scaleAggiornate(ctx.base.results, logs), massimali: ctx.v2.massimali ?? {},
     pronti: prontiPerLeMassimali({ testFatti: TESTS_V2.filter((t) => t.lift && ctx.base.results.some((r) => r.test_id === t.id)).map((t) => t.lift!.esercizioV2Id), massimali: stimati, esperienza: ctx.setup.esperienzaPalestra, settimanePerEsercizio: settimane }),
-    repsMax, pesi: ctx.setup.pesi ?? null, attrezzatura: ctx.setup.attrezzatura, hasSbarra: ctx.base.hasSbarra || ctx.setup.attrezzatura.includes('sbarra'),
+    repsMax, pesoAttuale: pesiAttuali(logs), pesi: ctx.setup.pesi ?? null, attrezzatura: ctx.setup.attrezzatura, hasSbarra: ctx.base.hasSbarra || ctx.setup.attrezzatura.includes('sbarra'),
     livelloAlta: livelloDi(ctx.base.livelli, 'forza-parte-alta', ctx.v2.livello), livelloBassa: livelloDi(ctx.base.livelli, 'forza-parte-bassa', ctx.v2.livello),
     fase, settimana, ritestB: Math.floor((Math.max(1, ctx.base.ciclo.settimana) - 1) / 4) % 2 === 0,
     sporchi: new Set(ctx.esecuzione.filter((s) => s.passo !== 'normale').map((s) => s.esercizioId)),

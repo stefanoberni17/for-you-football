@@ -291,3 +291,15 @@ Niente quinto voto «troppo duro»: lo dicono le ripetizioni. Stessa regola sul 
 - **Prima il peso (Ste, 29/12):** con pesi a scatti si passa al peso dopo appena lo regge; una serie facile (voto fino a 4) conta 5 ripetizioni di riserva. Le serie non salgono da sole (`quantoRegge`, `docs/lettura-360.md`).
 - **Manca:** i video degli otto esercizi; trazione con zavorra e rematore a un braccio a corpo libero; mobilità e pallina da tennis nel riscaldamento; test di stacco e rematore nella pagina dei test;
   dopo One-Arm Decline il gradino One-Arm Deep Push-Up (per ora: discesa lenta o zaino). Non provata con Claude vero: la chiave dell'ambiente non è valida.
+
+## Come si sale (Ste, 29/12 sera): da 3-4 a 6-7 ripetizioni, poi peso nuovo
+
+Parole sue: «trovo un peso con cui riesco a fare circa 3-4 reps massimo, arrivo a riuscire a farne almeno 6-7, aumento il peso in modo da tornare a farne 3-4. Con gli esercizi a corpo libero lo stesso concetto ma per salire di difficoltà».
+
+- `pesoPesante` in `lib/trainingForza.ts`: il peso resta quello delle ultime sedute (`pesiAttuali` in `lib/massimaleStimato.ts`, il più alto delle ultime 4) finché il massimo stimato con quel peso non arriva a `REPS_PER_SALIRE` = 7; poi il peso con cui ne farebbe `REPS_PESO_NUOVO` = 4. Se non ne fa più nemmeno 3 si scende. Kettlebell e manubri vanno a scatti: si passa al dopo appena ne regge 3. Su una gamba o un braccio due ripetizioni in più.
+- Le due serie pesanti si fermano a una ripetizione dal massimo, uguali nelle due settimane di spinta (prima 4 con due in tasca e 3 con una). Al limite solo nel test.
+- Il test del mese: con il peso che usa già, quante ne fa pulite.
+- A corpo libero: `MASSIMALE_REPS_MAX_GRADINO` = 6, sopra si passa al gradino dopo.
+- Esempio con uno squat che cresce dell'1 % a settimana: 90 kg da 3 a 6 in otto settimane, poi 97,5 da 3, poi 105.
+
+La pagina delle regole ora parte da 13 cose da decidere e 13 principi (`scripts/regole-principi.ts`); le 154 regole restano dentro i principi. Finché Ste non risponde, le proposte di quella lista non sono nel codice, tranne «una in tasca» e «due ripetizioni in più su una gamba».

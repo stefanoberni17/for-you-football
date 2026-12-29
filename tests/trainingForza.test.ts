@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { costruisciForza, doseDellaSeduta, faseDelGiro, unaMassimale, tagliaPerTempo, durataForza, alleggerisciForza, prontiPerLeMassimali, type FaseGiro, type OpzioniForza } from '@/lib/trainingForza';
-import { aggiornaMassimale, massimaliAggiornati, massimoDallaSerie, pesoEsistente, pesoPerRipetizioni, scaleAggiornate } from '@/lib/massimaleStimato';
+import { costruisciForza, pesoPesante, doseDellaSeduta, faseDelGiro, unaMassimale, tagliaPerTempo, durataForza, alleggerisciForza, prontiPerLeMassimali, type FaseGiro, type OpzioniForza } from '@/lib/trainingForza';
+import { aggiornaMassimale, pesiAttuali, massimaliAggiornati, massimoDallaSerie, pesoEsistente, pesoPerRipetizioni, scaleAggiornate } from '@/lib/massimaleStimato';
 import { adattaItems } from '@/lib/trainingProgressione';
 import { expandBlocco } from '@/lib/trainingBlocks';
 import { accorciaSeduta } from '@/lib/sedutaCorta';
@@ -21,7 +21,7 @@ const di = (b: { items: { esercizio_id: string | null; ruolo?: string }[] }, id:
 
 describe('il giro di 4 settimane', () => {
   it('spinta, spinta, scarico, ri-test: i numeri dell\'esempio con lo squat da 100 kg', () => {
-    expect(di(fo('spinta1'), 'fpb-squat', 'massimale').map((i) => [i.quantita, i.carico_kg])).toEqual([[4, 85], [4, 85]]);
+    expect(di(fo('spinta1'), 'fpb-squat', 'massimale').map((i) => [i.quantita, i.carico_kg])).toEqual([[3, 90], [3, 90]]); // peso con cui ne farebbe 4: ne fa 3, una in tasca
     expect(di(fo('spinta2'), 'fpb-squat', 'massimale').map((i) => [i.quantita, i.carico_kg])).toEqual([[3, 90], [3, 90]]);
     expect(di(fo('scarico'), 'fpb-squat', 'massimale').map((i) => [i.quantita, i.carico_kg])).toEqual([[3, 80]]);
     expect(di(fo('scarico'), 'fpb-squat', 'tecnica').map((i) => [i.serie, i.quantita, i.carico_kg])).toEqual([[2, 5, 60]]);
@@ -63,8 +63,8 @@ describe('chi e con cosa', () => {
     expect(di(b, 'push-8', 'massimale').map((i) => i.quantita)).toEqual([6, 6]);
     expect(di(b, 'push-7', 'volume').map((i) => [i.serie, i.quantita])).toEqual([[2, 10]]);
     // con 6 di massimo ne fa meno; con 12 di massimo sul gradino sotto e uno sopra ancora da provare, la massimale è quello sopra (stimato 7, come nel caso vero)
-    expect(di(fo('spinta2', { attrezzatura: ['sbarra'], results: R({ 'test-push': 70, 'skill:push-8': 6, 'skill:push-7': 14, 'test-squat': 40, 'test-bridge': 30 }) }), 'push-8', 'massimale')[0].quantita).toBe(4);
-    expect(di(fo('spinta2', { attrezzatura: ['sbarra'], results: R({ 'test-push': 70, 'skill:push-7': 14, 'test-squat': 40, 'test-bridge': 30 }) }), 'push-8', 'massimale')[0].quantita).toBe(5);
+    expect(di(fo('spinta2', { attrezzatura: ['sbarra'], results: R({ 'test-push': 70, 'skill:push-8': 6, 'skill:push-7': 14, 'test-squat': 40, 'test-bridge': 30 }) }), 'push-8', 'massimale')[0].quantita).toBe(5);
+    expect(di(fo('spinta2', { attrezzatura: ['sbarra'], results: R({ 'test-push': 70, 'skill:push-7': 14, 'test-squat': 40, 'test-bridge': 30 }) }), 'push-8', 'massimale')[0].quantita).toBe(6);
   });
   it('senza test né attrezzi: serie di lavoro, nessuna massimale', () => {
     const b = fo('spinta1', { results: R({ 'test-push': 12, 'test-squat': 18, 'test-bridge': 15 }), attrezzatura: [], hasSbarra: false, livelloAlta: 'B', livelloBassa: 'B', massimali: {}, pronti: new Set() });
@@ -162,6 +162,23 @@ describe('nel piano', () => {
   });
 });
 
+describe('come si sale (Ste, 29/12): da 3-4 a 6-7 ripetizioni, poi peso nuovo', () => {
+  const kgDa = (reps: number, kg: number) => kg / (1.0278 - 0.0278 * reps); // il massimale di chi ne fa `reps` con `kg`
+  it('il peso resta finché non ne fa 7, poi sale e si riparte da 3-4', () => {
+    for (const r of [3, 4, 5, 6]) expect(pesoPesante(kgDa(r, 90), 'bilanciere', { attuale: 90 }).kg).toBe(90);
+    const su = pesoPesante(kgDa(7, 90), 'bilanciere', { attuale: 90 });
+    expect(su.kg).toBeGreaterThan(90); expect(Math.floor(su.max)).toBeGreaterThanOrEqual(3); expect(Math.floor(su.max)).toBeLessThanOrEqual(4);
+  });
+  it('se con quel peso non ne fa più nemmeno 3 si scende', () => { expect(pesoPesante(kgDa(2, 90), 'bilanciere', { attuale: 90 }).kg).toBeLessThan(90); });
+  it('con i kettlebell si passa al peso dopo appena ne regge 3, e su una gamba servono due ripetizioni in più', () => {
+    expect(pesoPesante(kgDa(9, 16), 'kettlebell', { attuale: 16 }).kg).toBe(16); // con 20 ne farebbe 2
+    expect(pesoPesante(kgDa(10, 16), 'kettlebell', { attuale: 16 }).kg).toBe(20);
+    expect(pesoPesante(kgDa(7, 20), 'manubrio', { attuale: 20, unLato: true }).kg).toBe(20);
+    expect(pesoPesante(kgDa(9, 20), 'manubrio', { attuale: 20, unLato: true }).kg).toBeGreaterThan(20);
+  });
+  it('mai oltre il peso più alto che ha', () => { expect(pesoPesante(60, 'manubrio', { attuale: 20, alto: 22 }).kg).toBe(22); });
+});
+
 describe('a casa: manubri, kettlebell, palla medica (Ste, 29/12)', () => {
   const casa = (attrezzatura: string[], o: Partial<OpzioniForza> = {}) => ({ attrezzatura, hasSbarra: false, livelloAlta: 'A' as const, massimali: {}, pronti: new Set<string>(), ...o });
   const ids = (b: { items: { esercizio_id: string | null }[] }) => b.items.map((i) => i.esercizio_id);
@@ -192,7 +209,7 @@ describe('a casa: manubri, kettlebell, palla medica (Ste, 29/12)', () => {
     const logs: Parameters<typeof massimaliAggiornati>[1] = []; let kg = 0; const visti: number[] = [];
     for (let w = 1; w <= 10; w++) {
       const M = massimaliAggiornati({}, logs)['fpa-gorilla-row']?.valore;
-      const b = fo(w % 2 ? 'spinta1' : 'spinta2', casa(['kettlebell'], { massimali: M ? { 'fpa-gorilla-row': M } : {}, pronti: new Set(w > 4 ? ['fpa-gorilla-row'] : []) }));
+      const b = fo(w % 2 ? 'spinta1' : 'spinta2', casa(['kettlebell'], { massimali: M ? { 'fpa-gorilla-row': M } : {}, pronti: new Set(w > 4 ? ['fpa-gorilla-row'] : []), pesoAttuale: pesiAttuali(logs) }));
       const mio = expandBlocco(b).filter((i) => i.esercizio_id === 'fpa-gorilla-row' && i.ruolo !== 'avvicinamento');
       kg = Math.max(...mio.map((i) => i.carico_kg ?? 0)); visti.push(kg);
       (logs as unknown[]).push(...mio.map((i) => ({ session_key: `w${w}`, esercizio_id: i.esercizio_id, unita: 'reps', quantita_prevista: i.quantita, quantita_fatta: null, carico_previsto_kg: i.carico_kg ?? null, carico_fatto_kg: null, rpe: 4, esecuzione: 'ok', created_at: `2026-0${w < 10 ? 1 : 2}-${String(10 + w)}T10:00:00Z` })));

@@ -388,7 +388,23 @@ const videoDi = (k: string) => {
 for (const [k, [nome, u, verso]] of Object.entries(VID)) { const s = TP.SOGLIE_VIDEO[k]; righeTest.push(rigaTest(nome, u, s.M as never, s.F as never, comeSiFa(`video:${k}`, videoDi(k)), false, verso)); }
 
 const oggi = new Date().toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Europe/Rome' });
-const dati = { oggi, sezioni: [...corpo, sez('24. Le scale', 'Il numero è la soglia: quando la fa, passa all\'esercizio dopo.', [], scale)], test: righeTest };
+// ─── Dai temi ai principi: ogni regola e ogni tabella finisce dentro un principio (scripts/regole-principi.ts)
+const { PRINCIPI, DECISIONI, SEZIONE_IN, REGOLA_IN } = await import('./regole-principi');
+const dentro = new Map(PRINCIPI.map((p) => [p.id, { regole: [] as Regola[], tabelle: [] as Tabella[] }]));
+corpo.forEach((z, i) => {
+  const base = SEZIONE_IN[i + 1];
+  for (const x of z.regole) {
+    const p = dentro.get(REGOLA_IN[x.k] ?? base);
+    if (!p) throw new Error(`regola senza principio: ${x.k}`);
+    p.regole.push(x);
+  }
+  for (const t of z.tabelle) { const p = dentro.get(base); if (!p) throw new Error(`tabella senza principio: ${t.k}`); p.tabelle.push(t); }
+});
+for (const k of Object.keys(REGOLA_IN)) if (!chiavi.has(k)) throw new Error(`regola che non esiste: ${k}`);
+const dati = {
+  oggi, decisioni: DECISIONI.map((d) => ({ ...d, k: chiave(`decisione ${d.id}`) })),
+  principi: PRINCIPI.map((p) => ({ ...p, k: chiave(`principio ${p.id}`), ...dentro.get(p.id)! })), scale, test: righeTest,
+};
 const json = JSON.stringify(dati).replace(/(\d) %/g, '$1\u00a0%').replace(/</g, '\\u003c');
 const modello = readFileSync('scripts/regole-pagina.html', 'utf8');
 if (!modello.includes('"%%DATI%%"')) throw new Error('nel modello manca il posto dei dati');
@@ -397,4 +413,4 @@ const fuori = Object.keys(PAROLE).filter((k) => !parlate.has(k));
 if (fuori.length) throw new Error(`spiegazioni senza regola: ${fuori.join(', ')}`);
 const avanzano = Object.keys(DETTAGLI).filter((k) => !usati.has(k));
 if (avanzano.length) throw new Error(`dettagli senza regola: ${avanzano.join(', ')}`);
-console.log(`${n} regole, ${nuove} non ancora nell'app, ${mie} da confermare, ${righeTest.length} test → docs/regole-allenamento.html`);
+console.log(`${DECISIONI.length} da decidere, ${PRINCIPI.length} principi, ${n} regole dentro (${nuove} non ancora nell'app, ${mie} proposte mie), ${righeTest.length} test → docs/regole-allenamento.html`);

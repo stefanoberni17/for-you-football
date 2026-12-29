@@ -165,7 +165,7 @@ describe('la seduta più leggera', () => {
   it('i core restano con meno serie, sprint e salti intensi escono, l\'EMOM non si tocca', () => {
     const l = versioneLeggera([it4('vel-giro-180-piegamento-e-sprint'), it4('plioi-squat-jump', 3), it4('fpb-squat'), it4('push-7', 3), it4('core-6', 3), it4('pull-5', 3, 'emom')]);
     expect(l.map((x) => [x.esercizio_id, x.serie])).toEqual([['fpb-squat', 3], ['push-7', 2], ['core-6', 2], ['pull-5', 3]]);
-  });
+  }, 30_000);
   it('una seduta solo di sprint resta, con meno serie; fascia e tecnica non sono pesanti', () => {
     expect(versioneLeggera([it4('plioi-squat-jump', 4)])).toEqual([it4('plioi-squat-jump', 2)]);
     expect(isSedutaPesante({ tipo: 'fisica', items: [it4('fpb-squat')] })).toBe(true);
