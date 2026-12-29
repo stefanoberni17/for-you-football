@@ -37,6 +37,7 @@ import * as PP from '../lib/pesoDisponibile';
 import * as SC from '../lib/sedutaCorta';
 import * as SA from '../lib/trainingSaltati';
 import * as LI from '../lib/trainingLivelli';
+import * as MS from '../lib/massimaleStimato';
 import * as PG from '../lib/trainingProgressione';
 import { BLOCCHI } from '../lib/trainingBlocks';
 import { REGOLE } from '../lib/trainingCatalog';
@@ -338,9 +339,9 @@ export const DETTAGLI: Record<string, string[]> = {
     'Settimana 2: 2 massimali da 3 a 90, una leggera da 5 a 82, volume 2 × 8 a 72.',
     'Settimana 3: una serie da 3 a 80 comoda, tecnica 2 × 5 a 60, esplosiva 3 × 4 a 45.',
     'Settimana 4: si sale fino alla serie più pesante da 3-5 pulite, poi una leggera. Niente volume. Da lì l\'app ricalcola i pesi.',
-    'Da confermare: metà dei core per giro, seduta A in uno e seduta B in quello dopo. Ogni esercizio si ritesta ogni 8 settimane.',
-    'Perché: in 4 settimane il miglioramento può essere più piccolo dell\'errore del test.',
-    'Da confermare: nello scarico resta una serie pesante ma comoda per ogni core, per non perdere forza.',
+    'Metà dei core per giro: seduta A in uno e seduta B in quello dopo. Ogni esercizio si ritesta ogni 8 settimane, perché in 4 il miglioramento può essere più piccolo dell\'errore del test. Nel frattempo il massimale lo aggiornano le sedute.',
+    'Nello scarico la serie pesante comoda serve a non perdere forza.',
+    'I due ritocchi (metà esercizi per giro, una serie pesante nello scarico) li hai confermati il 29/12.',
     'In stagione il test si fa solo a 3 o più giorni dalla partita.',
   ],
   'seduta-a-e-seduta-b': [
@@ -475,6 +476,29 @@ export const DETTAGLI: Record<string, string[]> = {
     'La stima usa la formula di Brzycki, la stessa che c\'è già. È precisa fino a 5 ripetizioni, oltre 12 non vale.',
     'Con una ripetizione di riserva la stima viene un po\' bassa: meglio così per partire.',
     'Oggi nell\'app: ci sono squat, stacco rumeno, hip thrust, bulgaro, panca, spinta in alto e trazione. Mancano stacco da terra e rematore.',
+  ],
+  'il-massimale-si-aggiorna-dalle-sedute': [
+    `Conta la serie migliore della seduta: ripetizioni fatte più quelle che aveva ancora (10 meno il voto, al massimo ${MS.RISERVA_MAX}).`,
+    `Esempio: test di squat a 100 kg. Fa 92,5 × 3 con voto 8, quindi ne aveva ancora 2: il massimale stimato diventa ${Math.round(MS.massimoDallaSerie({ session_key: 'a', esercizio_id: 'fpb-squat', unita: 'reps', quantita_prevista: 3, quantita_fatta: 3, carico_previsto_kg: 92.5, carico_fatto_kg: null, rpe: 8, esecuzione: 'ok', created_at: '' })!)} kg.`,
+    `Sale subito, al massimo del ${pct(MS.SALITA_MAX_PCT)} a seduta: così un numero scritto male non raddoppia i pesi.`,
+    'Scende solo se due sedute di fila dicono meno: una giornata storta non conta.',
+    `Le serie oltre ${MS.REPS_STIMA_MAX} ripetizioni non contano, la formula lì non è affidabile. Neanche quelle con «non riesco».`,
+    'Il test resta la misura vera: quando lo rifà si riparte da quello.',
+    'Le soglie (10 % in su, due sedute in giù) sono mie. Il calcolo è scritto sul ramo di lavoro, non ancora online.',
+  ],
+  'il-peso-proposto': [
+    'Il peso che gli fa chiudere quelle ripetizioni tenendone almeno una di riserva, arrotondato in giù al peso che esiste.',
+    `Esempio con un massimale di 100 kg: 4 ripetizioni con 2 di riserva a ${MS.pesoEsistente(MS.pesoPerRipetizioni(100, 4, 2), 'bilanciere')} kg, 3 con una di riserva a ${MS.pesoEsistente(MS.pesoPerRipetizioni(100, 3, 1), 'bilanciere')} kg, 8 di volume con 3 di riserva a ${MS.pesoEsistente(MS.pesoPerRipetizioni(100, 8, 3), 'bilanciere')} kg.`.replace(/(\d)\.(\d)/g, '$1,$2'),
+    'Se il massimale stimato sale, la seduta dopo i chili sono già quelli nuovi.',
+    'Il ragazzo può sempre cambiarli: quello che usa davvero è quello che conta.',
+  ],
+  'a-corpo-libero-cambiano-ripetizioni-ed-esercizio': [
+    'Massimale: il gradino più duro che fa pulito per almeno 3 ripetizioni, tenendone 1 o 2 di riserva.',
+    'Quando il suo massimo su quel gradino supera la soglia si passa al gradino sopra. Se non c\'è (è in cima alla scala) salgono le ripetizioni, poi la variante più dura: discesa lenta, zaino con peso o One-Arm Deep Push-Up.',
+    'Volume: il gradino sotto, circa il 70 % del massimo, da 6 a 15 ripetizioni.',
+    'Esempio, il tuo caso: test di 7 One-Arm Decline. Il 29/12 la prima serie da 5 aveva voto 7, quindi il massimo stimato è circa 8. Massimale: 4 × 6. Volume: One-Arm Push-Up, massimo 14, 3 × 10.',
+    'Anche qui il massimo si aggiorna da solo dopo ogni seduta.',
+    'I numeri (70 %, 6-15 ripetizioni) sono miei.',
   ],
   'i-test-dentro-le-prime-sedute': [
     'Prima seduta (A): squat, panca, trazione. Seconda (B): stacco, spinta in alto, rematore.',

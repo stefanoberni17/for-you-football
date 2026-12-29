@@ -209,7 +209,7 @@ export function placementFromResults(results: TestResultRow[]): Record<string, n
   return gradini;
 }
 
-function latestResult(results: TestResultRow[], testId: string): TestResultRow | undefined {
+export function latestResult(results: TestResultRow[], testId: string): TestResultRow | undefined {
   // results ordinati dal più recente (le API li passano così)
   return results.find((r) => r.test_id === testId);
 }
