@@ -2,6 +2,9 @@
 
 Storico datato delle modifiche, spostato qui da `CLAUDE.md` il 25/9/2026 (review esterna: "changelog e architettura mescolati"). `CLAUDE.md` descrive com'è fatta l'app; qui c'è come ci si è arrivati. Le voci nuove vanno in cima, con la data e il numero di PR.
 
+## 30/12/2026: i video di Ste su Around the World e Kneeling Snatch
+Due Short nuovi del canale (serie «Forza da calciatore», #12 e #16) al posto dei video presi da altri canali: `fpa-pull-up-around-the-world` → `youtube.com/shorts/_kY0WXUXG5w`, `fesp-kettlebell-kneeling-snatch` → `youtube.com/shorts/HrDF87YZ-dQ`. Catalogo rigenerato.
+
 ## 25/12/2026: meno tempo su una seduta, via gli esercizi meno importanti
 Ste: «con sedute più corte si tagliano gli esercizi meno importanti, si tengono quelli più pesanti, non bisogna diminuire reps ma al massimo serie». `accorciaSeduta` in `lib/sedutaCorta.ts` riscritta: prima toglieva i blocchi interi e poi abbassava le serie di tutti in proporzione.
 
