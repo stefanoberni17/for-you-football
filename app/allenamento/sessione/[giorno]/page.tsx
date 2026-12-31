@@ -21,6 +21,7 @@ import { notaSpostamento, type Spostamento } from '@/lib/spostamenti';
 import { accorciaSeduta, minutiPossibili } from '@/lib/sedutaCorta';
 import { isCore } from '@/lib/coreForza';
 import { isSedutaPesante, versioneLeggera } from '@/lib/letturaSedute';
+import CambiaAttrezzi from '@/components/CambiaAttrezzi';
 import { conteggiPerBlocco } from '@/lib/trainingSaltati';
 import { fraseCosaPortare } from '@/lib/sedutaAttrezzi';
 import { PRE_PARTITA_ID } from '@/lib/trainingRulesV2';
@@ -30,7 +31,7 @@ interface PlanItem { esercizio_id: string; serie: number; quantita: number; recu
   per_lato?: boolean; ruolo?: string; giro?: string;
   test_in_seduta?: { tipo: 'skill' | 'test' | 'lift'; id: string; nome: string; unita: 'reps' | 'secondi' | 'cm' | 'kg'; gruppo: string; soglia?: number; prep?: number | null; perche?: string }; // ri-test in seduta (26/10)
 }
-interface PlanSession { giorno: number; titolo: string; tipo: string; durata_min: number; apertura_min?: number; items: PlanItem[]; spiegazione?: string; blocchi?: { id: string; nome: string; qualita: string; durataMin: number; nota?: string }[]; proposte?: { tipo: 'yoga-recupero' | 'togli' | 'aggiungi' | 'leggera'; motivo: string }[]; avviso_partita?: string; spostamenti?: Spostamento[]; facoltativa?: boolean }
+interface PlanSession { giorno: number; titolo: string; tipo: string; durata_min: number; apertura_min?: number; items: PlanItem[]; spiegazione?: string; blocchi?: { id: string; nome: string; qualita: string; durataMin: number; nota?: string }[]; proposte?: { tipo: 'yoga-recupero' | 'togli' | 'aggiungi' | 'leggera'; motivo: string }[]; avviso_partita?: string; spostamenti?: Spostamento[]; facoltativa?: boolean; cambio_attrezzi?: { attrezzi: string[]; righe: string[] } }
 
 type Phase = 'preview' | 'playing' | 'feedback' | 'done';
 
@@ -63,6 +64,7 @@ export default function SessionePage() {
 
   const [planId, setPlanId] = useState<string | null>(null);
   const [sessione, setSessione] = useState<PlanSession | null>(null);
+  const [attrezziSetup, setAttrezziSetup] = useState<string[]>([]);
   const [painHold, setPainHold] = useState(false);
   const [faticaAlta, setFaticaAlta] = useState(false); // dal check-in di oggi
   const [scarico, setScarico] = useState(false); // «Più leggera» (27/12, lib/letturaSedute): core con meno serie, via sprint e salti intensi
@@ -107,6 +109,7 @@ export default function SessionePage() {
     if (res.ok) {
       const data = await res.json();
       setPainHold(data.painHold);
+      setAttrezziSetup(Array.isArray(data.setup?.attrezzatura) ? data.setup.attrezzatura : []);
       setFaticaAlta(data.faticaAlta === true);
       // Piano di una settimana passata: non si aprono più le sue sedute
       const s = data.planStale ? null : (data.plan?.plan?.sedute || []).find((x: PlanSession) => x.giorno === giorno);
@@ -537,6 +540,10 @@ export default function SessionePage() {
             </div>
             {corta && <ul className="mt-2 text-body-sm text-muted leading-snug space-y-0.5">{corta.righe.map((r) => <li key={r}>{r}</li>)}<li>Vale solo per oggi: il piano della settimana non cambia.</li></ul>}
           </Card>
+        )}
+        {/* Un giorno senza palestra, o senza campo (Ste, 31/12): la seduta si rifà con quello che ha. Anche prima, per domani */}
+        {planId && !alreadyDone && !bloccata && !savedProgress && !!sessione.blocchi?.length && (
+          <CambiaAttrezzi planId={planId} giorno={giorno} setup={attrezziSetup} cambio={sessione.cambio_attrezzi} onCambiata={load} />
         )}
         {facoltativiComuni.length > 0 && !sessione.proposte?.length && (
           <Card variant="accent" padding="sm" className="mb-3">

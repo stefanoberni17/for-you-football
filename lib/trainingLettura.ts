@@ -94,7 +94,7 @@ export function pianoPerLettura(plan: WeekPlan, o: OpzioniLettura): EsitoLettura
     ritest = inserisciSerieTest(p, {
       weekStart: o.weekStart, oggi: o.oggi, fatteGiorni: o.fatteGiorni, matchDays: o.ritest.matchDays,
       candidati: { forza: filtra(o.ritest.candidati.forza), palestra: filtra(o.ritest.candidati.palestra), campo: filtra(o.ritest.candidati.campo) },
-      giorniEsclusi: new Set(p.sedute.filter(giornoAlleggerito).map((s) => s.giorno)),
+      giorniEsclusi: new Set(p.sedute.filter((s) => giornoAlleggerito(s) || !!s.cambio_attrezzi).map((s) => s.giorno)),
       perSeduta: o.ritest.perSeduta,
       giocataIl: o.ritest.giocataIl,
     });

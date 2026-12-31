@@ -409,6 +409,7 @@ export interface PlanSession {
   spostata_da?: number;      // M8 (26/10, lib/trainingCalendario): il server l'ha spostata perché il calendario è cambiato (giorno di prima)
   recupero?: boolean;        // riproposta uguale perché saltata la settimana precedente
   facoltativa?: boolean;     // 23/11: ripartenza dopo uno stop, le sedute oltre la seconda sono facoltative (Ste: «dopo stop facciamo con facoltativa»)
+  cambio_attrezzi?: { attrezzi: string[]; righe: string[]; prima: PlanSession }; // 31/12 (lib/cambioAttrezzi): versione con gli attrezzi di oggi; `prima` = la seduta com'era
   proposte?: { tipo: 'yoga-recupero' | 'togli' | 'aggiungi' | 'leggera'; motivo: string }[]; // dal resoconto (19/10): il programma propone, il ragazzo sceglie
 }
 export interface WeekPlan {

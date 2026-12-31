@@ -57,6 +57,7 @@ import { COMPLEMENTI, complementiTesto, FOCUS_TETTO, GAMBE_INTENSE_DI_FILA_MAX, 
 import { bloccoCopre, bloccoRiscaldamentoVelocita, filtraVelocitaPliometria, isPliometria, isPrePartita, isSalite, isVelocita, isVelocitaPura, limaContatti, limaSaliteInSeason, limaSprint, PRE_PARTITA_ID, SALTO_SPRINT_IDS, SPRINT_CON_PALLA_IDS, RISC_VELOCITA_ID, settimaneAllenamento, settimaneDalleSalite, settimanePliometria, SPRINT_MAX_CON_EMOM, SPRINT_MAX_SEDUTA, VELOCITA_PURA_DOPO_PARTITA_GIORNI, VELOCITA_PURA_METRI, velocitaPliometriaRegola } from './trainingVelocita';
 import { esercizioV2ById, LIVELLO_ORDINE } from './trainingCatalogV2';
 import type { Spostamento } from './spostamenti';
+import { sedutaOriginale } from './attrezziOggi';
 import { pesiAttuali, massimaliAggiornati, aggiornaMassimale, scaleAggiornate, type Massimale } from './massimaleStimato';
 import { costruisciForza, doseDellaSeduta, faseDelGiro, FASE_GIRO_LABEL, FO_A_ID, FO_B_ID, FO_IDS, forzaTesto, isForzaCompleta, prontiPerLeMassimali, tagliaPerTempo, durataForza, unaMassimale, isSlotGambeItem, type FaseGiro } from './trainingForza';
 
@@ -180,7 +181,8 @@ export interface SorgentiContextV2 {
   pesi?: PesiMax | null;
 }
 
-export async function loadContextV2(userId: string, livello?: LivelloFisico | null): Promise<ContextV2> {
+/** `attrezzatura`: solo per questa lettura, al posto di quella del setup (una seduta con gli attrezzi di oggi, lib/cambioAttrezzi). */
+export async function loadContextV2(userId: string, livello?: LivelloFisico | null, attrezzatura?: readonly string[]): Promise<ContextV2> {
   const [base, { data: prof }] = await Promise.all([
     loadPlannerContext(userId, { feedback: !livello || REGOLE_LIVELLO[livello].feedback }),
     supabaseAdmin.from('profiles').select(`${SETUP_SELECT}, age, birth_date, role`).eq('user_id', userId).maybeSingle(),
@@ -188,7 +190,9 @@ export async function loadContextV2(userId: string, livello?: LivelloFisico | nu
   const [daRecuperare, mese, pesi] = await Promise.all([loadDaRecuperare(userId), loadMese(userId, base.focusSetup), loadPesiMax(userId)]);
   await completaFeedbackDaiPiani(base.feedbackRecenti);
   segnaDuriRetti(base.feedbackRecenti, base.logsSerie ?? []);
-  return costruisciContextV2({ base, profilo: prof as Record<string, unknown> | null, daRecuperare, mese, livello, pesi });
+  const profilo = prof as Record<string, unknown> | null;
+  if (attrezzatura) return costruisciContextV2({ base: { ...base, hasSbarra: attrezzatura.includes('sbarra') || (attrezzatura.includes('palestra') && base.hasSbarra) }, profilo: { ...(profilo ?? {}), training_attrezzatura: [...attrezzatura] }, daRecuperare: [], mese, livello, pesi });
+  return costruisciContextV2({ base, profilo, daRecuperare, mese, livello, pesi });
 }
 
 /**
@@ -671,7 +675,7 @@ async function loadDaRecuperare(userId: string): Promise<ContextV2['daRecuperare
   const ultimo = scorsa[0].plan as WeekPlan; // il piano più recente della settimana scorsa (contiene anche i giorni passati)
   // Si recuperano solo le giornate dove si LAVORA (blocchi fisici: forza, esplosività, velocità, resistenza).
   // Una giornata di fascia, tecnica o recupero saltata non è un buco nella progressione (Ste, 21/9)
-  return (ultimo.sedute || [])
+  return (ultimo.sedute || []).map(sedutaOriginale) // la versione con gli attrezzi di un giorno non torna la settimana dopo
     .filter((s) => !fattiScorsa.has(s.giorno) && !s.facoltativa && s.blocchi && s.blocchi.length > 0 && (s.tipo === 'fisica' || s.tipo === 'mix'))
     .map((s) => ({ titolo: s.titolo, blocchi: s.blocchi!.map((b) => b.id), giorno: s.giorno }))
     .filter((r) => !fattiQuesta.has(chiave(r.blocchi)) && !seduteFatte.some((s) => recuperoFattoSuiGradini(r.blocchi, s)));
@@ -2209,10 +2213,12 @@ export function adattaAlCalendario(ctx: ContextV2, plan: WeekPlan, o: { fatteGio
   const opt = { fatteGiorni: o.fatteGiorni, oggiDow: ctx.base.oggiDow, validaSeduta: valida, oggi: quando };
   const conflitti = conflittiCalendario(plan, cal, opt);
   if (!conflitti.length) return { plan: null, righe: [], violazioni: [], conflitti };
-  const bloccate = plan.sedute.filter((s) => sedutaBloccata(s, opt));
+  // La versione con gli attrezzi di oggi (31/12) resta com'è se il suo giorno non è in conflitto; se si sposta riparte dall'originale
+  const ferma = (s: PlanSession) => sedutaBloccata(s, opt) || (!!s.cambio_attrezzi && !conflitti.some((c) => c.giorno === s.giorno));
+  const bloccate = plan.sedute.filter(ferma);
   ctx.sedutePassate = bloccate;
   const { sedute, righe, nonRicollocate } = ricollocaSedute(plan, cal, opt);
-  const libere = sedute.filter((s) => !sedutaBloccata(s, opt));
+  const libere = sedute.filter((s) => !bloccate.some((b) => b.giorno === s.giorno)).map(sedutaOriginale);
   if (libere.some((s) => !s.blocchi?.length)) return { plan: null, righe, violazioni: ['il piano non è a blocchi: rifai la settimana'], conflitti };
   if (nonRicollocate.length) return { plan: null, righe, violazioni: nonRicollocate.map((c) => `${DAY_NAMES[c.giorno]}: nessun giorno libero dove spostare "${c.titolo}"`), conflitti };
   // I giorni delle sedute spostate li ha già scelti `ricollocaSedute` (anche fuori dai giorni del setup, se serviva)

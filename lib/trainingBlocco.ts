@@ -9,6 +9,7 @@
 import type { PlanItem, WeekPlan } from './trainingEngine';
 import { passoDose, PASSO_KG_MIN, PASSO_KG_PCT, PROGRESSIONE_MAX_DRIFT, SECONDI_MAX, isEsercizioKettlebell } from './trainingDose';
 import { unitaItem } from './trainingExercise';
+import { sedutaOriginale } from './attrezziOggi';
 
 export const BLOCCO_SETTIMANE = 4;
 /** Lo scarico della settimana 4: serie ×0,6 (come il deload del planner). */
@@ -82,7 +83,7 @@ function itemPerSettimana(it: PlanItem, n: number): PlanItem {
  */
 export function pianoSettimanaBlocco(settimana1: WeekPlan, n: number, inizio: string): WeekPlan {
   const di = BLOCCO_SETTIMANE;
-  const sedute = settimana1.sedute.map((s) => ({
+  const sedute = settimana1.sedute.map(sedutaOriginale).map((s) => ({
     ...s,
     items: s.items.map((it) => itemPerSettimana(it, n)),
     // le date e gli spostamenti erano della settimana 1

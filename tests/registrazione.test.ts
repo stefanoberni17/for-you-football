@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { ageFromBirthDate, campiDalBody } from '@/lib/registrazione';
 
 /** Age gate (lib/registrazione.ts, 20/10): la validazione che conta è server-side; le date inesistenti non passano (review 20/10). */
@@ -10,10 +10,14 @@ describe('ageFromBirthDate', () => {
     expect(ageFromBirthDate('')).toBeNull();
   });
   it('calcola l\'età compiuta', () => {
-    const now = new Date();
-    const y = now.getUTCFullYear();
-    expect(ageFromBirthDate(`${y - 20}-01-01`)).toBe(20);
-    expect(ageFromBirthDate(`${y - 20}-12-31`)).toBe(19);
+    // Giorno fisso: con la data vera il 31 dicembre il secondo caso compie gli anni (31/12/2026)
+    vi.useFakeTimers({ now: new Date('2026-06-15T12:00:00Z') });
+    try {
+      expect(ageFromBirthDate('2006-01-01')).toBe(20);
+      expect(ageFromBirthDate('2006-06-15')).toBe(20);
+      expect(ageFromBirthDate('2006-06-16')).toBe(19);
+      expect(ageFromBirthDate('2006-12-31')).toBe(19);
+    } finally { vi.useRealTimers(); }
   });
 });
 describe('campiDalBody', () => {
