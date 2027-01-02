@@ -287,7 +287,7 @@ Niente quinto voto «troppo duro»: lo dicono le ripetizioni. Stessa regola sul 
 - Regole: gambe pesanti fino a 3 giorni prima della partita (a 3 una massimale sola), mai il giorno dopo né due giorni di fila; il tetto dei chili è lo stesso a ogni età e lo danno le ripetizioni.
 - Player: «Primo giro · Massimale», voto solo dove serve (non sull'avvicinamento), se cambia i chili nella prima massimale la seconda parte da quelli.
 - **Attrezzi di casa (29/12, sera):** voci «Manubri a casa» (`manubri`) e «Palla medica» nel setup; chi ha la palestra ha anche i manubri (`attrezziDisponibili`). Otto esercizi nuovi con la scheda. Core: manubri, poi kettlebell, poi corpo libero;
-  se il peso più alto del setup è troppo leggero (più di 12 ripetizioni) si passa al corpo libero. Su una gamba o un braccio la serie pesante è da 5-6. Potenza: kettlebell sulle gambe, palla medica sulla parte alta.
+  se il peso più alto del setup è troppo leggero (più di 12 ripetizioni) si passa al corpo libero. Potenza: kettlebell sulle gambe, palla medica sulla parte alta.
 - **Prima il peso (Ste, 29/12):** con pesi a scatti si passa al peso dopo appena lo regge; una serie facile (voto fino a 4) conta 5 ripetizioni di riserva. Le serie non salgono da sole (`quantoRegge`, `docs/lettura-360.md`).
 - **Manca:** i video degli otto esercizi; trazione con zavorra e rematore a un braccio a corpo libero; mobilità e pallina da tennis nel riscaldamento; test di stacco e rematore nella pagina dei test;
   dopo One-Arm Decline il gradino One-Arm Deep Push-Up (per ora: discesa lenta o zaino). Non provata con Claude vero: la chiave dell'ambiente non è valida.
@@ -296,10 +296,11 @@ Niente quinto voto «troppo duro»: lo dicono le ripetizioni. Stessa regola sul 
 
 Parole sue: «trovo un peso con cui riesco a fare circa 3-4 reps massimo, arrivo a riuscire a farne almeno 6-7, aumento il peso in modo da tornare a farne 3-4. Con gli esercizi a corpo libero lo stesso concetto ma per salire di difficoltà».
 
-- `pesoPesante` in `lib/trainingForza.ts`: il peso resta quello delle ultime sedute (`pesiAttuali` in `lib/massimaleStimato.ts`, il più alto delle ultime 4) finché il massimo stimato con quel peso non arriva a `REPS_PER_SALIRE` = 7; poi il peso con cui ne farebbe `REPS_PESO_NUOVO` = 4. Se non ne fa più nemmeno 3 si scende. Kettlebell e manubri vanno a scatti: si passa al dopo appena ne regge 3. Su una gamba o un braccio due ripetizioni in più.
+- `pesoPesante` in `lib/trainingForza.ts`: il peso resta quello delle ultime sedute (`pesiAttuali` in `lib/massimaleStimato.ts`, il più alto delle ultime 4) finché il massimo stimato con quel peso non arriva a `REPS_PER_SALIRE` = 7; poi il peso con cui ne farebbe `REPS_PESO_NUOVO` = 4. Se non ne fa più nemmeno 3 si scende. Kettlebell e manubri vanno a scatti: si passa al dopo appena ne regge 3. Su una gamba o un braccio le stesse ripetizioni (Ste, 31/12).
+- **La fatica attesa (2/1, `lib/faticaAttesa.ts`):** la seconda serie pesante cambia già in seduta se la prima è stata molto più facile o più dura del previsto; il contorno va da 8 a 12 e resta leggero. Dettagli in `docs/revisione-ste-2027-01.md`, punto 1.
 - Le due serie pesanti si fermano a una ripetizione dal massimo, uguali nelle due settimane di spinta (prima 4 con due in tasca e 3 con una). Al limite solo nel test.
 - Il test del mese: con il peso che usa già, quante ne fa pulite.
 - A corpo libero: `MASSIMALE_REPS_MAX_GRADINO` = 6, sopra si passa al gradino dopo.
 - Esempio con uno squat che cresce dell'1 % a settimana: 90 kg da 3 a 6 in otto settimane, poi 97,5 da 3, poi 105.
 
-La pagina delle regole ora parte da 13 cose da decidere e 13 principi (`scripts/regole-principi.ts`); le 154 regole restano dentro i principi. Finché Ste non risponde, le proposte di quella lista non sono nel codice, tranne «una in tasca» e «due ripetizioni in più su una gamba».
+La pagina delle regole ora parte da 13 cose da decidere e 13 principi (`scripts/regole-principi.ts`); le 154 regole restano dentro i principi. Finché Ste non risponde, le proposte di quella lista non sono nel codice, tranne «una in tasca».

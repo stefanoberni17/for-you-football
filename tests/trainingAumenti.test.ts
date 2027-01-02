@@ -83,14 +83,14 @@ describe('aumentiNellaSettimana', () => {
     // la seduta di venerdì già fatta (recupero anticipato) non si tocca
     expect(applica(lunediLeggero, undefined, [1, 5]).aumenti.map((a) => a.giorno)).toEqual([3]);
   });
-  it('kettlebell: +4 kg; tecnica: mai (il voto dice quanto è riuscito, non quanto era leggero)', () => {
+  it('kettlebell di contorno: prima le ripetizioni (fino a 12), poi +4 kg; tecnica: mai (il voto dice quanto è riuscito, non quanto era leggero)', () => {
     const kb = [1, 2, 3].map((n) => log('fpa-kettlebell-swing-high-pull', n, 3, { quantita_prevista: 10, quantita_fatta: 10, carico_previsto_kg: 12, carico_fatto_kg: 12 }));
     const te = [1, 2, 3].map((n) => log('ttir-tiri-rigore-al-palo', n, 2, { quantita_prevista: 10, quantita_fatta: 10 }));
     const { plan, aumenti } = applica([...kb, ...te]);
     const kbItem = plan.sedute[1].items.find((it) => it.esercizio_id === 'fpa-kettlebell-swing-high-pull')!;
-    expect(kbItem.carico_kg).toBe(16);
-    expect(kbItem.quantita).toBe(10);
-    expect(aumenti).toEqual([{ giorno: 3, daGiorno: 1, esercizio_id: 'fpa-kettlebell-swing-high-pull', da: '12 kg', a: '16 kg' }]);
+    expect(kbItem.carico_kg).toBe(12);
+    expect(kbItem.quantita).toBe(11);
+    expect(aumenti).toEqual([{ giorno: 3, daGiorno: 1, esercizio_id: 'fpa-kettlebell-swing-high-pull', da: '10', a: '11' }]);
     expect(plan.sedute[1].items.find((it) => it.esercizio_id === 'ttir-tiri-rigore-al-palo')!.quantita).toBe(10);
   });
   it('è idempotente: applicata due volte non raddoppia il passo', () => {

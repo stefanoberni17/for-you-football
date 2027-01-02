@@ -33,9 +33,9 @@ describe('dose per esercizio: conferma dopo una seduta, sali dopo due facili di 
     const [out] = adattaItems([item('fpa-diamond-push-up', 8)], { storico: [r], squilibri: null });
     expect(out.quantita).toBe(11); // da 10 fatte + 1
   });
-  it('una seduta facile e una dura prima: niente passo', () => {
+  it('una seduta molto più facile del previsto basta per la forza, anche dopo una dura (Ste, 2/1: la fatica attesa)', () => {
     const logs = [...seduta('s2', 3, 'fpa-diamond-push-up', 8, [8, 8, 8], 4), ...seduta('s1', 10, 'fpa-diamond-push-up', 8, [8, 8, 7], 8)];
-    expect(riepilogoEsercizi(logs)[0].suggerimento).toBe('tieni');
+    expect(riepilogoEsercizi(logs)[0].suggerimento).toBe('sali');
   });
   it('due sedute a voto 5 (zona "giusta" delle serie, 25/10): niente passo', () => {
     const logs = [...seduta('s2', 3, 'fpa-diamond-push-up', 8, [8, 8, 8], 5), ...seduta('s1', 10, 'fpa-diamond-push-up', 8, [8, 8, 8], 5)];

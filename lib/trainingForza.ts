@@ -20,7 +20,8 @@ import { TESTS_V2 } from './trainingTestsV2';
 import type { Blocco, BloccoItem } from './trainingBlocks';
 import { durataForza, tagliaPerTempo, type RuoloForza } from './ruoliForza';
 export * from './ruoliForza';
-import { pesoEsistente, pesoPerRipetizioni, pesoSuccessivo, ripetizioniConPeso } from './massimaleStimato';
+import { pesoEsistente, pesoPerRipetizioni, pesoSuccessivo, ripetizioniConPeso, type TipoPeso } from './massimaleStimato';
+import { votoAtteso } from './faticaAttesa';
 import type { PesiMax } from './pesoDisponibile';
 import { PA_SERIE_ID, PA_SERIE_SHORT_ID } from './trainingParteAlta';
 import { COPENHAGEN_FACILE_ID, COPENHAGEN_ID, NORDIC_IDS, NORDIC_PREVENZIONE_ID, PB_SERIE_ID, PB_SERIE_SHORT_ID } from './trainingParteBassa';
@@ -72,7 +73,6 @@ export interface OpzioniForza {
 
 // ─── Scelta dell'esercizio ───────────────────────────────────────────────────
 
-type TipoPeso = 'bilanciere' | 'kettlebell' | 'manubrio';
 type Scelta = { slot: Slot } & (
   | { tipo: 'kg'; id: string; peso: TipoPeso; max: number | null }
   | { tipo: 'scala'; area: AreaForza }
@@ -155,11 +155,11 @@ export const VOLUME_CORPO_LIBERO_PCT = 0.7;
 export const MASSIMALE_REPS_MAX_GRADINO = 6;
 /**
  * Come si sale (Ste, 29/12): «trovo un peso con cui riesco a fare circa 3-4 ripetizioni massimo, arrivo a farne almeno 6-7, aumento
- * il peso in modo da tornare a farne 3-4». A corpo libero lo stesso con il gradino. Su una gamba o un braccio due ripetizioni in più.
+ * il peso in modo da tornare a farne 3-4». A corpo libero lo stesso con il gradino. Su una gamba o un braccio le stesse (31/12).
  */
 export const REPS_PESO_NUOVO = 4;
 export const REPS_PER_SALIRE = 7;
-export const REPS_PIU_UN_LATO = 2;
+export const REPS_PIU_UN_LATO = 0;
 const EPS = 0.05; // la stima va a mezzi chili: 6,97 ripetizioni sono 7
 
 /** Il peso delle serie pesanti e quante ripetizioni farebbe al massimo con quel peso. */
@@ -210,6 +210,7 @@ function serieKg(s: Extract<Scelta, { tipo: 'kg' }>, o: OpzioniForza, ritest: bo
     return { kg, reps: quante, nota: r > reps + SCATTO_REPS && kg === alto ? ` ${itKg(kg)} kg è il tuo peso più alto e per te è leggero: scendi in 3-5 secondi.` : '' };
   };
   const conKg = (kg: number): Partial<BloccoItem> => ({ carico_kg: kg, kgDaiLog: true });
+  const pesi = { peso: s.peso, ...(Number.isFinite(alto) ? { alto } : {}) }; // per cambiare la serie dopo già in seduta (lib/faticaAttesa)
   const stima = M ? `Massimale stimato ${itKg(M)} kg.` : '';
   if (!M || !o.pronti.has(s.id) || o.sporchi.has(s.id)) {
     // Non lo conosce ancora, o non gli viene pulito: 3 serie uguali da 6, senza massimali
@@ -218,12 +219,11 @@ function serieKg(s: Extract<Scelta, { tipo: 'kg' }>, o: OpzioniForza, ritest: bo
     const extra = d ? conKg(d.kg) : M ? conKg(pct(0.6)) : {};
     const nota = ruolo === 'tecnica' ? 'Meno peso, prima il gesto pulito: poi si torna a salire.' : 'Impari il movimento: tre serie uguali, pulite, con ancora 3 ripetizioni in tasca. Le massimali arrivano dopo.';
     const n = o.fase === 'scarico' || o.fase === 'calma' ? 2 : 3;
-    const una = () => item(ex, ruolo, 1, d?.reps ?? 6, RECUPERO_CORE_SEC, nota + (d?.nota ?? ''), extra);
+    const una = () => item(ex, ruolo, 1, d?.reps ?? 6, RECUPERO_CORE_SEC, nota + (d?.nota ?? ''), { ...extra, ...(ruolo === 'lavoro' && extra.carico_kg ? { atteso: { voto: 7, ...pesi, sale: n === 3 } } : {}) });
     out.giro1.push(una()); if (n > 1) out.giro2.push(una()); if (n > 2) out.giro3.push(una());
     return out;
   }
   const avvicina = (reps: number, p: number) => item(ex, 'avvicinamento', 1, reps, RECUPERO_AVVICINAMENTO_SEC, 'Avvicinamento: non deve stancare.', conKg(pct(p)));
-  // Su una gamba o un braccio l'equilibrio finisce prima della forza: due ripetizioni in più
   const piu = ex.perLato ? REPS_PIU_UN_LATO : 0;
   const pesante = pesoPesante(M, s.peso, { attuale: o.pesoAttuale?.[s.id], alto, unLato: !!ex.perLato });
   const leggera = (kg: number, reps = 0) => {
@@ -257,13 +257,16 @@ function serieKg(s: Extract<Scelta, { tipo: 'kg' }>, o: OpzioniForza, ritest: bo
   const reps = clamp(Math.floor(max) - 1, 2, REPS_PER_SALIRE + piu - 1); // una in tasca
   const leggero = max > REPS_PER_SALIRE + piu + 1 && kg === alto ? ` ${itKg(kg)} kg è il tuo peso più alto e per te è leggero: scendi in 3-5 secondi.` : '';
   const verso = o.pesoAttuale?.[s.id] && kg > o.pesoAttuale[s.id] ? ` Peso nuovo: si riparte da poche ripetizioni.` : ` Quando ne fai ${REPS_PER_SALIRE + piu - 1}-${REPS_PER_SALIRE + piu} pulite sale il peso.`;
-  const mass = (nota: string) => item(ex, 'massimale', 1, reps, RECUPERO_CORE_SEC, nota, conKg(kg));
-  out.giro1.push(avvicina(5, 0.65), mass(stima + verso + leggero));
-  out.giro2.push(mass(s.peso === 'bilanciere' ? 'Stesso peso se la prima è uscita pulita con almeno una in tasca. Altrimenti togline un po\' (5 %).' : 'Come prima se è uscita pulita con almeno una in tasca. Altrimenti una ripetizione in meno.'));
+  const mass = (nota: string) => item(ex, 'massimale', 1, reps, RECUPERO_CORE_SEC, nota, { ...conKg(kg), atteso: { voto: votoAtteso(max, reps), ...pesi, sale: true } });
+  out.giro1.push(avvicina(5, 0.65), mass(`${ALMENO(reps)} ${stima}${verso}${leggero}`));
+  out.giro2.push(mass(`${ALMENO(reps)} Se la prima è stata più facile o più dura del previsto, qui cambiano peso o ripetizioni.`));
   out.giro3.push(leggera(kg, reps));
   if (o.fase !== 'ritest') { const v = dose(VOLUME_REPS, 3); out.volume.push(item(ex, 'volume', 2, v.reps, RECUPERO_VOLUME_SEC, 'Restano 2 o 3 ripetizioni in tasca.', conKg(v.kg))); }
   return out;
 }
+
+/** «Devi farne almeno 4, se ne hai di più segna quante» (Ste, 30/12). */
+const ALMENO = (n: number) => `Fanne almeno ${n}. Se ne hai di più falle, tienine una in tasca e segna quante.`;
 
 const nomeV1 = (ex: TrainingExercise) => ({ id: ex.id, nome: ex.nome, perLato: ex.perLato });
 
@@ -302,7 +305,8 @@ function serieScala(s: Extract<Scelta, { tipo: 'scala' }>, o: OpzioniForza, rite
   const maxFacile = facile ? (usaSopra ? lav.valore : punto(facile.id)) : null;
   const lenta = !usaSopra && max > MASSIMALE_REPS_MAX_GRADINO ? ' È già leggero per te: scendi in 3 secondi o aggiungi peso nello zaino.' : '';
   const avvicina = facile ? [item(nomeV1(facile), 'avvicinamento', 1, clamp((maxFacile ?? 8) * 0.4, 3, 5), RECUPERO_AVVICINAMENTO_SEC, 'Avvicinamento, un gradino sotto: non deve stancare.')] : [];
-  const massimale = (reps: number, nota: string) => item(nomeV1(H), 'massimale', 1, reps, RECUPERO_CORE_SEC, nota + lenta);
+  const spinge = o.fase !== 'scarico' && o.fase !== 'calma';
+  const massimale = (reps: number, nota: string) => item(nomeV1(H), 'massimale', 1, reps, RECUPERO_CORE_SEC, nota + lenta, { atteso: { voto: votoAtteso(max, reps), sale: spinge } });
   const tecnica = item(nomeV1(facile ?? H), 'tecnica', 2, clamp((maxFacile ?? max) * 0.45, 3, 6), 90, 'Scendi controllato, sali veloce.');
   if (o.fase === 'scarico' || o.fase === 'calma') {
     out.giro1.push(...avvicina, massimale(clamp(max * 0.5, 2, 4), o.fase === 'scarico' ? 'Settimana di scarico: una serie impegnativa ma comoda, per non perdere forza.' : 'Sei stanco: una serie con margine e basta.'));
@@ -319,9 +323,9 @@ function serieScala(s: Extract<Scelta, { tipo: 'scala' }>, o: OpzioniForza, rite
     return out;
   }
   const reps = clamp(Math.floor(max) - 1, 2, REPS_PER_SALIRE - 1);
-  const nota = usaSopra && maxSopra == null ? `Il gradino dopo il tuo: provane ${reps}. Se non ne chiudi 3 pulite fai quello prima.` : `Massimo stimato ${Math.floor(max)}: ne fai ${reps} pulite, senza arrivare al limite.`;
+  const nota = usaSopra && maxSopra == null ? `Il gradino dopo il tuo: provane ${reps}. Se non ne chiudi 3 pulite fai quello prima.` : `${ALMENO(reps)} Massimo stimato ${Math.floor(max)}.`;
   out.giro1.push(...avvicina, massimale(reps, nota));
-  out.giro2.push(massimale(reps, 'Come prima, solo se la prima è uscita pulita. Altrimenti una ripetizione in meno.'));
+  out.giro2.push(massimale(reps, `${ALMENO(reps)} Se la prima è stata più facile o più dura del previsto, qui cambiano le ripetizioni.`));
   if (facile) out.giro3.push(item(nomeV1(facile), 'leggera', 1, clamp((maxFacile ?? 8) * 0.5, 3, 8), RECUPERO_CORE_SEC, 'Un gradino sotto, pulita e veloce a salire.'));
   const kbPush = s.area === 'spinta' && o.attrezzatura.includes('kettlebell') && ammesso('A', o.livelloAlta) && !o.sporchi.has(KB_PUSH_ID) ? v2(KB_PUSH_ID) : null;
   if (o.fase !== 'ritest' && kbPush) {
@@ -344,7 +348,7 @@ function serieReps(s: Extract<Scelta, { tipo: 'reps' }>, o: OpzioniForza): Serie
   const duro = max != null && max <= MASSIMALE_REPS_MAX_GRADINO && !o.sporchi.has(s.id) && n === 3;
   const q = max == null ? 5 : duro ? clamp(Math.floor(max) - 1, 2, REPS_PER_SALIRE - 1) : clamp(max * (o.sporchi.has(s.id) ? 0.5 : 0.65), 3, 12);
   const nota = max == null ? 'Parti da qui: il voto dice quante ne hai davvero, poi l\'app rifà la dose.' : duro ? `Massimo stimato ${Math.floor(max)}: ne fai ${q} pulite.` : `Massimo stimato ${Math.floor(max)}: serie pulite, con margine.`;
-  for (let i = 0; i < n; i++) out[(['giro1', 'giro2', 'giro3'] as const)[i]].push(item(ex, duro && i < 2 ? 'massimale' : 'lavoro', 1, q, RECUPERO_CORE_SEC, nota));
+  for (let i = 0; i < n; i++) out[(['giro1', 'giro2', 'giro3'] as const)[i]].push(item(ex, duro && i < 2 ? 'massimale' : 'lavoro', 1, q, RECUPERO_CORE_SEC, nota, max != null ? { atteso: { voto: votoAtteso(max, q), sale: n === 3 } } : {}));
   return out;
 }
 
@@ -479,14 +483,14 @@ function secondoGambe(core: Slot, o: OpzioniForza): BloccoItem[] {
     const id = core === 'A1' ? 'fpb-stacco-rumeno' : 'fpb-squat-bulgaro';
     const e = v2(id), M = o.massimali[id];
     if (e) return [item(e, 'lavoro', n, 6, 90, `Secondo esercizio, ${core === 'A1' ? 'dietro la coscia' : 'su una gamba'}: serie pulite, con 3 ripetizioni in tasca.`,
-      M ? { carico_kg: pesoEsistente(pesoPerRipetizioni(M, 6, 3), core === 'A1' ? 'bilanciere' : 'manubrio'), kgDaiLog: true } : {})];
+      M ? { carico_kg: pesoEsistente(pesoPerRipetizioni(M, 6, 3), core === 'A1' ? 'bilanciere' : 'manubrio'), kgDaiLog: true, atteso: { voto: 7, peso: core === 'A1' ? 'bilanciere' : 'manubrio', sale: n === 3 } } : {})];
   }
   const attr = o.attrezzatura.includes('manubri') ? 'manubrio' as const : o.attrezzatura.includes('kettlebell') ? 'kettlebell' as const : null;
   if (attr) {
     const id = core === 'A1' ? (attr === 'manubrio' ? 'fpb-rdl-una-gamba-manubri' : 'fpb-rdl-una-gamba-kettlebell') : attr === 'manubrio' ? 'fpb-squat-bulgaro' : 'fpb-bulgaro-kettlebell';
     const e = v2(id), M = o.massimali[id];
     if (e && !troppoLeggero({ slot: core, tipo: 'kg', id, peso: attr, max: M ?? null }, o)) return [item(e, 'lavoro', n, 8, 75, `Secondo esercizio, ${core === 'A1' ? 'dietro la coscia' : 'davanti'}, su una gamba: serie pulite, con 3 ripetizioni in tasca.`,
-      M ? { carico_kg: Math.min(o.pesi?.[attr] ?? Infinity, pesoEsistente(pesoPerRipetizioni(M, 8, 3), attr)), kgDaiLog: true } : {})];
+      M ? { carico_kg: Math.min(o.pesi?.[attr] ?? Infinity, pesoEsistente(pesoPerRipetizioni(M, 8, 3), attr)), kgDaiLog: true, atteso: { voto: 7, peso: attr, ...(o.pesi?.[attr] ? { alto: o.pesi[attr] } : {}), sale: n === 3 } } : {})];
   }
   const area: AreaForza = core === 'A1' ? 'rdl' : 'affondi';
   const l = ladderForArea(o.results, area);

@@ -9,7 +9,9 @@
  *
  * Regole (proposte a Ste, set 2026):
  * - RPE = quanto è stata dura la serie, 1-10 (10 = non ne facevo un'altra).
- * - SALI: le ultime 2 sedute DI FILA facili (tutto fatto, RPE medio ≤ FACILE_RPE_MAX) — Ste, 18/10.
+ * - SALI: tutto fatto con un voto molto sotto quello atteso (≤ FACILE_RPE_MAX). Per i principali e il contorno di forza basta UNA
+ *   seduta (Ste, 2/1, la fatica attesa: lib/faticaAttesa); per palla, fascia, salti e sprint ne servono 2 di fila (Ste, 18/10).
+ * - CONTORNO: deve restare leggero. Da VOTO_CONTORNO_TROPPO (8) in su, o serie non chiuse, SCENDI già dalla volta dopo.
  * - CONFERMA: una sola seduta con più del previsto (non difficile): la dose riparte da quanto fatto, senza passo.
  *   Con carico: +2.5-5% · corpo libero: +1-2 reps/serie o gradino successivo.
  * - SCENDI: due sedute di fila a RPE medio ≥ 9.5 (una sola, se ha chiuso tutto, si ripete), oppure quantità fatta < prevista
@@ -21,6 +23,7 @@
 import { esercizioV2ById } from './trainingCatalogV2';
 import { stima1RM } from './trainingRulesV2';
 import { DURA_MIN, SERIE_FACILE_MAX } from './rpeScala';
+import { profiloFatica, VOTO_CONTORNO_TROPPO } from './faticaAttesa';
 import { doseTesto, fmtDose, programmaDaiLog, prossimaDose } from './trainingDose';
 import { calcolaEsecuzione, conQualcosaDaDire, ESECUZIONE_LABEL, esecuzioneSeduta, type Esecuzione, type StatoEsecuzione } from './trainingEsecuzione';
 
@@ -155,17 +158,22 @@ export function riepilogoEsercizi(logs: SetLogRow[]): RiepilogoEsercizio[] {
     // Ha fatto PIÙ del previsto (Ste, 22/9: "8 reps previste, ne fa 10 facili → lo deve considerare per il prossimo")
     const sopraPrevista = last.filter((r) => r.quantita_fatta != null && r.quantita_fatta > r.quantita_prevista).length;
     const metaSerieSopra = sopraPrevista >= Math.ceil(last.length / 2) && !metaSerieSotto;
+    const profilo = profiloFatica(esercizioId);
+    const contorno = profilo === 'contorno', subito = contorno || profilo === 'principale';
     let suggerimento: Suggerimento = 'tieni';
     let motivo = 'dati insufficienti o nella norma: mantieni';
     // Al limite ma con tutte le ripetizioni chiuse: una volta ci sta (Ste, 29/12), due di fila no
     const primaAlLimite = sessions.length > 1 && rpes(sessions[1]).length > 0 && media(rpes(sessions[1])) >= 9.5;
-    if (ultimaSeduta.rpeMedio != null && ultimaSeduta.rpeMedio >= 9.5 && sottoPrevista === 0 && !primaAlLimite) {
+    if (!contorno && ultimaSeduta.rpeMedio != null && ultimaSeduta.rpeMedio >= 9.5 && sottoPrevista === 0 && !primaAlLimite) {
       motivo = `ultima seduta RPE ${ultimaSeduta.rpeMedio}: al limite, ma chiusa tutta. Si ripete la stessa dose`;
-    } else if (ultimaSeduta.rpeMedio != null && (ultimaSeduta.rpeMedio >= 9.5 || metaSerieSotto)) {
+    } else if ((contorno && metaSerieSotto) || (ultimaSeduta.rpeMedio != null && (ultimaSeduta.rpeMedio >= 9.5 || metaSerieSotto || (contorno && !metaSerieSopra && ultimaSeduta.rpeMedio >= VOTO_CONTORNO_TROPPO)))) {
       suggerimento = 'scendi';
       motivo = metaSerieSotto
         ? `ultima seduta: ${sottoPrevista}/${last.length} serie sotto il previsto`
-        : `ultima seduta RPE ${ultimaSeduta.rpeMedio}: al limite`;
+        : `ultima seduta RPE ${ultimaSeduta.rpeMedio}: ${(ultimaSeduta.rpeMedio ?? 0) >= 9.5 ? 'al limite' : 'troppo per un esercizio di contorno, che deve restare leggero'}`;
+    } else if (subito && ultimaSeduta.rpeMedio != null && facile(last)) {
+      suggerimento = 'sali';
+      motivo = `una seduta molto più facile del previsto (RPE ${ultimaSeduta.rpeMedio}) con tutto fatto: si sale`;
     } else if (sessions.length >= SEDUTE_FACILI_PER_SALIRE && sessions.slice(0, SEDUTE_FACILI_PER_SALIRE).every(facile)) {
       // Ste, 18/10: si sale (passo in più) solo con 2 sedute facili DI FILA
       suggerimento = 'sali';
@@ -217,7 +225,7 @@ export function riepilogoUi(r: RiepilogoEsercizio, unitaCatalogo: string): { tes
   if (u.caricoKg) parti.push(`${u.caricoKg} kg`);
   if (u.rpeMedio != null) parti.push(`RPE ${u.rpeMedio}`);
   const d = prossimaDose(programmaDaiLog(r), r);
-  const hint = d.cambiata ? `oggi ${d.motivo}` : r.suggerimento === 'conferma' ? 'riparti da quanto hai fatto' : r.suggerimento === 'sali' ? 'sei già al tetto: tieni così' : 'tieni così';
+  const hint = d.cambiata ? `oggi ${d.motivo}` : r.suggerimento === 'conferma' ? 'riparti da quanto hai fatto' : r.suggerimento === 'sali' ? 'basta così, è giusto che resti facile' : 'tieni così';
   const top = Object.entries(r.sensazioni).sort((a, b) => b[1] - a[1])[0];
   if (top) parti.push(`sentito: ${top[0]}`);
   if (r.esecuzione && r.esecuzione.ultima !== 'ok') parti.push(`hai detto "${ESECUZIONE_LABEL[r.esecuzione.ultima]}"`);

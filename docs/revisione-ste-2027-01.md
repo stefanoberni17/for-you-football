@@ -6,7 +6,12 @@ Coperti: 13 decisioni su 13, 13 principi su 13, 103 regole dentro su 154 (le alt
 
 ## A. Le cose grandi, da decidere insieme (una alla volta)
 
-1. [?] **La fatica attesa.** Ogni esercizio ha un voto che ci aspettiamo noi (Ste lo chiede in otto commenti: assaggio del livello, si cerca sempre di salire, contano le ripetizioni fatte, quando la dose scende, altri esercizi, già in settimana, secondo giro, il passo in più). Se il voto è molto sotto si sale, anche nella stessa seduta se restano serie; se è sopra si scende. Gli esercizi di contorno devono restare leggeri: se pesano più del previsto si riduce subito, e non salgono all'infinito. Sui core: «almeno 4, se ne hai di più segna quante».
+1. [x] **La fatica attesa** (ok di Ste il 2/1, `lib/faticaAttesa.ts`, test in `tests/faticaAttesa.test.ts`; sul ramo, non online). Il ragazzo non vede il numero.
+   - **Principali:** ogni serie pesante porta il voto previsto (`PlanItem.atteso`). «Fanne almeno 4, se ne hai di più segna quante.» Se ne aveva almeno 2 in più del previsto, la serie dopo nella stessa seduta sale: di peso se ne avrebbe fatte 7 o più (massimo +10 %), altrimenti di ripetizioni. Non chiusa o molto più dura: 5 % in meno (kettlebell: stesso peso, una ripetizione in meno). Un punto in più o in meno non cambia niente. Nello scarico e da stanco non si sale.
+   - **Contorno con i pesi:** da 8 a 12 ripetizioni, poi peso nuovo e si riparte. Voto fino a 4: sale la volta dopo. 5-7: resta. Da 8 in su, o serie non chiuse: si toglie subito.
+   - **Principali e contorno fuori dalla seduta a giri:** basta una seduta molto più facile del previsto per salire (prima due di fila). Palla, fascia, salti: ancora due.
+   - **Salti, sprint, esplosivi:** le ripetizioni non salgono.
+   - Da fare: «fermo da 3 sedute, si prova a salire anche con il voto un po' alto» sui principali a giri; testi della pagina delle regole, tutti insieme alla fine.
 2. [?] **Il programma del mese.** Blocchi costruiti da noi in modo fluido, non codici B1/B2; proporzioni tra le qualità secondo gli obiettivi, tenute nel mese; una sessione per l'obiettivo più i lavori che lo aiutano (velocità: pliometria, forza esplosiva, rapidità, coordinazione); «Tutto, in equilibrio» con percentuali fisse nostre più le carenze del ragazzo. Con 1 o 2 sedute a settimana non si allena tutto. Chi è già molto forte in una cosa: si mantiene e si lavora su quello che manca.
 3. [?] **Il cervellone.** Qualcosa sopra ai programmi che vede l'andamento, manda notifiche, fa domande e passa quello che capisce a chi costruisce la settimana. Ste lo vede come il Coach con cui parla il ragazzo.
 4. [?] **Sprint: la formula.** Massimo a seduta: oltre 50 m 2-3, 30-40 m 5, 20 m 6, 10 m una decina, ma non tutti insieme: serve una formula sulla distanza totale. Esempio di giovedì: 10 m all'80 %, 20 m all'80 %, 10 m al 90 %, poi 3 × 10, 2 × 20, 2-3 × 30 (solo i più preparati). Mai oltre 15-20 in tutto, preparatori compresi. Il tetto a settimana: cercare gli studi. Le salite tolgono un po' di sprint (rapporto da decidere).
@@ -28,10 +33,10 @@ Coperti: 13 decisioni su 13, 13 principi su 13, 103 regole dentro su 154 (le alt
 - [ ] FY Kettlebell Push-Up: gradino tra Archer e One-Arm Push-Up.
 - [ ] Via il terzo giro leggero: un'altra massimale, oppure niente e si va alla potenza.
 - [ ] Il giro leggero iniziale resta sempre, anche con poco tempo: leggero A, recupero, massimale A, leggero B, recupero, massimale B. Se non può girare, tutte le serie di A e poi B.
-- [ ] Se la prima massimale era pulita e più facile del previsto, la seconda sale.
+- [x] Se la prima massimale era pulita e più facile del previsto, la seconda sale.
 - [ ] Sedute divise alto/basso: più serie pesanti sulle gambe (es. squat 3 × 3, FY split squat 3 × 3 per lato).
 - [ ] A e B anche nello stesso giorno.
-- [ ] Una gamba o un braccio: stesse ripetizioni degli altri (3-4 → 6-7). Oggi il codice ne mette due in più (`REPS_PIU_UN_LATO`).
+- [x] Una gamba o un braccio: stesse ripetizioni degli altri (3-4 → 6-7). `REPS_PIU_UN_LATO` = 0.
 - [ ] Potenza 5-6 ripetizioni alla massima intensità (Swing, Squat Jump con peso, Broad Jump). In stagione 2 esercizi da 2 × 5, meno se ha fatto tanta forza o è stanco. Squat Jump con kettlebell allo stesso livello dello Swing. Via Figure 8.
 - [ ] Contorno: più catena posteriore (lombari, estensioni, ponti) e polpacci.
 - [ ] Dinamici: almeno tante serie quante forza massima e potenza insieme, da provare con le simulazioni.
@@ -49,7 +54,7 @@ Coperti: 13 decisioni su 13, 13 principi su 13, 103 regole dentro su 154 (le alt
 - [ ] Archer Pull-Up 10 (5 + 5), Typewriter 10, Assisted One-Arm 10 per lato.
 - [ ] Core: Dragon Flag Negative 10, poi Dragon Flag a ginocchia piegate 8 (nuovo), poi Dragon Flag intera (nuovo).
 - [ ] Arch Rocks 20. Assisted ATG Split Squat 10 per lato, prima dell'ATG (nuovo).
-- [ ] Eccentric Single-Leg Hamstring Bridge: almeno 12 per lato, se è quello a corpo libero con il tallone fermo.
+- [?] Eccentric Hamstring Bridge: l'esercizio che intende Ste è un altro, forse con il video non ancora montato (2/1). Il gradino resta com'è finché non manda il video.
 - [ ] La scala dello stacco a corpo libero è solo contorno.
 - [?] Scala squat: nessun commento.
 

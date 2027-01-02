@@ -19,6 +19,7 @@ import type { PlanItem, TestInSeduta } from './trainingEngine';
 import { FAMIGLIA_FASCIA_FORZA, fasciaMarker } from './trainingFascia';
 import { KG_SENZA_MASSIMALE_MAX, pesoPartenzaKg } from './trainingRulesV2';
 import type { Sesso } from './sesso';
+import type { Atteso } from './faticaAttesa';
 
 export type Variante = 'full' | 'short';
 
@@ -37,6 +38,7 @@ export interface BloccoItem {
   nota?: string;
   // La seduta di forza a giri (29/12, lib/trainingForza): cosa fa questa serie, in che giro sta, i kg dal massimale aggiornato, la serie test
   ruolo?: string;
+  atteso?: Atteso;             // la fatica prevista della serie (lib/faticaAttesa)
   giro?: string;
   kgDaiLog?: boolean;
   test?: TestInSeduta;
@@ -198,6 +200,7 @@ export function expandBlocco(b: Blocco, opt: { scala?: number } = {}): PlanItem[
     if (it.nota) item.nota = it.nota;
     if (it.ruolo) item.ruolo = it.ruolo;
     if (it.giro) item.giro = it.giro;
+    if (it.atteso) item.atteso = it.atteso;
     if (it.kgDaiLog) item.kg_dai_log = true;
     if (it.test) item.test_in_seduta = it.test;
     if (item.carico_kg === undefined) {

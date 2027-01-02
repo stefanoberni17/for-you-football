@@ -18,6 +18,7 @@ import { testV2ById } from './trainingTestsV2';
 import { LIVELLO_ORDINE, type ExerciseV2 } from './trainingCatalogV2';
 import { bloccoById } from './trainingBlocks';
 import type { Spostamento } from './spostamenti';
+import type { Atteso } from './faticaAttesa';
 import { soglieTest, type Sesso } from './sesso';
 
 export interface TestResultRow {
@@ -379,6 +380,7 @@ export interface PlanItem {
   dopo_partita?: { scala: number; serie_piene: number }; // gambe il giorno dopo la partita (26/10): serie × scala (0.4-0.75) dalla dose piena; applicaResoconti le ricalcola se il resoconto arriva dopo il piano
   aumento_settimana?: { daGiorno: number; da: string }; // M5 (26/10, lib/trainingAumenti): un passo in più già in settimana perché il giorno `daGiorno` era molto leggero; `da` = la dose del piano
   ruolo?: string;            // la seduta di forza a giri (29/12, lib/trainingForza): avvicinamento, massimale, leggera, volume…
+  atteso?: Atteso;           // la fatica prevista della serie (lib/faticaAttesa, 2/1): il player ci confronta il voto e cambia la serie dopo
   giro?: string;             // titolo del giro («Primo giro», «Volume», «Potenza»)
   test_in_seduta?: TestInSeduta; // ri-test integrato (26/10, lib/trainingRitest): questo item è una SERIE TEST (preparatoria + massimo), il risultato va salvato come test
 }

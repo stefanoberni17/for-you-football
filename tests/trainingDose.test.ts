@@ -22,18 +22,18 @@ describe('prossimaDose: una lettura sola dei log', () => {
     expect(r.ultimaSeduta.caricoPrevistoKg).toBe(12);
     const d = prossimaDose(item(WINDMILL, 5, 12), r);
     expect(d).toMatchObject({ verso: 'sali', cambiata: true, caricoKg: 16, quantita: 5 });
-    expect(d.motivo).toBe('16 kg: le ultime due volte a 12 kg ti era facile');
+    expect(d.motivo).toBe('16 kg: l\'ultima volta a 12 kg ti era facile');
     expect(d.condizioni[0]).toMatch(/kettlebell: il passo è di 4 kg/);
     // il piano
     const [out] = adattaItems([item(WINDMILL, 5, 12)], { storico: [r], squilibri: null });
     expect(out.carico_kg).toBe(16);
     expect(out.adattamento).toBe('sali');
-    expect(out.nota).toMatch(/16 kg: le ultime due volte a 12 kg ti era facile/);
+    expect(out.nota).toMatch(/16 kg: l'ultima volta a 12 kg ti era facile/);
     // l'hint del player
-    expect(riepilogoUi(r, 'reps').testo).toMatch(/→ oggi 16 kg: le ultime due volte a 12 kg ti era facile/);
+    expect(riepilogoUi(r, 'reps').testo).toMatch(/→ oggi 16 kg: l'ultima volta a 12 kg ti era facile/);
     // il prompt del planner e del preparatore
     const riga = riepilogoTesto(r, 'Windmill', 'reps');
-    expect(riga).toMatch(/SALI → 16 kg \(16 kg: le ultime due volte a 12 kg ti era facile; kettlebell: il passo è di 4 kg\)/);
+    expect(riga).toMatch(/SALI → 16 kg \(16 kg: l'ultima volta a 12 kg ti era facile; kettlebell: il passo è di 4 kg\)/);
     expect(riga).not.toMatch(/2\.5/);
     expect(doseRegoleTesto()).toMatch(new RegExp(`kettlebell \\+${KB_PASSO_KG} kg`));
   });

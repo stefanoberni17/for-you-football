@@ -170,11 +170,11 @@ describe('come si sale (Ste, 29/12): da 3-4 a 6-7 ripetizioni, poi peso nuovo', 
     expect(su.kg).toBeGreaterThan(90); expect(Math.floor(su.max)).toBeGreaterThanOrEqual(3); expect(Math.floor(su.max)).toBeLessThanOrEqual(4);
   });
   it('se con quel peso non ne fa più nemmeno 3 si scende', () => { expect(pesoPesante(kgDa(2, 90), 'bilanciere', { attuale: 90 }).kg).toBeLessThan(90); });
-  it('con i kettlebell si passa al peso dopo appena ne regge 3, e su una gamba servono due ripetizioni in più', () => {
+  it('con i kettlebell si passa al peso dopo appena ne regge 3, e su una gamba le ripetizioni sono le stesse (31/12)', () => {
     expect(pesoPesante(kgDa(9, 16), 'kettlebell', { attuale: 16 }).kg).toBe(16); // con 20 ne farebbe 2
     expect(pesoPesante(kgDa(10, 16), 'kettlebell', { attuale: 16 }).kg).toBe(20);
-    expect(pesoPesante(kgDa(7, 20), 'manubrio', { attuale: 20, unLato: true }).kg).toBe(20);
-    expect(pesoPesante(kgDa(9, 20), 'manubrio', { attuale: 20, unLato: true }).kg).toBeGreaterThan(20);
+    expect(pesoPesante(kgDa(5, 20), 'manubrio', { attuale: 20, unLato: true }).kg).toBe(20);
+    expect(pesoPesante(kgDa(7, 20), 'manubrio', { attuale: 20, unLato: true }).kg).toBeGreaterThan(20);
   });
   it('mai oltre il peso più alto che ha', () => { expect(pesoPesante(60, 'manubrio', { attuale: 20, alto: 22 }).kg).toBe(22); });
 });

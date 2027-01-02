@@ -17,6 +17,8 @@ import { APERTURA_IDS, senzaVotoPerSerie } from '@/lib/trainingFascia';
 import { isPausaTraSerie } from '@/lib/trainingResistenza';
 import { scopoItem, SCOPI } from '@/lib/scopoEsercizio';
 import { RUOLO_LABEL, type RuoloForza } from '@/lib/ruoliForza';
+import { serieDopo, type Atteso } from '@/lib/faticaAttesa';
+import { pesoEsistente } from '@/lib/formulaPeso';
 import { chiaveRicordo, parseRicordo, ricalcolaRipetizioni, type RicordoPeso } from '@/lib/pesoDisponibile';
 
 const ADATTAMENTO_LABEL: Record<NonNullable<PlanItem['adattamento']>, string> = {
@@ -38,6 +40,7 @@ interface PlanItem {
   lato_extra?: 'dx' | 'sx';  // una serie in più solo su questo lato (lato più debole)
   facoltativo?: 'togli' | 'aggiungi'; // dal resoconto squadra/partita (19/10): si può saltare / una serie in più se se la sente
   facoltativo_motivo?: string;
+  atteso?: Atteso;                    // la fatica prevista della serie (2/1): non si mostra, serve a cambiare la serie dopo
   ruolo?: string; giro?: string;      // seduta di forza a giri (29/12): avvicinamento, massimale, leggera, volume…
   test_in_seduta?: TestInSeduta;      // ri-test integrato (26/10): serie preparatoria + serie al massimo, il risultato si salva come test
 }
@@ -133,7 +136,7 @@ export default function TrainingSessionPlayer({
   const [schermoOn, setSchermoOn] = useState(true);
   const [schermoKey, setSchermoKey] = useState(0);
   // «Non hai questo peso?» (Ste, 11/11, lib/pesoDisponibile): per esercizio il peso che usa davvero e le ripetizioni rifatte
-  const [pesoCambiato, setPesoCambiato] = useState<Record<number, { kg: number; quantita: number; frase: string; ricordato?: boolean }>>({});
+  const [pesoCambiato, setPesoCambiato] = useState<Record<number, { kg?: number; quantita: number; frase: string; ricordato?: boolean; daSeduta?: boolean }>>({});
   const [pesoAperto, setPesoAperto] = useState(false);
   const [pesoTxt, setPesoTxt] = useState('');
   const [resetHintItem, setResetHintItem] = useState<number | null>(null); // M12: il promemoria del Reset una volta per seduta (sull'esercizio del primo recupero)
@@ -171,7 +174,7 @@ export default function TrainingSessionPlayer({
 
   const itemBase = items[itemIdx];
   const cambio = pesoCambiato[itemIdx];
-  const item = itemBase && cambio ? { ...itemBase, carico_kg: cambio.kg, quantita: cambio.quantita } : itemBase;
+  const item = itemBase && cambio ? { ...itemBase, carico_kg: cambio.kg ?? itemBase.carico_kg, quantita: cambio.quantita } : itemBase;
   const ex = item ? esercizioAny(item.esercizio_id) : undefined;
   const unita = item ? unitaItem(item, ex) : 'reps'; // del blocco se diversa dal catalogo (EMOM a tempo)
   const isEmom = item?.schema === 'emom';
@@ -272,16 +275,39 @@ export default function TrainingSessionPlayer({
   // progressioni vedono tutte le serie fatte. Si chiama prima di passare alla serie o all'esercizio dopo.
   const salvaSerieNonVotata = () => { if (pending && !logSaved) sendLog({}); };
 
-  const avanza = (step: number) => {
-    // Massimale con un peso diverso da quello del piano: la seconda parte da quello usato
-    if (item?.ruolo === 'massimale' && pending?.carico !== undefined) {
-      const kg = Number(caricoTxt.replace(',', '.'));
-      if (kg > 0 && kg !== pending.carico) setPesoCambiato((p) => {
-        const n = { ...p };
-        items.forEach((x, k) => { if (k > itemIdx && x.esercizio_id === item.esercizio_id && x.ruolo === 'massimale') n[k] = { kg, quantita: x.quantita, frase: `${kg} kg, il peso che hai usato prima.` }; });
-        return n;
+  /**
+   * La fatica attesa (Ste, 2/1): la serie appena fatta contro quella prevista. Molto più facile o più dura → le serie dopo dello
+   * stesso esercizio cambiano già adesso; altrimenti, se ha usato un altro peso, la prossima parte da quello. `da` = primo passo da toccare.
+   */
+  const esitoSerie = () => {
+    if (!item || !pending || !item.atteso) return null;
+    const num = (t: string) => { const n = Number(t.replace(',', '.')); return n > 0 ? n : null; };
+    const kg = num(caricoTxt) ?? pending.carico ?? null;
+    return { kg, d: serieDopo({ reps: pending.quantita, kg: pending.carico ?? null, atteso: item.atteso }, { reps: num(fattoTxt) ?? pending.quantita, kg, voto: rpe, esecuzione }) };
+  };
+  const adattaSerieDopo = (da: number) => {
+    const e = esitoSerie();
+    if (!e || !item || !pending) return;
+    const { kg, d } = e;
+    const nuovoKg = d?.kg ?? kg;
+    if (!d && (!kg || kg === pending.carico)) return;
+    setPesoCambiato((p) => {
+      const n = { ...p };
+      items.forEach((x, k) => {
+        if (k < da || x.esercizio_id !== item.esercizio_id || x.test_in_seduta) return;
+        if (x.atteso && x.ruolo === item.ruolo) n[k] = { kg: nuovoKg ?? undefined, quantita: d ? d.reps : x.quantita, frase: d ? d.frase : `${String(kg).replace('.', ',')} kg, il peso che hai usato prima.`, daSeduta: true };
+        // La serie più leggera segue quella pesante, in proporzione
+        else if (x.ruolo === 'leggera' && x.carico_kg && nuovoKg && pending.carico && item.atteso?.peso && nuovoKg !== pending.carico) {
+          const giu = pesoEsistente(x.carico_kg * nuovoKg / pending.carico, item.atteso.peso);
+          if (giu !== x.carico_kg) n[k] = { kg: giu, quantita: x.quantita, frase: 'Segue il peso delle serie pesanti.', daSeduta: true };
+        }
       });
-    }
+      return n;
+    });
+  };
+
+  const avanza = (step: number) => {
+    adattaSerieDopo(itemIdx + 1);
     if (step === 1 && serieFatte > 0) saltatiRef.current.delete(itemIdx); // rifatto dopo "Precedente"
     salvaSerieNonVotata();
     if (timerRef.current) clearInterval(timerRef.current); restEndsRef.current = null; restTickRef.current = null;
@@ -363,6 +389,16 @@ export default function TrainingSessionPlayer({
     setShowVideo(false); setShowDesc(false); setSchermoOn(true); setSchermoKey(0);
     setItemIdx(itemIdx - 1);
   };
+  // Più serie nello stesso passo (il secondo esercizio di gambe): si cambia appena finisce il recupero
+  const adattaRef = useRef(adattaSerieDopo);
+  useEffect(() => { adattaRef.current = adattaSerieDopo; });
+  const inRecupero = restLeft !== null;
+  const eraInRecupero = useRef(false);
+  useEffect(() => {
+    if (eraInRecupero.current && !inRecupero && serieFatte > 0) adattaRef.current(itemIdx);
+    eraInRecupero.current = inRecupero;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [inRecupero]);
   const nextItemRef = useRef(nextItem);
   // Il peso scritto si ricorda (Ste, 11/11): se il piano chiede di nuovo gli stessi chili, si riparte dal peso che ha usato
   useEffect(() => {
@@ -435,7 +471,9 @@ export default function TrainingSessionPlayer({
     : isEmom
     ? `EMOM · ${item.serie} ${item.serie === 1 ? 'giro' : 'giri'} · ${unitaLabel(unita, item.quantita)} al minuto`
     : testInfo ? `Serie test${testInfo.prep != null ? ` · prima ${unitaLabel(unita, testInfo.prep)} di avvicinamento` : ''}${item.carico_kg ? ` · ${item.carico_kg} kg` : ''}`
-    : [`${item.serie} × ${unitaLabel(unita, isPerLato ? quantitaLato : item.quantita)}${isPerLato ? ' per lato' : ''}`, item.carico_kg ? `${item.carico_kg} kg` : ''].filter(Boolean).join(' · ');
+    : [`${item.ruolo === 'massimale' && item.atteso?.sale ? 'almeno' : `${item.serie} ×`} ${unitaLabel(unita, isPerLato ? quantitaLato : item.quantita)}${isPerLato ? ' per lato' : ''}`, item.carico_kg ? `${item.carico_kg} kg` : ''].filter(Boolean).join(' · ');
+  // Il peso della serie dopo si vede già nel recupero, appena vota: c'è il tempo di caricarlo
+  const dopo = restLeft !== null && (serieFatte < totalSerie || items.some((x, k) => k > itemIdx && x.esercizio_id === item.esercizio_id && x.ruolo === item.ruolo && x.atteso)) ? esitoSerie()?.d ?? null : null;
   const scopo = scopoItem(item);
   const parametriSotto = isEmom || isPausa ? '' : [extraLato ? `+1 serie a ${item.lato_extra === 'sx' ? 'sinistra' : 'destra'}` : '', `recupero ${fmtSec(item.recupero_sec)}`].filter(Boolean).join(' · ');
   const ctaLabel = isEmom ? 'EMOM finito, vai avanti'
@@ -487,6 +525,7 @@ export default function TrainingSessionPlayer({
             </button>
           )}
           {/* «Non hai questo peso?» (Ste, 11/11): più leggero = stesso lavoro in chili, più pesante = formula del massimale */}
+          {!compatta && cambio && !itemBase?.carico_kg && <p className="mt-2 text-body-sm text-app leading-snug">{cambio.frase}</p>}
           {!compatta && !!itemBase?.carico_kg && !isEmom && !isPausa && !testInfo && (() => {
             const base = itemBase.carico_kg!;
             const aReps = unitaItem(itemBase, ex) === 'reps';
@@ -511,7 +550,7 @@ export default function TrainingSessionPlayer({
                 {cambio && (
                   <p className="text-body-sm text-app leading-snug">
                     {cambio.ricordato ? 'Il peso che hai usato l\'ultima volta. ' : ''}{cambio.frase}{' '}
-                    <button type="button" onClick={annulla} className="tap inline-flex items-center text-forest-400 font-semibold underline underline-offset-2">Torna a {base} kg</button>
+                    <button type="button" onClick={annulla} className="tap inline-flex items-center text-forest-400 font-semibold underline underline-offset-2">{cambio.kg === base || cambio.kg === undefined ? `Torna a ${itemBase.quantita} ripetizioni` : `Torna a ${base} kg`}</button>
                   </p>
                 )}
                 {!cambio && !pesoAperto && (
@@ -538,7 +577,7 @@ export default function TrainingSessionPlayer({
               <Badge tone={item.adattamento === 'scendi' || item.adattamento === 'leggero' || item.adattamento === 'esecuzione' || item.adattamento === 'dolore' || item.adattamento === 'limitazione' ? 'warn' : 'accent'} className="shrink-0 mt-0.5">
                 {item.test_in_seduta ? 'Serie test' : item.adattamento ? ADATTAMENTO_LABEL[item.adattamento] : 'Nota'}
               </Badge>
-              <p className="text-body-sm text-app leading-snug">{item.nota}</p>
+              <p className="text-body-sm text-app leading-snug">{cambio?.daSeduta ? item.nota.replace(/^Fanne almeno \d+\. /, '').replace(/ Se la prima è stata più facile.*$/, '') : item.nota}</p>
             </div>
           )}
           {!compatta && !item.nota && ex.note && (
@@ -644,7 +683,7 @@ export default function TrainingSessionPlayer({
             <Card variant="raised" padding="sm" className="flex items-center justify-between gap-3">
               <div>
                 <p className="text-overline uppercase tracking-wider font-semibold text-faint">Recupero</p>
-                <p className="text-body-sm text-muted">{restIsLast ? `Poi: ${items[itemIdx + 1] ? esercizioAny(items[itemIdx + 1].esercizio_id)?.nome ?? 'prossimo esercizio' : 'fine seduta'}${items[itemIdx + 1]?.carico_kg ? `, ${items[itemIdx + 1].carico_kg} kg` : ''}` : `Poi: serie ${serieFatte + 1} di ${totalSerie}`}</p>
+                <p className="text-body-sm text-muted">{restIsLast ? `Poi: ${items[itemIdx + 1] ? esercizioAny(items[itemIdx + 1].esercizio_id)?.nome ?? 'prossimo esercizio' : 'fine seduta'}${items[itemIdx + 1]?.carico_kg ? `, ${(dopo && items[itemIdx + 1].esercizio_id === item.esercizio_id && items[itemIdx + 1].ruolo === item.ruolo ? dopo.kg : pesoCambiato[itemIdx + 1]?.kg) ?? items[itemIdx + 1].carico_kg} kg` : ''}` : `Poi: serie ${serieFatte + 1} di ${totalSerie}`}</p>
               </div>
               <p className="font-display text-display font-bold text-app tabular-nums" aria-live="polite">{fmtSec(restLeft)}</p>
             </Card>
@@ -665,6 +704,11 @@ export default function TrainingSessionPlayer({
                   <Button variant="ghost" size="sm" onClick={() => setVotoAperto(true)}>Vota la serie (facoltativo)</Button>
                 ) : (
                   <RpeScale value={rpe} onChange={(n) => { setRpe(n); sendLog({ rpe: n }); }} tipo={isTecnica ? 'tecnica' : isTimed ? 'tempo' : 'serie'} ariaPrefix="Serie" />
+                )}
+                {dopo && (
+                  <p className="mt-3 text-body-sm text-app leading-snug" aria-live="polite">
+                    <span className="font-semibold text-forest-300">La prossima serie di {ex.nome}: {[dopo.kg ? `${String(dopo.kg).replace('.', ',')} kg` : '', `${dopo.reps} ripetizioni`].filter(Boolean).join(', ')}.</span> {dopo.frase}
+                  </p>
                 )}
                 {/* Punto 18 (Ste, 15/10; 19/12 subito sotto il voto, sopra la barra): "Com'è venuto?" ESPANDIBILE, solo dopo l'ultima serie: il default è ok e non si tocca niente */}
                 {restIsLast && !isTecnica && (

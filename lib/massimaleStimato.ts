@@ -15,14 +15,9 @@ import { esercizioById } from './trainingCatalog';
 import { esercizioV2ById } from './trainingCatalogV2';
 import { stima1RM } from './trainingRulesV2';
 import type { SetLogRow } from './trainingAdapt';
+import { riservaDalVoto } from './formulaPeso';
+export * from './formulaPeso';
 
-/** Ripetizioni che poteva ancora fare: oltre tre il voto è troppo impreciso. */
-export const RISERVA_MAX = 3;
-/** Una serie facile (voto fino a 4) ne aveva molte di più: si contano 5, altrimenti chi impara resterebbe sempre allo stesso peso. */
-export const RISERVA_FACILE = 5;
-export const VOTO_FACILE = 4;
-/** Senza voto si resta prudenti: come se ne avesse ancora una. */
-export const RISERVA_SENZA_VOTO = 1;
 /** Oltre queste ripetizioni la formula non è affidabile. */
 export const REPS_STIMA_MAX = 10;
 /** Da questo voto la serie era vicina al limite: solo queste possono abbassare la stima. */
@@ -35,7 +30,7 @@ export interface Massimale { valore: number; da: 'test' | 'sedute'; data: string
 
 type Log = Pick<SetLogRow, 'session_key' | 'esercizio_id' | 'unita' | 'quantita_prevista' | 'quantita_fatta' | 'carico_previsto_kg' | 'carico_fatto_kg' | 'rpe' | 'esecuzione' | 'created_at'>;
 const fatte = (l: Log) => l.quantita_fatta ?? l.quantita_prevista;
-const riserva = (l: Log) => (l.rpe == null ? RISERVA_SENZA_VOTO : l.rpe <= VOTO_FACILE ? RISERVA_FACILE : Math.min(RISERVA_MAX, Math.max(0, 10 - l.rpe)));
+const riserva = (l: Log) => riservaDalVoto(l.rpe);
 
 /** Il massimo che dice una serie: kg con i pesi, ripetizioni a corpo libero. null = non si può usare. */
 export function massimoDallaSerie(l: Log): number | null {
@@ -136,19 +131,4 @@ export function pesiAttuali(logs: readonly Log[], sedute = 4): Record<string, nu
     if (ultime.length) out[id] = Math.max(...ultime.map((x) => x.kg));
   }
   return out;
-}
-
-/** Il peso per fare queste ripetizioni tenendone `ancora` di riserva, dal massimale (la formula al contrario). */
-export function pesoPerRipetizioni(massimale: number, reps: number, ancora = 1): number {
-  return massimale * (1.0278 - 0.0278 * Math.min(20, Math.max(1, reps + ancora)));
-}
-/** Quante ripetizioni regge con questo peso (la stessa formula al contrario). */
-export const ripetizioniConPeso = (massimale: number, kg: number): number => (1.0278 - kg / massimale) / 0.0278;
-/** Il peso dopo che esiste: kettlebell +4, manubri +1 fino a 10 e poi +2, bilanciere +2,5. */
-export const pesoSuccessivo = (kg: number, tipo: 'bilanciere' | 'kettlebell' | 'manubrio'): number => kg + (tipo === 'bilanciere' ? 2.5 : tipo === 'kettlebell' ? 4 : kg >= 10 ? 2 : 1);
-/** Arrotondato in giù al peso che esiste: bilanciere 2,5 kg (mai sotto la barra), kettlebell 4, manubri 1 (2 sopra i 10). */
-export function pesoEsistente(kg: number, tipo: 'bilanciere' | 'kettlebell' | 'manubrio'): number {
-  if (tipo === 'bilanciere') return Math.max(20, Math.floor((kg + 0.01) / 2.5) * 2.5);
-  if (tipo === 'kettlebell') return Math.max(4, Math.floor((kg + 0.01) / 4) * 4);
-  return kg > 10 ? Math.floor((kg + 0.01) / 2) * 2 : Math.max(1, Math.floor(kg + 0.01));
 }

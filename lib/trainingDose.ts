@@ -14,6 +14,7 @@ import { esercizioById } from './trainingCatalog';
 import { esercizioV2ById } from './trainingCatalogV2';
 import { ACCESSORI_CORPO_LIBERO_REPS_MAX } from './trainingRulesV2';
 import type { RiepilogoEsercizio, Suggerimento } from './trainingAdapt';
+import { CONTORNO_REPS_MAX, CONTORNO_REPS_MIN, profiloFatica } from './faticaAttesa';
 import { dosePerEsecuzione, ESECUZIONE_LABEL, OK_PER_SBLOCCARE_SALI } from './trainingEsecuzione';
 
 export const PROGRESSIONE_MAX_DRIFT = 0.3;   // dose massima oltre il programma di Ste (+30 %)
@@ -60,8 +61,13 @@ export function unitaDiEsercizio(id: string): string | null {
 
 /** SALI per due volte facili o per tre volte giuste alla stessa dose: la nota dice quella vera (29/12). */
 const perGiuste = (r: RiepilogoEsercizio) => /stessa dose/.test(r.motivo);
-const quante = (r: RiepilogoEsercizio) => (perGiuste(r) ? 'le ultime tre volte' : 'le ultime due volte');
+const perUna = (r: RiepilogoEsercizio) => /più facile del previsto/.test(r.motivo);
+const quante = (r: RiepilogoEsercizio) => (perGiuste(r) ? 'le ultime tre volte' : perUna(r) ? 'l\'ultima volta' : 'le ultime due volte');
 const era = (r: RiepilogoEsercizio) => (perGiuste(r) ? 'era giusta' : 'ti era facile');
+
+/** Contorno di forza con i pesi: prima da 8 a 12 ripetizioni, poi peso nuovo e si riparte (Ste, 31/12). Con meno di 6 ripetizioni nel programma non vale. */
+export const aRipetizioni = (p: ProgrammaDose, unita: string): boolean =>
+  unita === 'reps' && !!p.carico_kg && p.carico_kg > 0 && p.quantita >= 6 && profiloFatica(p.esercizio_id) === 'contorno';
 
 /** Oltre il doppio del programma la dose non sale (e un numero segnato oltre il doppio non si prende per buono). */
 export const DOSE_MAX_MULTIPLO = 2;
@@ -121,9 +127,11 @@ export function prossimaDose(programma: ProgrammaDose, r: RiepilogoEsercizio | n
   if (es?.saliBloccato && (r.suggerimento === 'sali' || r.suggerimento === 'conferma')) {
     return { ...base, verso: 'tieni', motivo: `resti a ${programma.carico_kg ? `${programma.carico_kg} kg` : fmtDose(programma.quantita, unita)}: ${es.motivo}`, perche: `${r.motivo}; ma ${es.motivo}` };
   }
+  if (r.suggerimento === 'tieni' && aRipetizioni(programma, unita) && (!r.ultimaSeduta.unita || r.ultimaSeduta.unita === 'reps')) return doseContorno(programma, r, base);
   if (r.suggerimento === 'tieni') return tieniDallUltima(programma, r, base, unita);
   if (r.ultimaSeduta.unita && r.ultimaSeduta.unita !== unita) return { ...base, motivo: 'l\'ultima volta era in un\'altra unità: non si confronta' };
 
+  if (aRipetizioni(programma, unita)) return doseContorno(programma, r, base);
   const conferma = r.suggerimento === 'conferma';
   const verso: 1 | -1 = r.suggerimento === 'scendi' ? -1 : 1;
   const ultima = r.ultimaSeduta;
@@ -146,6 +154,9 @@ export function prossimaDose(programma: ProgrammaDose, r: RiepilogoEsercizio | n
     out.motivo = out.cambiata
       ? (verso === 1 ? `${nuovo} kg: ${quante(r)} a ${da} kg ${era(r)}` : `${nuovo} kg: l'ultima volta a ${da} kg era al limite`)
       : (verso === 1 ? `resti a ${prog} kg` : `resti a ${prog} kg: sei già al minimo del programma`);
+  } else if (verso === 1 && QUALITA_ESPLOSIVE.has(esercizioV2ById(programma.esercizio_id)?.qualita ?? '')) {
+    // Salti, sprint, gesti esplosivi (Ste, 30/12): è già massimo impegno, non si aggiungono ripetizioni
+    out.motivo = `resti a ${fmtDose(programma.quantita, unita)}: qui non si fanno più ripetizioni, si va più forte`;
   } else if (unita === 'reps' || unita === 'secondi') {
     // Corpo libero / tenute: dalla dose dell'ultima volta (stessa unità) ± un passo.
     // Se ha FATTO più del previsto (Ste, 22/9: "8 previste, 10 facili"), si riparte da quanto ha fatto davvero:
@@ -170,11 +181,36 @@ export function prossimaDose(programma: ProgrammaDose, r: RiepilogoEsercizio | n
       ? (verso === 1
         ? (piuDelPrevisto ? `${fmtDose(nuovo, unita)}: l'ultima volta ne hai fatte ${fmtDose(fatta, unita)} su ${fmtDose(prevista, unita)}${conferma ? ', si riparte da lì' : ''}` : `${fmtDose(nuovo, unita)}: ${quante(r)} ${era(r)}`)
         : `${fmtDose(nuovo, unita)}: l'ultima volta era al limite`)
-      : (verso === 1 ? `resti a ${fmtDose(prog, unita)}: sei già al tetto del programma` : `resti a ${fmtDose(prog, unita)}: sei già al minimo del programma`);
+      : (verso === 1 ? `resti a ${fmtDose(prog, unita)}: qui basta così, è giusto che resti facile` : `resti a ${fmtDose(prog, unita)}: sei già al minimo del programma`);
   } else {
     out.motivo = 'dose fissa (minuti o metri): non si adatta';
   }
   return out;
+}
+
+/** La dose di un esercizio di contorno con i pesi, dall'ultima volta: una ripetizione in più, o il peso dopo quando arriva a 12. */
+function doseContorno(programma: ProgrammaDose, r: RiepilogoEsercizio, base: ProssimaDose): ProssimaDose {
+  const u = r.ultimaSeduta, kb = isEsercizioKettlebell(programma.esercizio_id);
+  const prog = programma.carico_kg!;
+  const inizio = programma.quantita < CONTORNO_REPS_MAX ? programma.quantita : CONTORNO_REPS_MIN;
+  const fine = Math.max(CONTORNO_REPS_MAX, programma.quantita); // un programma da 15 resta da 15: lì si muove solo il peso
+  const fatti = u.caricoKg && u.quantitaFatta >= u.quantitaPrevista ? u.caricoKg : u.caricoPrevistoKg ?? u.caricoKg ?? prog;
+  const kg = kb ? Math.max(KB_PASSO_KG, Math.round(fatti / KB_PASSO_KG) * KB_PASSO_KG) : round05(fatti);
+  const reps = Math.min(fine, Math.max(Math.min(6, programma.quantita), Math.round(u.quantitaPrevista)));
+  const fatte = Math.min(fine, Math.max(reps, Math.round(u.quantitaFatta)));
+  let nKg = kg, n = reps, motivo = `tieni ${kg} kg per ${reps}`;
+  if (r.suggerimento === 'scendi') {
+    if (reps > inizio) { n = Math.max(inizio, reps - 2); motivo = `${n} ripetizioni: l'ultima volta pesava troppo`; }
+    else { nKg = kb ? Math.max(KB_PASSO_KG, kg - KB_PASSO_KG) : round05(Math.max(1, kg - Math.max(PASSO_KG_MIN, kg * PASSO_KG_PCT * 2))); motivo = `${nKg} kg: l'ultima volta a ${kg} kg pesava troppo`; }
+  } else if (r.suggerimento !== 'tieni') {
+    const da = r.suggerimento === 'conferma' || u.quantitaFatta > u.quantitaPrevista ? fatte : reps;
+    if (reps >= fine || (r.suggerimento === 'sali' && da >= fine)) {
+      nKg = kb ? kg + KB_PASSO_KG : round05(kg + Math.max(PASSO_KG_MIN, kg * PASSO_KG_PCT)); n = programma.quantita < CONTORNO_REPS_MAX ? inizio : programma.quantita;
+      motivo = `${nKg} kg: con ${kg} kg sei arrivato a ${da} ripetizioni${n < da ? ', si riparte da meno' : ''}`;
+    } else { n = r.suggerimento === 'conferma' ? da : da + 1; motivo = `${n} ripetizioni: ${r.suggerimento === 'conferma' ? `l'ultima volta ne hai fatte ${da}` : `${quante(r)} ${era(r)}`}`; }
+  }
+  return { ...base, caricoKg: nKg, quantita: n, cambiata: nKg !== prog || n !== programma.quantita, motivo,
+    condizioni: [`contorno: da ${inizio} a ${fine} ripetizioni, poi il peso dopo; sale solo finché il voto resta leggero, da 8 in su si toglie`] };
 }
 
 /**
@@ -232,5 +268,5 @@ export function doseTesto(d: ProssimaDose): string {
 
 /** Le regole della dose per il prompt del planner e della chat (così il preparatore non inventa un +2.5 % sui kettlebell). */
 export function doseRegoleTesto(): string {
-  return `Dose per esercizio (la calcola il server dai log, tu la racconti con le stesse parole): CONFERMA = riparte da quanto ha fatto, senza passo; SALI solo dopo ${2} sedute facili di fila = +1 rep (fino a 10) o +2, +5" (fino a 30") o +10", +${PASSO_KG_PCT * 100} % kg (almeno ${PASSO_KG_MIN} kg), kettlebell +${KB_PASSO_KG} kg; SCENDI = un passo indietro (kg −${PASSO_KG_PCT * 200} %, kettlebell −${KB_PASSO_KG} kg); sulle ripetizioni e sui secondi tetto +${PROGRESSIONE_MAX_DRIFT * 100} % sul programma, sui kg NESSUN tetto (il limite è quello che chiude per le ripetizioni previste), reps al massimo ${ACCESSORI_CORPO_LIBERO_REPS_MAX}, tenute al massimo ${SECONDI_MAX}", mai sotto il ${PAVIMENTO_PCT * 100} %.`;
+  return `Dose per esercizio (la calcola il server dai log, tu la racconti con le stesse parole): CONFERMA = riparte da quanto ha fatto, senza passo; SALI dopo UNA seduta molto più facile del previsto per la forza (2 di fila per palla, fascia, salti) = +1 rep (fino a 10) o +2, +5" (fino a 30") o +10", +${PASSO_KG_PCT * 100} % kg (almeno ${PASSO_KG_MIN} kg), kettlebell +${KB_PASSO_KG} kg; SCENDI = un passo indietro (kg −${PASSO_KG_PCT * 200} %, kettlebell −${KB_PASSO_KG} kg); sulle ripetizioni e sui secondi tetto +${PROGRESSIONE_MAX_DRIFT * 100} % sul programma, sui kg NESSUN tetto (il limite è quello che chiude per le ripetizioni previste), reps al massimo ${ACCESSORI_CORPO_LIBERO_REPS_MAX}, tenute al massimo ${SECONDI_MAX}", mai sotto il ${PAVIMENTO_PCT * 100} %. Esercizi di contorno con i pesi: da ${CONTORNO_REPS_MIN} a ${CONTORNO_REPS_MAX} ripetizioni, poi peso nuovo e si riparte; devono restare leggeri (voto 5-6): da 8 in su si toglie subito.`;
 }

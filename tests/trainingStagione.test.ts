@@ -49,13 +49,13 @@ describe('stagione simulata (27/10): i bug trovati', () => {
     const logs = [...log('s2', 3, 'vel-box-rapidita-e-tiro', 2, [4, 4], 3), ...log('s1', 10, 'vel-box-rapidita-e-tiro', 2, [4, 4], 3)];
     const storico = riepilogoEsercizi(logs);
     const it0 = item('vel-box-rapidita-e-tiro', 2, { blocco_id: PRE_PARTITA_ID });
-    expect(adattaItems([it0], { storico, squilibri: null })[0].quantita).not.toBe(2); // senza la regola salirebbe
+    expect(adattaItems([it0], { storico, squilibri: null })[0].quantita).toBe(2); // dal 2/1 nessun gesto esplosivo sale di ripetizioni
     expect(adattaItems([it0], { storico, squilibri: null, doseFissa: (x) => x.blocco_id === PRE_PARTITA_ID })[0]).toEqual(it0);
   });
 
   it('dose con programmi piccoli: la nota cita solo i numeri usati e non si scende sotto l\'ultima dose fatta', () => {
-    const r = riepilogoEsercizi([...log('s2', 3, 'vel-box-rapidita-e-tiro', 4, [6, 6], 3), ...log('s1', 10, 'vel-box-rapidita-e-tiro', 4, [6, 6], 3)])[0];
-    const d = prossimaDose(item('vel-box-rapidita-e-tiro', 2), r);
+    const r = riepilogoEsercizi([...log('s2', 3, 'fpa-diamond-push-up', 4, [6, 6], 3), ...log('s1', 10, 'fpa-diamond-push-up', 4, [6, 6], 3)])[0];
+    const d = prossimaDose(item('fpa-diamond-push-up', 2), r);
     expect(d.quantita).toBeGreaterThanOrEqual(4);
     expect(d.motivo).not.toMatch(/6 su 4/);
   });
